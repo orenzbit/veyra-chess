@@ -48,6 +48,8 @@ function playMatch(botA, botB, games = 6, budgetMs = 600) {
     if (game.isCheckmate()) {
       const whiteWon = game.turn() === 'b';
       if ((whiteWon && aWhite) || (!whiteWon && !aWhite)) scoreA += 1;
+    } else if (game.isDraw() || game.isGameOver() || plies < 120) {
+      scoreA += 0.5;
     } else {
       // Material tiebreak on truncated 120-ply benchmark games so clear domination registers
       const val = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
