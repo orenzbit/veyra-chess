@@ -14,6 +14,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   const [evolutionState, setEvolutionState] = useState(null as UserEvolutionState | null);
   const evolutionStateRef = useRef(null as UserEvolutionState | null);
   const [microLoop, setMicroLoop] = useState(() => loadMicroLoopState(null));
+  const microLoopRef = useRef(microLoop);
   const [isBrowserOffline, setIsBrowserOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
 
   useEffect(() => {
@@ -45,7 +46,9 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     const local = userId ? loadLocalEvolutionState(userId) : null;
     evolutionStateRef.current = local;
     setEvolutionState(local);
-    setMicroLoop(Object.keys(local?.microLoop?.byDate || {}).length ? local.microLoop : loadMicroLoopState(userId));
+    const initialMicroLoop = Object.keys(local?.microLoop?.byDate || {}).length ? local.microLoop : loadMicroLoopState(userId);
+    microLoopRef.current = initialMicroLoop;
+    setMicroLoop(initialMicroLoop);
     if (!userId) return;
     let current = true;
     fetchMyEvolutionStateFromServer().then(result => {
@@ -61,6 +64,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
       evolutionStateRef.current = merged;
       setEvolutionState(merged);
       if (Object.keys(merged.microLoop?.byDate || {}).length) {
+        microLoopRef.current = merged.microLoop;
         setMicroLoop(merged.microLoop);
         saveMicroLoopState(merged.microLoop, userId);
       }
@@ -84,12 +88,11 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   }
 
   function handleToggleMicroStep(stepId, forceComplete = undefined) {
-    setMicroLoop(prev => {
-      const next = toggleMicroStep(prev, stepId, undefined, forceComplete);
-      saveMicroLoopState(next, userId);
-      if (userId) updateEvolutionState(state => ({...state, microLoop: next, updatedAt: new Date().toISOString()}));
-      return next;
-    });
+    const next = toggleMicroStep(microLoopRef.current, stepId, undefined, forceComplete);
+    microLoopRef.current = next;
+    setMicroLoop(next);
+    saveMicroLoopState(next, userId);
+    if (userId) updateEvolutionState(state => ({...state, microLoop: next, updatedAt: new Date().toISOString()}));
   }
 
   return { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState,
