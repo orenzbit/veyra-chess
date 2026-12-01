@@ -8,3 +8,10 @@ dist/
 __pycache__/
 artifacts/daily-streak/
 artifacts/ui-theme/
+
+artifacts/private-monthly/
+artifacts/private-bot/
+artifacts/personal-course/
+
+/src/protected-course-game-ids.ts
+/src/protected-course-game-ids.json

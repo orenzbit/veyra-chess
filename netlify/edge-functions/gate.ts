@@ -95,9 +95,21 @@ export default async (request:Request, context:any)=>{
     const limit=routeKey==='admin-login'?5:routeKey==='admin-api'?40:routeKey==='auth-api'?30:90;
     const windowMs=routeKey==='admin-login'?15*60*1000:60*1000;
     if(!takeRate(requestRates, `ip:${ip}:${routeKey}`,limit,windowMs)) return new Response('Too Many Requests',{status:429,headers:{'retry-after':routeKey==='admin-login'?'900':'60','cache-control':'no-store'}});
-    const maxBytes=url.pathname.startsWith('/api/sync')?450*1024:32*1024;
+    const maxBytes=url.pathname.startsWith('/api/sync')?450*1024:url.pathname.startsWith('/api/evolution-state')?220*1024:url.pathname.startsWith('/api/chess-dna')?1024*1024:32*1024;
     const contentLength=Number(request.headers.get('content-length')||0);
     if(contentLength>maxBytes) return new Response('Payload Too Large',{status:413,headers:{'cache-control':'no-store'}});
+  }
+  // The scheduled server job has its own short-lived credential and no browser session.
+  if (url.pathname === '/.netlify/functions/private-monthly-build-background' && request.method === 'POST') {
+    const secret=Deno.env.get('OREN_MONTHLY_JOB_SECRET');
+    const stamp=request.headers.get('x-monthly-timestamp') || '';
+    const signature=request.headers.get('x-monthly-signature') || '';
+    if (secret && /^\d{13}$/.test(stamp) && Math.abs(Date.now()-Number(stamp))<=120000 && /^[a-f0-9]{64}$/.test(signature)) {
+      const key=await crypto.subtle.importKey('raw',text.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+      const bytes=Uint8Array.from(signature.match(/../g)!,pair=>parseInt(pair,16));
+      if (await crypto.subtle.verify('HMAC',key,bytes,text.encode('private-monthly:'+stamp))) return context.next();
+    }
+    return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
   }
   const humanSecret=Deno.env.get('BOT_CHALLENGE_SECRET');
   if(!humanSecret) return new Response('Bot protection is not configured (BOT_CHALLENGE_SECRET missing).',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex'}});

@@ -21,7 +21,7 @@ check('the finished game is reported once (guarded)', /finishedRef\.current=true
 check('every finished bot game is saved to the account as a bot game',
   /onGameFinished:\(\{[^}]*pgn:gamePgn[^}]*\}\)=>\{[^\n]*saveGameToAccount\(gamePgn,moves,meta\)/.test(main) && /source:'bot'/.test(botGame)
   && /meta:\{white:hd\('White'\)[^\n]*source:'upload',\.\.\.\(meta\|\|\{\}\)/.test(main));
-check('a regular-game win records the defeated bot explicitly by slug', /if\(won&&!botStart&&selectedBot\?\.slug\)setDefeatedBots\(recordDefeatedBot\(selectedBot\.slug\)\)/.test(main));
+check('a regular-game win records the defeated bot explicitly by slug', /if\(won&&!botStart&&botIndex>=0&&selectedBot\?\.slug\)setDefeatedBots\(recordDefeatedBot\(selectedBot\.slug\)\)/.test(main));
 check('after the game the turn label no longer says "תורך"', /result\?'המשחק נגמר':thinking\?'הבוט חושב\.\.\.':'תורך'/.test(botGame));
 check('resign / draw buttons are hidden once the game is over', /!result&&h\('div',\{className:'bot-side-actions'\}/.test(botGame));
 check('game-over panel says who won', /game-over-card/.test(botGame) && /ניצחת!/.test(botGame));
