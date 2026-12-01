@@ -1138,7 +1138,7 @@ function App(){
    setStatsLoading(false);
    dnaRunLockRef.current=true;
    const runOwnerId=authUser.id;
-   let totalGames=0;let completedGames=0;let reusedCount=0;let analyzedCount=0;
+   let totalGames=0;let completedGames=0;let reusedCount=0;let analyzedCount=0;let reportSaved=false;
    dnaCancelRef.current=false;
    setDnaRunning(true);setDnaError('');setDnaProgress({done:0,total:0});setDnaStatus('טוען משחקים ומכין את בחירת המשחקים...');
    try{
@@ -1191,15 +1191,29 @@ function App(){
        setDnaStatus('הדוח חושב מקומית; השמירה לא אושרה על ידי השרת.');
        return;
      }
+     reportSaved=true;
      assertSameDnaOwner();
-     updateEvolutionState(prev => recordCourseScan(prev, analyzed, Chess));
-     const botNote=' · הקורסים האישיים עודכנו.';
+     let courseUpdated=true;
+     try {
+       updateEvolutionState(prev => recordCourseScan(prev, analyzed, Chess));
+     } catch (courseError) {
+       courseUpdated=false;
+       console.error('Veyra DNA course-state update failed:', courseError);
+       setDnaError('דוח ה-DNA נשמר, אבל עדכון הקורס האישי נכשל. הדוח עצמו נשאר שמור.');
+     }
+     const botNote=courseUpdated?' · הקורסים האישיים עודכנו.':' · הקורס האישי לא עודכן; הדוח נשמר.';
      const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+botNote;
      setDnaStatus(savedNote);
      if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
    }catch(error){
-     setDnaError(String(error?.message||error||'יצירת דוח DNA נכשלה.'));
-     setDnaStatus('הדוח לא הושלם. '+completedGames+' מתוך '+totalGames+' משחקים עובדו בהצלחה; אם אירעה שגיאת שמירה, ניתוחים שכבר נשמרו יוכלו לשמש בניסיון הבא.');
+     const detail=String(error?.message||error||'שגיאה לא ידועה');
+     if(reportSaved){
+       setDnaError('דוח ה-DNA נשמר, אבל שלב המשך נכשל: '+detail);
+       setDnaStatus('דוח ה-DNA נשמר בשרת. '+completedGames+' מתוך '+totalGames+' משחקים עובדו בהצלחה.');
+     }else{
+       setDnaError(detail);
+       setDnaStatus('הדוח לא הושלם. '+completedGames+' מתוך '+totalGames+' משחקים עובדו בהצלחה; אם אירעה שגיאת שמירה, ניתוחים שכבר נשמרו יוכלו לשמש בניסיון הבא.');
+     }
    }finally{dnaRunLockRef.current=false;setDnaRunning(false);}
  }
 

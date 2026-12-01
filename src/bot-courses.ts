@@ -968,21 +968,26 @@ const TEACHER_CONTRIBUTION_HE: Record<string, string> = {
 
 function cohortMistakes(courseGames: CourseGameEvidence[] | undefined, tag: WeaknessCategoryId): { mistakes: PersonalMistakeRecord[]; speed: string; opportunities: number; errorGames: number } {
   const bySpeed = new Map<string, CourseGameEvidence[]>();
-  for (const game of courseGames || []) {
+  for (const game of Array.isArray(courseGames) ? courseGames : []) {
+    if (!game || typeof game !== 'object') continue;
     if (game.split && game.split !== 'train') continue;
-    const list = bySpeed.get(game.speed) || [];
+    const speed = String(game.speed || '').trim();
+    if (!speed) continue;
+    const list = bySpeed.get(speed) || [];
     list.push(game);
-    bySpeed.set(game.speed, list);
+    bySpeed.set(speed, list);
   }
   const candidates = [...bySpeed.entries()].map(([speed, games]) => {
     const recent = games.slice().sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt)).slice(0, 30);
-    const opportunities = recent.filter(g => g.opportunities.includes(tag)).length;
-    const errorGames = recent.filter(g => g.errors.includes(tag)).length;
+    const opportunities = recent.filter(g => Array.isArray(g.opportunities) && g.opportunities.includes(tag)).length;
+    const errorGames = recent.filter(g => Array.isArray(g.errors) && g.errors.includes(tag)).length;
     return { speed, recent, opportunities, errorGames, eligible: opportunities >= 8 && errorGames >= 3 && errorGames / Math.max(1, opportunities) >= 0.25 };
   }).filter(x => x.eligible).sort((a, b) => b.opportunities - a.opportunities);
   const chosen = candidates[0];
   if (!chosen) return { mistakes: [], speed: '', opportunities: 0, errorGames: 0 };
-  const mistakes = chosen.recent.flatMap(g => g.examples.filter(m => m.weaknessTag === tag));
+  const mistakes = chosen.recent.flatMap(g =>
+    (Array.isArray(g.examples) ? g.examples : []).filter(m => m && typeof m === 'object' && m.weaknessTag === tag)
+  );
   return { mistakes, speed: chosen.speed, opportunities: chosen.opportunities, errorGames: chosen.errorGames };
 }
 

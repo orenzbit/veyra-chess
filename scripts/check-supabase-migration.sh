@@ -30,7 +30,7 @@ revoke all on sequence public.telemetry_events_id_seq,public.adaptive_signals_id
 insert into public.bot_overrides(slug,payload) values ('preserve','{"keep":true}');
 SQL
 migration=supabase/migrations/20261116214055_restore_feature_tables_and_server_grants.sql
-evo_migration=supabase/migrations/20261128000000_evolution_state_and_public_oren_bot.sql
+evo_migration=supabase/migrations/20261201183006_evolution_state_and_public_oren_bot.sql
 psql_local -1 < "$migration" >/dev/null
 psql_local -1 < "$evo_migration" >/dev/null
 psql_local < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null

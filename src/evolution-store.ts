@@ -219,6 +219,138 @@ export function createEmptyEvolutionState(userId: string): UserEvolutionState {
   };
 }
 
+const WEAKNESS_CATEGORY_IDS = new Set<WeaknessCategoryId>([
+  'hanging-pieces-tactics',
+  'endgame-conversion',
+  'opening-traps-personal',
+  'clock-tilt-discipline',
+]);
+
+function isWeaknessCategoryId(value: unknown): value is WeaknessCategoryId {
+  return typeof value === 'string' && WEAKNESS_CATEGORY_IDS.has(value as WeaknessCategoryId);
+}
+
+/** Older local snapshots may contain partial course records from an earlier build. */
+function normalizeCourseGameEvidence(value: unknown): CourseGameEvidence | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const row = value as Record<string, any>;
+  const id = String(row.id || '').trim();
+  const playedAt = typeof row.playedAt === 'string' ? row.playedAt : '';
+  const speed = normalizeCourseGameSpeed(row.speed);
+  if (!id || !Number.isFinite(Date.parse(playedAt)) || !speed) return null;
+
+  const records = (items: unknown): PersonalMistakeRecord[] =>
+    Array.isArray(items)
+      ? items.filter((item): item is PersonalMistakeRecord => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+      : [];
+
+  return {
+    ...row,
+    id,
+    playedAt,
+    speed,
+    split: row.split === 'train' || row.split === 'validation' || row.split === 'final' ? row.split : undefined,
+    opportunities: Array.isArray(row.opportunities) ? row.opportunities.filter(isWeaknessCategoryId) : [],
+    errors: Array.isArray(row.errors) ? row.errors.filter(isWeaknessCategoryId) : [],
+    examples: records(row.examples),
+    strengths: records(row.strengths),
+  } as CourseGameEvidence;
+}
+
+function normalizeLessonFollowUpTracker(value: unknown): LessonFollowUpTracker | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const row = value as Partial<LessonFollowUpTracker>;
+  const courseId = typeof row.courseId === 'string' ? row.courseId.trim() : '';
+  const lessonId = typeof row.lessonId === 'string' ? row.lessonId.trim() : '';
+  const completedAt = typeof row.completedAt === 'string' && Number.isFinite(Date.parse(row.completedAt))
+    ? row.completedAt
+    : '';
+  if (!courseId || !lessonId || !completedAt || !isWeaknessCategoryId(row.weaknessTag)) return null;
+
+  const targetGames = Number(row.targetGames);
+  const cleanGamesCount = Number(row.cleanGamesCount);
+  const mistakeGamesCount = Number(row.mistakeGamesCount);
+  return {
+    ...row,
+    courseId,
+    lessonId,
+    weaknessTag: row.weaknessTag,
+    completedAt,
+    targetGames: Number.isInteger(targetGames) && targetGames > 0 ? targetGames : 10,
+    trackedFingerprints: Array.isArray(row.trackedFingerprints)
+      ? row.trackedFingerprints.filter((item): item is string => typeof item === 'string')
+      : [],
+    cleanGamesCount: Number.isFinite(cleanGamesCount) ? Math.max(0, Math.floor(cleanGamesCount)) : 0,
+    mistakeGamesCount: Number.isFinite(mistakeGamesCount) ? Math.max(0, Math.floor(mistakeGamesCount)) : 0,
+  } as LessonFollowUpTracker;
+}
+
+/** Rebuild required containers while preserving valid user progress and unknown forward-compatible fields. */
+function normalizeEvolutionStateSnapshot(value: unknown, userId: string): UserEvolutionState {
+  const base = createEmptyEvolutionState(userId);
+  const raw = value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, any>
+    : {};
+  const rawBot = raw.personalBot && typeof raw.personalBot === 'object' && !Array.isArray(raw.personalBot)
+    ? raw.personalBot
+    : {};
+  const rawMicro = raw.microLoop && typeof raw.microLoop === 'object' && !Array.isArray(raw.microLoop)
+    ? raw.microLoop
+    : {};
+  const rawByDate = rawMicro.byDate && typeof rawMicro.byDate === 'object' && !Array.isArray(rawMicro.byDate)
+    ? rawMicro.byDate
+    : {};
+  const byDate = Object.fromEntries(
+    Object.entries(rawByDate).map(([day, entry]) => [
+      day,
+      entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {},
+    ])
+  );
+  const rawWeaknessCounts = raw.weaknessCounts && typeof raw.weaknessCounts === 'object' && !Array.isArray(raw.weaknessCounts)
+    ? raw.weaknessCounts
+    : {};
+  const rawCourseProgress = raw.courseProgress && typeof raw.courseProgress === 'object' && !Array.isArray(raw.courseProgress)
+    ? raw.courseProgress
+    : {};
+  const revision = Number(raw.revision);
+  const lastScanTimestampMs = Number(raw.lastScanTimestampMs);
+
+  return {
+    ...base,
+    ...raw,
+    schemaVersion: 2,
+    userId,
+    revision: Number.isFinite(revision) ? Math.max(0, Math.floor(revision)) : base.revision,
+    lastScanTimestampMs: Number.isFinite(lastScanTimestampMs) ? Math.max(0, lastScanTimestampMs) : 0,
+    personalBot: {
+      ...base.personalBot,
+      ...rawBot,
+      processedFingerprints: Array.isArray(rawBot.processedFingerprints)
+        ? rawBot.processedFingerprints.filter((item: unknown): item is string => typeof item === 'string')
+        : [],
+    },
+    learnedGames: Array.isArray(raw.learnedGames)
+      ? raw.learnedGames.filter((item: unknown) => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+      : [],
+    personalMistakes: Array.isArray(raw.personalMistakes)
+      ? raw.personalMistakes.filter((item: unknown) => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
+      : [],
+    weaknessCounts: { ...base.weaknessCounts, ...rawWeaknessCounts },
+    inProgressLesson: raw.inProgressLesson && typeof raw.inProgressLesson === 'object' && !Array.isArray(raw.inProgressLesson)
+      ? raw.inProgressLesson
+      : null,
+    courseProgress: rawCourseProgress,
+    lessonFollowUps: (Array.isArray(raw.lessonFollowUps) ? raw.lessonFollowUps : [])
+      .map(normalizeLessonFollowUpTracker)
+      .filter((item): item is LessonFollowUpTracker => item !== null),
+    courseGames: (Array.isArray(raw.courseGames) ? raw.courseGames : [])
+      .map(normalizeCourseGameEvidence)
+      .filter((item): item is CourseGameEvidence => item !== null),
+    microLoop: { ...base.microLoop, ...rawMicro, byDate },
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : base.updatedAt,
+  };
+}
+
 function stableGameFingerprint(g: PersonalPgnGame): string {
   if (g.fingerprint && String(g.fingerprint).trim()) return String(g.fingerprint).trim();
   if (g.id && String(g.id).trim()) return `id:${String(g.id).trim()}`;
@@ -378,8 +510,15 @@ export function evaluateCourseGameFollowUps(
   trackers: LessonFollowUpTracker[],
   courseGames: CourseGameEvidence[]
 ): LessonFollowUpTracker[] {
-  return (trackers || []).map(tr => {
-    const eligible = (courseGames || [])
+  const safeTrackers = (Array.isArray(trackers) ? trackers : [])
+    .map(normalizeLessonFollowUpTracker)
+    .filter((item): item is LessonFollowUpTracker => item !== null);
+  const safeGames = (Array.isArray(courseGames) ? courseGames : [])
+    .map(normalizeCourseGameEvidence)
+    .filter((item): item is CourseGameEvidence => item !== null);
+
+  return safeTrackers.map(tr => {
+    const eligible = safeGames
       .filter(g => !tr.speed || g.speed === tr.speed)
       .filter(g => Date.parse(g.playedAt) > Date.parse(tr.completedAt))
       // The target is ten actual opportunities, not ten arbitrary games.
@@ -387,7 +526,8 @@ export function evaluateCourseGameFollowUps(
       .sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt) || a.id.localeCompare(b.id));
     const selected = eligible.slice(0, tr.targetGames || 10);
     const tag = tr.weaknessTag;
-    const followRate = selected.length ? selected.filter(g => g.errors.includes(tag)).length / selected.length : 0;
+    const hasError = (game: CourseGameEvidence) => Array.isArray(game.errors) && game.errors.includes(tag);
+    const followRate = selected.length ? selected.filter(hasError).length / selected.length : 0;
     const baselineKnown = Number.isFinite(tr.baselineMistakeGames) && Number.isFinite(tr.baselineOpportunityGames) && (tr.baselineOpportunityGames || 0) > 0;
     const baselineRate = baselineKnown ? (tr.baselineMistakeGames! / tr.baselineOpportunityGames!) : tr.baselineOpportunityRate;
     const improvement = baselineRate == null ? undefined : (baselineRate - followRate) * 100;
@@ -395,8 +535,8 @@ export function evaluateCourseGameFollowUps(
     return {
       ...tr,
       trackedFingerprints: fps,
-      cleanGamesCount: selected.filter(g => !g.errors.includes(tag)).length,
-      mistakeGamesCount: selected.filter(g => g.errors.includes(tag)).length,
+      cleanGamesCount: selected.filter(g => !hasError(g)).length,
+      mistakeGamesCount: selected.filter(hasError).length,
       ...(baselineRate == null ? {} : { baselineOpportunityRate: baselineRate }),
       followUpOpportunityRate: followRate,
       ...(improvement == null ? {} : { improvementPp: improvement }),
@@ -423,14 +563,21 @@ function compactGameForStorage(g: PersonalPgnGame): PersonalPgnGame {
 
 /** Update course evidence without rebuilding or publishing a playable bot. */
 export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGame[], ChessCtor: any): UserEvolutionState {
-  const byId = new Map((state.courseGames || []).map(game => [game.id, game]));
-  for (const game of games) {
+  const safeState = normalizeEvolutionStateSnapshot(state, state.userId);
+  const byId = new Map((safeState.courseGames || []).map(game => [game.id, game]));
+  for (const game of Array.isArray(games) ? games : []) {
+    if (!game || typeof game !== 'object') continue;
     const id = stableCourseGameId(game);
     const speed = normalizeCourseGameSpeed(game.timeClass);
     const playedAt = courseGamePlayedAt(game);
     if (!speed || !playedAt || !game.analysis?.moves?.length || courseGameSplit(game) !== 'train') continue;
-    const evidence = analyzeCourseGame({ ...game, fingerprint: id }, ChessCtor);
-    byId.set(id, { id, playedAt, speed, split: 'train', ...evidence });
+    try {
+      const evidence = analyzeCourseGame({ ...game, fingerprint: id }, ChessCtor);
+      byId.set(id, { id, playedAt, speed, split: 'train', ...evidence });
+    } catch (error) {
+      // One malformed PGN/analysis row must not abort the whole DNA report or React render.
+      console.warn('Veyra skipped invalid course evidence', error);
+    }
   }
   const courseGames = [...byId.values()].sort((a,b) => b.playedAt.localeCompare(a.playedAt) || a.id.localeCompare(b.id));
   const speeds = new Map<string, number>();
@@ -442,23 +589,26 @@ export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGa
     // Historic evidence needs topic flags and dates only. Keep distinct recent
     // boards for instruction, bounding private sync payloads.
     const keep = (m: PersonalMistakeRecord) => {
+      if (!m || typeof m !== 'object') return false;
       const key = [game.speed, m.kind === 'strength' ? 'strength' : 'mistake', m.weaknessTag].join('/');
       const n = (examples.get(key) || 0) + 1;
       examples.set(key, n);
       return count <= 30 && n <= 4;
     };
-    courseGames[i] = { ...game, examples: game.examples.filter(keep), strengths: (game.strengths || []).filter(keep) };
+    const gameExamples = Array.isArray(game.examples) ? game.examples : [];
+    const gameStrengths = Array.isArray(game.strengths) ? game.strengths : [];
+    courseGames[i] = { ...game, examples: gameExamples.filter(keep), strengths: gameStrengths.filter(keep) };
   }
-  return { ...state, courseGames, lessonFollowUps: evaluateCourseGameFollowUps(state.lessonFollowUps,courseGames),
-    updatedAt: new Date().toISOString(), revision: state.revision + 1 };
+  return { ...safeState, courseGames, lessonFollowUps: evaluateCourseGameFollowUps(safeState.lessonFollowUps,courseGames),
+    updatedAt: new Date().toISOString(), revision: safeState.revision + 1 };
 }
 
 function sanitizeEvolutionState(state: UserEvolutionState): UserEvolutionState {
-  // Existing snapshots may predate the sealed denylist. Remove protected
-  // course evidence and source games before any new model build.
-  const learnedGames = (state.learnedGames || []).filter(g => !isProtectedCourseGame(g));
-  const courseGames = (state.courseGames || []).filter(g => !isProtectedCourseGame({ id: g.id, pgn: '' } as PersonalPgnGame));
-  return { ...state, learnedGames, courseGames };
+  // Normalize older/partial snapshots before applying the protected-game denylist.
+  const normalized = normalizeEvolutionStateSnapshot(state, state.userId);
+  const learnedGames = normalized.learnedGames.filter(g => !isProtectedCourseGame(g));
+  const courseGames = normalized.courseGames.filter(g => !isProtectedCourseGame({ id: g.id, pgn: '' } as PersonalPgnGame));
+  return { ...normalized, learnedGames, courseGames };
 }
 
 function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGame[], extraMistakes: DnaIngestionInput['extraMistakes'], ChessCtor: any) {
@@ -660,7 +810,9 @@ export function loadLocalEvolutionState(userId: string | null | undefined): User
     const raw = (globalThis as any).localStorage?.getItem(EVOLUTION_STATE_KEY_PREFIX + userId);
     if (!raw) return createEmptyEvolutionState(userId);
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.schemaVersion === 2 && parsed.userId === userId) return parsed;
+    if (parsed && parsed.schemaVersion === 2 && parsed.userId === userId) {
+      return normalizeEvolutionStateSnapshot(parsed, userId);
+    }
   } catch {}
   return createEmptyEvolutionState(userId);
 }
@@ -716,7 +868,9 @@ export function clearOfflineEvolutionJob(userId: string | null | undefined): voi
 /** Merges server state and local state deterministically (higher revision / newer scan wins, preserving local offline progress). */
 export function mergeEvolutionStates(local: UserEvolutionState | null, server: UserEvolutionState | null, userId: string): UserEvolutionState {
   if (local?.userId !== userId) local = null;
+  else if (local) local = normalizeEvolutionStateSnapshot(local, userId);
   if (server?.userId !== userId) server = null;
+  else if (server) server = normalizeEvolutionStateSnapshot(server, userId);
   if (!local && !server) return createEmptyEvolutionState(userId);
   if (!server) return local!;
   if (!local) return server;
