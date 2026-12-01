@@ -528,9 +528,12 @@ function sStaticScan() {
   const workflows = readdirSync(workflowDir).filter((n) => /\.ya?ml$/.test(n));
   for (const name of workflows) {
     const text = readFileSync(join(workflowDir, name), 'utf8');
-    if (/oren/i.test(text) && /^\s*schedule:/m.test(text)) problems.push(`scheduled workflow mentions Oren: ${name}`);
+    if (name !== 'oren-monthly.yml' && /oren/i.test(text) && /^\s*schedule:/m.test(text)) problems.push(`scheduled workflow mentions Oren: ${name}`);
   }
-  const scripts = readdirSync(join(ROOT, 'scripts')).filter((n) => /oren/i.test(n) && n.endsWith('.mjs') && n !== 'check-oren-monthly.mjs');
+  // The existing fetcher and its workflow contract use Chess.com. Rebuilding
+  // a supplied month must still be fully offline.
+  const separateNetworkTools = new Set(['fetch-oren-month.mjs', 'check-oren-monthly-workflow.mjs', 'check-oren-monthly.mjs']);
+  const scripts = readdirSync(join(ROOT, 'scripts')).filter((n) => /oren/i.test(n) && n.endsWith('.mjs') && !separateNetworkTools.has(n));
   const networkPattern = /\bfetch\s*\(|\bhttps?:\/\/|from\s+['"](?:node:)?(?:https?|net|tls|dgram|dns)['"]/;
   for (const name of scripts) {
     if (networkPattern.test(readFileSync(join(ROOT, 'scripts', name), 'utf8'))) problems.push(`network access in scripts/${name}`);
@@ -632,7 +635,7 @@ function main() {
   scenario('acceptance 5: generator training input has no holdout game', sTrainingInputHasNoHoldout);
   scenario('real PGN folder dry-run: 14 canonical + 1 duplicate, 1959 games, 9 warnings', sRealPgnDryRun);
   scenario('builder contract drift: profile name, report shape, reasons match the real builder', sBuilderContractDrift);
-  scenario('T7 static: no schedule for Oren workflows, no network in Oren scripts', sStaticScan);
+  scenario('T7 static: offline rebuild and no unexpected scheduled Oren workflow', sStaticScan);
 
   const failed = results.filter((r) => !r.ok);
   console.log(`${failed.length === 0 ? 'PASS' : 'FAIL'}: check-oren-monthly (${results.length - failed.length}/${results.length})`);

@@ -13,6 +13,7 @@ import type { TiltClockReport } from './dna-tilt-clock.js';
 import type {
   LessonFollowUpTracker,
   PersonalMistakeRecord,
+  CourseGameEvidence,
   UserEvolutionState,
   WeaknessCategoryId,
 } from './evolution-store.js';
@@ -52,6 +53,14 @@ export interface CourseLesson {
   selectionReasonHe?: string;
   sourceGameLabelHe?: string;
   weaknessTag?: WeaknessCategoryId;
+  /** Speed-specific DNA cohort used to select this personal lesson. */
+  sourceSpeed?: string;
+  sourceOpportunityCount?: number;
+  sourceErrorGameCount?: number;
+  /** Strong, engine-reviewed example from the same weakness, with multiple accepted UCI moves. */
+  strengthExample?: PersonalMistakeRecord;
+  /** Second real practice position kept with the lesson snapshot. */
+  secondPractice?: CourseDrill;
 }
 
 export interface BotCourse {
@@ -957,6 +966,26 @@ const TEACHER_CONTRIBUTION_HE: Record<string, string> = {
   'clock-calm-decisions': 'קרפוב מאמן בחירות שקטות, מניעת פזיזות ויציבות תחת לחץ שעון.',
 };
 
+function cohortMistakes(courseGames: CourseGameEvidence[] | undefined, tag: WeaknessCategoryId): { mistakes: PersonalMistakeRecord[]; speed: string; opportunities: number; errorGames: number } {
+  const bySpeed = new Map<string, CourseGameEvidence[]>();
+  for (const game of courseGames || []) {
+    if (game.split && game.split !== 'train') continue;
+    const list = bySpeed.get(game.speed) || [];
+    list.push(game);
+    bySpeed.set(game.speed, list);
+  }
+  const candidates = [...bySpeed.entries()].map(([speed, games]) => {
+    const recent = games.slice().sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt)).slice(0, 30);
+    const opportunities = recent.filter(g => g.opportunities.includes(tag)).length;
+    const errorGames = recent.filter(g => g.errors.includes(tag)).length;
+    return { speed, recent, opportunities, errorGames, eligible: opportunities >= 8 && errorGames >= 3 && errorGames / Math.max(1, opportunities) >= 0.25 };
+  }).filter(x => x.eligible).sort((a, b) => b.opportunities - a.opportunities);
+  const chosen = candidates[0];
+  if (!chosen) return { mistakes: [], speed: '', opportunities: 0, errorGames: 0 };
+  const mistakes = chosen.recent.flatMap(g => g.examples.filter(m => m.weaknessTag === tag));
+  return { mistakes, speed: chosen.speed, opportunities: chosen.opportunities, errorGames: chosen.errorGames };
+}
+
 const PIECE_VALUES: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 
 export function evaluateMaterialForSide(fen: string, side: 'white' | 'black'): number {
@@ -985,9 +1014,47 @@ function validateFenAndMove(fen: string, moveUci: string, ChessCtor: any): { leg
   }
 }
 
+/** Verify candidate good moves on the exact exercise position with the shared
+ * WASM review hook. Results are deliberately ignored when the candidate is not
+ * legal or loses more than one winning-chance point for the side to move. */
+export async function verifyCourseAlternatives(
+  fen: string,
+  playerSide: 'white' | 'black',
+  candidates: string[],
+  ChessCtor: any,
+  analyzePosition: (...args: any[]) => Promise<any>,
+  isCurrent?: () => boolean,
+): Promise<string[]> {
+  if (!fen || !ChessCtor || typeof analyzePosition !== 'function') return [];
+  const turn = String(fen).split(' ')[1] === 'b' ? 'black' : 'white';
+  if (turn !== playerSide) return [];
+  const accepted: string[] = [];
+  for (const uci of [...new Set(candidates || [])]) {
+    if (isCurrent && !isCurrent()) break;
+    const check = validateFenAndMove(fen, uci, ChessCtor);
+    if (!check.legal) continue;
+    const mover = { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.slice(4) || null };
+    try {
+      const result = await analyzePosition(fen, check.nextFen, mover);
+      const best = Number(result?.whiteChanceBest);
+      const after = Number(result?.whiteChanceAfter);
+      if (!Number.isFinite(best) || !Number.isFinite(after)) continue;
+      const bestForMover = playerSide === 'white' ? best : 100 - best;
+      const afterForMover = playerSide === 'white' ? after : 100 - after;
+      if (afterForMover >= bestForMover - 1) accepted.push(uci);
+    } catch { /* an unavailable engine must not make a move legal */ }
+  }
+  return accepted;
+}
+
 /** Builds a hybrid personal lesson anchored on a real verified mistake from the player's own games. */
 function buildPersonalMistakeLesson(
   mistake: PersonalMistakeRecord,
+  secondMistake: PersonalMistakeRecord | null,
+  strengthExample: PersonalMistakeRecord | null,
+  speed: string,
+  cohortOpportunityCount: number,
+  cohortErrorGameCount: number,
   templateCourse: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetricTagHe'>,
   weaknessCount: number,
   ChessCtor: any
@@ -1005,12 +1072,16 @@ function buildPersonalMistakeLesson(
 
   // Pair Drill #1 (the player's exact real mistake!) with 2 targeted template drills from the same weakness theme.
   const templateDrills = (templateCourse.lessons[0]?.drills || []).slice(0, 2);
+  const accepted = (mistake.acceptedUci || [mistake.bestUci]).filter((uci, idx, all) =>
+    all.indexOf(uci) === idx && validateFenAndMove(mistake.fen, uci, ChessCtor).legal
+  );
+  if (!accepted.includes(mistake.bestUci)) accepted.unshift(mistake.bestUci);
   const personalDrill: CourseDrill = {
     id: `personal-drill-${mistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
     fen: mistake.fen,
     playerSide: mistake.playerSide,
     promptHe: `מעמדה אמיתית במשחק שלך (${mistake.gameDate}): שיחקת ${mistake.playedSan || mistake.playedUci}. מצא את המהלך המדויק יותר!`,
-    acceptedUci: [mistake.bestUci, `${bestFrom}${bestTo}`],
+    acceptedUci: accepted,
     successHe: `מדויק! ${bestCheck.san} מתקן את הטעות מהמשחק שלך במקום ${mistake.playedSan || mistake.playedUci}.`,
     mistakeHintHe: `במשחק המקורי ${mistake.playedSan || mistake.playedUci} איבד יתרון (${Math.round(mistake.dropCp)} cp). חפש את המהלך ${bestCheck.san} (מסומן בחץ).`,
     bestArrow: [bestFrom, bestTo],
@@ -1023,10 +1094,22 @@ function buildPersonalMistakeLesson(
       ? 'clean-defense'
       : 'keep-material';
 
+  const secondPractice: CourseDrill | undefined = secondMistake && validateFenAndMove(secondMistake.fen, secondMistake.bestUci, ChessCtor).legal
+    ? {
+      id: `personal-practice-${secondMistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
+      fen: secondMistake.fen, playerSide: secondMistake.playerSide,
+      promptHe: `עמדת תרגול שנייה (${secondMistake.gameDate}): מצא מהלך חזק במקום ${secondMistake.playedSan || secondMistake.playedUci}.`,
+      acceptedUci: (secondMistake.acceptedUci || [secondMistake.bestUci]).filter((uci, idx, all) => all.indexOf(uci) === idx && validateFenAndMove(secondMistake.fen, uci, ChessCtor).legal),
+      successHe: `המהלך ${secondMistake.bestSan || secondMistake.bestUci} מתקן גם את הדוגמה השנייה.`,
+      mistakeHintHe: `בדוגמה הזו שיחקת ${secondMistake.playedSan || secondMistake.playedUci}; חפש מהלך טוב ששומר על העמדה.`,
+      bestArrow: [secondMistake.bestUci.slice(0, 2), secondMistake.bestUci.slice(2, 4)],
+    }
+    : undefined;
+  const drills = [personalDrill, secondPractice || templateDrills[0]].filter(Boolean);
   return {
-    id: `personal-${mistake.weaknessTag}-${mistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-12)}`,
+    id: `personal-${mistake.weaknessTag}-${encodeURIComponent(mistake.id)}`,
     titleHe: `תיקון טעות אמיתית מהמשחק שלך (${mistake.playedSan || mistake.playedUci} → ${bestCheck.san})`,
-    subtitleHe: mistake.sourceLabelHe,
+    subtitleHe: `${mistake.sourceLabelHe} · קצב ${speed}`,
     inspectFen: mistake.fen,
     playerSide: mistake.playerSide,
     inspectArrows: [
@@ -1034,15 +1117,15 @@ function buildPersonalMistakeLesson(
       { from: bestFrom, to: bestTo, who: 'me' },
     ],
     inspectExplanationHe: `${mistake.sourceLabelHe}. ${isRecurring ? `הדפוס הזה הופיע אצלך ${weaknessCount} פעמים ולכן סומן כחולשה חוזרת.` : 'זו טעות מתועדת מהמשחק שלך — תרגול מיידי מונע ממנה להפוך להרגל.'} ${TEACHER_CONTRIBUTION_HE[templateCourse.id] || ''}`,
-    drills: [personalDrill, ...templateDrills],
-    sparringFen: bestCheck.nextFen,
+    drills,
+    sparringFen: mistake.fen,
     sparringGoalHe:
       goalKind === 'convert-advantage'
         ? 'שמור והמר את היתרון מעמדת המשחק שלך בלי לאבד חומר (3 מהלכים נקיים או מט).'
         : 'שמור על הכלים ועל היציבות מעמדת התיקון של המשחק שלך בלי ליפול לטעות חומרית (3 מהלכים נקיים).',
     sparringMovesTarget: 3,
     sparringGoalKind: goalKind,
-    dnaFollowUpHe: 'נמדד אוטומטית ב-5 המשחקים הבאים בסקירת ה-DNA מול אותו דפוס טעות.',
+    dnaFollowUpHe: 'נמדד בעשרת המשחקים הבאים מאותו קצב שבהם הופיעה הזדמנות לאותו דפוס.',
     originKind,
     originBadgeHe,
     selectionReasonHe: isRecurring
@@ -1050,6 +1133,11 @@ function buildPersonalMistakeLesson(
       : `נבחר ישירות מתוך טעות במשחק שלך (${mistake.gameDate})`,
     sourceGameLabelHe: mistake.sourceLabelHe,
     weaknessTag: mistake.weaknessTag,
+    sourceSpeed: speed,
+    sourceOpportunityCount: cohortOpportunityCount,
+    sourceErrorGameCount: cohortErrorGameCount,
+    strengthExample,
+    secondPractice,
   };
 }
 
@@ -1065,6 +1153,7 @@ export function buildPersonalizedBotCourses(input: {
   bots?: any[];
   evolutionState?: UserEvolutionState | null;
   personalMistakes?: PersonalMistakeRecord[];
+  courseGames?: CourseGameEvidence[];
   ChessCtor?: any;
 }): BotCourse[] {
   const dna = input.dnaReport || null;
@@ -1114,8 +1203,16 @@ export function buildPersonalizedBotCourses(input: {
 
   const courses: BotCourse[] = BASE_COURSES.map(c => {
     const weaknessTag = COURSE_TO_WEAKNESS[c.id] || 'hanging-pieces-tactics';
-    const matchingMistakes = mistakes.filter(m => m.weaknessTag === weaknessTag);
-    const occurrenceCount = Math.max(weaknessCounts[weaknessTag] || 0, matchingMistakes.length);
+    const cohort = cohortMistakes(input.courseGames || evo?.courseGames, weaknessTag);
+    const personalFallback = mistakes.filter(m => m.weaknessTag === weaknessTag);
+    // One verified mistake remains eligible as a puzzle; recurring lessons use
+    // only a qualifying bounded same-speed cohort.
+    const matchingMistakes = cohort.mistakes.length ? cohort.mistakes : personalFallback;
+    const lessonSpeed = cohort.speed || undefined;
+    // Only a qualifying cohort contributes to DNA priority/recurrence. A
+    // fallback single mistake is still injected as a puzzle, but never boosts
+    // the course above cohort-backed recommendations.
+    const occurrenceCount = cohort.errorGames;
     const isRecurring = occurrenceCount >= 2;
 
     let priorityScore = 50;
@@ -1183,7 +1280,11 @@ export function buildPersonalizedBotCourses(input: {
     // prepend it as Lesson #1 (even if they played fewer than 5 games!).
     let lessons = baseLessons;
     if (matchingMistakes.length > 0 && ChessCtor) {
-      const injected = buildPersonalMistakeLesson(matchingMistakes[0], c, occurrenceCount, ChessCtor);
+      const strengthExample = (evo?.courseGames || input.courseGames || [])
+        .filter(g => g.speed === cohort.speed)
+        .flatMap(g => g.strengths || [])
+        .find(m => m.weaknessTag === weaknessTag) || null;
+      const injected = buildPersonalMistakeLesson(matchingMistakes[0], matchingMistakes.find(m => m.fen !== matchingMistakes[0].fen) || null, strengthExample, lessonSpeed || '', cohort.opportunities, cohort.errorGames, c, occurrenceCount, ChessCtor);
       if (injected) {
         lessons = [injected, ...baseLessons.slice(0, 3)];
       }
@@ -1191,8 +1292,8 @@ export function buildPersonalizedBotCourses(input: {
 
     return {
       ...c,
-      priorityScore,
-      dnaReasonHe,
+      priorityScore: priorityScore + (cohort.errorGames ? 100 : 0),
+      dnaReasonHe: cohort.errorGames ? `ב־${cohort.errorGames} מתוך ${cohort.opportunities} משחקי הזדמנות בקצב ${cohort.speed} חזרה הטעות.` : dnaReasonHe,
       dnaMetricTagHe,
       weaknessTag,
       teacherContributionHe: TEACHER_CONTRIBUTION_HE[c.id] || c.teacherRoleHe,
@@ -1513,14 +1614,22 @@ export function evaluateSparringMove(params: {
 export function createLessonFollowUpEvent(
   courseId: string,
   lessonId: string,
-  weaknessTag: WeaknessCategoryId
+  weaknessTag: WeaknessCategoryId,
+  speed?: LessonFollowUpTracker['speed'],
+  baselineOpportunityCount = 0,
+  baselineErrorGameCount = 0
 ): LessonFollowUpTracker {
   return {
     lessonId,
     courseId,
     weaknessTag,
+    speed,
+    baselineOpportunityCount,
+    baselineErrorGameCount,
+    baselineOpportunityGames: baselineOpportunityCount,
+    baselineMistakeGames: baselineErrorGameCount,
     completedAt: new Date().toISOString(),
-    targetGames: 5,
+    targetGames: 10,
     trackedFingerprints: [],
     cleanGamesCount: 0,
     mistakeGamesCount: 0,
@@ -1528,10 +1637,12 @@ export function createLessonFollowUpEvent(
 }
 
 export function formatFollowUpProgressHe(tracker: LessonFollowUpTracker | null | undefined): string {
-  if (!tracker) return 'מעקב DNA: יתחיל להיספר אוטומטית עם 5 המשחקים הבאים שתסרוק.';
-  const observed = tracker.trackedFingerprints.length;
-  if (observed === 0) return `מעקב DNA פעיל: 0/${tracker.targetGames} משחקים חדשים מאז השלמת השיעור.`;
-  return `מעקב DNA אמיתי: ${observed}/${tracker.targetGames} משחקים אחרי השיעור (${tracker.cleanGamesCount} נקיים, ${tracker.mistakeGamesCount} עם הדפוס).`;
+  if (!tracker) return 'התרגיל נשמר.';
+  if (!tracker.baselineOpportunityGames) return 'התרגיל נשמר ללא תקופת בסיס להשוואה.';
+  const n = tracker.trackedFingerprints.length;
+  const gain = tracker.improvementPp ?? 0;
+  const label = n === 10 && gain >= 15 - 1e-8 ? ' · סימן לשיפור' : '';
+  return `${n} מתוך 10 הזדמנויות · ${tracker.mistakeGamesCount} משחקים עם הטעות · בבסיס ${tracker.baselineMistakeGames}/${tracker.baselineOpportunityGames}${label}`;
 }
 
 export function courseStorageKeyForUser(userId?: string | null): string {

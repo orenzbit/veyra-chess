@@ -16,6 +16,8 @@ import {
   type QualityGateResult,
 } from './past-you-bot.js';
 import type { DailyMicroLoopState } from './training-modes.js';
+import { analyzeCourseGame } from './course-game-analysis.js';
+import { courseGamePlayedAt, courseGameSplit, isProtectedCourseGame, normalizeCourseGameSpeed, stableCourseGameId, type CourseGameSpeed, type CourseGameSplit } from './course-game-identity.js';
 
 export type WeaknessCategoryId =
   | 'hanging-pieces-tactics'
@@ -31,24 +33,46 @@ export interface PersonalMistakeRecord {
   playedSan?: string;
   bestSan?: string;
   playerSide: 'white' | 'black';
-  kind: 'blunder' | 'miss' | 'mistake';
+  kind: 'blunder' | 'miss' | 'mistake' | 'strength';
   weaknessTag: WeaknessCategoryId;
   ply: number;
   dropCp: number;
   gameFingerprint: string;
   gameDate: string;
   sourceLabelHe: string;
+  acceptedUci?: string[];
+}
+
+export interface CourseGameEvidence {
+  id: string;
+  playedAt: string;
+  speed: CourseGameSpeed;
+  split?: CourseGameSplit;
+  opportunities: WeaknessCategoryId[];
+  errors: WeaknessCategoryId[];
+  examples: PersonalMistakeRecord[];
+  strengths?: PersonalMistakeRecord[];
 }
 
 export interface LessonFollowUpTracker {
   lessonId: string;
   courseId: string;
   weaknessTag: WeaknessCategoryId;
+  speed?: CourseGameSpeed;
   completedAt: string;
   targetGames: number;
   trackedFingerprints: string[];
   cleanGamesCount: number;
   mistakeGamesCount: number;
+  /** Immutable lesson baseline and measured post-lesson opportunity rate. */
+  baselineOpportunityRate?: number;
+  baselineOpportunityCount?: number;
+  baselineErrorGameCount?: number;
+  baselineOpportunityGames?: number;
+  baselineMistakeGames?: number;
+  followUpOpportunityRate?: number;
+  improvementPp?: number;
+  completed?: boolean;
 }
 
 export interface InProgressLessonSnapshot {
@@ -58,6 +82,25 @@ export interface InProgressLessonSnapshot {
   drillIdx: number;
   savedAt: string;
   lessonTitleHe: string;
+  boardFen?: string;
+  /** Full pinned lesson payload survives a DNA refresh. */
+  lessonSnapshot?: any;
+  teacherBotId?: string;
+  teacherSnapshot?: any;
+  drillSolved?: boolean;
+  stats?: { correct: number; mistakes: number };
+  sparMoves?: number;
+  baselineMaterial?: number;
+  courseBotGame?: {
+    baseFen: string;
+    reachedFen: string;
+    turn: 'w' | 'b';
+    moves: Array<{ from: string; to: string; promotion?: string | null; san?: string; color?: string }>;
+    playerSide: 'white' | 'black';
+    teacherId?: string;
+    teacherVersion?: string;
+    teacherSnapshot?: any;
+  };
 }
 
 export interface PersonalBotLifecycle {
@@ -99,6 +142,8 @@ export interface UserEvolutionState {
   }>;
   /** Real 5-game follow-up trackers populated after lesson completions and evaluated on subsequent DNA scans. */
   lessonFollowUps: LessonFollowUpTracker[];
+  /** Analyzed course evidence only; raw PGN is never persisted here. */
+  courseGames?: CourseGameEvidence[];
   /** Per-user daily micro-loop state. */
   microLoop: DailyMicroLoopState;
   updatedAt: string;
@@ -168,6 +213,7 @@ export function createEmptyEvolutionState(userId: string): UserEvolutionState {
     inProgressLesson: null,
     courseProgress: {},
     lessonFollowUps: [],
+    courseGames: [],
     microLoop: { byDate: {} },
     updatedAt: new Date().toISOString(),
   };
@@ -325,6 +371,40 @@ export function evaluateLessonFollowUps(
   });
 }
 
+/** Evaluate from the durable analyzed-game evidence, in played order.  A game is
+ * consumed even when it has no opportunity: this prevents selecting only
+ * convenient games and makes late imports deterministic. */
+export function evaluateCourseGameFollowUps(
+  trackers: LessonFollowUpTracker[],
+  courseGames: CourseGameEvidence[]
+): LessonFollowUpTracker[] {
+  return (trackers || []).map(tr => {
+    const eligible = (courseGames || [])
+      .filter(g => !tr.speed || g.speed === tr.speed)
+      .filter(g => Date.parse(g.playedAt) > Date.parse(tr.completedAt))
+      // The target is ten actual opportunities, not ten arbitrary games.
+      .filter(g => g.opportunities.includes(tr.weaknessTag))
+      .sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt) || a.id.localeCompare(b.id));
+    const selected = eligible.slice(0, tr.targetGames || 10);
+    const tag = tr.weaknessTag;
+    const followRate = selected.length ? selected.filter(g => g.errors.includes(tag)).length / selected.length : 0;
+    const baselineKnown = Number.isFinite(tr.baselineMistakeGames) && Number.isFinite(tr.baselineOpportunityGames) && (tr.baselineOpportunityGames || 0) > 0;
+    const baselineRate = baselineKnown ? (tr.baselineMistakeGames! / tr.baselineOpportunityGames!) : tr.baselineOpportunityRate;
+    const improvement = baselineRate == null ? undefined : (baselineRate - followRate) * 100;
+    const fps = selected.map(g => g.id);
+    return {
+      ...tr,
+      trackedFingerprints: fps,
+      cleanGamesCount: selected.filter(g => !g.errors.includes(tag)).length,
+      mistakeGamesCount: selected.filter(g => g.errors.includes(tag)).length,
+      ...(baselineRate == null ? {} : { baselineOpportunityRate: baselineRate }),
+      followUpOpportunityRate: followRate,
+      ...(improvement == null ? {} : { improvementPp: improvement }),
+      completed: selected.length >= (tr.targetGames || 10),
+    };
+  });
+}
+
 function compactGameForStorage(g: PersonalPgnGame): PersonalPgnGame {
   return {
     id: g.id,
@@ -341,6 +421,46 @@ function compactGameForStorage(g: PersonalPgnGame): PersonalPgnGame {
   };
 }
 
+/** Update course evidence without rebuilding or publishing a playable bot. */
+export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGame[], ChessCtor: any): UserEvolutionState {
+  const byId = new Map((state.courseGames || []).map(game => [game.id, game]));
+  for (const game of games) {
+    const id = stableCourseGameId(game);
+    const speed = normalizeCourseGameSpeed(game.timeClass);
+    const playedAt = courseGamePlayedAt(game);
+    if (!speed || !playedAt || !game.analysis?.moves?.length || courseGameSplit(game) !== 'train') continue;
+    const evidence = analyzeCourseGame({ ...game, fingerprint: id }, ChessCtor);
+    byId.set(id, { id, playedAt, speed, split: 'train', ...evidence });
+  }
+  const courseGames = [...byId.values()].sort((a,b) => b.playedAt.localeCompare(a.playedAt) || a.id.localeCompare(b.id));
+  const speeds = new Map<string, number>();
+  const examples = new Map<string, number>();
+  for (let i = 0; i < courseGames.length; i++) {
+    const game = courseGames[i];
+    const count = (speeds.get(game.speed) || 0) + 1;
+    speeds.set(game.speed, count);
+    // Historic evidence needs topic flags and dates only. Keep distinct recent
+    // boards for instruction, bounding private sync payloads.
+    const keep = (m: PersonalMistakeRecord) => {
+      const key = [game.speed, m.kind === 'strength' ? 'strength' : 'mistake', m.weaknessTag].join('/');
+      const n = (examples.get(key) || 0) + 1;
+      examples.set(key, n);
+      return count <= 30 && n <= 4;
+    };
+    courseGames[i] = { ...game, examples: game.examples.filter(keep), strengths: (game.strengths || []).filter(keep) };
+  }
+  return { ...state, courseGames, lessonFollowUps: evaluateCourseGameFollowUps(state.lessonFollowUps,courseGames),
+    updatedAt: new Date().toISOString(), revision: state.revision + 1 };
+}
+
+function sanitizeEvolutionState(state: UserEvolutionState): UserEvolutionState {
+  // Existing snapshots may predate the sealed denylist. Remove protected
+  // course evidence and source games before any new model build.
+  const learnedGames = (state.learnedGames || []).filter(g => !isProtectedCourseGame(g));
+  const courseGames = (state.courseGames || []).filter(g => !isProtectedCourseGame({ id: g.id, pgn: '' } as PersonalPgnGame));
+  return { ...state, learnedGames, courseGames };
+}
+
 function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGame[], extraMistakes: DnaIngestionInput['extraMistakes'], ChessCtor: any) {
   const combinedMap = new Map<string, PersonalPgnGame>();
   for (const g of prev.learnedGames || []) combinedMap.set(stableGameFingerprint(g), g);
@@ -349,6 +469,19 @@ function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGa
   const allFingerprints = [...new Set([...(prev.personalBot.processedFingerprints || []), ...newGames.map(g => stableGameFingerprint(g))])];
 
   const extracted = extractPersonalMistakesFromGames(newGames, ChessCtor);
+  const analyzedEvidence: CourseGameEvidence[] = [];
+  for (const g of newGames) {
+    if (!Array.isArray(g.analysis?.moves)) continue;
+    const playedAt = courseGamePlayedAt(g);
+    const speed = normalizeCourseGameSpeed(g.timeClass);
+    if (!playedAt || !speed) continue;
+    const evidence = analyzeCourseGame({ ...g, fingerprint: stableGameFingerprint(g) }, ChessCtor);
+    analyzedEvidence.push({ id: stableCourseGameId(g), playedAt, speed, split: courseGameSplit(g), ...evidence });
+  }
+  const evidenceById = new Map<string, CourseGameEvidence>();
+  for (const e of prev.courseGames || []) evidenceById.set(e.id, e);
+  for (const e of analyzedEvidence) evidenceById.set(e.id, e);
+  const courseGames = [...evidenceById.values()].sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt));
   const extraParsed: PersonalMistakeRecord[] = [];
   for (const em of extraMistakes || []) {
     if (!em?.fen || !em?.best || !em?.played) continue;
@@ -369,8 +502,8 @@ function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGa
     'hanging-pieces-tactics': 0, 'endgame-conversion': 0, 'opening-traps-personal': 0, 'clock-tilt-discipline': 0,
   };
   for (const m of mergedMistakes) weaknessCounts[m.weaknessTag] = (weaknessCounts[m.weaknessTag] || 0) + 1;
-  const updatedFollowUps = evaluateLessonFollowUps(prev.lessonFollowUps, newGames, extracted);
-  return { combinedGames, allFingerprints, mergedMistakes, weaknessCounts, updatedFollowUps };
+  const updatedFollowUps = evaluateCourseGameFollowUps(prev.lessonFollowUps, courseGames);
+  return { combinedGames, allFingerprints, mergedMistakes, weaknessCounts, updatedFollowUps, courseGames };
 }
 
 function buildAndGatePersonalBot(
@@ -431,7 +564,7 @@ export function ingestDnaScanIntoEvolutionState(
   input: DnaIngestionInput,
   ChessCtor: any
 ): DnaIngestionOutcome {
-  const prev = prevInput && prevInput.userId === userId ? prevInput : createEmptyEvolutionState(userId);
+  const prev = prevInput && prevInput.userId === userId ? sanitizeEvolutionState(prevInput) : createEmptyEvolutionState(userId);
   const nowIso = new Date().toISOString();
 
   if (prev.lastScanTimestampMs > 0 && input.scanTimestampMs < prev.lastScanTimestampMs) {
@@ -447,7 +580,7 @@ export function ingestDnaScanIntoEvolutionState(
   const newGames: PersonalPgnGame[] = [];
   const seenInBatch = new Set<string>();
   for (const g of (input.analyzedGames || [])) {
-    if (!g?.pgn || g.pgn.trim().length <= 10 || g.source === 'demo') continue;
+    if (!g?.pgn || g.pgn.trim().length <= 10 || g.source === 'demo' || isProtectedCourseGame(g)) continue;
     const fp = stableGameFingerprint(g);
     if (existingFpSet.has(fp) || seenInBatch.has(fp)) continue;
     seenInBatch.add(fp);
@@ -464,14 +597,14 @@ export function ingestDnaScanIntoEvolutionState(
     };
   }
 
-  const { combinedGames, allFingerprints, mergedMistakes, weaknessCounts, updatedFollowUps } =
+  const { combinedGames, allFingerprints, mergedMistakes, weaknessCounts, updatedFollowUps, courseGames } =
     mergeGamesAndMistakes(prev, newGames, input.extraMistakes, ChessCtor);
 
   if (combinedGames.length < 2 && !input.forceCandidateSnapshot) {
     const msg = 'נשמר משחק אחד (נדרשים לפחות 2 משחקים לבניית הבוט האישי; טעויות מהמשחק כבר זמינות לתרגול בקורסים).';
     const nextState: UserEvolutionState = {
       ...prev, revision: prev.revision + 1, lastScanTimestampMs: input.scanTimestampMs,
-      learnedGames: combinedGames, personalMistakes: mergedMistakes, weaknessCounts, lessonFollowUps: updatedFollowUps,
+      learnedGames: combinedGames, personalMistakes: mergedMistakes, weaknessCounts, lessonFollowUps: updatedFollowUps, courseGames,
       personalBot: { ...prev.personalBot, lastScanId: input.scanId, lastScanTimestampMs: input.scanTimestampMs, processedFingerprints: allFingerprints, analyzedGamesCount: allFingerprints.length, lastScanStatusHe: msg },
       updatedAt: nowIso,
     };
@@ -484,7 +617,7 @@ export function ingestDnaScanIntoEvolutionState(
   const sharedBase = {
     ...prev, revision: prev.revision + 1, lastScanTimestampMs: input.scanTimestampMs,
     learnedGames: combinedGames, personalMistakes: mergedMistakes, weaknessCounts,
-    lessonFollowUps: updatedFollowUps, inProgressLesson: prev.inProgressLesson, updatedAt: nowIso,
+    lessonFollowUps: updatedFollowUps, courseGames, inProgressLesson: prev.inProgressLesson, updatedAt: nowIso,
   };
 
   if (gate.approved) {
@@ -582,6 +715,8 @@ export function clearOfflineEvolutionJob(userId: string | null | undefined): voi
 
 /** Merges server state and local state deterministically (higher revision / newer scan wins, preserving local offline progress). */
 export function mergeEvolutionStates(local: UserEvolutionState | null, server: UserEvolutionState | null, userId: string): UserEvolutionState {
+  if (local?.userId !== userId) local = null;
+  if (server?.userId !== userId) server = null;
   if (!local && !server) return createEmptyEvolutionState(userId);
   if (!server) return local!;
   if (!local) return server;
@@ -608,11 +743,14 @@ export function mergeEvolutionStates(local: UserEvolutionState | null, server: U
       followUpMap.set(`${fu.courseId}:${fu.lessonId}`, fu);
     }
   }
+  const courseGameMap = new Map<string, CourseGameEvidence>();
+  for (const game of [...(other.courseGames || []), ...(base.courseGames || [])]) courseGameMap.set(game.id, game);
   return {
     ...base,
     courseProgress: mergedCourses,
     microLoop: { byDate: mergedMicroByDate },
     lessonFollowUps: [...followUpMap.values()],
+    courseGames: [...courseGameMap.values()].sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt)),
   };
 }
 
@@ -633,6 +771,7 @@ export async function fetchPublicOrenBotFromServer(): Promise<{
 export async function fetchMyEvolutionStateFromServer(): Promise<{
   ok: boolean;
   isOwner: boolean;
+  isMonthlyOwner?: boolean;
   state: UserEvolutionState | null;
   revision: number;
 }> {
@@ -643,6 +782,7 @@ export async function fetchMyEvolutionStateFromServer(): Promise<{
     return {
       ok: Boolean(data?.ok),
       isOwner: Boolean(data?.isOwner),
+      isMonthlyOwner: data?.isMonthlyOwner === true,
       state: data?.state || null,
       revision: Number(data?.revision || 0),
     };
