@@ -279,6 +279,32 @@ function LessonWorkspaceView({
   );
 }
 
+function CoursePageShell({ Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish, children }) {
+  const h = (globalThis as any).React.createElement;
+  const practiceAction = canFinishPractice && h('button', {
+    className: 'primary', 'data-complete-practice': true, onClick: onFinish,
+  }, 'סיים את השיעור והתחל מעקב');
+  return h('div', { className: 'app-shell', dir: 'rtl', 'data-evo-courses-page': 'true' },
+    h('header', { className: 'topbar' },
+      h(Brand, { section: 'קורסי הבוטים · DNA' }),
+      h('div', { className: 'top-actions' }, h(LangButton), h('button', { onClick: onBack }, 'חזרה לארכיון'))
+    ),
+    h('main', { className: 'content evo-courses-main' },
+      launchError && h('p',{role:'alert'},launchError),
+      practiceAction,
+      h('section', { className: 'hero-row evo-courses-hero' },
+        h('div', null,
+          h('span', { className: 'archive-eyebrow' }, 'HYBRID DNA-DRIVEN BOT COURSES'),
+          h('h1', null, 'קורסים אישיים מה-DNA שהבוטים מלמדים'),
+          h('p', { className: 'muted' }, 'בשיעור אישי מתרגלים עמדה מהמשחקים שלך, ממשיכים מול מורה ועוקבים אחרי עשרה משחקים שבהם חזרה ההזדמנות.')
+        )
+      ),
+      isOffline && h('div', { className: 'evo-offline-banner', role: 'status' }, '📡 מצב אופליין — אפשר להמשיך ולסיים שיעורים שכבר נטענו; ההתקדמות תסתנכרן אוטומטית כשתחזור לרשת.'),
+      children
+    )
+  );
+}
+
 export function BotCoursesPage({
   bots, dnaReport, tiltReport, evolutionState, authUser, isOffline, onBack, entry, onEntered,
   onLaunchSparringBot, onMicroStepComplete, onUpdateEvolutionState, analyzePosition, Brand, LangButton,
@@ -359,11 +385,11 @@ export function BotCoursesPage({
     if (entry && entry!=='list') onEntered?.();
     return () => { alternativeVerifyRef.current++; };
   }, []);
-  const startDrills = () => {
+  const openDrill = (index: number) => {
     if (!lockedLesson) return;
-    const first = lockedLesson.drills[0];
-    setStage('drills'); setDrillIdx(0); setBoardFen(first.fen); setArrows([]); setFeedback(first.promptHe); setDrillSolved(false);
-    saveInProgress(lockedLesson, 'drills', 0, first.fen);
+    const drill = lockedLesson.drills[index];
+    setStage('drills'); setDrillIdx(index); setBoardFen(drill.fen); setArrows([]); setFeedback(drill.promptHe); setDrillSolved(false);
+    saveInProgress(lockedLesson, 'drills', index, drill.fen, {drillSolved:false});
   };
 
   const handleDrillMove = (from: string, to: string): boolean => {
@@ -400,9 +426,7 @@ export function BotCoursesPage({
   const nextDrillOrSparring = () => {
     if (!lockedLesson) return;
     if (drillIdx + 1 < lockedLesson.drills.length) {
-      const next = lockedLesson.drills[drillIdx + 1];
-      setDrillIdx(drillIdx + 1); setBoardFen(next.fen); setArrows([]); setFeedback(next.promptHe); setDrillSolved(false);
-      saveInProgress(lockedLesson, 'drills', drillIdx + 1, next.fen,{drillSolved:false});
+      openDrill(drillIdx + 1);
       return;
     }
     const init = initSparringPosition(lockedLesson.sparringFen, lockedLesson.playerSide, activeCourse.teacherNameHe, ChessCtor);
@@ -439,23 +463,10 @@ export function BotCoursesPage({
     return true;
   };
 
-  return h('div', { className: 'app-shell', dir: 'rtl', 'data-evo-courses-page': 'true' },
-    h('header', { className: 'topbar' },
-      h(Brand, { section: 'קורסי הבוטים · DNA' }),
-      h('div', { className: 'top-actions' }, h(LangButton), h('button', { onClick: onBack }, 'חזרה לארכיון'))
-    ),
-    h('main', { className: 'content evo-courses-main' },
-      launchError && h('p',{role:'alert'},launchError),
-      stage==='sparring' && lockedLesson && pinned?.courseBotGame?.moves.some(m=>m.color===(lockedLesson.playerSide==='white'?'w':'b')) &&
-        h('button',{className:'primary','data-complete-practice':true,onClick:finishLesson},'סיים את השיעור והתחל מעקב'),
-      h('section', { className: 'hero-row evo-courses-hero' },
-        h('div', null,
-          h('span', { className: 'archive-eyebrow' }, 'HYBRID DNA-DRIVEN BOT COURSES'),
-          h('h1', null, 'קורסים אישיים מה-DNA שהבוטים מלמדים'),
-          h('p', { className: 'muted' }, 'בשיעור אישי מתרגלים עמדה מהמשחקים שלך, ממשיכים מול מורה ועוקבים אחרי עשרה משחקים שבהם חזרה ההזדמנות.')
-        )
-      ),
-      isOffline && h('div', { className: 'evo-offline-banner', role: 'status' }, '📡 מצב אופליין — אפשר להמשיך ולסיים שיעורים שכבר נטענו; ההתקדמות תסתנכרן אוטומטית כשתחזור לרשת.'),
+  const canFinishPractice = stage === 'sparring' && lockedLesson && pinned?.courseBotGame?.moves.some(
+    move => move.color === (lockedLesson.playerSide === 'white' ? 'w' : 'b')
+  );
+  return h(CoursePageShell, { Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish: finishLesson },
       !lockedLesson
         ? h(CourseListView, {
             courses, activeCourse, progress, followUps, inProgressLesson: evolutionState?.inProgressLesson || null,
@@ -466,8 +477,7 @@ export function BotCoursesPage({
             activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
             followUp: followUps.find(f => f.courseId === activeCourse?.id && f.lessonId === lockedLesson.id) || null,
             teacherBotObj, onBackToCourse: () => {alternativeVerifyRef.current++;setLockedLesson(null);}, onDrillMove: handleDrillMove, onSparringMove: handleSparringMove,
-            onStartDrills: startDrills, onNextDrillOrSparring: nextDrillOrSparring, onLaunchSparringBot: onLaunchSparringBot && (async(teacher,fen,side)=>{setLaunchError('');try{await onLaunchSparringBot(teacher,pinned?.courseBotGame?.reachedFen || boardFen || fen,side);}catch{setLaunchError('טעינת גרסת האימון השמורה נכשלה. אפשר לנסות שוב.');}}),
+            onStartDrills: () => openDrill(0), onNextDrillOrSparring: nextDrillOrSparring, onLaunchSparringBot: onLaunchSparringBot && (async(teacher,fen,side)=>{setLaunchError('');try{await onLaunchSparringBot(teacher,pinned?.courseBotGame?.reachedFen || boardFen || fen,side);}catch{setLaunchError('טעינת גרסת האימון השמורה נכשלה. אפשר לנסות שוב.');}}),
           })
-    )
   );
 }

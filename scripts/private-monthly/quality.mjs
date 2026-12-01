@@ -7,6 +7,8 @@ export function baseline() {
   return snap;
 }
 export function train(games, month, halfLifeDays, onProgress) {
+  const gameCount = games.length;
+  if (gameCount === 0) throw new Error('אין משחקים לאימון');
   const snapshot = baseline();
   const label = new Intl.DateTimeFormat('he-IL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));
   Object.assign(snapshot,{id:'oren-private-'+month,slug:'oren-private-'+month,name:'אורן — '+label,version:month,era:label,halfLifeDays,
@@ -15,7 +17,7 @@ export function train(games, month, halfLifeDays, onProgress) {
   const book = new Map();
   const latest = games.at(-1).time;
   for (const [index,game] of games.entries()) {
-    if (index%64===0) onProgress?.(game.decisions[0]);
+    if (index%64===0 && game.decisions.length) onProgress?.(game.decisions[0]);
     const weight = Math.pow(0.5,(latest-game.time)/(86400000*halfLifeDays));
     counts.plies += game.plies;
     for (const row of game.decisions) {
@@ -30,12 +32,13 @@ export function train(games, month, halfLifeDays, onProgress) {
       e.count++; e.weight += weight; entries.set(row.uci,e);
     }
   }
+  if (counts.moves === 0) throw new Error('אין מהלכים לאימון');
   for (const [key, entries] of book) snapshot.positionBook[key] = [...entries.values()].sort((a,b)=>b.weight-a.weight || a.uci.localeCompare(b.uci));
-  snapshot.styleProfile.games = games.length;
+  snapshot.styleProfile.games = gameCount;
   snapshot.styleProfile.capturesPer100 = 100*counts.captures/counts.moves;
   snapshot.styleProfile.checksPer100 = 100*counts.checks/counts.moves;
-  snapshot.styleProfile.castleRate = counts.castles/games.length;
-  snapshot.styleProfile.averagePlies = counts.plies/games.length;
+  snapshot.styleProfile.castleRate = counts.castles / gameCount;
+  snapshot.styleProfile.averagePlies = counts.plies / gameCount;
   return snapshot;
 }
 

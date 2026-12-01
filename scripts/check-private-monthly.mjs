@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { openPrivateStore, tick, readArchive } from './private-monthly/store.mjs';
 import { israelMonth, importBatch } from './private-monthly/games.mjs';
-import { baseline, compare } from './private-monthly/quality.mjs';
+import { baseline, compare, train } from './private-monthly/quality.mjs';
 import { weaknessMilestone,mateOpportunity } from './private-monthly/milestones.mjs';
 import { collect } from './private-monthly/collect.mjs';
 import { chooseOrenPlusMove } from '../dist/src/oren-plus.js';
@@ -22,6 +22,18 @@ if(process.argv[2]==='worker'){
  const directory=mkdtempSync(join(tmpdir(),'veyra-monthly-')), file=join(directory,'local.sqlite');
  const db=openPrivateStore(file);
  try {
+  const trainFixture = games => train(games, '2026-05', 30);
+  assert.throws(() => trainFixture([]), /אין משחקים לאימון/);
+  const game = { time: Date.UTC(2026, 4, 1), plies: 2, decisions: [] };
+  assert.throws(() => trainFixture([game]), /אין מהלכים לאימון/);
+  game.decisions.push({ fen: new Chess().fen(), uci: 'e2e4', san: 'e4' });
+  const { styleProfile } = trainFixture([game]);
+  assert.equal(styleProfile.games, 1);
+  assert.equal(styleProfile.averagePlies, 2);
+  assert.equal(styleProfile.castleRate, 0);
+  assert.equal(styleProfile.checksPer100, 0);
+  console.log('PASS empty training inputs rejected and single-game rates preserved');
+
   const add=(month,count,rating=900)=>{
     const insert=db.prepare("INSERT INTO games VALUES (?,'train',?,?,?)");
     for(let i=0;i<count;i++){
