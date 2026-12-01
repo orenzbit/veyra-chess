@@ -14,6 +14,8 @@ const args = process.argv.slice(2);
 const argValue = (name, fallback) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : fallback; };
 const PORT = Number(argValue('--port', process.env.PORT || 4173));
 const HOST = '127.0.0.1';
+const monthlyFile=argValue('--private-monthly-db','');
+const monthly=monthlyFile ? (await import('./private-monthly/preview.mjs')).privateMonthlyPreview(resolve(monthlyFile)) : null;
 const ROOT = resolve('dist');
 let signedIn = !args.includes('--signed-out');
 const seedTimeControls = args.includes('--seed-time-controls');
@@ -199,13 +201,21 @@ async function api(req, res, url) {
   if (name === 'auth') {
     if (action === 'status') return send(res, 200, { configured: true });
     if (method === 'GET') return signedIn ? send(res, 200, { authenticated: true, user: USER }) : send(res, 200, { authenticated: false });
-    if (b.action === 'logout' || b.action === 'delete') { signedIn = false; return send(res, 200, { ok: true }); }
+    if (b.action === 'logout' || b.action === 'delete') { signedIn = false; monthly?.logout(); return send(res, 200, { ok: true }); }
     if (['login', 'signup', 'verify-access-code', 'request-access-code'].includes(b.action)) { signedIn = true; return send(res, 200, { ok: true, user: USER }); }
     return send(res, 200, { ok: true });
   }
   if (name === 'learning-path') return process.env.LEARNING_PATH_ENABLED === 'true' ? send(res, 200, { ok: true, enabled: true, dnaPlan: process.env.DNA_PLAN_ENABLED === 'true', mistakeReview: process.env.MISTAKE_REVIEW_ENABLED === 'true' }) : send(res, 404, { ok: false, error: 'DISABLED' });
   if (!signedIn && !['bots', 'telemetry'].includes(name)) return send(res, 401, { ok: false, error: 'unauthorized' });
 
+  if (monthly && name==='evolution-state' && action==='mine' && method==='GET') {
+    return send(res,200,{ok:true,isOwner:monthly.owner(req),isMonthlyOwner:monthly.owner(req),userId:USER.id,state:null,revision:0});
+  }
+  if (name==='private-monthly' && method==='GET') {
+    if (!monthly?.owner(req)) return send(res,403,{ok:false});
+    const data=monthly.read(q.get('month'));
+    return send(res,data?200:404,data || {ok:false});
+  }
   switch (name) {
     case 'bots': return send(res, 200, { bots });
     case 'sync': {
@@ -277,6 +287,7 @@ if (seedTournament) {
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://' + HOST);
+    if (monthly?.enter(url.pathname,res)) return;
     if (seedTournamentBody && url.pathname === '/data/tournament/results.json') {
       res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' });
       return res.end(seedTournamentBody);
@@ -288,5 +299,6 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, HOST, () => {
   console.log('Veyra local preview: http://' + HOST + ':' + PORT + '/  (fake signed-in account "Local preview"; nothing is sent anywhere)');
+  if(monthly) console.log('Private owner preview: http://'+HOST+':'+PORT+monthly.entry);
   console.log('Not available locally: real sign-up and email, cross-device sync, admin. Data resets when this server stops.');
 });

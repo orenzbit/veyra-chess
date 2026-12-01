@@ -1,0 +1,483 @@
+// Decomposed React UI components for DNA-Driven Hybrid Bot Courses.
+// Clean lifecycle management for cm-chessboard (no moveInputAnimate errors when finishing a lesson!),
+// full support for bot-first sparring positions, 5-game follow-up display, and continuity preservation.
+
+import { drawBoardArrowsAligned, type BoardArrow } from './board-arrows.js';
+import type { TiltClockReport } from './dna-tilt-clock.js';
+import type { InProgressLessonSnapshot, LessonFollowUpTracker, UserEvolutionState } from './evolution-store.js';
+import {
+  buildPersonalizedBotCourses,
+  courseCompletionStats,
+  createLessonFollowUpEvent,
+  evaluateDrillMove,
+  evaluateSparringMove,
+  formatFollowUpProgressHe,
+  initSparringPosition,
+  loadCourseProgress,
+  markLessonCompleted,
+  saveCourseProgress,
+  type BotCourse,
+  type CourseLesson,
+  type CourseProgressMap,
+  type CourseStage,
+  verifyCourseAlternatives,
+} from './bot-courses.js';
+
+export function CourseBoard({ fen, orientation, arrows, interactive, onUserMove }: {
+  fen: string;
+  orientation: 'white' | 'black';
+  arrows: BoardArrow[];
+  interactive: boolean;
+  onUserMove?: (from: string, to: string) => boolean;
+}) {
+  const ReactObj = (globalThis as any).React;
+  const h = ReactObj.createElement;
+  const { useEffect, useRef } = ReactObj;
+  const boardElRef = useRef(null);
+  const svgRef = useRef(null);
+  const boardRef = useRef(null);
+  const onMoveRef = useRef(onUserMove);
+  const interactiveRef = useRef(interactive);
+  onMoveRef.current = onUserMove;
+  interactiveRef.current = interactive;
+
+  // Keep the Chessboard instance mounted across stage transitions (e.g. sparring -> done)
+  // and gate move input via interactiveRef so cm-chessboard never crashes in moveInputAnimate!
+  useEffect(() => {
+    const Lib = (globalThis as any).ChessBoardLib;
+    if (!Lib || !boardElRef.current) return;
+    const { Chessboard, COLOR, BORDER_TYPE } = Lib;
+    const b = new Chessboard(boardElRef.current, {
+      position: fen,
+      orientation: orientation === 'black' ? COLOR.black : COLOR.white,
+      responsive: true,
+      assetsUrl: '/vendor/cm-chessboard/',
+      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 180 },
+    });
+    boardRef.current = b;
+    b.enableMoveInput((ev: any) => {
+      if (!interactiveRef.current) return false;
+      if (ev.type === 'moveInputStarted') return true;
+      if (ev.type === 'validateMoveInput') {
+        return Boolean(onMoveRef.current?.(ev.squareFrom, ev.squareTo));
+      }
+      return true;
+    }, orientation === 'black' ? COLOR.black : COLOR.white);
+
+    return () => {
+      try { b.disableMoveInput?.(); } catch {}
+      try { b.destroy(); } catch {}
+      boardRef.current = null;
+    };
+  }, [orientation]);
+
+  useEffect(() => {
+    const b = boardRef.current;
+    if (!b || !fen) return;
+    // Defer setPosition slightly past synchronous validateMoveInput return so cm-chessboard
+    // completes its internal drop animation cleanly without racing moveInputAnimate.
+    const timer = setTimeout(() => {
+      try { boardRef.current?.setPosition(fen, false); } catch {}
+    }, 20);
+    return () => clearTimeout(timer);
+  }, [fen]);
+
+  useEffect(() => {
+    const redraw = () => {
+      if (!svgRef.current || !boardElRef.current) return;
+      try { drawBoardArrowsAligned(svgRef.current, boardElRef.current, arrows || [], orientation); } catch {}
+    };
+    redraw();
+    const raf = requestAnimationFrame(redraw);
+    const t = setTimeout(redraw, 60);
+    window.addEventListener('resize', redraw);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); window.removeEventListener('resize', redraw); };
+  }, [arrows, orientation, fen]);
+
+  return h('div', { className: 'evo-course-board-wrap' },
+    h('div', { ref: boardElRef, className: 'board' }),
+    h('svg', { ref: svgRef, className: 'arrow-layer' })
+  );
+}
+
+function CourseListView({ courses, activeCourse, progress, followUps, inProgressLesson, onSelectCourse, onOpenLesson, onResume }: {
+  courses: BotCourse[];
+  activeCourse: BotCourse | undefined;
+  progress: CourseProgressMap;
+  followUps: LessonFollowUpTracker[];
+  inProgressLesson: InProgressLessonSnapshot | null;
+  onSelectCourse: (id: string) => void;
+  onOpenLesson: (lesson: CourseLesson) => void;
+  onResume?: (snapshot: InProgressLessonSnapshot) => void;
+}) {
+  const h = (globalThis as any).React.createElement;
+  return h('div', { className: 'evo-courses-list-wrap' },
+    inProgressLesson && h('div', { className: 'evo-continuity-banner', 'data-evo-in-progress': inProgressLesson.lessonId },
+      h('span', null, `📌 יש לך שיעור פתוח שנשמר גם אחרי סקירות חדשות: ${inProgressLesson.lessonTitleHe}`),
+      h('button', {
+        className: 'evo-action-btn',
+        onClick: () => {
+          const c = courses.find(x => x.id === inProgressLesson.courseId);
+          const l = c?.lessons.find(x => x.id === inProgressLesson.lessonId);
+          if (onResume) onResume(inProgressLesson);
+          else if (c && l) { onSelectCourse(c.id); onOpenLesson(l); }
+        },
+      }, 'המשך שיעור ←')
+    ),
+    followUps.filter(f=>f.baselineOpportunityGames).map(f=>h('p',{key:f.courseId+f.lessonId,'data-course-tracker':f.lessonId},formatFollowUpProgressHe(f))),
+    h('div', { className: 'evo-course-tabs' },
+      courses.map(course => {
+        const st = courseCompletionStats(course, progress);
+        const isSel = course.id === activeCourse?.id;
+        return h('button', {
+          key: course.id,
+          className: 'evo-course-tab ' + (isSel ? 'is-active' : ''),
+          'data-course-id': course.id,
+          onClick: () => onSelectCourse(course.id),
+        },
+          h('div', { className: 'evo-course-tab-top' },
+            h('span', { className: 'evo-course-piece' }, course.teacherPiece),
+            h('strong', null, course.titleHe),
+            h('span', { className: 'evo-meta-pill' }, course.dnaMetricTagHe)
+          ),
+          h('small', { className: 'muted' }, `${course.teacherNameHe} · ${st.done}/${st.total} שיעורים הושלמו`)
+        );
+      })
+    ),
+    activeCourse && h('section', { className: 'evo-card evo-course-detail' },
+      h('div', { className: 'evo-card-top' },
+        h('div', null,
+          h('h2', null, activeCourse.titleHe),
+          h('p', { className: 'muted' }, `${activeCourse.teacherNameHe} · ${activeCourse.teacherContributionHe || activeCourse.teacherRoleHe}`)
+        ),
+        h('span', { className: 'evo-meta-pill' }, activeCourse.dnaMetricTagHe)
+      ),
+      h('p', { className: 'evo-advice' }, '🎯 למה הקורס נבנה עבורך: ', activeCourse.dnaReasonHe),
+      activeCourse.lessons[0]?.sourceGameLabelHe && h('div', { className: 'evo-card evo-personal-recommendation', 'data-personal-recommendation': 'true' },
+        h('strong', null, 'המלצה אישית מובילה'),
+        h('p', { className: 'muted' }, `${activeCourse.lessons[0].sourceGameLabelHe} · ${activeCourse.lessons[0].sourceSpeed || 'קצב לא ידוע'}`),
+        h('p', null, `עמדת ${activeCourse.lessons[0].playerSide === 'black' ? 'שחור' : 'לבן'} · שיחקת ${activeCourse.lessons[0].sourceGameLabelHe.match(/, ([^)]*)\)/)?.[1] || 'מהלך מתועד'}. ${activeCourse.lessons[0].inspectExplanationHe}`),
+        activeCourse.lessons[0].strengthExample && h('small', { className: 'muted' }, `דוגמה חיובית דומה: ${activeCourse.lessons[0].strengthExample.playedSan || activeCourse.lessons[0].strengthExample.bestSan || 'מהלך חזק'} שהצליח.`)
+      ),
+      activeCourse.personalSignalHe && h('p', { className: 'muted' }, '🧬 ', activeCourse.personalSignalHe),
+      h('div', { className: 'evo-lessons-grid' },
+        activeCourse.lessons.map((lesson, idx) => {
+          const doneRec = progress[`${activeCourse.id}:${lesson.id}`];
+          const fu = followUps.find(f => f.courseId === activeCourse.id && f.lessonId === lesson.id);
+          return h('article', {
+            key: lesson.id,
+            className: 'evo-lesson-card ' + (doneRec ? 'is-done' : ''),
+            'data-lesson-id': lesson.id,
+            'data-lesson-origin': lesson.originKind || 'base-training',
+          },
+            h('div', { className: 'evo-lesson-head' },
+              h('span', { className: 'evo-lesson-num' }, doneRec ? '✅' : `${idx + 1}`),
+              h('div', null,
+                h('strong', null, lesson.titleHe),
+                h('small', { className: 'muted' }, lesson.subtitleHe)
+              ),
+              lesson.originBadgeHe && h('span', { className: 'evo-meta-pill' }, lesson.originBadgeHe)
+            ),
+            h('p', { className: 'muted' }, doneRec ? formatFollowUpProgressHe(fu) : `📌 ${lesson.selectionReasonHe || lesson.dnaFollowUpHe}`),
+            h('button', {
+              className: 'primary evo-start-lesson-btn',
+              'data-start-lesson': lesson.id,
+              onClick: () => onOpenLesson(lesson),
+            }, doneRec ? 'תרגל שוב ←' : 'התחל שיעור ←')
+          );
+        })
+      )
+    )
+  );
+}
+
+function LessonStageControls({ stage, activeLesson, drillIdx, drillSolved, sparMoves, stats, followUp, teacherBotObj, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot, onBackToList }: {
+  stage: CourseStage;
+  activeLesson: CourseLesson;
+  drillIdx: number;
+  drillSolved: boolean;
+  sparMoves: number;
+  stats: { correct: number; mistakes: number };
+  followUp: LessonFollowUpTracker | null;
+  teacherBotObj: any;
+  onStartDrills: () => void;
+  onNextDrillOrSparring: () => void;
+  onLaunchSparringBot?: (teacherBot: any, startFen: string, side: 'white' | 'black') => void;
+  onBackToList: () => void;
+}) {
+  const h = (globalThis as any).React.createElement;
+  if (stage === 'inspect') {
+    return h('div', { className: 'evo-stage-actions' },
+      h('button', { className: 'primary', 'data-course-start-drills': 'true', onClick: onStartDrills }, `המשך לתרגילים על הלוח (${activeLesson.drills.length}) ←`)
+    );
+  }
+  if (stage === 'drills') {
+    const drill = activeLesson.drills[drillIdx];
+    return h('div', { className: 'evo-stage-actions' },
+      h('p', { className: 'muted' }, `תרגיל ${drillIdx + 1} מתוך ${activeLesson.drills.length}: ${drill?.promptHe || ''}`),
+      drillSolved
+        ? h('button', { className: 'primary', 'data-course-next-drill': 'true', onClick: onNextDrillOrSparring },
+            drillIdx + 1 < activeLesson.drills.length ? 'לתרגיל הבא ←' : 'לשלב 3: מיני-ספארינג ←')
+        : h('small', { className: 'muted' }, 'בצע את המהלך הנכון על הלוח (אם תטעה, המאמן יעצור ויסביר).')
+    );
+  }
+  if (stage === 'sparring') {
+    return h('div', { className: 'evo-stage-actions' },
+      h('p', { className: 'muted' }, `מטרה מאומתת: ${activeLesson.sparringGoalHe}`),
+      h('p', { className: 'muted' }, `מהלכים נקיים: ${sparMoves} / ${activeLesson.sparringMovesTarget} (טעות חומרית נחסמת ולא נספרת)`),
+      onLaunchSparringBot && teacherBotObj && h('button', {
+        className: 'evo-action-btn',
+        onClick: () => onLaunchSparringBot(teacherBotObj, activeLesson.sparringFen, activeLesson.playerSide),
+      }, 'פתח משחק מלא מול המורה מעמדה זו ⚔️')
+    );
+  }
+  return h('div', { className: 'evo-done-card', 'data-course-lesson-done': 'true' },
+    h('strong', null, '✅ השיעור הושלם ונשמר בחשבון!'),
+    h('p', { className: 'muted' }, `תרגילים שנפתרו: ${stats.correct} · שגיאות תרגול: ${stats.mistakes} · ספארינג מאומת הושלם.`),
+    h('p', { className: 'evo-advice' }, '📈 ', formatFollowUpProgressHe(followUp)),
+    h('button', { className: 'primary', onClick: onBackToList }, 'חזרה לרשימת השיעורים ←')
+  );
+}
+
+function LessonWorkspaceView({
+  activeCourse, activeLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
+  followUp, teacherBotObj, onBackToCourse, onDrillMove, onSparringMove, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot,
+}: any) {
+  const h = (globalThis as any).React.createElement;
+  return h('section', { className: 'evo-lesson-workspace', 'data-evo-lesson-stage': stage },
+    h('div', { className: 'evo-lesson-toolbar' },
+      h('button', { onClick: onBackToCourse }, '← חזרה לקורס'),
+      h('div', null,
+        h('strong', null, `${activeCourse.teacherPiece} ${activeLesson.titleHe}`),
+        h('small', { className: 'muted' }, `${activeCourse.teacherNameHe} · ${activeLesson.originBadgeHe || 'אימון בסיס'}`)
+      ),
+      h('div', { className: 'evo-stage-pills' },
+        h('span', { className: 'evo-stage-pill ' + (stage === 'inspect' ? 'active' : 'done') }, '1. עמדה וחצים'),
+        h('span', { className: 'evo-stage-pill ' + (stage === 'drills' ? 'active' : stage === 'sparring' || stage === 'done' ? 'done' : '') }, `2. תרגילים (${Math.min(drillIdx + 1, activeLesson.drills.length)}/${activeLesson.drills.length})`),
+        h('span', { className: 'evo-stage-pill ' + (stage === 'sparring' ? 'active' : stage === 'done' ? 'done' : '') }, '3. מיני-ספארינג')
+      )
+    ),
+    h('div', { className: 'evo-lesson-grid' },
+      h(CourseBoard, {
+        fen: boardFen,
+        orientation: stage === 'drills' ? activeLesson.drills[drillIdx].playerSide : activeLesson.playerSide,
+        arrows,
+        interactive: stage === 'drills' || stage === 'sparring',
+        onUserMove: stage === 'drills' ? onDrillMove : onSparringMove,
+      }),
+      h('aside', { className: 'evo-card evo-lesson-panel' },
+        h('div', { className: 'evo-teacher-bubble', role: 'status', 'aria-live': 'polite' },
+          h('span', { className: 'evo-teacher-tag' }, `${activeCourse.teacherPiece} ${activeCourse.teacherNameHe}`),
+          h('p', null, feedback)
+        ),
+        h(LessonStageControls, {
+          stage, activeLesson, drillIdx, drillSolved, sparMoves, stats, followUp, teacherBotObj,
+          onStartDrills, onNextDrillOrSparring, onLaunchSparringBot, onBackToList: onBackToCourse,
+        })
+      )
+    )
+  );
+}
+
+function CoursePageShell({ Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish, children }) {
+  const h = (globalThis as any).React.createElement;
+  const practiceAction = canFinishPractice && h('button', {
+    className: 'primary', 'data-complete-practice': true, onClick: onFinish,
+  }, 'סיים את השיעור והתחל מעקב');
+  return h('div', { className: 'app-shell', dir: 'rtl', 'data-evo-courses-page': 'true' },
+    h('header', { className: 'topbar' },
+      h(Brand, { section: 'קורסי הבוטים · DNA' }),
+      h('div', { className: 'top-actions' }, h(LangButton), h('button', { onClick: onBack }, 'חזרה לארכיון'))
+    ),
+    h('main', { className: 'content evo-courses-main' },
+      launchError && h('p',{role:'alert'},launchError),
+      practiceAction,
+      h('section', { className: 'hero-row evo-courses-hero' },
+        h('div', null,
+          h('span', { className: 'archive-eyebrow' }, 'HYBRID DNA-DRIVEN BOT COURSES'),
+          h('h1', null, 'קורסים אישיים מה-DNA שהבוטים מלמדים'),
+          h('p', { className: 'muted' }, 'בשיעור אישי מתרגלים עמדה מהמשחקים שלך, ממשיכים מול מורה ועוקבים אחרי עשרה משחקים שבהם חזרה ההזדמנות.')
+        )
+      ),
+      isOffline && h('div', { className: 'evo-offline-banner', role: 'status' }, '📡 מצב אופליין — אפשר להמשיך ולסיים שיעורים שכבר נטענו; ההתקדמות תסתנכרן אוטומטית כשתחזור לרשת.'),
+      children
+    )
+  );
+}
+
+export function BotCoursesPage({
+  bots, dnaReport, tiltReport, evolutionState, authUser, isOffline, onBack, entry, onEntered,
+  onLaunchSparringBot, onMicroStepComplete, onUpdateEvolutionState, analyzePosition, Brand, LangButton,
+}: {
+  entry?: string; onEntered?: () => void; bots: any[]; dnaReport?: any; tiltReport?: TiltClockReport | null; evolutionState?: UserEvolutionState | null;
+  authUser?: { id?: string } | null; isOffline?: boolean; onBack: () => void;
+  onLaunchSparringBot?: (teacherBot: any, startFen: string, side: 'white' | 'black') => void;
+  analyzePosition?: (...args: any[]) => Promise<any>;
+  onMicroStepComplete?: () => void;
+  onUpdateEvolutionState?: (updater: (prev: UserEvolutionState) => UserEvolutionState) => void;
+  Brand: any; LangButton: any;
+}) {
+  const ReactObj = (globalThis as any).React;
+  const h = ReactObj.createElement;
+  const { useState, useMemo, useRef, useEffect } = ReactObj;
+  const ChessCtor = (globalThis as any).ChessLib?.Chess;
+  const userId = authUser?.id || null;
+
+  const courses = useMemo(
+    () => buildPersonalizedBotCourses({ dnaReport, tiltReport, bots, evolutionState, courseGames: evolutionState?.courseGames, ChessCtor }),
+    [dnaReport, tiltReport, bots, evolutionState, evolutionState?.courseGames]
+  );
+  const [localProgress, setLocalProgress] = useState(() => evolutionState?.courseProgress || loadCourseProgress(userId));
+  const progress: CourseProgressMap = evolutionState?.courseProgress || localProgress;
+  const followUps: LessonFollowUpTracker[] = evolutionState?.lessonFollowUps || [];
+
+  const [activeCourseId, setActiveCourseId] = useState(courses[0]?.id || 'hanging-pieces-tactics');
+  const [lockedLesson, setLockedLesson] = useState(null as CourseLesson | null);
+  const [launchError,setLaunchError]=useState('');
+  const [stage, setStage] = useState('inspect' as CourseStage);
+  const [drillIdx, setDrillIdx] = useState(0);
+  const [boardFen, setBoardFen] = useState('');
+  const [arrows, setArrows] = useState([] as BoardArrow[]);
+  const [feedback, setFeedback] = useState('');
+  const [drillSolved, setDrillSolved] = useState(false);
+  const [stats, setStats] = useState({ correct: 0, mistakes: 0 });
+  const [sparMoves, setSparMoves] = useState(0);
+  const sparBaselineMatRef = useRef(0);
+  const alternativeVerifyRef = useRef(0);
+
+  const activeCourse = courses.find(c => c.id === activeCourseId) || courses[0];
+  // Never silently substitute another bot: the lesson's pinned teacher is part
+  // of its contract and a missing exact version must stay unavailable.
+  const pinned = evolutionState?.inProgressLesson;
+  const teacherBotObj = (lockedLesson && pinned?.lessonId === lockedLesson.id && pinned.teacherSnapshot) || (bots || []).find((b: any) => b.id === activeCourse?.teacherBotId || b.slug === activeCourse?.teacherBotId);
+
+  const saveInProgress = (lesson: CourseLesson | null, st: 'inspect' | 'drills' | 'sparring', idx: number, fen?: string, changes: Partial<InProgressLessonSnapshot> = {}) => {
+    onUpdateEvolutionState?.(prev => ({
+      ...prev,
+      inProgressLesson: lesson ? { ...(prev.inProgressLesson?.lessonId === lesson.id ? prev.inProgressLesson : {}), courseId: activeCourse.id, lessonId: lesson.id, stage: st, drillIdx: idx, savedAt: new Date().toISOString(), lessonTitleHe: lesson.titleHe, boardFen: fen, lessonSnapshot: lesson, teacherBotId: activeCourse.teacherBotId, teacherSnapshot:teacherBotObj, drillSolved, stats, sparMoves, baselineMaterial: sparBaselineMatRef.current, ...changes } : null,
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
+  const openLesson = (lesson: CourseLesson) => {
+    alternativeVerifyRef.current += 1;
+    setLockedLesson(lesson); setStage('inspect'); setDrillIdx(0); setBoardFen(lesson.inspectFen);
+    setArrows(lesson.inspectArrows); setFeedback(lesson.inspectExplanationHe); setDrillSolved(false);
+    setStats({ correct: 0, mistakes: 0 }); setSparMoves(0); saveInProgress(lesson, 'inspect', 0, lesson.inspectFen,{drillSolved:false,stats:{correct:0,mistakes:0},sparMoves:0,courseBotGame:undefined});
+  };
+
+  const resumeInProgress = (snapshot: InProgressLessonSnapshot) => {
+    const pinned = snapshot.lessonSnapshot as CourseLesson | undefined;
+    const c = courses.find(x => x.id === snapshot.courseId);
+    const lesson = pinned || c?.lessons.find(x => x.id === snapshot.lessonId);
+    if (!lesson) return;
+    alternativeVerifyRef.current += 1;
+    setActiveCourseId(snapshot.courseId); setLockedLesson(lesson); setStage(snapshot.stage);
+    setDrillIdx(snapshot.drillIdx); setBoardFen(snapshot.boardFen || lesson.inspectFen); setArrows([]);
+    setFeedback(lesson.inspectExplanationHe); setDrillSolved(Boolean(snapshot.drillSolved));
+    setStats(snapshot.stats || { correct: 0, mistakes: 0 }); setSparMoves(snapshot.sparMoves || 0);
+    sparBaselineMatRef.current = snapshot.baselineMaterial || 0;
+  };
+
+  useEffect(() => {
+    if (entry==='resume' && pinned) resumeInProgress(pinned);
+    if (entry==='leading' && courses[0]) openLesson(courses[0].lessons[0]);
+    if (entry && entry!=='list') onEntered?.();
+    return () => { alternativeVerifyRef.current++; };
+  }, []);
+  const openDrill = (index: number) => {
+    if (!lockedLesson) return;
+    const drill = lockedLesson.drills[index];
+    setStage('drills'); setDrillIdx(index); setBoardFen(drill.fen); setArrows([]); setFeedback(drill.promptHe); setDrillSolved(false);
+    saveInProgress(lockedLesson, 'drills', index, drill.fen, {drillSolved:false});
+  };
+
+  const handleDrillMove = (from: string, to: string): boolean => {
+    if (!lockedLesson || !ChessCtor || drillSolved) return false;
+    const drill = lockedLesson.drills[drillIdx];
+    const pawn = new ChessCtor(drill.fen).get(from)?.type === 'p';
+    const promotion = pawn && /[18]$/.test(to) ? (window.prompt('לאיזה כלי לקדם? q / r / b / n', 'q') || '').toLowerCase() : '';
+    const move = from + to + promotion;
+    const result = evaluateDrillMove(drill,move,ChessCtor);
+    if (!result.legal) return false;
+    const token = ++alternativeVerifyRef.current;
+    const apply = (correct:boolean) => {
+      if (token !== alternativeVerifyRef.current) return;
+      const updatedStats = { correct:stats.correct+Number(correct), mistakes:stats.mistakes+Number(!correct) };
+      const verifiedDrill = correct ? { ...drill, acceptedUci:[...new Set([...drill.acceptedUci,move])] } : drill;
+      const checked = evaluateDrillMove(verifiedDrill,move,ChessCtor);
+      const next = { ...lockedLesson, drills:lockedLesson.drills.map((d,i)=>i===drillIdx?verifiedDrill:d) };
+      setLockedLesson(next); setStats(updatedStats); setDrillSolved(correct);
+      setFeedback(correct && !result.correct ? 'המנוע אימת שגם ההמשך שבחרת משיג את המטרה.' : checked.feedbackHe);
+      setArrows(checked.arrows);
+      if (correct) setBoardFen(checked.nextFen);
+      saveInProgress(next,'drills',drillIdx,correct ? checked.nextFen : drill.fen,{stats:updatedStats,drillSolved:correct});
+    };
+    if (!result.correct && analyzePosition && lockedLesson.originKind !== 'base-training') {
+      setFeedback('המנוע בודק את ההמשך שבחרת…');
+      verifyCourseAlternatives(drill.fen,drill.playerSide,[move],ChessCtor,analyzePosition)
+        .then(accepted => apply(accepted.includes(move)));
+      return false;
+    }
+    apply(result.correct);
+    return result.correct;
+  };
+
+  const nextDrillOrSparring = () => {
+    if (!lockedLesson) return;
+    if (drillIdx + 1 < lockedLesson.drills.length) {
+      openDrill(drillIdx + 1);
+      return;
+    }
+    const init = initSparringPosition(lockedLesson.sparringFen, lockedLesson.playerSide, activeCourse.teacherNameHe, ChessCtor);
+    sparBaselineMatRef.current = init.baselineMaterial;
+    setStage('sparring'); setBoardFen(init.fen); setArrows(init.botOpeningArrow ? [init.botOpeningArrow] : []);
+    setSparMoves(0); setFeedback(`${init.feedbackHe} ${lockedLesson.sparringGoalHe}`); saveInProgress(lockedLesson, 'sparring', drillIdx, init.fen,{drillSolved:false,sparMoves:0});
+  };
+
+  const finishLesson = () => {
+    if (!lockedLesson) return;
+      const nextProg = markLessonCompleted(progress, activeCourse.id, lockedLesson.id, { drillsCorrect: stats.correct, drillsMistakes: stats.mistakes, sparringCompleted: true });
+      setLocalProgress(nextProg); saveCourseProgress(nextProg, userId);
+      const fu = createLessonFollowUpEvent(activeCourse.id, lockedLesson.id, lockedLesson.weaknessTag || activeCourse.weaknessTag || 'hanging-pieces-tactics', lockedLesson.sourceSpeed as any, lockedLesson.sourceOpportunityCount || 0, lockedLesson.sourceErrorGameCount || 0);
+      onUpdateEvolutionState?.(prev => ({
+        ...prev, revision: (prev.revision || 0) + 1, courseProgress: nextProg, inProgressLesson: null,
+        lessonFollowUps: [...(prev.lessonFollowUps || []).filter(f => !(f.courseId === fu.courseId && f.lessonId === fu.lessonId)), fu],
+        updatedAt: new Date().toISOString(),
+      }));
+      setStage('done'); onMicroStepComplete?.();
+  };
+
+  const handleSparringMove = (from: string, to: string): boolean => {
+    if (!lockedLesson || !ChessCtor) return false;
+    const res = evaluateSparringMove({
+      fen: boardFen, from, to, playerSide: lockedLesson.playerSide, baselineMaterial: sparBaselineMatRef.current,
+      cleanMovesSoFar: sparMoves, targetMoves: lockedLesson.sparringMovesTarget, goalKind: lockedLesson.sparringGoalKind || 'keep-material',
+      teacherNameHe: activeCourse.teacherNameHe, ChessCtor,
+    });
+    if (!res.legal) return false;
+    setArrows(res.arrows); setFeedback(res.feedbackHe);
+    if (!res.accepted) return false;
+    setBoardFen(res.nextFen); setSparMoves(res.cleanMoves); saveInProgress(lockedLesson, 'sparring', drillIdx, res.nextFen,{sparMoves:res.cleanMoves});
+    if (res.completed) finishLesson();
+    return true;
+  };
+
+  const canFinishPractice = stage === 'sparring' && lockedLesson && pinned?.courseBotGame?.moves.some(
+    move => move.color === (lockedLesson.playerSide === 'white' ? 'w' : 'b')
+  );
+  return h(CoursePageShell, { Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish: finishLesson },
+      !lockedLesson
+        ? h(CourseListView, {
+            courses, activeCourse, progress, followUps, inProgressLesson: evolutionState?.inProgressLesson || null,
+            onSelectCourse: (id: string) => { setActiveCourseId(id); setLockedLesson(null); }, onOpenLesson: openLesson,
+            onResume: resumeInProgress,
+          })
+        : h(LessonWorkspaceView, {
+            activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
+            followUp: followUps.find(f => f.courseId === activeCourse?.id && f.lessonId === lockedLesson.id) || null,
+            teacherBotObj, onBackToCourse: () => {alternativeVerifyRef.current++;setLockedLesson(null);}, onDrillMove: handleDrillMove, onSparringMove: handleSparringMove,
+            onStartDrills: () => openDrill(0), onNextDrillOrSparring: nextDrillOrSparring, onLaunchSparringBot: onLaunchSparringBot && (async(teacher,fen,side)=>{setLaunchError('');try{await onLaunchSparringBot(teacher,pinned?.courseBotGame?.reachedFen || boardFen || fen,side);}catch{setLaunchError('טעינת גרסת האימון השמורה נכשלה. אפשר לנסות שוב.');}}),
+          })
+  );
+}
