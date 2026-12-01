@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const main = await readFile(new URL('../src/main.ts', import.meta.url), 'utf8');
+const hook = await readFile(new URL('../src/use-player-evolution.ts', import.meta.url), 'utf8');
+const store = await readFile(new URL('../src/evolution-store.ts', import.meta.url), 'utf8');
+
+assert.match(main, /import \{ applyConfirmedDnaScanUpdate \} from '\.\/evolution-store\.js';/);
+assert.doesNotMatch(main, /recordCourseScan/);
+assert.match(main, /await applyConfirmedDnaScanUpdate\(\{/);
+assert.match(main, /analyzedGames: analyzed/);
+assert.match(main, /onStateUpdated: next => acceptEvolutionState\(next\)/);
+assert.match(main, /onPublicOrenUpdated: next => acceptPublicOrenBot\(next\)/);
+assert.match(hook, /function acceptEvolutionState\(next: UserEvolutionState\)/);
+assert.match(hook, /saveLocalEvolutionState\(next\)/);
+assert.match(hook, /function acceptPublicOrenBot\(next\)/);
+assert.match(store, /export async function applyConfirmedDnaScanUpdate\(/);
+assert.match(store, /ingestDnaScanIntoEvolutionState\(/);
+assert.match(store, /publishPublicOrenBotToServer\(/);
+
+console.log('PASS: confirmed DNA report is wired to personal bot ingestion, state persistence, and owner publication.');
