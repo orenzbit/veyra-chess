@@ -141,13 +141,11 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
         let pageComplete = true;
         for (const [gameIndex,game] of page.games.entries()) {
           if (progress.gamesDone >= params.limit) { pageComplete = false; break; }
-          if (seen.has(game.key)) {
-            if(provider==='dna-report'){
-              progress.gamesDone=(Number(cursor.offset)||0)+gameIndex+1;
-              await store.patchJob(db,userId,jobId,{progress,lease_until:iso(now()+JOB_LEASE_MS)});
-            }
-            continue;
+          if (seen.has(game.key) && provider==='dna-report') {
+            progress.gamesDone=(Number(cursor.offset)||0)+gameIndex+1;
+            await store.patchJob(db,userId,jobId,{progress,lease_until:iso(now()+JOB_LEASE_MS)});
           }
+          if (seen.has(game.key)) continue;
           if ((counters.gamesAnalyzedToday || 0) >= DAILY_GAMES_CAP) { report.warnings.push('daily_cap'); await persistState(); return await finish('paused', 'daily_cap'); }
           if (shouldStop()) { await persistState(); return await finish('paused'); }
           const result = scanGame({ ...game, clocks: game.clocks || extractClocks(game.pgn) }, engine, { shouldStop });
