@@ -12,6 +12,8 @@ const KEYS = {
   puzzle_jobs: ['id'],
   user_app_state: ['user_id'],
   user_games: ['id'],
+  user_chess_dna_games: ['user_id','fingerprint','engine_version','analysis_schema_version'],
+  user_chess_dna_reports: ['user_id','report_id'],
 };
 
 const DEFAULTS = {

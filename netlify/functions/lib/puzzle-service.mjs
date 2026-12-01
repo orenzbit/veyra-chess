@@ -3,6 +3,7 @@ import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { store } from './puzzle-store.mjs';
 import { buildKits, kitMeta, toDto, applyAttempt, updateElo, refreshProfile, freshProfile, seedFromString } from './puzzle-kits.mjs';
 import { providerPlan, normalizeJobParams } from './puzzle-jobs.mjs';
+import { loadDnaReportManifest, SourceError } from './puzzle-sources.mjs';
 import { localDateFor, normalizeTimezone, shouldApplyPendingTimezone } from './daily-streak.mjs';
 import {
   DAILY_GAMES_CAP, KIT_REGULAR, KIT_RUSH, MAX_ATTEMPTS_PER_USER, MAX_CHECKPOINT_ATTEMPTS, MAX_FINISHED_JOBS_PER_USER, MAX_RUSH_RUNS_PER_USER, POOL_CAP, POOL_LOW_WATER,
@@ -332,7 +333,21 @@ async function createJobOrConflict(ctx, kind, params) {
 }
 
 export async function postDna(ctx, body) {
-  const params = normalizeJobParams({ source: ['auto', 'chesscom', 'lichess', 'saved'].includes(body?.source) ? body.source : 'auto', limit: body?.limit });
+  let params;
+  if (body?.source === 'dna-report') {
+    if (!UUID_RE.test(String(body.reportId || ''))) throw new ApiError(400,'bad_request','reportId');
+    let manifest;
+    try { manifest = await loadDnaReportManifest(ctx.db,ctx.userId,body.reportId); }
+    catch(e) {
+      if(e instanceof SourceError && e.code==='report_not_found')throw new ApiError(404,'report_not_found');
+      if(e instanceof SourceError)throw new ApiError(422,'invalid_report');
+      throw e;
+    }
+    if(!manifest.entries.length)throw new ApiError(422,'no_dna_games');
+    params=normalizeJobParams({source:'dna-report',reportId:body.reportId,limit:manifest.entries.length});
+  } else {
+    params=normalizeJobParams({source:body?.source,limit:body?.limit});
+  }
   const state = await store.getState(ctx.db, ctx.userId);
   const dayKey = new Date(ctx.nowMs).toISOString().slice(0, 10);
   if (state.counters?.dayKey === dayKey && (state.counters.gamesAnalyzedToday || 0) >= DAILY_GAMES_CAP) throw new ApiError(429, 'daily_cap');

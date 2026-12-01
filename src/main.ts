@@ -1209,7 +1209,7 @@ function App(){
      assertSameDnaOwner();
      const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+evolutionNote;
      setDnaStatus(savedNote);
-     if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
+     if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna(reportId);if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
    }catch(error){
      const detail=String(error?.message||error||'שגיאה לא ידועה');
      if(reportSaved){

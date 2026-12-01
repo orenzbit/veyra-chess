@@ -11,7 +11,7 @@ assert.match(main, /await applyConfirmedDnaScanUpdate\(\{/);
 assert.match(main, /analyzedGames: analyzed/);
 assert.match(main, /onStateUpdated: next => acceptEvolutionState\(next\)/);
 assert.match(main, /onPublicOrenUpdated: next => acceptPublicOrenBot\(next\)/);
-assert.match(main, /await startPuzzlesAfterDna\(\)/, 'saved DNA reports must also start the personal-puzzle job');
+assert.match(main, /await startPuzzlesAfterDna\(reportId\)/, 'saved DNA reports must also start the personal-puzzle job');
 assert.match(main, /dnaPuzzleStatus\(puzzleOutcome\)/, 'the DNA flow must surface the puzzle-job outcome');
 assert.match(hook, /function acceptEvolutionState\(next: UserEvolutionState\)/);
 assert.match(hook, /saveLocalEvolutionState\(accepted\)/);

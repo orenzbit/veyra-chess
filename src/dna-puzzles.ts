@@ -3,12 +3,12 @@
 export type DnaPuzzleOutcome = 'started' | 'already_running' | 'disabled' | 'daily_cap' | 'failed';
 type FetchLike = (input: string, init?: any) => Promise<any>;
 
-export async function startPuzzlesAfterDna(fetchImpl: FetchLike = (u, i) => fetch(u, i)): Promise<DnaPuzzleOutcome> {
+export async function startPuzzlesAfterDna(reportId: string, fetchImpl: FetchLike = (u, i) => fetch(u, i)): Promise<DnaPuzzleOutcome> {
   let res: any; let data: any = null;
   try {
     res = await fetchImpl('/api/puzzles?action=dna', {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: 'auto', limit: 40 }),
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: 'dna-report', reportId }),
     });
     try { data = await res.json(); } catch { data = null; }
   } catch { return 'failed'; }
@@ -28,10 +28,10 @@ export async function startPuzzlesAfterDna(fetchImpl: FetchLike = (u, i) => fetc
 
 export function dnaPuzzleStatus(o: DnaPuzzleOutcome): string {
   switch (o) {
-    case 'started': return ' עכשיו אני הופך את הטעויות שלך לפאזלים. בעוד כמה דקות הם יופיעו ב"אימון אישי" בדף הפאזלים.';
+    case 'started': return ' משימת יצירת פאזלים מהדוח נשמרה והופעלה. התוצאות יוצגו לאחר אימות ושמירה באימון האישי.';
     case 'already_running': return ' בניית הפאזלים מהטעויות שלך כבר רצה. התוצאה תופיע ב"אימון אישי" בדף הפאזלים.';
     case 'daily_cap': return ' להיום כבר נבנו לך פאזלים מהמכסה היומית. מחר ייבנו עוד מהטעויות שלך.';
-    case 'disabled': return '';
+    case 'disabled': return ' יצירת פאזלים אישיים אינה מופעלת לחשבון זה בשרת.';
     default: return ' לא הצלחתי להתחיל לבנות פאזלים מהטעויות שלך. אפשר ללחוץ "הרץ DNA על המשחקים שלי" בדף הפאזלים.';
   }
 }

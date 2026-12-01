@@ -65,6 +65,37 @@ assert.equal(dbA.rows('user_puzzle_state')[0].cursors.chesscom, undefined, 'a pa
 assert.equal(dbA.rows('user_puzzle_state')[0].counters.gamesAnalyzedToday, 2);
 for (const r of puzA) assert.ok(r.accepted.includes(r.solution[0]) && r.user_id === U);
 
+// A confirmed report is the source; never refetch an external archive or trust a different user's row.
+{
+  const {Chess}=await import('../rules-src/chess-compat.mjs');
+  const reportId='11111111-1111-4111-8111-111111111111';
+  const db=freshDb(), fingerprints=['a'.repeat(64),'b'.repeat(64)];
+  const fixture=JSON.parse(await readFile(join(root,'scripts/fixtures/puzzles/expected.json'),'utf8'));
+  const selected=names.slice(0,2).map((name,i)=>{
+    const chess=new Chess();chess.loadPgn(pgns[name]);
+    const color=fixture[name].userColor==='w'?'white':'black',fingerprint=fingerprints[i],date='2026-10-01';
+    const history=chess.history({verbose:true});
+    const moves=history.map((m,index)=>({index,playedUci:m.lan,classification:index===fixture[name].injected.ply?'blunder':'good',whiteChanceBefore:50,whiteChanceAfter:50}));
+    return {fingerprint,playerColor:color,date,stored:{user_id:U,fingerprint,engine_version:'test-engine',analysis_schema_version:2,game_json:{playerColor:color,date,timeClass:'rapid',plies:moves.length,analysis:{moves}}}};
+  });
+  db.seed('user_chess_dna_reports',[{user_id:U,report_id:reportId,report_schema_version:2,report_json:{engineVersion:'test-engine',timeControls:{rapid:{count:2,games:selected.map(({stored,...g})=>g)},blitz:{count:0,games:[]},bullet:{count:0,games:[]}}}}]);
+  db.seed('user_chess_dna_games',selected.map(x=>x.stored));
+  const S=await lib('puzzle-sources.mjs');
+  await assert.rejects(S.loadDnaReportManifest(db,'22222222-2222-4222-8222-222222222222',reportId),e=>e.code==='report_not_found');
+  const job=await store.createJob(db,U,'dna',{source:'dna-report',reportId,limit:2});
+  const run=await J.runJob({db,engine,userId:U,jobId:job.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
+  assert.equal(run.outcome,'done');
+  assert.equal(run.progress.gamesDone,2);
+  assert.equal(run.report.pliesScanned,2,'only cached mistake candidates need initial analysis');
+  const generated=db.rows('user_puzzles');
+  assert.ok(generated.length>=2,'both confirmed mistakes should produce real engine-verified puzzles');
+  assert.ok(generated.every(p=>p.user_id===U && p.source.reportId===reportId && fingerprints.includes(p.source.fingerprint)));
+  assert.equal(db.rows('puzzle_game_log').length,2);
+  const repeat=await store.createJob(db,U,'dna',{source:'dna-report',reportId,limit:2});
+  const again=await J.runJob({db,engine,userId:U,jobId:repeat.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
+  assert.equal(again.outcome,'done');assert.equal(again.progress.gamesDone,2);assert.equal(again.report.puzzlesAdded,0);
+}
+
 // ---- B: finished job cannot be claimed again; a new job re-reads and finds everything analysed
 assert.equal((await J.runJob({ db: dbA, engine, fetchImpl: fakeChessCom(), userId: U, jobId: jobA.id })).outcome, 'not_claimed');
 const jobA2 = await store.createJob(dbA, U, 'refill', { source: 'auto', limit: 2 });
