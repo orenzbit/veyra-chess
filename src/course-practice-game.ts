@@ -38,3 +38,13 @@ export async function launchCoursePractice(context: PracticeContext, teacher: an
   };
   launchCustomBotGame(opponent, {ownerId:userId, lessonId:pin.lessonId, start, level:2}, saved?.playerSide || side, true, 'courses');
 }
+
+export function saveCourseGamePosition(state: UserEvolutionState, botStart, game, playerSide: 'white' | 'black', teacher) {
+  const pin = state.inProgressLesson;
+  const reachedFen = game.fen();
+  if (!pin || pin.lessonId !== botStart.lessonId || pin.courseBotGame?.reachedFen === reachedFen) return state;
+  const moves = game.history({verbose:true}).map(({from, to, san, color, promotion}) => ({from, to, san, color, promotion}));
+  const courseBotGame = { baseFen: botStart.start.baseFen, reachedFen, moves, turn: game.turn(), playerSide,
+    teacherId: teacher.id, teacherVersion: teacher.version || 'catalog', teacherSnapshot: teacher.isOrenPlus ? undefined : teacher };
+  return { ...state, inProgressLesson: { ...pin, courseBotGame, savedAt: new Date().toISOString() } };
+}

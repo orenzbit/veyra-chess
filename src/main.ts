@@ -1,4 +1,4 @@
-import { launchCoursePractice } from './course-practice-game.js';
+import { launchCoursePractice, saveCourseGamePosition } from './course-practice-game.js';
 import { chooseOrenPlusMove } from './oren-plus.js';
 import { chooseBotMoveAsync as chooseBotMove, cancelBotMove, botMoveOnPage } from './bot-worker-client.js';
 import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
@@ -49,8 +49,9 @@ import { DnaTiltClockSection, analyzeTiltAndClock, collectTiltClockGames } from 
 import { PastYouBotPanel, chooseAdaptiveBotMove } from './past-you-bot.js';
 import { courseGameSplit, stableCourseGameId } from './course-game-identity.js';
 import { buildPersonalizedBotCourses, BotCoursesPage } from './bot-courses.js';
-import { DailyMicroLoopCard, BlunderRewindPanel, createCoachLifelineState, consumeCoachLifeline, evaluateBotMoveGuard, isMicroMissionCompleted, loadMicroLoopState, saveMicroLoopState, toggleMicroStep, extractBlunderRewindCandidates, type ActiveMicroMission } from './training-modes.js';
-import { recordCourseScan, createEmptyEvolutionState, fetchMyEvolutionStateFromServer, fetchPublicOrenBotFromServer, flushOfflineEvolutionQueue, loadLocalEvolutionState, mergeEvolutionStates, saveLocalEvolutionState, syncEvolutionStateToServer, type UserEvolutionState } from './evolution-store.js';
+import { DailyMicroLoopCard, BlunderRewindPanel, createCoachLifelineState, consumeCoachLifeline, evaluateBotMoveGuard, isMicroMissionCompleted, extractBlunderRewindCandidates, type ActiveMicroMission } from './training-modes.js';
+import { recordCourseScan } from './evolution-store.js';
+import { usePlayerEvolution } from './use-player-evolution.js';
 import { diagnoseMistake, summarizeGame, MISTAKE_CLASSES, type Diagnosis } from './coach-words.js';
 import { CoachMistake, CoachSummary, CoachGood, hebrewWithMoves, type SummaryState } from './coach-words-panel.js';
 import { diagnoseGood, goodCandidate, summarizeReview, GOOD_CLASSES, type GoodDiagnosis } from './coach-good.js';
@@ -590,6 +591,30 @@ function AccountPage({user,onLogout,onDeleted}){
 
 function SetupRequiredPage(){const en=getLang()==='en';return h('div',{className:'app-shell auth-shell'},h('div',{className:'auth-top-controls'},h(GlobalLanguageButton)),h('main',{className:'content auth-page'},h('section',{className:'auth-card'},h('h1',null,en?'One last setup step':'נשאר שלב הגדרה אחד'),h('p',null,en?'The account system is not connected yet. Add the required Supabase variables in Netlify before users can register.':'מערכת החשבונות עדיין לא מחוברת. צריך להוסיף את משתני Supabase הדרושים ב־Netlify לפני שמשתמשים יכולים להירשם.'),h('pre',{className:'setup-code'},`SUPABASE_URL=...\nSUPABASE_ANON_KEY=...\nSUPABASE_SECRET_KEY=...\nADMIN_EMAIL=orennzb@gmail.com\nADMIN_PASSWORD_HASH=...\nADMIN_SESSION_SECRET=...\nSITE_URL=https://YOUR-SITE.netlify.app`),h('a',{href:'/SETUP_FOR_BEGINNERS.md',target:'_blank'},en?'Open the setup guide':'פתח את מדריך ההתקנה'))));}
 
+function buildSavedDnaReport(analyzed, selection, cached, source) {
+  // Course evidence keeps all 30 eligible games, but the persisted DNA
+  // report contract is capped at 25 games per speed class.
+  const reportGames=(['bullet','blitz','rapid']).flatMap(tc=>analyzed.filter(g=>g.timeClass===tc).slice(0,25));
+  const report:any=buildDnaReport(reportGames);
+  report.baseMinuteBuckets=buildReportBaseMinuteTable(report,reportGames);
+  report.selection={...selection.counts,selected:{...selection.counts.selected,bullet:Math.min(25,selection.counts.selected.bullet),blitz:Math.min(25,selection.counts.selected.blitz),rapid:Math.min(25,selection.counts.selected.rapid)}};
+  const reusedReport = reportGames.filter(g => cached.get(g.fingerprint)?.analysis?.moves).length;
+  report.execution={selected:reportGames.length,reused:reusedReport,analyzed:reportGames.length-reusedReport,failed:0,saved:reportGames.length};
+  report.source = source;
+  return report;
+}
+
+function DnaCourseRecommendation({state, onOpen}) {
+  const course = buildPersonalizedBotCourses({evolutionState:state, ChessCtor:Chess})[0];
+  const example = course?.lessons[0];
+  return h(React.Fragment, null,
+    example?.sourceOpportunityCount > 0 && h('section', {className:'dna-course-recommendation', 'data-dna-recommendation':'true'},
+      h('h2', null, 'המלצה אישית מובילה'), h('p', null, course.dnaReasonHe), h('p', null, example.sourceGameLabelHe),
+      h('button', {className:'primary', onClick:() => onOpen('leading')}, 'פתח את התרגול האישי ←')),
+    state?.inProgressLesson && h('button', {onClick:() => onOpen('resume')}, 'המשך את השיעור השמור')
+  );
+}
+
 function App(){
  const [authReady,setAuthReady]=useState(false);
  const [authConfigured,setAuthConfigured]=useState(false);
@@ -676,23 +701,12 @@ function App(){
  const [botStart,setBotStart]=useState(null); const botStartDone=useRef(false);
  const [botCoachDefault,setBotCoachDefault]=useState(false);
  const [activeMicroMission,setActiveMicroMission]=useState(null as ActiveMicroMission|null);
- const [orenBaselineProfile,setOrenBaselineProfile]=useState(null);
- const [publicOrenBot,setPublicOrenBot]=useState(null);
- const [monthlyOwnerId,setMonthlyOwnerId]=useState(null);
- const [isOwnerAccount,setIsOwnerAccount]=useState(false);
- const [evolutionState,setEvolutionState]=useState(null as UserEvolutionState|null);
- const [isBrowserOffline,setIsBrowserOffline]=useState(()=>typeof navigator!=='undefined'&&navigator.onLine===false);
+ const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
  const [courseEntry,setCourseEntry]=useState('list');
  const courseLaunchContext=useRef(null);
  courseLaunchContext.current={page,uid:authUser?.id,lesson:evolutionState?.inProgressLesson?.lessonId};
 
- const [microLoop,setMicroLoop]=useState(()=>loadMicroLoopState(null));
- const updateEvolutionState=(updater)=>{setEvolutionState(prev=>{if(!authUser?.id)return prev;const base=prev&&prev.userId===authUser.id?prev:createEmptyEvolutionState(authUser.id);if(dnaOwnerRef.current!==authUser.id)return prev;const changed=updater(base);if(changed===base)return prev;const next={...changed,revision:Math.max(changed.revision,base.revision+1)};syncEvolutionStateToServer(next);return next;});};
- const handleToggleMicroStep=(stepId,forceComplete=undefined)=>{const uid=authUser?.id||null;setMicroLoop(prev=>{const next=toggleMicroStep(prev,stepId,undefined,forceComplete);saveMicroLoopState(next,uid);if(uid){setEvolutionState(ep=>{const base=ep&&ep.userId===uid?ep:createEmptyEvolutionState(uid);const updated={...base,revision:(base.revision||0)+1,microLoop:next,updatedAt:new Date().toISOString()};syncEvolutionStateToServer(updated);return updated;});}return next;});};
  const launchCustomBotGame=(botObj,customStart=null,sideOverride=null,enableCoach=false,source='bots',mission:ActiveMicroMission|null=null)=>{if(sideOverride)setPlayerSide(sideOverride);setSelectedBot(botObj);setBotStart(customStart);setBotCoachDefault(Boolean(enableCoach));setActiveMicroMission(mission);setBotGameSource(source);setPage('botgame');};
- useEffect(()=>{fetch('/data/bots/orenzbit.json').then(r=>r.ok?r.json():null).then(p=>{if(p)setOrenBaselineProfile(p);}).catch(()=>{});fetchPublicOrenBotFromServer().then(r=>{if(r.ok&&r.bot)setPublicOrenBot(r.bot);}).catch(()=>{});},[]);
- useEffect(()=>{const onOn=()=>{setIsBrowserOffline(false);if(authUser?.id)flushOfflineEvolutionQueue(authUser.id).catch(()=>{});};const onOff=()=>setIsBrowserOffline(true);window.addEventListener('online',onOn);window.addEventListener('offline',onOff);return ()=>{window.removeEventListener('online',onOn);window.removeEventListener('offline',onOff);};},[authUser?.id]);
- useEffect(()=>{const uid=authUser?.id||null;setIsOwnerAccount(false);setMonthlyOwnerId(null);if(!uid){setEvolutionState(null);setMicroLoop(loadMicroLoopState(null));return;}const localEvo=loadLocalEvolutionState(uid);setEvolutionState(localEvo);setMicroLoop(localEvo?.microLoop?.byDate&&Object.keys(localEvo.microLoop.byDate).length?localEvo.microLoop:loadMicroLoopState(uid));let alive=true;fetchMyEvolutionStateFromServer().then(res=>{if(!alive)return;if(res.ok){setIsOwnerAccount(Boolean(res.isOwner));setMonthlyOwnerId(res.isMonthlyOwner ? uid : null);const merged=mergeEvolutionStates(localEvo,res.state,uid);saveLocalEvolutionState(merged);setEvolutionState(merged);if(merged.microLoop?.byDate&&Object.keys(merged.microLoop.byDate).length){setMicroLoop(merged.microLoop);saveMicroLoopState(merged.microLoop,uid);}if((localEvo?.revision||0)>(res.revision||0))syncEvolutionStateToServer(merged);}else{flushOfflineEvolutionQueue(uid).catch(()=>{});}}).catch(()=>{});return ()=>{alive=false;};},[authUser?.id]);
  useEffect(()=>{ if(page!=='bots'||!bots.length)return; const id=requestAnimationFrame(()=>{ const el=document.querySelector(`.bot-card[data-bot-index="${Math.max(0,Math.min(bots.length-1,botUnlockedIndex))}"]`); if(el) el.scrollIntoView({block:'center'}); else window.scrollTo(0,0); }); return ()=>cancelAnimationFrame(id); },[page,bots.length]);
  const [botGameSource,setBotGameSource]=useState('bots');
  useEffect(()=>{ if(botStartDone.current||!bots.length)return; botStartDone.current=true; const r=botStartFromQuery(location.search,bots,Chess); if(r?.ok){setSelectedBot(r.bot);setPlayerSide(r.side);setBotStart({start:r.start,level:r.level});setPage('botgame');} },[bots]);
@@ -1170,15 +1184,7 @@ function App(){
        setDnaProgress({done:index+1,total:identified.length});
      }
      if(scanMistakes.length)setMistakeReview(s=>addMistakes(s,scanMistakes));
-     // Course evidence keeps all 30 eligible games, but the persisted DNA
-     // report contract is capped at 25 games per speed class.
-     const reportGames=(['bullet','blitz','rapid']).flatMap(tc=>analyzed.filter(g=>g.timeClass===tc).slice(0,25));
-     const report:any=buildDnaReport(reportGames);
-     report.baseMinuteBuckets=buildReportBaseMinuteTable(report,reportGames);
-     report.selection={...selection.counts,selected:{...selection.counts.selected,bullet:Math.min(25,selection.counts.selected.bullet),blitz:Math.min(25,selection.counts.selected.blitz),rapid:Math.min(25,selection.counts.selected.rapid)}};
-     const reusedReport = reportGames.filter(g => cached.get(g.fingerprint)?.analysis?.moves).length;
-     report.execution={selected:reportGames.length,reused:reusedReport,analyzed:reportGames.length-reusedReport,failed:0,saved:reportGames.length};
-     report.source={provider:archiveProvider,username:currentUsername,warning:fetched.warning||''};
+     const report = buildSavedDnaReport(analyzed, selection, cached, {provider:archiveProvider, username:currentUsername, warning:fetched.warning || ''});
      assertSameDnaOwner();
      const reportId=window.crypto.randomUUID();
      const saveReport=await dnaRequest('/api/chess-dna',{method:'POST',timeoutMs:30000,body:{action:'save-report',reportId,report}});
@@ -1298,9 +1304,6 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
    );
  }
  if(page==='dna'){
-   const owned = evolutionState?.userId===authUser?.id ? evolutionState : null;
-   const lead=buildPersonalizedBotCourses({evolutionState:owned,ChessCtor:Chess})[0];
-   const example=lead?.lessons[0];
    const classes=[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid']];
    const controls=dnaReport?.timeControls||{};
    const fmt=value=>value==null?'—':Number(value).toFixed(1)+'%';
@@ -1325,10 +1328,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
        dnaReport&&h('section',{className:'dna-report'},
          h('div',{className:'dna-report-meta'},'גרסת דוח '+(dnaReport.schemaVersion||'—')+' · נוצר '+(dnaReport.generatedAt?new Date(dnaReport.generatedAt).toLocaleString('he-IL'):'תאריך לא זמין')),
          dnaReport.source?.warning&&h('p',{className:'dna-sample-note'},dnaReport.source.warning),
-         example?.sourceOpportunityCount>0&&h('section',{className:'dna-course-recommendation','data-dna-recommendation':'true'},
-           h('h2',null,'המלצה אישית מובילה'),h('p',null,lead.dnaReasonHe),h('p',null,example.sourceGameLabelHe),
-           h('button',{className:'primary',onClick:()=>{setCourseEntry('leading');setPage('courses');}},'פתח את התרגול האישי ←')),
-         owned?.inProgressLesson&&h('button',{onClick:()=>{setCourseEntry('resume');setPage('courses');}},'המשך את השיעור השמור'),
+         h(DnaCourseRecommendation,{state:evolutionState?.userId===authUser?.id ? evolutionState : null, onOpen:entry=>{setCourseEntry(entry);setPage('courses');}}),
          h('div',{className:'dna-time-controls'},classes.map(([key,label])=>{
            const bucket=controls[key]||{};
            const openings=Array.isArray(bucket.openings)?bucket.openings:[];
@@ -1482,12 +1482,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
   setPage('botgame');
  }});
  if(page==='botgame' && botGameSource==='courses' && (!authUser?.id || authUser.id!==botStart?.ownerId)) return h('button',{onClick:()=>setPage('courses')},'חזרה לקורסים');
- if(page==='botgame') return h(BotGame,{plusAnalysis:analyzePosition,onCoursePosition:botGameSource==='courses'?(game)=>updateEvolutionState(prev=>{
-   const pin=prev.inProgressLesson;
-   if(!pin || pin.lessonId!==botStart.lessonId || pin.courseBotGame?.reachedFen===game.fen())return prev;
-   const saved={baseFen:botStart.start.baseFen,reachedFen:game.fen(),moves:game.history({verbose:true}).map(m=>({from:m.from,to:m.to,san:m.san,color:m.color,promotion:m.promotion})),turn:game.turn(),playerSide,teacherId:selectedBot.id,teacherVersion:selectedBot.version||'catalog',teacherSnapshot:selectedBot.isOrenPlus?undefined:selectedBot};
-   return {...prev,inProgressLesson:{...pin,courseBotGame:saved,savedAt:new Date().toISOString()}};
- }):null,bot:selectedBot||bots[0]||{name:'Bot',elo:300},botIndex:(selectedBot?.isAdaptivePersonalBot||selectedBot?.isPublicOrenBot)?-1:bots.findIndex(b=>b.slug===selectedBot?.slug),sideChoice:playerSide,minutes:clockMinutes,start:botStart?.start,level:botStart?.level,coachDefault:botCoachDefault,microMission:activeMicroMission,onMicroMissionComplete:(stepId)=>handleToggleMicroStep(stepId,true),onGameFinished:({won,botIndex,pgn:gamePgn,moves,meta})=>{const saved=!!(authUser&&gamePgn&&moves);if(saved)saveGameToAccount(gamePgn,moves,meta);return {next:won&&!botStart?recordBotWin(botIndex):null,saved};},onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(extractClockTags(gamePgn));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק הבוט נטען לסקירה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את משחק הבוט לסקירה.')}},backLabel:botGameSource==='openings'||botGameSource==='daily-openings'?'חזרה לפתיחות':'חזרה לבוטים',onBack:()=>setPage(botGameSource==='openings'||botGameSource==='daily-openings'?botGameSource:'bots'),returnOverride:botGameSource==='courses'?{label:'חזרה לקורסים',go:()=>{setCourseEntry('resume');setPage('courses');}}:botGameSource==='archive'?{label:'חזרה לארכיון',go:()=>setPage('archive')}:botGameSource==='adaptive'?{label:'חזרה ל-Adaptive',go:()=>setPage('adaptive')}:null});
+ if(page==='botgame') return h(BotGame,{plusAnalysis:analyzePosition,onCoursePosition:botGameSource==='courses'?(game)=>updateEvolutionState(prev=>saveCourseGamePosition(prev, botStart, game, playerSide, selectedBot)):null,bot:selectedBot||bots[0]||{name:'Bot',elo:300},botIndex:(selectedBot?.isAdaptivePersonalBot||selectedBot?.isPublicOrenBot)?-1:bots.findIndex(b=>b.slug===selectedBot?.slug),sideChoice:playerSide,minutes:clockMinutes,start:botStart?.start,level:botStart?.level,coachDefault:botCoachDefault,microMission:activeMicroMission,onMicroMissionComplete:(stepId)=>handleToggleMicroStep(stepId,true),onGameFinished:({won,botIndex,pgn:gamePgn,moves,meta})=>{const saved=!!(authUser&&gamePgn&&moves);if(saved)saveGameToAccount(gamePgn,moves,meta);return {next:won&&!botStart?recordBotWin(botIndex):null,saved};},onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(extractClockTags(gamePgn));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק הבוט נטען לסקירה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את משחק הבוט לסקירה.')}},backLabel:botGameSource==='openings'||botGameSource==='daily-openings'?'חזרה לפתיחות':'חזרה לבוטים',onBack:()=>setPage(botGameSource==='openings'||botGameSource==='daily-openings'?botGameSource:'bots'),returnOverride:botGameSource==='courses'?{label:'חזרה לקורסים',go:()=>{setCourseEntry('resume');setPage('courses');}}:botGameSource==='archive'?{label:'חזרה לארכיון',go:()=>setPage('archive')}:botGameSource==='adaptive'?{label:'חזרה ל-Adaptive',go:()=>setPage('adaptive')}:null});
 
  if(page==='analyze-yourself') return h(AnalyzeYourselfPage,{key:authUser?.id||'',archiveGames,authUser,onBack:()=>setPage('archive')});
  if(page==='courses') return h(BotCoursesPage,{key:authUser?.id||'guest',entry:courseEntry,onEntered:()=>setCourseEntry('list'),bots:orenBaselineProfile?[...bots,orenBaselineProfile]:bots,dnaReport,tiltReport:analyzeTiltAndClock(collectTiltClockGames(archiveGames,dnaReport,evolutionState?.learnedGames)),evolutionState:evolutionState?.userId===authUser?.id?evolutionState:null,authUser,isOffline:isBrowserOffline,analyzePosition,onBack:()=>setPage('archive'),onLaunchSparringBot:(teacher,fen,side)=>
