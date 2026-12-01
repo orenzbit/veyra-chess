@@ -11,6 +11,8 @@ assert.match(main, /await applyConfirmedDnaScanUpdate\(\{/);
 assert.match(main, /analyzedGames: analyzed/);
 assert.match(main, /onStateUpdated: next => acceptEvolutionState\(next\)/);
 assert.match(main, /onPublicOrenUpdated: next => acceptPublicOrenBot\(next\)/);
+assert.match(main, /await startPuzzlesAfterDna\(\)/, 'saved DNA reports must also start the personal-puzzle job');
+assert.match(main, /dnaPuzzleStatus\(puzzleOutcome\)/, 'the DNA flow must surface the puzzle-job outcome');
 assert.match(hook, /function acceptEvolutionState\(next: UserEvolutionState\)/);
 assert.match(hook, /saveLocalEvolutionState\(next\)/);
 assert.match(hook, /function acceptPublicOrenBot\(next\)/);
@@ -18,4 +20,4 @@ assert.match(store, /export async function applyConfirmedDnaScanUpdate\(/);
 assert.match(store, /ingestDnaScanIntoEvolutionState\(/);
 assert.match(store, /publishPublicOrenBotToServer\(/);
 
-console.log('PASS: confirmed DNA report is wired to personal bot ingestion, state persistence, and owner publication.');
+console.log('PASS: confirmed DNA report is wired to personal bot ingestion, state persistence, owner publication, and personal-puzzle job start.');
