@@ -52,7 +52,7 @@ import { PastYouBotPanel, chooseAdaptiveBotMove } from './past-you-bot.js';
 import { courseGameSplit, stableCourseGameId } from './course-game-identity.js';
 import { buildPersonalizedBotCourses, BotCoursesPage } from './bot-courses.js';
 import { DailyMicroLoopCard, BlunderRewindPanel, createCoachLifelineState, consumeCoachLifeline, evaluateBotMoveGuard, isMicroMissionCompleted, extractBlunderRewindCandidates, type ActiveMicroMission } from './training-modes.js';
-import { recordCourseScan } from './evolution-store.js';
+import { applyConfirmedDnaScanUpdate } from './evolution-store.js';
 import { usePlayerEvolution } from './use-player-evolution.js';
 import { diagnoseMistake, summarizeGame, MISTAKE_CLASSES, type Diagnosis } from './coach-words.js';
 import { CoachMistake, CoachSummary, CoachGood, hebrewWithMoves, type SummaryState } from './coach-words-panel.js';
@@ -728,7 +728,7 @@ function App(){
  const [botStart,setBotStart]=useState(null); const botStartDone=useRef(false);
  const [botCoachDefault,setBotCoachDefault]=useState(false);
  const [activeMicroMission,setActiveMicroMission]=useState(null as ActiveMicroMission|null);
- const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
+ const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
  const [courseEntry,setCourseEntry]=useState('list');
  const courseLaunchContext=useRef(null);
  courseLaunchContext.current={page,uid:authUser?.id,lesson:evolutionState?.inProgressLesson?.lessonId};
@@ -1193,16 +1193,20 @@ function App(){
      }
      reportSaved=true;
      assertSameDnaOwner();
-     let courseUpdated=true;
-     try {
-       updateEvolutionState(prev => recordCourseScan(prev, analyzed, Chess));
-     } catch (courseError) {
-       courseUpdated=false;
-       console.error('Veyra DNA course-state update failed:', courseError);
-       setDnaError('דוח ה-DNA נשמר, אבל עדכון הקורס האישי נכשל. הדוח עצמו נשאר שמור.');
-     }
-     const botNote=courseUpdated?' · הקורסים האישיים עודכנו.':' · הקורס האישי לא עודכן; הדוח נשמר.';
-     const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+botNote;
+     const evolutionNote = await applyConfirmedDnaScanUpdate({
+       runOwnerId,
+       currentEvolution: evolutionState,
+       reportId,
+       report,
+       analyzedGames: analyzed,
+       scanMistakes,
+       isOwnerAccount,
+       ChessCtor: Chess,
+       onStateUpdated: next => acceptEvolutionState(next),
+       onPublicOrenUpdated: next => acceptPublicOrenBot(next),
+     });
+     assertSameDnaOwner();
+     const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+evolutionNote;
      setDnaStatus(savedNote);
      if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
    }catch(error){
