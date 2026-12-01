@@ -90,6 +90,18 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     void syncEvolutionStateToServer(next);
   }
 
+  // Accept a completed DNA evolution result locally; applyConfirmedDnaScanUpdate owns the server sync.
+  function acceptEvolutionState(next: UserEvolutionState) {
+    if (!userId || dnaOwnerRef.current !== userId || next?.userId !== userId) return;
+    evolutionStateRef.current = next;
+    saveLocalEvolutionState(next);
+    setEvolutionState(next);
+  }
+
+  function acceptPublicOrenBot(next) {
+    setPublicOrenBot(next || null);
+  }
+
   function handleToggleMicroStep(stepId, forceComplete = undefined) {
     const next = toggleMicroStep(microLoopRef.current, stepId, undefined, forceComplete);
     microLoopRef.current = next;
@@ -99,5 +111,5 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   }
 
   return { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState,
-    isBrowserOffline, microLoop, updateEvolutionState, handleToggleMicroStep };
+    isBrowserOffline, microLoop, updateEvolutionState, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep };
 }
