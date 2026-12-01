@@ -92,7 +92,7 @@ console.log(`PASS ${links} deep links resolve (bot, FEN, level, side) as custom 
 
 // Campaign safety: only the plain-game path records a win.
 const main = await readFile('src/main.ts', 'utf8');
-assert.ok(main.includes('if(won&&!botStart&&selectedBot?.slug)setDefeatedBots(recordDefeatedBot(selectedBot.slug))'), 'main.ts records a defeated bot only for games without a custom start');
+assert.ok(main.includes('if(won&&!botStart&&botIndex>=0&&selectedBot?.slug)setDefeatedBots(recordDefeatedBot(selectedBot.slug))'), 'main.ts records a defeated bot only for games without a custom start');
 
 // The tab and its strings.
 const page = await readFile('src/puzzle-page.ts', 'utf8');

@@ -19,6 +19,7 @@ with sync_playwright() as p:
  page.goto(os.environ.get('VEYRA_PREVIEW','http://127.0.0.1:4181'));page.locator('[data-home-destination="archive"]').first.click()
  page.get_by_role('button',name='סקירת DNA',exact=True).first.click()
  page.locator('.archive-input-wrap input').fill('localcourse')
+ page.locator('[data-dna-count-input=blitz]').fill('30')
  page.get_by_role('button',name='יצירת / עדכון דוח DNA').click()
  try:page.locator('[data-dna-recommendation]').wait_for(timeout=45000)
  except: print(page.locator('.dna-status').inner_text(),page.locator('.dna-error').all_text_contents(),fixture.counter,flush=True);raise
