@@ -95,7 +95,7 @@ const index = (cookie,month) => readMonthly({httpMethod:'GET',headers:{cookie},q
 try {
   await pg.exec('create schema auth; create table auth.users(id uuid primary key); create role anon; create role authenticated; create role service_role bypassrls;');
   await pg.query('insert into auth.users values($1),($2)',[owner,other]);
-  await pg.exec(readFileSync('supabase/migrations/20261201002600_private_monthly_bot.sql','utf8'));
+  await pg.exec(readFileSync('supabase/migrations/20261201183028_private_monthly_bot.sql','utf8'));
   for (const role of ['anon','authenticated']) {
     await pg.exec('set role '+role);
     await assert.rejects(pg.query('select * from public.private_monthly_runs'),/permission denied/);
