@@ -1,6 +1,9 @@
 // Regression coverage for older/partial local Evolution snapshots used by DNA courses.
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
+const require = createRequire(import.meta.url);
+const { Chess } = require('../public/vendor/veyra-rules/chess-compat.js');
 const evo = await import('../dist/src/evolution-store.js');
 const courses = await import('../dist/src/bot-courses.js');
 
@@ -49,7 +52,7 @@ assert.deepEqual(updated.courseGames[0].strengths, []);
 assert.deepEqual(updated.lessonFollowUps[0].trackedFingerprints, []);
 assert.equal(updated.lessonFollowUps[0].cleanGamesCount, 0);
 
-assert.doesNotThrow(() => courses.buildPersonalizedBotCourses({ evolutionState: legacy }));
+assert.doesNotThrow(() => courses.buildPersonalizedBotCourses({ evolutionState: legacy, ChessCtor: Chess }));
 assert.doesNotThrow(() => evo.evaluateCourseGameFollowUps(legacy.lessonFollowUps, legacy.courseGames));
 
 const merged = evo.mergeEvolutionStates(legacy, empty, userId);
