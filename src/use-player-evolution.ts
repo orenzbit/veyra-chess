@@ -59,7 +59,10 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
       }
       setIsOwnerAccount(Boolean(result.isOwner));
       setMonthlyOwnerId(result.isMonthlyOwner ? userId : null);
-      const merged = mergeEvolutionStates(local, result.state, userId);
+      // A local update can happen while the initial server read is in flight.
+      // Merge with the latest ref, not the stale snapshot captured at effect start.
+      const latestLocal = evolutionStateRef.current?.userId === userId ? evolutionStateRef.current : local;
+      const merged = mergeEvolutionStates(latestLocal, result.state, userId);
       saveLocalEvolutionState(merged);
       evolutionStateRef.current = merged;
       setEvolutionState(merged);
@@ -68,7 +71,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
         setMicroLoop(merged.microLoop);
         saveMicroLoopState(merged.microLoop, userId);
       }
-      if ((local?.revision || 0) > (result.revision || 0)) syncEvolutionStateToServer(merged);
+      if ((latestLocal?.revision || 0) > (result.revision || 0)) syncEvolutionStateToServer(merged);
     }).catch(() => {});
     return () => { current = false; };
   }, [userId]);
