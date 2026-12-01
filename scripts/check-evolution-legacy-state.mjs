@@ -1,6 +1,7 @@
 // Regression coverage for older/partial local Evolution snapshots used by DNA courses.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { Chess } = require('../public/vendor/veyra-rules/chess-compat.js');
@@ -54,6 +55,20 @@ assert.equal(updated.lessonFollowUps[0].cleanGamesCount, 0);
 
 assert.doesNotThrow(() => courses.buildPersonalizedBotCourses({ evolutionState: legacy, ChessCtor: Chess }));
 assert.doesNotThrow(() => evo.evaluateCourseGameFollowUps(legacy.lessonFollowUps, legacy.courseGames));
+
+const latestLocal = {
+  ...legacy,
+  revision: 9,
+  courseProgress: { 'hanging-pieces-tactics': { 'tal-1': true } },
+};
+const staleServer = { ...empty, revision: 2 };
+const latestMerged = evo.mergeEvolutionStates(latestLocal, staleServer, userId);
+assert.equal(latestMerged.revision, 9);
+assert.equal(latestMerged.courseProgress['hanging-pieces-tactics']['tal-1'], true);
+
+const hookSource = readFileSync(new URL('../src/use-player-evolution.ts', import.meta.url), 'utf8');
+assert.match(hookSource, /const latestLocal = evolutionStateRef\.current\?\.userId === userId \? evolutionStateRef\.current : local;/);
+assert.match(hookSource, /mergeEvolutionStates\(latestLocal, result\.state, userId\)/);
 
 const merged = evo.mergeEvolutionStates(legacy, empty, userId);
 assert.equal(merged.courseGames.length, 2);
