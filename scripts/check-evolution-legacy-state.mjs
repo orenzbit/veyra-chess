@@ -57,20 +57,26 @@ assert.equal(merged.courseGames.length, 2);
 assert.deepEqual(merged.microLoop.byDate['2026-10-01'], {});
 assert.deepEqual(merged.lessonFollowUps[0].trackedFingerprints, []);
 
-const previousStorage = globalThis.localStorage;
-try {
-  globalThis.localStorage = {
-    getItem: () => JSON.stringify(legacy),
-    setItem: () => {},
-  };
-  const loaded = evo.loadLocalEvolutionState(userId);
-  assert.deepEqual(loaded.courseGames[1].opportunities, []);
-  assert.deepEqual(loaded.courseGames[1].examples, []);
-  assert.deepEqual(loaded.lessonFollowUps[0].trackedFingerprints, []);
-  assert.deepEqual(loaded.microLoop.byDate['2026-10-01'], {});
-} finally {
-  if (previousStorage === undefined) delete globalThis.localStorage;
-  else globalThis.localStorage = previousStorage;
+const previousStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+if (!previousStorage || previousStorage.configurable) {
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      writable: true,
+      value: {
+        getItem: () => JSON.stringify(legacy),
+        setItem: () => {},
+      },
+    });
+    const loaded = evo.loadLocalEvolutionState(userId);
+    assert.deepEqual(loaded.courseGames[1].opportunities, []);
+    assert.deepEqual(loaded.courseGames[1].examples, []);
+    assert.deepEqual(loaded.lessonFollowUps[0].trackedFingerprints, []);
+    assert.deepEqual(loaded.microLoop.byDate['2026-10-01'], {});
+  } finally {
+    if (previousStorage) Object.defineProperty(globalThis, 'localStorage', previousStorage);
+    else delete globalThis.localStorage;
+  }
 }
 
 console.log('check-evolution-legacy-state: PASS');
