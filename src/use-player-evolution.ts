@@ -6,12 +6,13 @@ import {
 import { loadMicroLoopState, saveMicroLoopState, toggleMicroStep } from './training-modes.js';
 
 export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current: string | null}) {
-  const { useState, useEffect } = (globalThis as any).React;
+  const { useState, useEffect, useRef } = (globalThis as any).React;
   const [orenBaselineProfile, setOrenBaselineProfile] = useState(null);
   const [publicOrenBot, setPublicOrenBot] = useState(null);
   const [monthlyOwnerId, setMonthlyOwnerId] = useState(null);
   const [isOwnerAccount, setIsOwnerAccount] = useState(false);
   const [evolutionState, setEvolutionState] = useState(null as UserEvolutionState | null);
+  const evolutionStateRef = useRef(null as UserEvolutionState | null);
   const [microLoop, setMicroLoop] = useState(() => loadMicroLoopState(null));
   const [isBrowserOffline, setIsBrowserOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
 
@@ -42,6 +43,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     setIsOwnerAccount(false);
     setMonthlyOwnerId(null);
     const local = userId ? loadLocalEvolutionState(userId) : null;
+    evolutionStateRef.current = local;
     setEvolutionState(local);
     setMicroLoop(Object.keys(local?.microLoop?.byDate || {}).length ? local.microLoop : loadMicroLoopState(userId));
     if (!userId) return;
@@ -56,6 +58,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
       setMonthlyOwnerId(result.isMonthlyOwner ? userId : null);
       const merged = mergeEvolutionStates(local, result.state, userId);
       saveLocalEvolutionState(merged);
+      evolutionStateRef.current = merged;
       setEvolutionState(merged);
       if (Object.keys(merged.microLoop?.byDate || {}).length) {
         setMicroLoop(merged.microLoop);
@@ -67,15 +70,17 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   }, [userId]);
 
   function updateEvolutionState(updater: (prev: UserEvolutionState) => UserEvolutionState) {
-    setEvolutionState(prev => {
-      if (!userId || dnaOwnerRef.current !== userId) return prev;
-      const base = prev?.userId === userId ? prev : createEmptyEvolutionState(userId);
-      const changed = updater(base);
-      if (changed === base) return prev;
-      const next = { ...changed, revision: Math.max(changed.revision, base.revision + 1) };
-      syncEvolutionStateToServer(next);
-      return next;
-    });
+    if (!userId || dnaOwnerRef.current !== userId) return;
+    const current = evolutionStateRef.current;
+    const base = current?.userId === userId ? current : createEmptyEvolutionState(userId);
+    // Run the updater before scheduling React state. Errors can then be handled
+    // by the caller instead of escaping a deferred React state updater into the error boundary.
+    const changed = updater(base);
+    if (changed === base) return;
+    const next = { ...changed, revision: Math.max(changed.revision, base.revision + 1) };
+    evolutionStateRef.current = next;
+    setEvolutionState(next);
+    void syncEvolutionStateToServer(next);
   }
 
   function handleToggleMicroStep(stepId, forceComplete = undefined) {
