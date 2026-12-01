@@ -63,6 +63,7 @@ async function handleGetMine(event) {
       ok: true,
       userId: session.user_id,
       isOwner: Boolean(ownerSession(event)),
+      isMonthlyOwner: session.user_id === process.env.OREN_MONTHLY_OWNER_ID,
       state: row?.state_json || null,
       revision: Number(row?.revision || 0),
       lastScanTs: Number(row?.last_scan_ts || 0),
@@ -76,6 +77,11 @@ async function handleGetMine(event) {
 async function handleSaveMine(session, body) {
   const nextState = body.state;
   if (!nextState || typeof nextState !== 'object') return json(400, { ok: false, error: 'invalid_state' }, NO_STORE);
+  // Never allow a client to write another account's private evolution state.
+  if (nextState.userId && String(nextState.userId) !== String(session.user_id)) {
+    return json(403, { ok: false, error: 'user_mismatch' }, NO_STORE);
+  }
+  if (!nextState.userId) nextState.userId = session.user_id;
   if (Buffer.byteLength(JSON.stringify(nextState), 'utf8') > MAX_STATE_BYTES) {
     return json(413, { ok: false, error: 'state_too_large' }, NO_STORE);
   }
@@ -87,6 +93,13 @@ async function handleSaveMine(session, body) {
     );
     const existing = Array.isArray(existingRows) ? existingRows[0] : null;
     const existingScanTs = Number(existing?.last_scan_ts || 0);
+    const existingRevision = Number(existing?.revision || 0);
+    if (existing && incomingRev > 0 && incomingRev < existingRevision) {
+      return json(409, {
+        ok: false, error: 'stale_revision', serverRevision: existingRevision,
+        serverLastScanTs: existingScanTs, state: existing.state_json,
+      }, NO_STORE);
+    }
     if (existing && incomingScanTs > 0 && existingScanTs > 0 && incomingScanTs < existingScanTs) {
       return json(409, {
         ok: false, error: 'stale_scan_order',

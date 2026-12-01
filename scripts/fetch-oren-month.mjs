@@ -145,11 +145,10 @@ export async function run(argv, { now = new Date(), deps = {}, out = console.log
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    const result = await run(process.argv.slice(2));
+  run(process.argv.slice(2)).then(result => {
     setOutputs({ status: result.status, month: result.month });
-  } catch (error) {
+  }).catch(error => {
     console.error('fetch-oren-month: ' + (error && error.message ? error.message : error));
     process.exitCode = error instanceof FetchError ? error.exitCode : 1;
-  }
+  });
 }

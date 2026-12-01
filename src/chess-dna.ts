@@ -182,7 +182,7 @@ export function selectLatestDnaGames(
   limitPerClass = 25,
 ): DnaSelection {
   const limit = Number.isFinite(limitPerClass)
-    ? Math.max(0, Math.min(25, Math.floor(limitPerClass)))
+    ? Math.max(0, Math.min(30, Math.floor(limitPerClass)))
     : 25;
   const selected: Record<DnaTimeClass, DnaCandidateGame[]> = {
     bullet: [],

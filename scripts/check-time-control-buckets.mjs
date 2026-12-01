@@ -232,7 +232,7 @@ assert.ok(flatten(await renderSection('he', undefined)).join('|').includes('צר
 for (const token of [
   "import { buildReportBaseMinuteTable } from './time-control.js';",
   "import { BaseMinuteTableSection } from './time-control-table.js';",
-  'report.baseMinuteBuckets=buildReportBaseMinuteTable(report,analyzed);',
+  'report.baseMinuteBuckets=buildReportBaseMinuteTable(report,reportGames);',
   'h(BaseMinuteTableSection,{table:dnaReport.baseMinuteBuckets})',
   'h(BaseMinuteTableSection,{table:dnaReport?.baseMinuteBuckets})',
 ]) assert.ok(main.includes(token), 'main.ts hook missing: ' + token);
