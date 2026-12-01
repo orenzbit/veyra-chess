@@ -97,10 +97,12 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     if (!userId || dnaOwnerRef.current !== userId || next?.userId !== userId) return;
     const current = evolutionStateRef.current;
     const merged = mergeEvolutionStates(current, next, userId);
-    const accepted = current?.userId === userId && current.revision > next.revision
-      ? merged
-      : { ...merged, ...next, courseProgress: merged.courseProgress, microLoop: merged.microLoop,
-          lessonFollowUps: merged.lessonFollowUps, courseGames: merged.courseGames };
+    const localIsNewer = current?.userId === userId &&
+      (current.revision > next.revision || (current.revision === next.revision && Date.parse(current.updatedAt) > Date.parse(next.updatedAt)));
+    const accepted = { ...next, revision: Math.max(current?.userId === userId ? current.revision : 0, next.revision),
+      courseProgress: merged.courseProgress, microLoop: merged.microLoop,
+      lessonFollowUps: merged.lessonFollowUps, courseGames: merged.courseGames,
+      inProgressLesson: localIsNewer ? current.inProgressLesson : next.inProgressLesson };
     evolutionStateRef.current = accepted;
     saveLocalEvolutionState(accepted);
     setEvolutionState(accepted);

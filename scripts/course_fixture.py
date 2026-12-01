@@ -33,8 +33,15 @@ class CourseArchive:
             if u.path == "/api/auth" and req.method == "GET" and action != "status":
                 return route.fulfill(json={"authenticated": True, "user": {"id": self.owner, "email": "local@example.invalid"}})
             if u.path == "/api/evolution-state":
-                if action == "save-mine": self.states[self.owner] = body["state"]
-                return route.fulfill(json={"ok": True, "isOwner": False, "state": self.states.get(self.owner) if action != "public-oren" else None})
+                current = self.states.get(self.owner) or {}
+                revision = current.get("revision", 0)
+                if action == "save-mine":
+                    expected = body.get("expectedRevision")
+                    if expected is not None and expected != revision:
+                        return route.fulfill(status=409, json={"ok": False, "error": "stale_revision"})
+                    self.states[self.owner] = body["state"]
+                    revision = body["state"].get("revision", revision + 1)
+                return route.fulfill(json={"ok": True, "isOwner": False, "revision": revision, "state": self.states.get(self.owner) if action != "public-oren" else None})
             if u.path == "/api/chess-dna":
                 if action == "save-report":
                     self.saved_reports[self.owner] = body["report"]

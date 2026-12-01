@@ -102,13 +102,13 @@ async function handleSaveMine(session, body) {
     if ((hasExpected && expected !== existingRevision) || (existing && !hasExpected && incomingRev <= existingRevision)) {
       return json(409, {
         ok: false, error: 'stale_revision', serverRevision: existingRevision,
-        serverLastScanTs: existingScanTs, state: existing.state_json,
+        serverLastScanTs: existingScanTs, state: existing?.state_json || null,
       }, NO_STORE);
     }
     if (existing && incomingScanTs > 0 && existingScanTs > 0 && incomingScanTs < existingScanTs) {
       return json(409, {
         ok: false, error: 'stale_scan_order',
-        serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing.state_json,
+        serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing?.state_json || null,
       }, NO_STORE);
     }
     const nextRevision = hasExpected ? existingRevision + 1 : Math.max(incomingRev, existingRevision + 1);
