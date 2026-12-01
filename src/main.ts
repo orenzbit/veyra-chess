@@ -728,7 +728,7 @@ function App(){
  const [botStart,setBotStart]=useState(null); const botStartDone=useRef(false);
  const [botCoachDefault,setBotCoachDefault]=useState(false);
  const [activeMicroMission,setActiveMicroMission]=useState(null as ActiveMicroMission|null);
- const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
+ const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, getCurrentEvolution, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
  const [courseEntry,setCourseEntry]=useState('list');
  const courseLaunchContext=useRef(null);
  courseLaunchContext.current={page,uid:authUser?.id,lesson:evolutionState?.inProgressLesson?.lessonId};
@@ -1195,7 +1195,8 @@ function App(){
      assertSameDnaOwner();
      const evolutionNote = await applyConfirmedDnaScanUpdate({
        runOwnerId,
-       currentEvolution: evolutionState,
+       getCurrentEvolution,
+       isCurrentOwner: () => dnaOwnerRef.current === runOwnerId,
        reportId,
        report,
        analyzedGames: analyzed,

@@ -113,6 +113,15 @@ await test('Connected DNA->Bot loop: Before->After diff, shared holdout, gate en
   assert.equal(res1.state.personalBot.active.holdout.metricKind, 'style-mimicry');
   assert.ok(res1.state.personalBot.active.strengthMetric?.avgAcpl === 65, 'strength metric must come strictly from real analyzed ACPL');
 
+  const monthly = evoStoreMod.ingestDnaScanIntoEvolutionState(res1.state, 'user-test-1', {
+    scanId: 'scan-monthly', scanTimestampMs: 1400, deferBotUpdate: true,
+    analyzedGames: [mkGame('monthly-new', '2026-09-20', '1. d4 d5 2. c4 e6 3. Nc3 Nf6')],
+  }, Chess);
+  assert.equal(monthly.status, 'collected_for_month');
+  assert.equal(monthly.state.personalBot.active.version, 'v1');
+  assert.equal(monthly.state.personalBot.processedFingerprints.length, 7);
+  assert.equal(monthly.shouldPublishPublicOren, false);
+
   // Repeat scan with ZERO new games -> must be no_new_games and keep v1!
   const resRepeat = evoStoreMod.ingestDnaScanIntoEvolutionState(res1.state, 'user-test-1', {
     scanId: 'scan-1-repeat',
@@ -229,8 +238,12 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
         const row = dbMine.get(uid);
         return new Response(JSON.stringify(row ? [row] : []), { status: 200 });
       }
+      const old = dbMine.get(body.user_id);
+      const expected = /revision=eq\.(\d+)/.exec(target);
+      if ((method === 'PATCH' && (!old || !expected || old.revision !== Number(expected[1]))) ||
+          (method === 'POST' && old)) return new Response('[]', { status: 200 });
       dbMine.set(body.user_id, body);
-      return new Response('', { status: 201 });
+      return new Response(JSON.stringify([body]), { status: method === 'POST' ? 201 : 200 });
     }
     return new Response('[]', { status: 200 });
   };
@@ -296,6 +309,13 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
     });
     assert.equal(rStale.statusCode, 409, 'Older scan timestamp must be rejected with 409 stale_scan_order');
 
+    const concurrentBody = label => ({ action: 'save-mine', expectedRevision: 1, revision: 2,
+      state: { schemaVersion: 2, lastScanTimestampMs: 6000, personalBot: { versionNumber: 1 }, label } });
+    const pair = await Promise.all(['a', 'b'].map(label => req({ method: 'POST', cookie: PLAYER_COOKIE, body: concurrentBody(label) })));
+    assert.deepEqual(pair.map(r => r.statusCode).sort(), [200,409], 'Exactly one concurrent writer may commit');
+    const afterRace = JSON.parse((await req({ query: { action: 'mine' }, cookie: PLAYER_COOKIE })).body);
+    assert.equal(afterRace.revision, 2);
+    assert.equal(afterRace.state.revision, 2);
     const rOwnerMine = await req({ query: { action: 'mine' }, cookie: OWNER_COOKIE });
     const ownerBody = JSON.parse(rOwnerMine.body);
     assert.equal(ownerBody.isOwner, true);

@@ -164,12 +164,14 @@ export interface DnaIngestionInput {
     gameDate?: string;
     gameFingerprint?: string;
   }>;
+  /** Collect further DNA evidence without replacing the active bot before the monthly update. */
+  deferBotUpdate?: boolean;
   /** Optional deterministic override for testing a forced gate rejection without mutating production math. */
   forceCandidateSnapshot?: AdaptiveBotSnapshot | null;
 }
 
 export interface DnaIngestionOutcome {
-  status: 'updated' | 'blocked_by_gate' | 'no_new_games' | 'ignored_out_of_order' | 'insufficient_games';
+  status: 'updated' | 'blocked_by_gate' | 'no_new_games' | 'ignored_out_of_order' | 'insufficient_games' | 'collected_for_month';
   state: UserEvolutionState;
   newGamesCount: number;
   gate: QualityGateResult | null;
@@ -761,6 +763,22 @@ export function ingestDnaScanIntoEvolutionState(
     return { status: 'insufficient_games', state: nextState, newGamesCount: newGames.length, gate: prev.personalBot.lastGate, diff: prev.personalBot.lastDiff, messageHe: msg, shouldPublishPublicOren: false };
   }
 
+  if (input.deferBotUpdate && prev.personalBot.active && !input.forceCandidateSnapshot) {
+    const msg = 'המשחקים החדשים נשמרו ללמידה החודשית. גרסת הבוט הפעילה לא השתנתה.';
+    return {
+      status: 'collected_for_month',
+      state: {
+        ...prev, revision: prev.revision + 1, lastScanTimestampMs: input.scanTimestampMs,
+        learnedGames: combinedGames, personalMistakes: mergedMistakes, weaknessCounts,
+        lessonFollowUps: updatedFollowUps, courseGames, updatedAt: nowIso,
+        personalBot: { ...prev.personalBot, lastScanId: input.scanId, lastScanTimestampMs: input.scanTimestampMs,
+          processedFingerprints: allFingerprints, analyzedGamesCount: allFingerprints.length, lastScanStatusHe: msg },
+      },
+      newGamesCount: newGames.length, gate: prev.personalBot.lastGate, diff: prev.personalBot.lastDiff,
+      messageHe: msg, shouldPublishPublicOren: false,
+    };
+  }
+
   const { nextVersionNum, candidateSnapshot, prevActive, gate, pastSnapshot, buildMs } =
     buildAndGatePersonalBot(prev, userId, input, combinedGames, allFingerprints, ChessCtor);
 
@@ -1005,7 +1023,8 @@ export async function publishPublicOrenBotToServer(
 /** Runs post-DNA-save evolution ingestion, server sync, and owner-only public Oren Bot publish. */
 export async function applyConfirmedDnaScanUpdate(params: {
   runOwnerId: string;
-  currentEvolution: UserEvolutionState | null;
+  getCurrentEvolution: () => UserEvolutionState | null;
+  isCurrentOwner: () => boolean;
   reportId: string;
   report: any;
   analyzedGames: PersonalPgnGame[];
@@ -1016,36 +1035,55 @@ export async function applyConfirmedDnaScanUpdate(params: {
   onPublicOrenUpdated: (pub: { activeSnapshot: AdaptiveBotSnapshot; pastSnapshot: AdaptiveBotSnapshot | null; updatedAt: string }) => void;
 }): Promise<string> {
   try {
-    const curEvo = params.currentEvolution && params.currentEvolution.userId === params.runOwnerId
-      ? params.currentEvolution
-      : loadLocalEvolutionState(params.runOwnerId);
-    const ingestion = ingestDnaScanIntoEvolutionState(curEvo, params.runOwnerId, {
-      scanId: params.reportId,
-      scanTimestampMs: Date.now(),
-      source: params.report?.source,
-      analyzedGames: params.analyzedGames,
-      dnaReport: params.report,
-      extraMistakes: params.scanMistakes,
-    }, params.ChessCtor);
-    params.onStateUpdated(ingestion.state);
-    await syncEvolutionStateToServer(ingestion.state);
-    let note = ' · ' + ingestion.messageHe;
-    if (params.isOwnerAccount && ingestion.shouldPublishPublicOren && ingestion.state.personalBot.active && ingestion.gate?.approved) {
-      const pub = await publishPublicOrenBotToServer(
-        ingestion.state.personalBot.active,
-        ingestion.state.personalBot.past,
-        ingestion.gate
-      );
-      if (pub.ok) {
-        params.onPublicOrenUpdated({
-          activeSnapshot: ingestion.state.personalBot.active,
-          pastSnapshot: ingestion.state.personalBot.past,
-          updatedAt: new Date().toISOString(),
-        });
-        note += ' · בוט אורן הציבורי עודכן.';
+    const scanTimestampMs = Date.now();
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
+      const remote = await fetchMyEvolutionStateFromServer();
+      if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
+      if (!remote.ok) return ' · דוח ה-DNA נשמר, אך מצב הלמידה בשרת לא נטען. לא הוחלפה גרסת הבוט.';
+      if (remote.state && remote.state.userId !== params.runOwnerId) throw new Error('evolution_owner_mismatch');
+      const local = params.getCurrentEvolution();
+      const latestLocal = local?.userId === params.runOwnerId ? local : loadLocalEvolutionState(params.runOwnerId);
+      const merged = mergeEvolutionStates(latestLocal, remote.state, params.runOwnerId);
+      // Use the committed server model, merging local course activity rather than stale bot snapshots.
+      const base = remote.state
+        ? { ...merged, ...remote.state, courseProgress: merged.courseProgress, microLoop: merged.microLoop,
+            lessonFollowUps: merged.lessonFollowUps, courseGames: merged.courseGames,
+            inProgressLesson: (latestLocal?.revision || 0) > remote.revision ? merged.inProgressLesson : remote.state.inProgressLesson,
+            revision: remote.revision }
+        : { ...merged, revision: remote.revision };
+      const ingestion = ingestDnaScanIntoEvolutionState(base, params.runOwnerId, {
+        scanId: params.reportId, scanTimestampMs: Math.max(scanTimestampMs, base.lastScanTimestampMs || 0),
+        source: params.report?.source, analyzedGames: params.analyzedGames, dnaReport: params.report,
+        extraMistakes: params.scanMistakes, deferBotUpdate: true,
+      }, params.ChessCtor);
+      const proposed = { ...ingestion.state, revision: remote.revision + 1 };
+      if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
+      const reply = await fetch('/api/evolution-state', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'save-mine', state: proposed, revision: proposed.revision, expectedRevision: remote.revision }),
+      });
+      if (reply.status === 409) continue;
+      const ack = await reply.json().catch(() => null);
+      if (!reply.ok || ack?.ok !== true || ack.revision !== proposed.revision) {
+        return ' · דוח ה-DNA נשמר, אך שמירת הלמידה לא אושרה בשרת. הבוט הקודם נשאר פעיל.';
       }
+      if (!params.isCurrentOwner()) return ' · מצב הלמידה נשמר, אך החשבון הפעיל השתנה.';
+      params.onStateUpdated(proposed);
+      let note = ' · ' + ingestion.messageHe;
+      if (remote.isOwner && params.isOwnerAccount && ingestion.shouldPublishPublicOren && proposed.personalBot.active && ingestion.gate?.approved) {
+        const pub = await publishPublicOrenBotToServer(proposed.personalBot.active, proposed.personalBot.past, ingestion.gate);
+        if (pub.ok && params.isCurrentOwner()) {
+          params.onPublicOrenUpdated({ activeSnapshot: proposed.personalBot.active, pastSnapshot: proposed.personalBot.past, updatedAt: new Date().toISOString() });
+          note += ' · בוט אורן הציבורי עודכן.';
+        } else {
+          note += ' · פרסום הבוט הציבורי לא אושר בשרת.';
+        }
+      }
+      return note;
     }
-    return note;
+    return ' · דוח ה-DNA נשמר, אך התנגשות עדכונים מנעה אישור שמירת הלמידה. לא הוחלפה גרסת הבוט.';
   } catch {
     return ' · עדכון הבוט האישי נכשל (הגרסה הקודמת נשמרה זמינה).';
   }

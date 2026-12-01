@@ -90,12 +90,20 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     void syncEvolutionStateToServer(next);
   }
 
-  // Accept a completed DNA evolution result locally; applyConfirmedDnaScanUpdate owns the server sync.
+  function getCurrentEvolution() { return evolutionStateRef.current; }
+
+  // Accept only a server-confirmed DNA evolution result; retain local course activity.
   function acceptEvolutionState(next: UserEvolutionState) {
     if (!userId || dnaOwnerRef.current !== userId || next?.userId !== userId) return;
-    evolutionStateRef.current = next;
-    saveLocalEvolutionState(next);
-    setEvolutionState(next);
+    const current = evolutionStateRef.current;
+    const merged = mergeEvolutionStates(current, next, userId);
+    const accepted = current?.userId === userId && current.revision > next.revision
+      ? merged
+      : { ...merged, ...next, courseProgress: merged.courseProgress, microLoop: merged.microLoop,
+          lessonFollowUps: merged.lessonFollowUps, courseGames: merged.courseGames };
+    evolutionStateRef.current = accepted;
+    saveLocalEvolutionState(accepted);
+    setEvolutionState(accepted);
   }
 
   function acceptPublicOrenBot(next) {
@@ -111,5 +119,5 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   }
 
   return { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState,
-    isBrowserOffline, microLoop, updateEvolutionState, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep };
+    isBrowserOffline, microLoop, updateEvolutionState, getCurrentEvolution, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep };
 }

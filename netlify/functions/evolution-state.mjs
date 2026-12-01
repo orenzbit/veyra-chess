@@ -87,6 +87,11 @@ async function handleSaveMine(session, body) {
   }
   const incomingScanTs = Number(nextState.lastScanTimestampMs || 0);
   const incomingRev = Number(body.revision || 1);
+  const hasExpected = Object.prototype.hasOwnProperty.call(body, 'expectedRevision');
+  const expected = body.expectedRevision;
+  if (hasExpected && (!Number.isSafeInteger(expected) || expected < 0 || incomingRev !== expected + 1)) {
+    return json(400, { ok: false, error: 'invalid_expected_revision' }, NO_STORE);
+  }
   try {
     const existingRows = await supabaseRequest(
       `user_evolution_state?user_id=eq.${encodeURIComponent(session.user_id)}&select=revision,last_scan_ts,state_json&limit=1`
@@ -94,7 +99,7 @@ async function handleSaveMine(session, body) {
     const existing = Array.isArray(existingRows) ? existingRows[0] : null;
     const existingScanTs = Number(existing?.last_scan_ts || 0);
     const existingRevision = Number(existing?.revision || 0);
-    if (existing && incomingRev > 0 && incomingRev < existingRevision) {
+    if ((hasExpected && expected !== existingRevision) || (existing && !hasExpected && incomingRev <= existingRevision)) {
       return json(409, {
         ok: false, error: 'stale_revision', serverRevision: existingRevision,
         serverLastScanTs: existingScanTs, state: existing.state_json,
@@ -106,19 +111,21 @@ async function handleSaveMine(session, body) {
         serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing.state_json,
       }, NO_STORE);
     }
-    const nextRevision = Math.max(incomingRev, Number(existing?.revision || 0) + 1);
+    const nextRevision = hasExpected ? existingRevision + 1 : Math.max(incomingRev, existingRevision + 1);
     const nowIso = new Date().toISOString();
-    await supabaseRequest('user_evolution_state?on_conflict=user_id', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({
-        user_id: session.user_id,
-        state_json: nextState,
-        revision: nextRevision,
-        last_scan_ts: Math.max(incomingScanTs, existingScanTs),
-        updated_at: nowIso,
-      }),
-    });
+    const row = {
+      user_id: session.user_id, state_json: { ...nextState, revision: nextRevision }, revision: nextRevision,
+      last_scan_ts: Math.max(incomingScanTs, existingScanTs), updated_at: nowIso,
+    };
+    // Compare-and-swap prevents simultaneous readers from overwriting the winning revision.
+    const saved = existing
+      ? await supabaseRequest(`user_evolution_state?user_id=eq.${encodeURIComponent(session.user_id)}&revision=eq.${existingRevision}`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row),
+        })
+      : await supabaseRequest('user_evolution_state?on_conflict=user_id', {
+          method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row),
+        });
+    if (!Array.isArray(saved) || saved.length !== 1) return json(409, { ok: false, error: 'concurrent_write' }, NO_STORE);
     return json(200, { ok: true, revision: nextRevision, updatedAt: nowIso }, NO_STORE);
   } catch (err) {
     return json(503, { ok: false, error: 'save_failed', detail: String(err?.message || '') }, NO_STORE);
