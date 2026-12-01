@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "prepare": "node scripts/build-course-game-protection.mjs",
+    "prebuild": "node scripts/build-course-game-protection.mjs",
     "build": "node scripts/build-rules.mjs && node scripts/build.mjs && tsc -p tsconfig.json && node scripts/build-offline-manifest.mjs",
     "check": "tsc -p tsconfig.json --noEmit && node scripts/check-decisive-moments.mjs && node scripts/check-weekly-report.mjs",
     "check:weekly-report": "node scripts/check-weekly-report.mjs",
@@ -71,7 +73,9 @@
     "build:oren-bot": "node scripts/build-oren-bot.mjs --out=public/data/bots --base-index=public/data/bots/index.json",
     "check:oren-bot": "node scripts/check-oren-bot.mjs --pgn-dir=. --profile=public/data/bots/orenzbit.json --index=public/data/bots/index.json",
     "check:evolution": "node scripts/check-evolution-features.mjs",
-    "check:dna-speed": "node scripts/check-dna-speed-counts.mjs"
+    "check:dna-speed": "node scripts/check-dna-speed-counts.mjs",
+    "check:private-monthly": "node scripts/check-private-monthly.mjs",
+    "private:monthly": "node scripts/private-monthly.mjs"
   },
   "dependencies": {
     "js-chess-engine": "^2.4.6",

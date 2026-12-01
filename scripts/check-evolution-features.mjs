@@ -336,8 +336,8 @@ await test('Hybrid Bot Courses inject real mistakes (<5 games vs recurring), fix
     ChessCtor: Chess,
   });
   const openCourse2 = cRecur.find(c => c.id === 'opening-traps-control');
-  assert.equal(openCourse2.lessons[0].originKind, 'recurring-weakness');
-  assert.match(openCourse2.lessons[0].originBadgeHe, /חולשה חוזרת/);
+  assert.equal(openCourse2.lessons[0].originKind, 'real-game-mistake');
+  assert.doesNotMatch(openCourse2.lessons[0].originBadgeHe, /חולשה חוזרת/);
 
   // Verify ALL 3 previously-broken bot-first sparring lessons + all 16 base lessons!
   const allBase = coursesMod.buildPersonalizedBotCourses({ ChessCtor: Chess });

@@ -98,6 +98,20 @@ export interface CachedEngineEval {
 export class DnaPositionEvalCache {
   private readonly map = new Map<string, CachedEngineEval>();
   private readonly maxEntries: number;
+  private readonly pending = new Map<string, Promise<any>>();
+
+  async analyzeOnce(key: string, analyze: () => Promise<any>) {
+    const active = this.pending.get(key);
+    if (active) return active;
+    const task = analyze();
+    this.pending.set(key, task);
+    try {
+      return await task;
+    } finally {
+      this.pending.delete(key);
+    }
+  }
+
   public hits = 0;
   public misses = 0;
 
@@ -200,7 +214,11 @@ export function createCachedAnalyzePosition(
       }
     }
 
-    const res = await baseAnalyze(fen, afterFen, mover, beforeHit, alternatives, afterHit);
+    // Concurrent games often reach the same opening move before either worker finishes.
+    const requestKey = JSON.stringify([fen, afterFen, playedUci, alternatives]);
+    const res = await cache.analyzeOnce(requestKey, () =>
+      baseAnalyze(fen, afterFen, mover, beforeHit, alternatives, afterHit)
+    );
     if (res && Number.isFinite(res.bestScore)) {
       cache.set(fen, { fen, score: res.bestScore, depth: res.depth, bestUci: res.bestUci ?? null });
     }

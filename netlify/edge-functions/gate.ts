@@ -99,6 +99,18 @@ export default async (request:Request, context:any)=>{
     const contentLength=Number(request.headers.get('content-length')||0);
     if(contentLength>maxBytes) return new Response('Payload Too Large',{status:413,headers:{'cache-control':'no-store'}});
   }
+  // The scheduled server job has its own short-lived credential and no browser session.
+  if (url.pathname === '/.netlify/functions/private-monthly-build-background' && request.method === 'POST') {
+    const secret=Deno.env.get('OREN_MONTHLY_JOB_SECRET');
+    const stamp=request.headers.get('x-monthly-timestamp') || '';
+    const signature=request.headers.get('x-monthly-signature') || '';
+    if (secret && /^\d{13}$/.test(stamp) && Math.abs(Date.now()-Number(stamp))<=120000 && /^[a-f0-9]{64}$/.test(signature)) {
+      const key=await crypto.subtle.importKey('raw',text.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+      const bytes=Uint8Array.from(signature.match(/../g)!,pair=>parseInt(pair,16));
+      if (await crypto.subtle.verify('HMAC',key,bytes,text.encode('private-monthly:'+stamp))) return context.next();
+    }
+    return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
+  }
   const humanSecret=Deno.env.get('BOT_CHALLENGE_SECRET');
   if(!humanSecret) return new Response('Bot protection is not configured (BOT_CHALLENGE_SECRET missing).',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex'}});
   const humanCookie=parseCookies(request.headers.get('cookie')||'')['__Host-human'];

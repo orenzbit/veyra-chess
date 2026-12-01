@@ -1,3 +1,4 @@
+import { PrivateMonthlyPanel } from './private-monthly-panel.js';
 // Adaptive Personal Learning Bot, Public Oren Bot & "Play Against Past-You (לפני חודש)" engine + UI.
 // Key guarantees:
 //  - Shared blind chronological holdout set (strictly excluded from training BOTH active and candidate)
@@ -599,7 +600,7 @@ export function buildVersionedPlayerBot(
     region: isPast ? 'גרסת עבר' : 'גרסה פעילה',
     flavor: isPast
       ? 'משחק לפי הפתיחות והדפוסים שלך מלפני חודש+ — גרסה היסטורית להשוואה.'
-      : 'לומד מסקירות ה-DNA שלך עם דגש על משחקים חדשים, נבדק בדמיון לסגנון על סט Holdout עיוור זהה.',
+      : 'בחירת המהלכים מבוססת על משחקי האימון של הגרסה הזאת.',
     quips: isPast
       ? [
           'ככה בדיוק היית משחק לפני חודש — בוא נראה אם היום אתה מעניש אותי!',
@@ -607,9 +608,9 @@ export function buildVersionedPlayerBot(
           'אם תנצח את עצמך של פעם בקלות, סימן שהאימון עובד.',
         ]
       : [
-          'אני מחקה את הסגנון העדכני שלך מסקירת ה-DNA האחרונה.',
-          'עברתי בדיקת דמיון לסגנון על סט Holdout עיוור לפני שנפתחתי למשחק.',
-          'כשתעלה סקירת DNA חדשה, אתעדכן רק אם הגרסה המועמדת תעבור את שער האיכות.',
+          'הפתיחות שלי מבוססות על משחקים ששיחקת.',
+          'בוא נשחק ונראה אילו מהלכים מוכרים לך.',
+          'אפשר לחזור ולשחק מול אותה גרסה גם אחרי סקירת DNA חדשה.',
         ],
     openingsAsWhite: toOpeningArray(whiteOpenings, '1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6'),
     openingsAsBlack: toOpeningArray(blackOpenings, '1.e4 e5 2.Nf3 Nc6 3.Bb5 a6'),
@@ -739,45 +740,52 @@ export function diffBotSnapshots(
 }
 
 /** Picks a move for an Adaptive / Past-You snapshot using recency-weighted book first, then style-profile scoring. */
+export function adaptiveMoveDistribution(
+  fen: string,
+  snapshot: Partial<AdaptiveBotSnapshot> | null | undefined,
+  ChessCtor: any
+): Array<{ move: any; weight: number; source: 'book' | 'style' }> {
+  if (!snapshot?.isAdaptivePersonalBot || !snapshot.positionBook) return [];
+  const book = snapshot.positionBook[positionKeyFromFen(fen)];
+  if (book?.length) {
+    const legal = new ChessCtor(fen).moves({ verbose: true });
+    const valid = book.map(entry => ({
+      move: legal.find((m: any) => moveToUci(m) === entry.uci),
+      weight: entry.weight,
+      source: 'book' as const,
+    })).filter(entry => entry.move);
+    if (valid.length) return valid;
+  }
+  const style = snapshot.styleProfile || { games: 0, capturesPer100: 18, checksPer100: 4, castleRate: 0.4, exchangeRate: 5, averagePlies: 50 };
+  const ranked = rankCandidateMoves(fen, snapshot.positionBook, style, ChessCtor);
+  if (!ranked.length) return [];
+  if (ranked.length === 1) return [{ move: ranked[0].move, weight: 1, source: 'style' }];
+  return [
+    { move: ranked[1].move, weight: 0.25, source: 'style' },
+    { move: ranked[0].move, weight: 0.75, source: 'style' },
+  ];
+}
+
 export function chooseAdaptiveBotMove(
   fen: string,
   snapshot: Partial<AdaptiveBotSnapshot> | null | undefined,
   ChessCtor: any,
   rng: () => number = Math.random
 ): { from: string; to: string; promotion?: string; san?: string; source: 'book' | 'style' } | null {
-  if (!snapshot || !snapshot.isAdaptivePersonalBot || !snapshot.positionBook) return null;
-  const key = positionKeyFromFen(fen);
-  const book = snapshot.positionBook[key];
-  const probe = new ChessCtor(fen);
-  const legal: any[] = probe.moves({ verbose: true }) || [];
-  if (!legal.length) return null;
-
-  if (Array.isArray(book) && book.length > 0) {
-    const valid = book
-      .map(entry => ({
-        entry,
-        mv: legal.find(m => moveToUci(m) === entry.uci),
-      }))
-      .filter(x => x.mv);
-    if (valid.length > 0) {
-      const total = valid.reduce((s, x) => s + x.entry.weight, 0);
-      let pick = rng() * total;
-      for (const item of valid) {
-        pick -= item.entry.weight;
-        if (pick <= 0) {
-          return { from: item.mv.from, to: item.mv.to, promotion: item.mv.promotion || undefined, san: item.mv.san, source: 'book' };
-        }
-      }
-      const last = valid[valid.length - 1].mv;
-      return { from: last.from, to: last.to, promotion: last.promotion || undefined, san: last.san, source: 'book' };
+  const choices = adaptiveMoveDistribution(fen, snapshot, ChessCtor);
+  if (!choices.length) return null;
+  let selected = choices[choices.length - 1];
+  if (selected.source === 'book') {
+    let point = rng() * choices.reduce((sum, entry) => sum + entry.weight, 0);
+    for (const entry of choices) {
+      point -= entry.weight;
+      if (point <= 0) { selected = entry; break; }
     }
+  } else if (choices.length > 1 && rng() < choices[0].weight) {
+    selected = choices[0];
   }
-
-  const style = snapshot.styleProfile || { games: 0, capturesPer100: 18, checksPer100: 4, castleRate: 0.4, exchangeRate: 5, averagePlies: 50 };
-  const ranked = rankCandidateMoves(fen, snapshot.positionBook, style, ChessCtor);
-  if (!ranked.length) return null;
-  const chosen = ranked.length >= 2 && rng() < 0.25 ? ranked[1].move : ranked[0].move;
-  return { from: chosen.from, to: chosen.to, promotion: chosen.promotion || undefined, san: chosen.san, source: 'style' };
+  const { from, to, promotion, san } = selected.move;
+  return { from, to, promotion: promotion || undefined, san, source: selected.source };
 }
 
 /** Builds Public Oren Bot (active + past) from orenzbit.json baseline, evaluated on IDENTICAL shared holdout positions. */
@@ -1016,12 +1024,12 @@ function PersonalBotCardsBlock({ personal, isOwner, isOffline, onPlayBot, onOpen
         )
       : h('div', { className: 'evo-empty-card', 'data-personal-bot-empty': 'true' },
           h('strong', null, 'הבוט האישי הפרטי שלך עדיין לא נבנה'),
-          h('p', { className: 'muted' }, 'הרץ סקירת DNA אחת — מיד אחרי שהדוח נשמר, הבוט שלך וגרסת "אתה מלפני חודש" ייבנו אוטומטית ויישארו פרטיים לחשבון שלך.'),
-          onOpenDna && h('button', { className: 'evo-action-btn', onClick: onOpenDna, disabled: Boolean(isOffline) }, isOffline ? 'סקירת DNA דורשת חיבור לרשת' : 'הרץ סקירת DNA לבניית הבוט ←')
+          h('p', { className: 'muted' }, 'סקירת DNA מעדכנת את התרגול האישי. כשתישמר גרסת בוט מאושרת בחשבון, היא תופיע כאן.'),
+          onOpenDna && h('button', { className: 'evo-action-btn', onClick: onOpenDna, disabled: Boolean(isOffline) }, isOffline ? 'סקירת DNA דורשת חיבור לרשת' : 'פתח סקירת DNA ←')
         ),
     personal?.lastScanStatusHe && h('p', { className: 'evo-gate-note muted', 'data-evo-scan-status': 'true' }, personal.lastScanStatusHe),
     lastDiff && h('p', { className: 'evo-gate-note', 'data-evo-bot-diff': 'true' }, '🔄 ', lastDiff.summaryHe),
-    isOwner && h('p', { className: 'evo-owner-note muted' }, '👑 חשבון בעלים: גרסאות מאושרות שלך מתעדכנות אוטומטית גם לבוט אורן הציבורי (באימות שרת בלבד).')
+    isOwner && h('p', { className: 'evo-owner-note muted' }, 'הגרסאות האישיות נשמרות בחשבון שלך.')
   );
 }
 
@@ -1075,7 +1083,7 @@ function PublicOrenBotBlock({ publicOren, isSignedIn, onPlayBot }: {
 }
 
 export function PastYouBotPanel({
-  orenBaselineProfile, publicOrenBot, evolutionState, authUser, isOwner, isOffline, onPlayBot, onOpenDna,
+  orenBaselineProfile, publicOrenBot, evolutionState, authUser, isOwner, isMonthlyOwner, isOffline, onPlayBot, onOpenDna,
 }: {
   bots?: any[];
   orenBaselineProfile?: any;
@@ -1083,6 +1091,7 @@ export function PastYouBotPanel({
   evolutionState?: any;
   authUser?: { id?: string; email?: string; username?: string } | null;
   isOwner?: boolean;
+  isMonthlyOwner?: boolean;
   isOffline?: boolean;
   archiveGames?: PersonalPgnGame[];
   onPlayBot: (bot: any) => void;
@@ -1117,7 +1126,7 @@ export function PastYouBotPanel({
         h('span', { className: 'archive-eyebrow' }, 'ADAPTIVE PERSONAL BOT · PAST-YOU · PUBLIC OREN BOT'),
         h('h2', null, 'הבוט הלומד שלך, Past-You ובוט אורן הציבורי'),
         h('p', { className: 'muted' }, isSignedIn
-          ? 'הבוט האישי שלך פרטי לחשבון שלך ומתעדכן אוטומטית מסקירות ה-DNA שלך (רק אחרי מעבר שער איכות על סט Holdout עיוור זהה).'
+          ? 'אפשר לשחק מול הגרסאות האישיות השמורות בחשבון שלך.'
           : 'כאורח אפשר לשחק מיד מול בוט אורן הציבורי ודוגמת Past-You של אורן. התחבר והרץ סקירת DNA כדי ליצור בוט אישי פרטי משלך.')
       ),
       lastGate && isSignedIn && h('span', {
@@ -1128,6 +1137,7 @@ export function PastYouBotPanel({
     isOffline && h('div', { className: 'evo-offline-banner', role: 'status', 'data-evo-offline': 'true' },
       '📡 מצב אופליין — ניתן לשחק מול הגרסה השמורה של הבוטים ולתרגל שיעורים שנטענו. יצירת סקירת DNA חדשה תתאפשר עם החזרה לרשת.'
     ),
+    isSignedIn && isMonthlyOwner && h(PrivateMonthlyPanel, {key:authUser?.id,ownerId:authUser?.id,onPlayBot}),
     isSignedIn && h(PersonalBotCardsBlock, { personal, isOwner, isOffline, onPlayBot, onOpenDna }),
     h(PublicOrenBotBlock, { publicOren, isSignedIn, onPlayBot })
   );
