@@ -1,7 +1,7 @@
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
 import { ownerSession } from './lib/admin-owner.mjs';
-import { appendLearningGames, hydrateLearningState, readLearningPage } from './lib/evolution-learning-archive.mjs';
+import { appendLearningGames, hydrateLearningState, readLearningPage, assertLearningRefs } from './lib/evolution-learning-archive.mjs';
 
 const RATE = new Map();
 const MAX_BODY_BYTES = 200 * 1024;
@@ -10,9 +10,11 @@ const NO_STORE = { 'cache-control': 'no-store' };
 
 function parseBody(raw) {
   if (!raw || typeof raw !== 'string') return null;
-  if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return { __tooLarge: true };
+  const bytes = Buffer.byteLength(raw, 'utf8');
+  if (bytes > 1024 * 1024) return { __tooLarge: true };
   try {
     const parsed = JSON.parse(raw);
+    if (bytes > MAX_BODY_BYTES && parsed?.action !== 'append-learning-games') return { __tooLarge: true };
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
@@ -113,7 +115,7 @@ async function handleSaveMine(session, body) {
       }, NO_STORE);
     }
     // A reference-only state is committed only if every referenced game already exists.
-    if (Array.isArray(nextState.learningGameRefs)) await hydrateLearningState(session.user_id,nextState);
+    if (Array.isArray(nextState.learningGameRefs)) await assertLearningRefs(session.user_id,nextState.learningGameRefs);
     const nextRevision = hasExpected ? existingRevision + 1 : Math.max(incomingRev, existingRevision + 1);
     const nowIso = new Date().toISOString();
     const row = {

@@ -12,7 +12,7 @@ class CourseArchive:
         dataset = json.loads(fixture.read_text())
         self.games, self.later = dataset["games"], dataset["later"]
         self.evidence = {r["fp"]: r["cache"] for r in self.games + self.later}
-        self.states, self.saved_reports = {}, {}
+        self.states, self.saved_reports, self.learning_games = {}, {}, {}
         self.owner, self.counter = "local-preview-user", {}
 
     def install(self, context):
@@ -35,7 +35,12 @@ class CourseArchive:
             if u.path == "/api/evolution-state":
                 current = self.states.get(self.owner) or {}
                 revision = current.get("revision", 0)
+                archive = self.learning_games.setdefault(self.owner, {})
                 if action == "append-learning-games":
+                    if body.get("userId") != self.owner:
+                        return route.fulfill(status=403, json={"ok": False})
+                    for game in body["games"]:
+                        archive.setdefault(game["fingerprint"], game)
                     return route.fulfill(json={"ok": True, "count": len(body["games"])})
                 if action == "save-mine":
                     expected = body.get("expectedRevision")
@@ -43,7 +48,16 @@ class CourseArchive:
                         return route.fulfill(status=409, json={"ok": False, "error": "stale_revision"})
                     self.states[self.owner] = body["state"]
                     revision = body["state"].get("revision", revision + 1)
-                return route.fulfill(json={"ok": True, "isOwner": False, "revision": revision, "state": self.states.get(self.owner) if action != "public-oren" else None})
+                state = self.states.get(self.owner) if action != "public-oren" else None
+                if state is not None and "learningGameRefs" in state:
+                    state = dict(state)
+                    state["learnedGames"] = [dict(archive[key], analysis={"summary": archive[key].get("analysis", {}).get("summary")}) for key in state["learningGameRefs"]]
+                    state["personalBot"] = dict(state["personalBot"])
+                    if state.get("activeCandidateAlias"):
+                        state["personalBot"]["candidate"] = state["personalBot"]["active"]
+                    if state.get("blockedCandidateAlias"):
+                        state["personalBot"]["candidate"] = state["personalBot"]["blockedCandidate"]
+                return route.fulfill(json={"ok": True, "isOwner": False, "revision": revision, "state": state})
             if u.path == "/api/chess-dna":
                 if action == "save-report":
                     self.saved_reports[self.owner] = body["report"]

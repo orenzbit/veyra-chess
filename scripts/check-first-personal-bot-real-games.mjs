@@ -25,15 +25,24 @@ for(const pgn of raw.split(/(?=^\[Event\s)/m)){
   const board=new Chess();
   try{board.loadPgn(pgn);}catch{continue;}
   if(board.history().length<12)continue;
-  ids.add(id);games.push({...game,id,fingerprint:id});
+  // Synthetic classification fixture derived from the actual legal move sequence;
+  // exercises DNA-sized storage and course evidence, NOT measured engine strength.
+  const moves=board.history({verbose:true}).map((m,index)=>({index,playedUci:m.lan||m.from+m.to+(m.promotion||''),bestUci:m.lan||m.from+m.to+(m.promotion||''),classification:'good',whiteChanceBefore:50,whiteChanceAfter:50}));
+  ids.add(id);games.push({...game,id,fingerprint:id,analysis:{moves,summary:{}}});
   if(games.length===500)break;
 }
 assert.equal(games.length,500,'must use 500 genuine recorded games, not synthetic PGNs');
 const userId='first-bot-real-games';
 let state=evo.createEmptyEvolutionState(userId),accepted=null,saves=0,failArchive=false;
 const archive=new Map();
-const {hydrateLearningState}=await import('../netlify/functions/lib/evolution-learning-archive.mjs');
-const db=async query=>{const q=new URLSearchParams(query.split('?')[1]);const f=q.get('fingerprint');return [...archive.values()].filter(g=>f.includes('"'+g.fingerprint+'"')).map(g=>({fingerprint:g.fingerprint,game_json:g}));};
+const {hydrateLearningState,readLearningPage}=await import('../netlify/functions/lib/evolution-learning-archive.mjs');
+const db=async query=>{
+  const q=new URLSearchParams(query.split('?')[1]),f=q.get('fingerprint');
+  let rows=[...archive.values()].sort((a,b)=>a.fingerprint<b.fingerprint?-1:a.fingerprint>b.fingerprint?1:0);
+  if(f?.startsWith('in.'))rows=rows.filter(g=>f.includes('"'+g.fingerprint+'"'));
+  if(f?.startsWith('gt.'))rows=rows.filter(g=>g.fingerprint>f.slice(3));
+  return rows.slice(0,Number(q.get('limit')||20)).map(g=>({fingerprint:g.fingerprint,game_json:g}));
+};
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
   if(String(url).includes('action=mine'))return Response.json({ok:true,isOwner:false,state:await hydrateLearningState(userId,state,db),revision:state.revision});
@@ -63,6 +72,9 @@ try{
   assert.equal(saves,1);
   assert.equal(state.learnedGames.length,0,'wire state must not include PGNs');
   assert.equal(archive.size,45);
+  const beforeBytes=Buffer.byteLength(JSON.stringify(accepted),'utf8'),afterBytes=Buffer.byteLength(JSON.stringify(state),'utf8');
+  assert.ok(afterBytes<beforeBytes);
+  console.log('FIRST V1 inline '+beforeBytes+' bytes; reference-only '+afterBytes+' bytes');
   assert.equal((await hydrateLearningState(userId,state,db)).learnedGames.length,45);
   assert.equal(state.personalBot.candidate,null,'approved candidate is not serialized twice');
   const snapshot=state.personalBot.active;
@@ -101,7 +113,15 @@ try{
     assert.deepEqual(hydrated.personalBot.candidate,hydrated.personalBot.active);
     console.log('ARCHIVE '+total+' games; state '+Buffer.byteLength(JSON.stringify(state),'utf8')+' bytes');
   }
-  for(const game of games)assert.equal(archive.get(game.fingerprint).pgn,game.pgn);
+  const restoredGames=new Map();
+  let cursor='';
+  do {
+    const page=await readLearningPage(userId,cursor,db);
+    for(const game of page.games){assert.ok(!restoredGames.has(game.fingerprint));restoredGames.set(game.fingerprint,game);}
+    cursor=page.next;
+  }while(cursor);
+  assert.equal(restoredGames.size,500);
+  for(const game of games)assert.deepEqual(restoredGames.get(game.fingerprint),game);
   const saved=JSON.stringify(state);failArchive=true;
   await evo.applyConfirmedDnaScanUpdate({...params,reportId:'failed-archive'});
   assert.equal(JSON.stringify(state),saved,'failed archive must not commit state');

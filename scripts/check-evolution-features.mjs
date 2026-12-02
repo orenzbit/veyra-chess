@@ -380,6 +380,8 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
       body: { action: 'save-mine', revision: 1, state: { schemaVersion: 2, lastScanTimestampMs: 5000, personalBot: { versionNumber: 1 } } },
     });
     assert.equal(rSave1.statusCode, 200);
+    const rMissingArchive=await req({method:'POST',cookie:PLAYER_COOKIE,body:{action:'save-mine',expectedRevision:1,revision:2,state:{learningGameRefs:['missing-game'],learnedGames:[],lastScanTimestampMs:5000}}});
+    assert.notEqual(rMissingArchive.statusCode,200,'missing archive reference must fail before state commit');
     const rStale = await req({
       method: 'POST',
       cookie: PLAYER_COOKIE,
@@ -394,6 +396,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
     const afterRace = JSON.parse((await req({ query: { action: 'mine' }, cookie: PLAYER_COOKIE })).body);
     assert.equal(afterRace.revision, 2);
     assert.equal(afterRace.state.revision, 2);
+    const wire={...afterRace.state,learningGameRefs:['archive-a'],learnedGames:[]};
+    const rRefs=await req({method:'POST',cookie:PLAYER_COOKIE,body:{action:'save-mine',expectedRevision:2,revision:3,state:wire}});
+    assert.equal(rRefs.statusCode,200);
+    const restored=JSON.parse((await req({query:{action:'mine'},cookie:PLAYER_COOKIE})).body).state;
+    assert.equal(restored.learnedGames[0].pgn,game.pgn);
+    assert.equal(dbMine.get(append.userId).state_json.learnedGames.length,0);
+    const wrongOwnerRef=await req({method:'POST',cookie:OWNER_COOKIE,body:{action:'save-mine',expectedRevision:0,revision:1,state:wire}});
+    assert.notEqual(wrongOwnerRef.statusCode,200);
     const missingRevision = await req({method:'POST',cookie:OWNER_COOKIE,body:{action:'save-mine',expectedRevision:3,revision:4,state:{lastScanTimestampMs:6000}}});
     assert.equal(missingRevision.statusCode,409,'Missing row with nonzero expected revision must return conflict');
     const rOwnerMine = await req({ query: { action: 'mine' }, cookie: OWNER_COOKIE });

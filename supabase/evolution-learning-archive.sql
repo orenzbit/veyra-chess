@@ -8,5 +8,5 @@ create table if not exists public.user_evolution_learning_games (
   primary key (user_id, fingerprint)
 );
 alter table public.user_evolution_learning_games enable row level security;
-revoke all on table public.user_evolution_learning_games from public, anon, authenticated;
+revoke all on table public.user_evolution_learning_games from public, anon, authenticated, service_role;
 grant select, insert on table public.user_evolution_learning_games to service_role;

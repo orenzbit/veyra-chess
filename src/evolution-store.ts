@@ -1048,7 +1048,7 @@ async function archiveConfirmedLearningGames(userId: string, games: PersonalPgnG
   };
   for (const game of unique.values()) {
     if (batch.length >= 20 || new TextEncoder().encode(body([...batch,game])).length > 190 * 1024) await flush();
-    if (new TextEncoder().encode(body([game])).length > 190 * 1024) throw Error('learning_game_too_large');
+    if (new TextEncoder().encode(body([game])).length > 1024 * 1024) throw Error('learning_game_too_large');
     batch.push(game);
   }
   await flush();
@@ -1097,7 +1097,8 @@ export async function applyConfirmedDnaScanUpdate(params: {
             revision: remote.revision }
         : { ...merged, revision: remote.revision };
       // Archive current games AND the old inline working set before any reference-only save.
-      await archiveConfirmedLearningGames(params.runOwnerId, [...(base.learnedGames || []), ...params.analyzedGames], params.ChessCtor, params.isCurrentOwner);
+      const legacyGames = Array.isArray(base.learningGameRefs) ? [] : (base.learnedGames || []);
+      await archiveConfirmedLearningGames(params.runOwnerId, [...legacyGames, ...params.analyzedGames], params.ChessCtor, params.isCurrentOwner);
       if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
       const ingestion = ingestDnaScanIntoEvolutionState(base, params.runOwnerId, {
         scanId: params.reportId, scanTimestampMs: Math.max(scanTimestampMs, base.lastScanTimestampMs || 0),
