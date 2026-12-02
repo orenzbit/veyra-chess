@@ -24,7 +24,7 @@ export async function queueSavedReport(db,userId,reportId,nowMs) {
   if(existing) {
     // Retain logged games, but allow an explicit retry of a failed/cancelled report.
     const rows=await db('puzzle_jobs?user_id=eq.'+encodeURIComponent(userId)+'&id=eq.'+encodeURIComponent(existing.id)+'&status=in.(failed,cancelled)',
-      {method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'waiting',params,error:null,lease_until:null})});
+      {method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'waiting',params,error:null,lease_until:null,progress:{...(existing.progress||{}),gamesTotal:params.limit,gamesDone:Math.min(existing.progress?.gamesDone||0,params.limit)}})});
     if(!rows?.length)return await store.reportJob(db,userId,reportId);
   } else await store.createReportJob(db,userId,params);
   await ensureQueuedReport(db,userId,nowMs);

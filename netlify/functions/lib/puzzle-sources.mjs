@@ -192,6 +192,7 @@ export async function loadDnaReportManifest(db, userId, reportId) {
     const section = report.timeControls?.[timeClass];
     if (!section || !Array.isArray(section.games) || Number(section.count) !== section.games.length) throw new SourceError('invalid_report', 'invalid report games');
     for (const game of section.games) {
+      if (!game || typeof game !== 'object' || Array.isArray(game)) throw new SourceError('invalid_report','invalid game reference');
       const fingerprint = String(game.fingerprint || '').toLowerCase();
       if (!/^[a-f0-9]{64}$/.test(fingerprint) || seen.has(fingerprint) || !['white','black'].includes(game.playerColor) || !/^\d{4}-\d{2}-\d{2}$/.test(String(game.date))) throw new SourceError('invalid_report', 'invalid game reference');
       entries.push({fingerprint, playerColor:game.playerColor, date:game.date,timeClass});
@@ -215,7 +216,7 @@ export async function fetchDnaReportPage(db, userId, reportId, cursor = {}, limi
     const stored = byId.get(entry.fingerprint), moves = stored?.analysis?.moves;
     if (!stored || stored.playerColor !== entry.playerColor || stored.date !== entry.date || stored.timeClass !== entry.timeClass ||
         !Array.isArray(moves) || moves.length !== Number(stored.plies) || !moves.length ||
-        moves.some((m,i)=>m.index !== i || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(m.playedUci || '')))) {
+        moves.some((m,i)=>!m || m.index !== i || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(m.playedUci || '')))) {
       throw new SourceError('dna_replay_unavailable','saved DNA game has incomplete or incompatible moves');
     }
     const white = entry.playerColor === 'white', userColor = white?'w':'b';

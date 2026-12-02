@@ -33,7 +33,7 @@ export function reportSummary(report: any): string {
   if (!report.gamesScanned) return 'אין משחקים חדשים לניתוח כרגע.';
   if (report.skippedFull > 0 && !report.puzzlesAdded) return 'נמצאו מועמדים לפאזלים, אך המאגר מלא. לא נוספו פאזלים.';
   if (!report.puzzlesAdded) return 'נותחו ' + report.gamesScanned + ' משחקים ולא נמצאו טעויות שמתאימות לפאזל.';
-  return 'נותחו ' + report.gamesScanned + ' משחקים ונוספו ' + report.puzzlesAdded + ' פאזלים מהטעויות שלך.';
+  return 'נותחו ' + report.gamesScanned + ' משחקים ונוספו ' + report.puzzlesAdded + ' פאזלים מהטעויות שלך.' + (report.skippedFull > 0 ? ' '+report.skippedFull+' מועמדים לא נשמרו כי המאגר מלא.' : '');
 }
 
 function DnaPanel({ data, snap }: { data: PuzzleData; snap: Snapshot }) {

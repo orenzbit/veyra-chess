@@ -82,8 +82,15 @@ for (const r of puzA) assert.ok(r.accepted.includes(r.solution[0]) && r.user_id 
   db.seed('user_chess_dna_games',selected.map(x=>x.stored));
   const S=await lib('puzzle-sources.mjs');
   await assert.rejects(S.loadDnaReportManifest(db,'22222222-2222-4222-8222-222222222222',reportId),e=>e.code==='report_not_found');
-  const job=await store.createJob(db,U,'dna',{source:'dna-report',reportId,limit:2});
-  const run=await J.runJob({db,engine,userId:U,jobId:job.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
+  const Q=await lib('puzzle-report-queue.mjs');
+  const job=await Q.queueSavedReport(db,U,reportId,Date.now());
+  assert.equal(job.status,'queued');
+  const paused=await J.runJob({db,engine,userId:U,jobId:job.id,budgetMs:0,fetchImpl:()=>{throw Error('external fetch forbidden');}});
+  assert.equal(paused.outcome,'paused');
+  assert.equal(paused.progress.gamesDone,0);
+  const recovered=await Q.recoverSavedReport(db,U,Date.now());
+  assert.equal(recovered.id,job.id,'recover the same job without a browser');
+  const run=await J.runJob({db,engine,userId:U,jobId:recovered.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
   assert.equal(run.outcome,'done');
   assert.equal(run.progress.gamesDone,2);
   assert.equal(run.report.pliesScanned,2,'only cached mistake candidates need initial analysis');
@@ -91,9 +98,15 @@ for (const r of puzA) assert.ok(r.accepted.includes(r.solution[0]) && r.user_id 
   assert.ok(generated.length>=2,'both confirmed mistakes should produce real engine-verified puzzles');
   assert.ok(generated.every(p=>p.user_id===U && p.source.reportId===reportId && fingerprints.includes(p.source.fingerprint)));
   assert.equal(db.rows('puzzle_game_log').length,2);
-  const repeat=await store.createJob(db,U,'dna',{source:'dna-report',reportId,limit:2});
-  const again=await J.runJob({db,engine,userId:U,jobId:repeat.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
+  const repeat=await Q.queueSavedReport(db,U,reportId,Date.now());
+  assert.equal(repeat.id,job.id);assert.equal(repeat.status,'done');
+  const another='22222222-2222-4222-8222-222222222222';
+  db.seed('user_chess_dna_reports',[{...db.rows('user_chess_dna_reports')[0],report_id:another}]);
+  const next=await Q.recoverSavedReport(db,U,Date.now());
+  assert.equal(next.report_id,another);
+  const again=await J.runJob({db,engine,userId:U,jobId:next.id,fetchImpl:()=>{throw Error('external fetch forbidden');}});
   assert.equal(again.outcome,'done');assert.equal(again.progress.gamesDone,2);assert.equal(again.report.puzzlesAdded,0);
+  console.log('PASS: real engine DNA report queue, paused worker recovery, legal personal puzzles and repeated report deduplication');
 }
 
 // ---- B: finished job cannot be claimed again; a new job re-reads and finds everything analysed
