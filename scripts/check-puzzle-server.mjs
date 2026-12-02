@@ -380,6 +380,29 @@ const cp = (attempts, extra = {}) => ({ sessionId: 's1', mode: 'regular', kitIds
   // user id comes from the session, not from the body
   await mk(ENV)(ev({ jobId: jid, userId: B }));
   assert.equal(calls[1].userId, A);
+
+  // A daily-cap fast path must persist the pause without loading the engine or leaving a retry loop.
+  const capDb = createFakeSupabase();
+  const capJobId = uuid();
+  capDb.seed('puzzle_jobs', [{ id: capJobId, user_id: A, kind: 'dna', status: 'queued', params: {}, progress: {} }]);
+  capDb.seed('user_puzzle_state', [{ user_id: A, counters: {
+    dayKey: new Date().toISOString().slice(0, 10), gamesAnalyzedToday: C.DAILY_GAMES_CAP,
+  } }]);
+  let capEngineLoads = 0, capRuns = 0;
+  const capHandler = bg.createHandler({
+    db: capDb, env: ENV,
+    currentSession: (e) => (e.headers['x-test-user'] ? { user_id: e.headers['x-test-user'] } : null),
+    loadEngine: async () => { capEngineLoads += 1; return {}; },
+    runJob: async () => { capRuns += 1; return { outcome: 'done' }; },
+  });
+  const capReply = await capHandler(ev({ jobId: capJobId }));
+  assert.equal(capReply.statusCode, 200);
+  assert.equal(JSON.parse(capReply.body).outcome, 'daily_cap');
+  assert.equal(capDb.rows('puzzle_jobs')[0].status, 'queued');
+  assert.equal(capDb.rows('puzzle_jobs')[0].error, 'daily_cap');
+  assert.equal(capDb.rows('puzzle_jobs')[0].lease_until, null);
+  assert.equal(capEngineLoads, 0);
+  assert.equal(capRuns, 0);
 }
 
 console.log('PASS: /api/puzzles (access, flag, rate limit, validation, integrity, idempotency, SR, concurrency, rush, kits, jobs, refill, isolation) and the background entry.');

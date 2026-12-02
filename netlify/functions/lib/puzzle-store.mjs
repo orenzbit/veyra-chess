@@ -184,6 +184,16 @@ export const store = {
       method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }),
     });
   },
+  /** Pause a capped job only if the row is still the idle version we inspected. */
+  async pauseAtDailyCap(db, userId, jobId, expectedUpdatedAt, nowIso) {
+    if (!expectedUpdatedAt) return null;
+    const rows = await db(
+      `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&updated_at=eq.${enc(expectedUpdatedAt)}&or=(lease_until.is.null,lease_until.lt.${enc(nowIso)})`,
+      { method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ status: 'queued', error: 'daily_cap', lease_until: null, updated_at: nowIso }) },
+    );
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  },
   async appUsernames(db, userId) {
     const rows = await db(`user_app_state?select=data&user_id=eq.${enc(userId)}&limit=1`);
     const u = Array.isArray(rows) && rows[0]?.data?.usernames ? rows[0].data.usernames : {};
