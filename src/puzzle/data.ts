@@ -107,6 +107,7 @@ export class PuzzleData {
   /** Starts (or continues) the background function when the job is idle, paused or its worker has stopped. */
   private async continueJob(job: JobDto) {
     const stale = this.now() - Date.parse(job.updatedAt) > STALE_JOB_MS;
+    if (job.error === 'daily_cap' && String(job.updatedAt).slice(0,10) === new Date(this.now()).toISOString().slice(0,10)) return;
     if (job.status === 'queued' || (job.status === 'running' && stale)) await this.api.runBackground(job.id);
   }
 

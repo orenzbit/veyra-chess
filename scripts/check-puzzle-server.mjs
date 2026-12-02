@@ -319,6 +319,7 @@ const cp = (attempts, extra = {}) => ({ sessionId: 's1', mode: 'regular', kitIds
   const second=await start(b);assert.equal(second.body.status,'waiting');
   const firstRow=db.rows('puzzle_jobs').find(r=>r.report_id===a);
   firstRow.status='done';
+  assert.equal((await call('GET','job',{query:{id:second.body.jobId}})).body.job.status,'queued');
   assert.equal((await call('GET','state')).body.job.id,second.body.jobId);
   db.rows('puzzle_jobs').find(r=>r.report_id===b).status='done';
   db.seed('user_puzzle_state',[]);
@@ -339,6 +340,17 @@ const cp = (attempts, extra = {}) => ({ sessionId: 's1', mode: 'regular', kitIds
   assert.equal((await handler({...ev,headers:{...ev.headers,'x-puzzle-signature':'0'.repeat(64)}})).statusCode,404);
   assert.equal((await handler(ev)).statusCode,200);
   assert.equal(seen.length,1);assert.equal(seen[0].userId,A);assert.equal(seen[0].jobId,recovered.id);
+  // Exercise the real edge gate as well as the function's independent signature check.
+  const {default:gate}=await import('../netlify/edge-functions/gate.ts');
+  const oldDeno=globalThis.Deno;
+  try {
+    globalThis.Deno={env:{get:key=>key==='PUZZLES_JOB_SECRET'?secret:undefined}};
+    const ts=String(Date.now()),sig=crypto.createHmac('sha256',secret).update('puzzle-recovery:'+ts).digest('hex');
+    const url=ORIGIN+'/.netlify/functions/puzzle-recovery-background';
+    const next={next:async()=>new Response('worker',{status:202})};
+    assert.equal((await gate(new Request(url,{method:'POST',headers:{'x-puzzle-timestamp':ts,'x-puzzle-signature':sig}}),next)).status,202);
+    assert.equal((await gate(new Request(url,{method:'POST',headers:{'x-puzzle-timestamp':ts,'x-puzzle-signature':'0'.repeat(64)}}),next)).status,404);
+  } finally {if(oldDeno===undefined)delete globalThis.Deno;else globalThis.Deno=oldDeno;}
   console.log('PASS: durable DNA report queue, duplicate starts, account isolation, cap rollover, server recovery without browser and signed worker');
 }
 

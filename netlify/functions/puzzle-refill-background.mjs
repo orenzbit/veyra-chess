@@ -6,6 +6,7 @@ import { puzzlesEnabledFor } from './lib/puzzle-config.mjs';
 import { loadEngine } from './lib/engine-node.mjs';
 import { runJob } from './lib/puzzle-jobs.mjs';
 import { store } from './lib/puzzle-store.mjs';
+import { atDailyCap } from './lib/puzzle-report-queue.mjs';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,6 +29,9 @@ export function createHandler(deps = {}) {
     try { job = await store.getJob(db, String(user.user_id), jobId); } catch { return json(503, { ok: false, error: 'sync_unavailable' }); }
     const live = job && ['queued', 'running'].includes(job.status) && (!job.lease_until || Date.parse(job.lease_until) < Date.now());
     if (!live) return json(200, { ok: true, outcome: 'not_runnable' });
+    try {
+      if(atDailyCap(await store.getState(db,String(user.user_id)),Date.now()))return json(200,{ok:true,outcome:'daily_cap'});
+    } catch {return json(503,{ok:false,error:'sync_unavailable'});}
     const engine = await getEngine();
     const result = await run({ db, engine, userId: String(user.user_id), jobId });
     return json(200, { ok: true, outcome: result.outcome });

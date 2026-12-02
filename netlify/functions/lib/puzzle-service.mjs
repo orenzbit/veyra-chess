@@ -368,8 +368,12 @@ export async function postRefill(ctx) {
 
 export async function getJobStatus(ctx, id) {
   if (!isStr(id) || !UUID_RE.test(id)) throw new ApiError(400, 'bad_request', 'id');
-  const job = await store.getJob(ctx.db, ctx.userId, id);
+  let job = await store.getJob(ctx.db, ctx.userId, id);
   if (!job) throw new ApiError(404, 'not_found');
+  if(job.status==='waiting'){
+    await ensureQueuedReport(ctx.db,ctx.userId,ctx.nowMs);
+    job=await store.getJob(ctx.db,ctx.userId,id);
+  }
   return { ok: true, job: { ...jobDto(job), report: job.status === 'done' || job.status === 'failed' ? job.result : undefined } };
 }
 
