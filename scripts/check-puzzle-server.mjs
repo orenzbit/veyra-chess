@@ -333,7 +333,7 @@ const cp = (attempts, extra = {}) => ({ sessionId: 's1', mode: 'regular', kitIds
   assert.equal(recovered.report_id,d,'report saved without a browser trigger must be recovered');
   assert.equal(db.rows('puzzle_jobs').length,4);
   const rec=await fn('puzzle-recovery-background.mjs');
-  const secret='test-only-recovery-secret',stamp=String(tomorrow),seen=[];
+  const secret=crypto.randomBytes(32).toString('hex'),stamp=String(tomorrow),seen=[];
   const handler=rec.createHandler({db,now:()=>tomorrow,env:{...ENV,PUZZLES_ALLOWLIST:A,PUZZLES_JOB_SECRET:secret},loadEngine:async()=>({}),runJob:async args=>{seen.push(args);return {outcome:'done'};}});
   const ev={httpMethod:'POST',headers:{'x-puzzle-timestamp':stamp,'x-puzzle-signature':crypto.createHmac('sha256',secret).update('puzzle-recovery:'+stamp).digest('hex')}};
   assert.equal((await handler({...ev,headers:{...ev.headers,'x-puzzle-signature':'0'.repeat(64)}})).statusCode,404);
