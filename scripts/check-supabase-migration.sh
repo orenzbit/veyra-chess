@@ -33,6 +33,8 @@ migration=supabase/migrations/20261116214055_restore_feature_tables_and_server_g
 evo_migration=supabase/migrations/20261201183006_evolution_state_and_public_oren_bot.sql
 psql_local -1 < "$migration" >/dev/null
 psql_local -1 < "$evo_migration" >/dev/null
+psql_local -1 < supabase/evolution-learning-archive.sql >/dev/null
+psql_local < scripts/fixtures/supabase/verify-evolution-learning-archive.sql >/dev/null
 psql_local < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null
 # Reapplying after populated tables must preserve data and tolerate existing objects.
 psql_local -1 < "$migration" >/dev/null
@@ -55,5 +57,7 @@ SQL
 psql_local -d fresh < public/data/supabase-schema.sql >/dev/null
 psql_local -d fresh -1 < "$migration" >/dev/null
 psql_local -d fresh -1 < "$evo_migration" >/dev/null
+psql_local -d fresh -1 < supabase/evolution-learning-archive.sql >/dev/null
+psql_local -d fresh < scripts/fixtures/supabase/verify-evolution-learning-archive.sql >/dev/null
 psql_local -d fresh < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null
 echo 'PASS: Postgres 17 migration, server writes/generated IDs, browser denial, uniqueness, reapply/data preservation and schema snapshot'

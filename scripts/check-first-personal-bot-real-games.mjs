@@ -8,7 +8,10 @@ const evo=await import('../dist/src/evolution-store.js');
 const bot=await import('../dist/src/past-you-bot.js');
 const identity=await import('../dist/src/course-game-identity.js');
 const {timeClassOf}=await import('../netlify/functions/lib/puzzle-sources.mjs');
-const raw=await readFile(new URL('../orenzbit-2026-10.pgn',import.meta.url),'utf8');
+const {readdir}=await import('node:fs/promises');
+const root=new URL('../',import.meta.url);
+const names=(await readdir(root)).filter(n=>/^orenzbit-\d{4}-\d{2}(?: \(\d+\))?\.pgn$/.test(n)).sort().reverse();
+const raw=(await Promise.all(names.map(n=>readFile(new URL(n,root),'utf8')))).join('\n');
 const games=[],ids=new Set();
 for(const pgn of raw.split(/(?=^\[Event\s)/m)){
   const h=Object.fromEntries([...pgn.matchAll(/^\[(\w+) "([^"]*)"\]/gm)].map(m=>[m[1],m[2]]));
@@ -23,15 +26,23 @@ for(const pgn of raw.split(/(?=^\[Event\s)/m)){
   try{board.loadPgn(pgn);}catch{continue;}
   if(board.history().length<12)continue;
   ids.add(id);games.push({...game,id,fingerprint:id});
-  if(games.length===45)break;
+  if(games.length===500)break;
 }
-assert.equal(games.length,45,'must use 45 genuine recorded games, not synthetic PGNs');
+assert.equal(games.length,500,'must use 500 genuine recorded games, not synthetic PGNs');
 const userId='first-bot-real-games';
-let state=evo.createEmptyEvolutionState(userId),accepted=null,saves=0;
+let state=evo.createEmptyEvolutionState(userId),accepted=null,saves=0,failArchive=false;
+const archive=new Map();
+const {hydrateLearningState}=await import('../netlify/functions/lib/evolution-learning-archive.mjs');
+const db=async query=>{const q=new URLSearchParams(query.split('?')[1]);const f=q.get('fingerprint');return [...archive.values()].filter(g=>f.includes('"'+g.fingerprint+'"')).map(g=>({fingerprint:g.fingerprint,game_json:g}));};
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
-  if(String(url).includes('action=mine'))return Response.json({ok:true,isOwner:false,state,revision:state.revision});
+  if(String(url).includes('action=mine'))return Response.json({ok:true,isOwner:false,state:await hydrateLearningState(userId,state,db),revision:state.revision});
   const body=JSON.parse(options.body);
+  if(body.action==='append-learning-games'){
+    if(failArchive)return Response.json({ok:false},{status:503});
+    for(const game of body.games)if(!archive.has(game.fingerprint))archive.set(game.fingerprint,structuredClone(game));
+    return Response.json({ok:true,count:body.games.length});
+  }
   assert.equal(body.action,'save-mine');
   assert.equal(body.expectedRevision,state.revision);
   const size=Buffer.byteLength(JSON.stringify(body.state),'utf8');
@@ -41,7 +52,7 @@ globalThis.fetch=async (url,options={})=>{
   console.log('Confirmed-save simulation: '+size+' bytes, revision '+state.revision);
   return Response.json({ok:true,revision:state.revision});
 };
-const params={runOwnerId:userId,getCurrentEvolution:()=>state,isCurrentOwner:()=>true,reportId:'real-first-scan',report:{},analyzedGames:games,scanMistakes:[],isOwnerAccount:false,ChessCtor:Chess,onStateUpdated:next=>{accepted=next;},onPublicOrenUpdated:()=>{throw Error('private account must not publish');}};
+const params={runOwnerId:userId,getCurrentEvolution:()=>state,isCurrentOwner:()=>true,reportId:'real-first-scan',report:{},analyzedGames:games.slice(0,45),scanMistakes:[],isOwnerAccount:false,ChessCtor:Chess,onStateUpdated:next=>{accepted=next;},onPublicOrenUpdated:()=>{throw Error('private account must not publish');}};
 try{
   // Invalid PGN and unresolved color must never count toward the first playable model.
   const bad=evo.ingestDnaScanIntoEvolutionState(null,userId,{scanId:'bad',scanTimestampMs:1,analyzedGames:[{pgn:'not a chess game',playerColor:'white'},{pgn:games[0].pgn}]},Chess);
@@ -50,8 +61,12 @@ try{
   const note=await evo.applyConfirmedDnaScanUpdate(params);
   assert.ok(accepted?.personalBot.active,'first bot not saved: '+note);
   assert.equal(saves,1);
-  assert.equal(state.learnedGames.length,45);
+  assert.equal(state.learnedGames.length,0,'wire state must not include PGNs');
+  assert.equal(archive.size,45);
+  assert.equal((await hydrateLearningState(userId,state,db)).learnedGames.length,45);
+  assert.equal(state.personalBot.candidate,null,'approved candidate is not serialized twice');
   const snapshot=state.personalBot.active;
+  const original=JSON.stringify(snapshot);
   assert.equal(snapshot.version,'v1');
   assert.ok(snapshot.styleProfile.games>=30);
   assert.ok(snapshot.holdout.positionsTested>0);
@@ -73,5 +88,22 @@ try{
   await evo.applyConfirmedDnaScanUpdate({...params,reportId:'repeat-first-scan'});
   assert.equal(state.personalBot.active.version,'v1');
   assert.equal(state.personalBot.processedFingerprints.length,45);
-  console.log('PASS: 45 archived games -> confirmed client save -> serialized playable V1 -> no duplicate training on repeat');
+  for(const total of [100,500]){
+    const from=archive.size;
+    for(let i=from;i<total;i+=45){
+      await evo.applyConfirmedDnaScanUpdate({...params,reportId:'batch-'+i,analyzedGames:games.slice(i,Math.min(i+45,total))});
+    }
+    assert.equal(archive.size,total,'all historical games must survive');
+    assert.equal(state.personalBot.processedFingerprints.length,total);
+    assert.equal(JSON.stringify(state.personalBot.active),original,'monthly collection must not change V1');
+    const hydrated=await hydrateLearningState(userId,state,db);
+    assert.equal(hydrated.learnedGames.length,60);
+    assert.deepEqual(hydrated.personalBot.candidate,hydrated.personalBot.active);
+    console.log('ARCHIVE '+total+' games; state '+Buffer.byteLength(JSON.stringify(state),'utf8')+' bytes');
+  }
+  for(const game of games)assert.equal(archive.get(game.fingerprint).pgn,game.pgn);
+  const saved=JSON.stringify(state);failArchive=true;
+  await evo.applyConfirmedDnaScanUpdate({...params,reportId:'failed-archive'});
+  assert.equal(JSON.stringify(state),saved,'failed archive must not commit state');
+  console.log('PASS: 45/100/500 archived games, bounded state, lossless PGNs, legal V1 and failed-archive guard');
 }finally{globalThis.fetch=originalFetch;}

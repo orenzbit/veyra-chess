@@ -224,6 +224,7 @@ await test('Post-DNA save recovers from a conflict and never publishes without c
   globalThis.fetch=async (url,options={})=>{
     if(String(url).includes('action=mine'))return json({ok:true,isOwner:true,state,revision:state.revision});
     const body=JSON.parse(options.body);
+    if(body.action==='append-learning-games')return json({ok:true,count:body.games.length});
     if(body.action==='save-mine'){
       saves++;
       if(failure)return json({ok:false,error:'save_failed'},503);
@@ -279,6 +280,7 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
   const PLAYER_COOKIE = makeUserCookie('22222222-2222-4222-8222-222222222222', 'player@veyra.test');
 
   const dbMine = new Map();
+  const archive = new Map();
   let dbPublicOren = null;
   const origFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts = {}) => {
@@ -290,6 +292,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
       if (method === 'GET') return new Response(JSON.stringify(dbPublicOren ? [dbPublicOren] : []), { status: 200 });
       dbPublicOren = body;
       return new Response('', { status: 201 });
+    }
+    if(target.startsWith('user_evolution_learning_games')){
+      if(method==='POST'){for(const row of body){const k=row.user_id+':'+row.fingerprint;if(!archive.has(k))archive.set(k,row);}return new Response(null,{status:201});}
+      const q=new URLSearchParams(target.split('?')[1]),uid=q.get('user_id').slice(3);
+      let rows=[...archive.values()].filter(x=>x.user_id===uid);
+      const filter=q.get('fingerprint');
+      if(filter?.startsWith('in.'))rows=rows.filter(x=>filter.includes('"'+x.fingerprint+'"'));
+      return Response.json(rows);
     }
     if (target.startsWith('user_evolution_state')) {
       if (method === 'GET') {
@@ -355,6 +365,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
     assert.equal(rPublish.statusCode, 200);
     assert.equal(dbPublicOren.active_version, 'v2');
 
+    const game={fingerprint:'archive-a',pgn:'1. e4 e5 2. Nf3 Nc6',playerColor:'white'};
+    const append={action:'append-learning-games',userId:'22222222-2222-4222-8222-222222222222',games:[game]};
+    assert.equal((await req({method:'POST',cookie:OWNER_COOKIE,body:append})).statusCode,403);
+    assert.equal((await req({method:'POST',cookie:PLAYER_COOKIE,body:append})).statusCode,200);
+    assert.equal((await req({method:'POST',cookie:PLAYER_COOKIE,body:append})).statusCode,200);
+    assert.equal(archive.size,1);
+    assert.deepEqual(JSON.parse((await req({query:{action:'learning-games'},cookie:PLAYER_COOKIE})).body).games,[game]);
+    assert.deepEqual(JSON.parse((await req({query:{action:'learning-games'},cookie:OWNER_COOKIE})).body).games,[]);
     // Private save + stale scan rejection (409) + user isolation
     const rSave1 = await req({
       method: 'POST',

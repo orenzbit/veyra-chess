@@ -35,6 +35,8 @@ class CourseArchive:
             if u.path == "/api/evolution-state":
                 current = self.states.get(self.owner) or {}
                 revision = current.get("revision", 0)
+                if action == "append-learning-games":
+                    return route.fulfill(json={"ok": True, "count": len(body["games"])})
                 if action == "save-mine":
                     expected = body.get("expectedRevision")
                     if expected is not None and expected != revision:
