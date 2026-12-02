@@ -451,7 +451,7 @@ export function extractPersonalMistakesFromGames(
           kind,
           weaknessTag: classifyWeaknessFromContext(idx, fens[idx], clockSec),
           ply: idx,
-          dropCp: Number(row.drop ?? row.cpl ?? 220),
+          dropCp: Number(row.cpLoss ?? row.cpl ?? row.drop ?? 0),
           gameFingerprint: fp,
           gameDate,
           sourceLabelHe: `מתוך המשחק שלך (${gameDate}, מהלך ${Math.floor(idx / 2) + 1}: שיחקת ${mv.san}, העדיף ${bestSan})`,
@@ -621,19 +621,8 @@ function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGa
   const allFingerprints = [...new Set([...(prev.personalBot.processedFingerprints || []), ...newGames.map(g => stableGameFingerprint(g))])];
 
   const extracted = extractPersonalMistakesFromGames(newGames, ChessCtor);
-  const analyzedEvidence: CourseGameEvidence[] = [];
-  for (const g of newGames) {
-    if (!Array.isArray(g.analysis?.moves)) continue;
-    const playedAt = courseGamePlayedAt(g);
-    const speed = normalizeCourseGameSpeed(g.timeClass);
-    if (!playedAt || !speed) continue;
-    const evidence = analyzeCourseGame({ ...g, fingerprint: stableGameFingerprint(g) }, ChessCtor);
-    analyzedEvidence.push({ id: stableCourseGameId(g), playedAt, speed, split: courseGameSplit(g), ...evidence });
-  }
-  const evidenceById = new Map<string, CourseGameEvidence>();
-  for (const e of prev.courseGames || []) evidenceById.set(e.id, e);
-  for (const e of analyzedEvidence) evidenceById.set(e.id, e);
-  const courseGames = [...evidenceById.values()].sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt));
+  // Keep the existing course evidence policy, including holdout isolation and bounded examples.
+  const courseGames = recordCourseScan(prev, newGames, ChessCtor).courseGames || [];
   const extraParsed: PersonalMistakeRecord[] = [];
   for (const em of extraMistakes || []) {
     if (!em?.fen || !em?.best || !em?.played) continue;
@@ -692,6 +681,10 @@ function buildAndGatePersonalBot(
     : null;
 
   const gate = checkVersionQualityGate(candidateSnapshot, prevActiveEval);
+  if (!candidateSnapshot.styleProfile.games || !Object.keys(candidateSnapshot.positionBook).length || !candidateSnapshot.holdout.positionsTested) {
+    gate.approved = false;
+    gate.reasonHe = 'אין די משחקים חוקיים ועמדות בדיקה לבניית גרסת בוט מאומתת.';
+  }
   const { past: pastSlice } = splitGamesByTimeWindow(trainGames, { cutoffDays: 30 });
   const pastSnapshot: AdaptiveBotSnapshot | null = pastSlice.length >= 1
     ? buildVersionedPlayerBot(pastSlice, {
@@ -704,6 +697,17 @@ function buildAndGatePersonalBot(
     : prev.personalBot.past;
 
   return { nextVersionNum, candidateSnapshot, prevActive, gate, pastSnapshot, buildMs: Math.max(0, Date.now() - t0) };
+}
+
+function isPlayableLearningGame(game: PersonalPgnGame, ChessCtor: any): boolean {
+  if (!['white', 'black'].includes(String(game.playerColor)) || /^\[FEN\s/m.test(game.pgn)) return false;
+  try {
+    const board = new ChessCtor();
+    if (typeof board.loadPgn === 'function') board.loadPgn(game.pgn);
+    else if (typeof board.load_pgn === 'function') board.load_pgn(game.pgn);
+    else return false;
+    return (board.history({ verbose: true }) || []).length >= 4;
+  } catch { return false; }
 }
 
 /**
@@ -734,7 +738,7 @@ export function ingestDnaScanIntoEvolutionState(
   for (const g of (input.analyzedGames || [])) {
     if (!g?.pgn || g.pgn.trim().length <= 10 || g.source === 'demo' || isProtectedCourseGame(g)) continue;
     const fp = stableGameFingerprint(g);
-    if (existingFpSet.has(fp) || seenInBatch.has(fp)) continue;
+    if (existingFpSet.has(fp) || seenInBatch.has(fp) || !isPlayableLearningGame(g, ChessCtor)) continue;
     seenInBatch.add(fp);
     newGames.push({ ...g, fingerprint: fp });
   }

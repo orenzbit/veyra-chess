@@ -29,11 +29,14 @@ export interface PersonalPgnGame {
       classification?: string;
       drop?: number;
       cpl?: number;
+      cpLoss?: number;
       color?: string;
     }>;
     summary?: {
       accuracy?: { white?: number | null; black?: number | null };
       acpl?: { white?: number | null; black?: number | null };
+      whiteAcpl?: number | null;
+      blackAcpl?: number | null;
       counts?: Record<string, Record<string, number>>;
     };
   };
@@ -64,7 +67,7 @@ export interface HoldoutBenchmark {
 export interface StrengthMetric {
   basis: 'analyzed-acpl';
   avgAcpl: number;
-  blunderRatePer100: number;
+  blunderRatePer100: number | null;
   gamesMeasured: number;
   labelHe: string;
 }
@@ -405,31 +408,39 @@ export function computeVerifiedStrengthMetric(games: PersonalPgnGame[]): Strengt
   for (const g of games || []) {
     const sideKey = g.playerColor === 'black' ? 'black' : 'white';
     const sideChar = sideKey === 'black' ? 'b' : 'w';
-    const acpl = g.analysis?.summary?.acpl?.[sideKey];
+    const summary = g.analysis?.summary;
+    const acpl = summary?.[sideKey === 'white' ? 'whiteAcpl' : 'blackAcpl'] ?? summary?.acpl?.[sideKey];
     if (typeof acpl === 'number' && Number.isFinite(acpl) && acpl >= 0) {
       acplSum += acpl;
       acplCount += 1;
     }
     const moves = g.analysis?.moves;
-    if (Array.isArray(moves)) {
+    if (Array.isArray(moves) && moves.length) {
       for (const m of moves) {
         const isUser = m.color ? m.color === sideChar : (typeof m.index === 'number' ? (m.index % 2 === (sideChar === 'w' ? 0 : 1)) : false);
         if (!isUser) continue;
         userMoves += 1;
         if (m.classification === 'blunder') blunders += 1;
       }
+    } else {
+      // The compact saved DNA snapshot keeps the actual per-side classification counts.
+      const counts = summary?.counts?.[sideKey];
+      if (counts && Object.values(counts).every(n => Number.isInteger(n) && n >= 0)) {
+        userMoves += Object.values(counts).reduce((sum, n) => sum + n, 0);
+        blunders += counts.blunder || 0;
+      }
     }
   }
 
   if (acplCount < 2) return null;
   const avgAcpl = Math.round(acplSum / acplCount);
-  const blunderRatePer100 = userMoves > 0 ? Math.round((blunders / userMoves) * 1000) / 10 : 0;
+  const blunderRatePer100 = userMoves > 0 ? Math.round((blunders / userMoves) * 1000) / 10 : null;
   return {
     basis: 'analyzed-acpl',
     avgAcpl,
     blunderRatePer100,
     gamesMeasured: acplCount,
-    labelHe: `חוזק נמדד (מנוע): ממוצע ${avgAcpl} ACPL · ${blunderRatePer100}% שגיאות גסות (${acplCount} משחקים מנותחים)`,
+    labelHe: `איכות משחקי המקור (מנוע): ממוצע ${avgAcpl} ACPL · ${blunderRatePer100 === null ? 'שיעור שגיאות לא זמין' : `${blunderRatePer100}% שגיאות גסות`} (${acplCount} משחקים מנותחים)`,
   };
 }
 

@@ -74,6 +74,19 @@ await test('Clock Radar binds [%clk] to exact move/color even when a move is mis
   assert.equal(demoFiltered.length, 0, 'Demo games must not pollute tilt/clock radar');
 });
 
+await test('Current DNA summary fields and compact snapshots retain measured ACPL and blunder rate', () => {
+  const games=[
+    {playerColor:'white',analysis:{summary:{whiteAcpl:40,blackAcpl:200,counts:{white:{good:8,blunder:2},black:{good:10}}}}},
+    {playerColor:'black',analysis:{summary:{whiteAcpl:200,blackAcpl:60,counts:{white:{good:10},black:{good:19,blunder:1}}}}},
+  ];
+  const metric=pastYouMod.computeVerifiedStrengthMetric(games);
+  assert.equal(metric.avgAcpl,50);
+  assert.equal(metric.gamesMeasured,2);
+  assert.equal(metric.blunderRatePer100,10);
+  const missing=games.map(g=>({...g,analysis:{summary:{whiteAcpl:40,blackAcpl:60}}}));
+  assert.equal(pastYouMod.computeVerifiedStrengthMetric(missing).blunderRatePer100,null);
+});
+
 // 3. Connected DNA -> Bot Loop: Before -> After diff, shared holdout, style vs strength, 0-new-games, out-of-order, blocked gate!
 await test('Connected DNA->Bot loop: Before->After diff, shared holdout, gate enforcement, idempotency & out-of-order safety', () => {
   const mkGame = (id, date, pgn, side = 'white', acpl = 65, extraMoves = []) => ({
