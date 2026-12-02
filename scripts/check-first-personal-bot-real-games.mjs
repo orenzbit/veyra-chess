@@ -7,13 +7,16 @@ const {Chess}=require('../public/vendor/veyra-rules/chess-compat.js');
 const evo=await import('../dist/src/evolution-store.js');
 const bot=await import('../dist/src/past-you-bot.js');
 const identity=await import('../dist/src/course-game-identity.js');
+const {timeClassOf}=await import('../netlify/functions/lib/puzzle-sources.mjs');
 const raw=await readFile(new URL('../orenzbit-2026-10.pgn',import.meta.url),'utf8');
 const games=[],ids=new Set();
 for(const pgn of raw.split(/(?=^\[Event\s)/m)){
   const h=Object.fromEntries([...pgn.matchAll(/^\[(\w+) "([^"]*)"\]/gm)].map(m=>[m[1],m[2]]));
   const white=h.White?.toLowerCase()==='orenzbit',black=h.Black?.toLowerCase()==='orenzbit';
   if(white===black||h.FEN)continue;
-  const game={pgn,playerColor:white?'white':'black',date:(h.UTCDate||h.Date||'').replaceAll('.','-'),source:'chesscom',timeClass:'rapid'};
+  const timeClass=timeClassOf(h);
+  if(!['rapid','blitz','bullet'].includes(timeClass))continue;
+  const game={pgn,playerColor:white?'white':'black',date:(h.UTCDate||h.Date||'').replaceAll('.','-'),source:'chesscom',timeClass};
   const id=identity.stableCourseGameId(game);
   if(ids.has(id)||identity.isProtectedCourseGame(game))continue;
   const board=new Chess();
