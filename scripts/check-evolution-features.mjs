@@ -74,6 +74,19 @@ await test('Clock Radar binds [%clk] to exact move/color even when a move is mis
   assert.equal(demoFiltered.length, 0, 'Demo games must not pollute tilt/clock radar');
 });
 
+await test('Current DNA summary fields and compact snapshots retain measured ACPL and blunder rate', () => {
+  const games=[
+    {playerColor:'white',analysis:{summary:{whiteAcpl:40,blackAcpl:200,counts:{white:{good:8,blunder:2},black:{good:10}}}}},
+    {playerColor:'black',analysis:{summary:{whiteAcpl:200,blackAcpl:60,counts:{white:{good:10},black:{good:19,blunder:1}}}}},
+  ];
+  const metric=pastYouMod.computeVerifiedStrengthMetric(games);
+  assert.equal(metric.avgAcpl,50);
+  assert.equal(metric.gamesMeasured,2);
+  assert.equal(metric.blunderRatePer100,10);
+  const missing=games.map(g=>({...g,analysis:{summary:{whiteAcpl:40,blackAcpl:60}}}));
+  assert.equal(pastYouMod.computeVerifiedStrengthMetric(missing).blunderRatePer100,null);
+});
+
 // 3. Connected DNA -> Bot Loop: Before -> After diff, shared holdout, style vs strength, 0-new-games, out-of-order, blocked gate!
 await test('Connected DNA->Bot loop: Before->After diff, shared holdout, gate enforcement, idempotency & out-of-order safety', () => {
   const mkGame = (id, date, pgn, side = 'white', acpl = 65, extraMoves = []) => ({
@@ -211,6 +224,7 @@ await test('Post-DNA save recovers from a conflict and never publishes without c
   globalThis.fetch=async (url,options={})=>{
     if(String(url).includes('action=mine'))return json({ok:true,isOwner:true,state,revision:state.revision});
     const body=JSON.parse(options.body);
+    if(body.action==='append-learning-games')return json({ok:true,count:body.games.length});
     if(body.action==='save-mine'){
       saves++;
       if(failure)return json({ok:false,error:'save_failed'},503);
@@ -266,6 +280,7 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
   const PLAYER_COOKIE = makeUserCookie('22222222-2222-4222-8222-222222222222', 'player@veyra.test');
 
   const dbMine = new Map();
+  const archive = new Map();
   let dbPublicOren = null;
   const origFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts = {}) => {
@@ -277,6 +292,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
       if (method === 'GET') return new Response(JSON.stringify(dbPublicOren ? [dbPublicOren] : []), { status: 200 });
       dbPublicOren = body;
       return new Response('', { status: 201 });
+    }
+    if(target.startsWith('user_evolution_learning_games')){
+      if(method==='POST'){for(const row of body){const k=row.user_id+':'+row.fingerprint;if(!archive.has(k))archive.set(k,row);}return new Response(null,{status:201});}
+      const q=new URLSearchParams(target.split('?')[1]),uid=q.get('user_id').slice(3);
+      let rows=[...archive.values()].filter(x=>x.user_id===uid);
+      const filter=q.get('fingerprint');
+      if(filter?.startsWith('in.'))rows=rows.filter(x=>filter.includes('"'+x.fingerprint+'"'));
+      return Response.json(rows);
     }
     if (target.startsWith('user_evolution_state')) {
       if (method === 'GET') {
@@ -342,6 +365,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
     assert.equal(rPublish.statusCode, 200);
     assert.equal(dbPublicOren.active_version, 'v2');
 
+    const game={fingerprint:'archive-a',pgn:'1. e4 e5 2. Nf3 Nc6',playerColor:'white'};
+    const append={action:'append-learning-games',userId:'22222222-2222-4222-8222-222222222222',games:[game]};
+    assert.equal((await req({method:'POST',cookie:OWNER_COOKIE,body:append})).statusCode,403);
+    assert.equal((await req({method:'POST',cookie:PLAYER_COOKIE,body:append})).statusCode,200);
+    assert.equal((await req({method:'POST',cookie:PLAYER_COOKIE,body:append})).statusCode,200);
+    assert.equal(archive.size,1);
+    assert.deepEqual(JSON.parse((await req({query:{action:'learning-games'},cookie:PLAYER_COOKIE})).body).games,[game]);
+    assert.deepEqual(JSON.parse((await req({query:{action:'learning-games'},cookie:OWNER_COOKIE})).body).games,[]);
     // Private save + stale scan rejection (409) + user isolation
     const rSave1 = await req({
       method: 'POST',
@@ -349,6 +380,8 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
       body: { action: 'save-mine', revision: 1, state: { schemaVersion: 2, lastScanTimestampMs: 5000, personalBot: { versionNumber: 1 } } },
     });
     assert.equal(rSave1.statusCode, 200);
+    const rMissingArchive=await req({method:'POST',cookie:PLAYER_COOKIE,body:{action:'save-mine',expectedRevision:1,revision:2,state:{learningGameRefs:['missing-game'],learnedGames:[],lastScanTimestampMs:5000}}});
+    assert.notEqual(rMissingArchive.statusCode,200,'missing archive reference must fail before state commit');
     const rStale = await req({
       method: 'POST',
       cookie: PLAYER_COOKIE,
@@ -363,6 +396,14 @@ await test('Server evolution-state.mjs enforces owner-only public Oren publish, 
     const afterRace = JSON.parse((await req({ query: { action: 'mine' }, cookie: PLAYER_COOKIE })).body);
     assert.equal(afterRace.revision, 2);
     assert.equal(afterRace.state.revision, 2);
+    const wire={...afterRace.state,learningGameRefs:['archive-a'],learnedGames:[]};
+    const rRefs=await req({method:'POST',cookie:PLAYER_COOKIE,body:{action:'save-mine',expectedRevision:2,revision:3,state:wire}});
+    assert.equal(rRefs.statusCode,200);
+    const restored=JSON.parse((await req({query:{action:'mine'},cookie:PLAYER_COOKIE})).body).state;
+    assert.equal(restored.learnedGames[0].pgn,game.pgn);
+    assert.equal(dbMine.get(append.userId).state_json.learnedGames.length,0);
+    const wrongOwnerRef=await req({method:'POST',cookie:OWNER_COOKIE,body:{action:'save-mine',expectedRevision:0,revision:1,state:wire}});
+    assert.notEqual(wrongOwnerRef.statusCode,200);
     const missingRevision = await req({method:'POST',cookie:OWNER_COOKIE,body:{action:'save-mine',expectedRevision:3,revision:4,state:{lastScanTimestampMs:6000}}});
     assert.equal(missingRevision.statusCode,409,'Missing row with nonzero expected revision must return conflict');
     const rOwnerMine = await req({ query: { action: 'mine' }, cookie: OWNER_COOKIE });

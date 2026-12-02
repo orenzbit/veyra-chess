@@ -3,7 +3,8 @@ import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { store } from './puzzle-store.mjs';
 import { buildKits, kitMeta, toDto, applyAttempt, updateElo, refreshProfile, freshProfile, seedFromString } from './puzzle-kits.mjs';
 import { providerPlan, normalizeJobParams } from './puzzle-jobs.mjs';
-import { loadDnaReportManifest, SourceError } from './puzzle-sources.mjs';
+import { SourceError } from './puzzle-sources.mjs';
+import { ensureQueuedReport, queueSavedReport } from './puzzle-report-queue.mjs';
 import { localDateFor, normalizeTimezone, shouldApplyPendingTimezone } from './daily-streak.mjs';
 import {
   DAILY_GAMES_CAP, KIT_REGULAR, KIT_RUSH, MAX_ATTEMPTS_PER_USER, MAX_CHECKPOINT_ATTEMPTS, MAX_FINISHED_JOBS_PER_USER, MAX_RUSH_RUNS_PER_USER, POOL_CAP, POOL_LOW_WATER,
@@ -154,7 +155,7 @@ async function ensureKits(ctx, pool, state, only = null, exclude = {}) {
 
 export async function getPuzzleState(ctx) {
   const { db, userId, nowMs } = ctx;
-  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(db, userId), store.getState(db, userId), store.activeJob(db, userId), store.appUsernames(db, userId)]);
+  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(db, userId), store.getState(db, userId), ensureQueuedReport(db,userId,nowMs), store.appUsernames(db, userId)]);
   const { kits, poolMap, seedMap, profile } = await ensureKits(ctx, pool, state);
   return {
     ok: true, serverTime: new Date(nowMs).toISOString(), pool: poolSummary(pool),
@@ -336,15 +337,14 @@ export async function postDna(ctx, body) {
   let params;
   if (body?.source === 'dna-report') {
     if (!UUID_RE.test(String(body.reportId || ''))) throw new ApiError(400,'bad_request','reportId');
-    let manifest;
-    try { manifest = await loadDnaReportManifest(ctx.db,ctx.userId,body.reportId); }
+    let job;
+    try { job=await queueSavedReport(ctx.db,ctx.userId,body.reportId,ctx.nowMs); }
     catch(e) {
       if(e instanceof SourceError && e.code==='report_not_found')throw new ApiError(404,'report_not_found');
-      if(e instanceof SourceError)throw new ApiError(422,'invalid_report');
+      if(e instanceof SourceError)throw new ApiError(422,e.code==='no_dna_games'?'no_dna_games':'invalid_report');
       throw e;
     }
-    if(!manifest.entries.length)throw new ApiError(422,'no_dna_games');
-    params=normalizeJobParams({source:'dna-report',reportId:body.reportId,limit:manifest.entries.length});
+    return {ok:true,jobId:job.id,status:job.status};
   } else {
     params=normalizeJobParams({source:body?.source,limit:body?.limit});
   }
@@ -358,7 +358,7 @@ export async function postDna(ctx, body) {
 
 /** Starts a background refill only when the server itself agrees one is needed. */
 export async function postRefill(ctx) {
-  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(ctx.db, ctx.userId), store.getState(ctx.db, ctx.userId), store.activeJob(ctx.db, ctx.userId), store.appUsernames(ctx.db, ctx.userId)]);
+  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(ctx.db, ctx.userId), store.getState(ctx.db, ctx.userId), ensureQueuedReport(ctx.db,ctx.userId,ctx.nowMs), store.appUsernames(ctx.db, ctx.userId)]);
   if (activeJob) return { ok: true, started: false, jobId: activeJob.id };
   if (!computeRefillNeeded({ pool, state, usernames, activeJob, nowMs: ctx.nowMs })) return { ok: true, started: false };
   const { job } = await createJobOrConflict(ctx, 'refill', normalizeJobParams({ source: 'auto', limit: 10 }));

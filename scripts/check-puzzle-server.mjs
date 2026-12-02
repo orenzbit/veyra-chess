@@ -306,6 +306,42 @@ const cp = (attempts, extra = {}) => ({ sessionId: 's1', mode: 'regular', kitIds
   assert.equal((await call('GET', 'state', { user: A })).body.pool.total, 20);
 }
 
+// Independent API/queue test: confirmed reports survive concurrent starts, daily cap and lost browser trigger.
+{
+  const {call,db}=setup();
+  const a=uuid(),b=uuid(),c=uuid(),d=uuid();
+  const report=reportId=>({user_id:A,report_id:reportId,report_schema_version:2,report_json:{engineVersion:'fixture',timeControls:{rapid:{count:1,games:[{fingerprint:'a'.repeat(64),playerColor:'white',date:'2026-10-01'}]},blitz:{count:0,games:[]},bullet:{count:0,games:[]}}}});
+  db.seed('user_chess_dna_reports',[report(a),report(b),report(c),report(d)]);
+  const start=id=>call('POST','dna',{body:{source:'dna-report',reportId:id}});
+  assert.equal((await call('POST','dna',{user:B,body:{source:'dna-report',reportId:a}})).status,404);
+  const pair=await Promise.all([start(a),start(a)]);
+  assert.ok(pair.every(r=>r.status===202));assert.equal(pair[0].body.jobId,pair[1].body.jobId);
+  const second=await start(b);assert.equal(second.body.status,'waiting');
+  const firstRow=db.rows('puzzle_jobs').find(r=>r.report_id===a);
+  firstRow.status='done';
+  assert.equal((await call('GET','state')).body.job.id,second.body.jobId);
+  db.rows('puzzle_jobs').find(r=>r.report_id===b).status='done';
+  db.seed('user_puzzle_state',[]);
+  db.rows('user_puzzle_state')[0].counters={dayKey:new Date(NOW).toISOString().slice(0,10),gamesAnalyzedToday:C.DAILY_GAMES_CAP};
+  assert.equal((await start(c)).body.status,'waiting');
+  const Q=await fn('lib/puzzle-report-queue.mjs');
+  assert.equal(await Q.recoverSavedReport(db,A,NOW),null);
+  const tomorrow=NOW+864e5;
+  assert.equal((await Q.recoverSavedReport(db,A,tomorrow)).report_id,c);
+  db.rows('puzzle_jobs').find(r=>r.report_id===c).status='done';
+  const recovered=await Q.recoverSavedReport(db,A,tomorrow);
+  assert.equal(recovered.report_id,d,'report saved without a browser trigger must be recovered');
+  assert.equal(db.rows('puzzle_jobs').length,4);
+  const rec=await fn('puzzle-recovery-background.mjs');
+  const secret='test-only-recovery-secret',stamp=String(tomorrow),seen=[];
+  const handler=rec.createHandler({db,now:()=>tomorrow,env:{...ENV,PUZZLES_ALLOWLIST:A,PUZZLES_JOB_SECRET:secret},loadEngine:async()=>({}),runJob:async args=>{seen.push(args);return {outcome:'done'};}});
+  const ev={httpMethod:'POST',headers:{'x-puzzle-timestamp':stamp,'x-puzzle-signature':crypto.createHmac('sha256',secret).update('puzzle-recovery:'+stamp).digest('hex')}};
+  assert.equal((await handler({...ev,headers:{...ev.headers,'x-puzzle-signature':'0'.repeat(64)}})).statusCode,404);
+  assert.equal((await handler(ev)).statusCode,200);
+  assert.equal(seen.length,1);assert.equal(seen[0].userId,A);assert.equal(seen[0].jobId,recovered.id);
+  console.log('PASS: durable DNA report queue, duplicate starts, account isolation, cap rollover, server recovery without browser and signed worker');
+}
+
 // ================= background function entry
 {
   const db = createFakeSupabase();

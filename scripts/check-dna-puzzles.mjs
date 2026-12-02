@@ -13,6 +13,10 @@ assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111', 
 assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111', f(() => res(429, { ok: false, error: 'daily_cap' }))), 'daily_cap');
 assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111', async () => { throw new Error('offline'); }), 'failed');
 assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111', f(() => res(500, {}))), 'failed');
-for (const o of ['started', 'already_running', 'daily_cap', 'failed']) assert.match(dnaPuzzleStatus(o), /[\u0590-\u05FF]/);
+calls=[];
+assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111',f(()=>res(202,{ok:true,jobId:'queued',status:'waiting'}))),'waiting');
+assert.equal(calls.length,1);
+assert.equal(await startPuzzlesAfterDna('11111111-1111-4111-8111-111111111111',f(()=>res(202,{ok:true,jobId:'done',status:'done'}))),'already_done');
+for (const o of ['started', 'waiting','already_done','already_running', 'daily_cap', 'failed']) assert.match(dnaPuzzleStatus(o), /[\u0590-\u05FF]/);
 assert.match(dnaPuzzleStatus('disabled'), /[\u0590-\u05FF]/);
 console.log('check-dna-puzzles: 12/12 PASS');

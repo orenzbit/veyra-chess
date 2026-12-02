@@ -127,6 +127,10 @@ export interface UserEvolutionState {
   personalBot: PersonalBotLifecycle;
   /** Compact deduplicated archive of confirmed DNA-scanned games (capped to latest 60 for fast incremental learning). */
   learnedGames: PersonalPgnGame[];
+  /** References to the recent working set. The append-only server archive owns the full history. */
+  learningGameRefs?: string[];
+  activeCandidateAlias?: boolean;
+  blockedCandidateAlias?: boolean;
   /** Personal mistakes from analyzed games driving hybrid bot courses. */
   personalMistakes: PersonalMistakeRecord[];
   /** Occurrence counts per weakness category (used to distinguish "חולשה חוזרת" >=2 vs single mistake). */
@@ -451,7 +455,7 @@ export function extractPersonalMistakesFromGames(
           kind,
           weaknessTag: classifyWeaknessFromContext(idx, fens[idx], clockSec),
           ply: idx,
-          dropCp: Number(row.drop ?? row.cpl ?? 220),
+          dropCp: Number(row.cpLoss ?? row.cpl ?? row.drop ?? 0),
           gameFingerprint: fp,
           gameDate,
           sourceLabelHe: `מתוך המשחק שלך (${gameDate}, מהלך ${Math.floor(idx / 2) + 1}: שיחקת ${mv.san}, העדיף ${bestSan})`,
@@ -621,19 +625,8 @@ function mergeGamesAndMistakes(prev: UserEvolutionState, newGames: PersonalPgnGa
   const allFingerprints = [...new Set([...(prev.personalBot.processedFingerprints || []), ...newGames.map(g => stableGameFingerprint(g))])];
 
   const extracted = extractPersonalMistakesFromGames(newGames, ChessCtor);
-  const analyzedEvidence: CourseGameEvidence[] = [];
-  for (const g of newGames) {
-    if (!Array.isArray(g.analysis?.moves)) continue;
-    const playedAt = courseGamePlayedAt(g);
-    const speed = normalizeCourseGameSpeed(g.timeClass);
-    if (!playedAt || !speed) continue;
-    const evidence = analyzeCourseGame({ ...g, fingerprint: stableGameFingerprint(g) }, ChessCtor);
-    analyzedEvidence.push({ id: stableCourseGameId(g), playedAt, speed, split: courseGameSplit(g), ...evidence });
-  }
-  const evidenceById = new Map<string, CourseGameEvidence>();
-  for (const e of prev.courseGames || []) evidenceById.set(e.id, e);
-  for (const e of analyzedEvidence) evidenceById.set(e.id, e);
-  const courseGames = [...evidenceById.values()].sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt));
+  // Keep the existing course evidence policy, including holdout isolation and bounded examples.
+  const courseGames = recordCourseScan(prev, newGames, ChessCtor).courseGames || [];
   const extraParsed: PersonalMistakeRecord[] = [];
   for (const em of extraMistakes || []) {
     if (!em?.fen || !em?.best || !em?.played) continue;
@@ -692,6 +685,10 @@ function buildAndGatePersonalBot(
     : null;
 
   const gate = checkVersionQualityGate(candidateSnapshot, prevActiveEval);
+  if (!candidateSnapshot.styleProfile.games || !Object.keys(candidateSnapshot.positionBook).length || !candidateSnapshot.holdout.positionsTested) {
+    gate.approved = false;
+    gate.reasonHe = 'אין די משחקים חוקיים ועמדות בדיקה לבניית גרסת בוט מאומתת.';
+  }
   const { past: pastSlice } = splitGamesByTimeWindow(trainGames, { cutoffDays: 30 });
   const pastSnapshot: AdaptiveBotSnapshot | null = pastSlice.length >= 1
     ? buildVersionedPlayerBot(pastSlice, {
@@ -704,6 +701,17 @@ function buildAndGatePersonalBot(
     : prev.personalBot.past;
 
   return { nextVersionNum, candidateSnapshot, prevActive, gate, pastSnapshot, buildMs: Math.max(0, Date.now() - t0) };
+}
+
+function isPlayableLearningGame(game: PersonalPgnGame, ChessCtor: any): boolean {
+  if (!['white', 'black'].includes(String(game.playerColor)) || /^\[FEN\s/m.test(game.pgn)) return false;
+  try {
+    const board = new ChessCtor();
+    if (typeof board.loadPgn === 'function') board.loadPgn(game.pgn);
+    else if (typeof board.load_pgn === 'function') board.load_pgn(game.pgn);
+    else return false;
+    return (board.history({ verbose: true }) || []).length >= 4;
+  } catch { return false; }
 }
 
 /**
@@ -734,7 +742,7 @@ export function ingestDnaScanIntoEvolutionState(
   for (const g of (input.analyzedGames || [])) {
     if (!g?.pgn || g.pgn.trim().length <= 10 || g.source === 'demo' || isProtectedCourseGame(g)) continue;
     const fp = stableGameFingerprint(g);
-    if (existingFpSet.has(fp) || seenInBatch.has(fp)) continue;
+    if (existingFpSet.has(fp) || seenInBatch.has(fp) || !isPlayableLearningGame(g, ChessCtor)) continue;
     seenInBatch.add(fp);
     newGames.push({ ...g, fingerprint: fp });
   }
@@ -975,7 +983,7 @@ export async function syncEvolutionStateToServer(state: UserEvolutionState): Pro
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ action: 'save-mine', state, revision: state.revision }),
+      body: JSON.stringify({ action: 'save-mine', state: encodeEvolutionStateForSave(state), revision: state.revision }),
     });
     if (r.ok) {
       clearOfflineEvolutionJob(state.userId);
@@ -1020,6 +1028,42 @@ export async function publishPublicOrenBotToServer(
   }
 }
 
+/** Store each eligible game before the state references it. Retrying is idempotent. */
+async function archiveConfirmedLearningGames(userId: string, games: PersonalPgnGame[], ChessCtor: any, isCurrentOwner: () => boolean) {
+  const unique = new Map<string, PersonalPgnGame>();
+  for (const g of games) {
+    if (!g?.pgn || g.source === 'demo' || isProtectedCourseGame(g) || !isPlayableLearningGame(g, ChessCtor)) continue;
+    const fingerprint = stableGameFingerprint(g);
+    unique.set(fingerprint, { ...g, fingerprint });
+  }
+  let batch: PersonalPgnGame[] = [];
+  const body = (items: PersonalPgnGame[]) => JSON.stringify({ action: 'append-learning-games', userId, games: items });
+  const flush = async () => {
+    if (!batch.length) return;
+    if (!isCurrentOwner()) throw Error('evolution_owner_changed');
+    const r = await fetch('/api/evolution-state', {method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:body(batch)});
+    const ack = await r.json().catch(() => null);
+    if (!r.ok || ack?.ok !== true || ack.count !== batch.length) throw Error('learning_archive_not_confirmed');
+    batch = [];
+  };
+  for (const game of unique.values()) {
+    if (batch.length >= 20 || new TextEncoder().encode(body([...batch,game])).length > 190 * 1024) await flush();
+    if (new TextEncoder().encode(body([game])).length > 1024 * 1024) throw Error('learning_game_too_large');
+    batch.push(game);
+  }
+  await flush();
+}
+
+/** Wire representation only. In memory, the UI still receives its original recent-game set and candidate aliases. */
+export function encodeEvolutionStateForSave(state: UserEvolutionState): UserEvolutionState {
+  if (!Array.isArray(state.learningGameRefs)) return state;
+  const bot = { ...state.personalBot };
+  const activeAlias = Boolean(bot.active && bot.candidate && JSON.stringify(bot.active) === JSON.stringify(bot.candidate));
+  const blockedAlias = Boolean(!activeAlias && bot.blockedCandidate && bot.candidate && JSON.stringify(bot.blockedCandidate) === JSON.stringify(bot.candidate));
+  if (activeAlias || blockedAlias) bot.candidate = null;
+  return { ...state, learnedGames: [], personalBot: bot, activeCandidateAlias: activeAlias, blockedCandidateAlias: blockedAlias };
+}
+
 /** Runs post-DNA-save evolution ingestion, server sync, and owner-only public Oren Bot publish. */
 export async function applyConfirmedDnaScanUpdate(params: {
   runOwnerId: string;
@@ -1052,17 +1096,22 @@ export async function applyConfirmedDnaScanUpdate(params: {
             inProgressLesson: (latestLocal?.revision || 0) > remote.revision ? merged.inProgressLesson : remote.state.inProgressLesson,
             revision: remote.revision }
         : { ...merged, revision: remote.revision };
+      // Archive current games AND the old inline working set before any reference-only save.
+      const legacyGames = Array.isArray(base.learningGameRefs) ? [] : (base.learnedGames || []);
+      await archiveConfirmedLearningGames(params.runOwnerId, [...legacyGames, ...params.analyzedGames], params.ChessCtor, params.isCurrentOwner);
+      if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
       const ingestion = ingestDnaScanIntoEvolutionState(base, params.runOwnerId, {
         scanId: params.reportId, scanTimestampMs: Math.max(scanTimestampMs, base.lastScanTimestampMs || 0),
         source: params.report?.source, analyzedGames: params.analyzedGames, dnaReport: params.report,
         extraMistakes: params.scanMistakes, deferBotUpdate: true,
       }, params.ChessCtor);
-      const proposed = { ...ingestion.state, revision: remote.revision + 1 };
+      const proposed = { ...ingestion.state, revision: remote.revision + 1,
+        learningGameRefs: ingestion.state.learnedGames.map(stableGameFingerprint) };
       if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
       const reply = await fetch('/api/evolution-state', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'save-mine', state: proposed, revision: proposed.revision, expectedRevision: remote.revision }),
+        body: JSON.stringify({ action: 'save-mine', state: encodeEvolutionStateForSave(proposed), revision: proposed.revision, expectedRevision: remote.revision }),
       });
       if (reply.status === 409) continue;
       const ack = await reply.json().catch(() => null);

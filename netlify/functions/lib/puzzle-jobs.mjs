@@ -57,7 +57,7 @@ export function planInsert(pool, candidates, cap = POOL_CAP) {
 function emptyReport() {
   return {
     gamesScanned: 0, gamesSkipped: {}, pliesScanned: 0, searches: 0, searchMs: 0, candidatesStage1: 0,
-    droppedAmbiguous: 0, puzzlesAdded: 0, wallMs: 0, warnings: [],
+    droppedAmbiguous: 0, puzzlesAdded: 0, skippedFull: 0, wallMs: 0, warnings: [],
   };
 }
 
@@ -152,6 +152,7 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
           if(provider==='dna-report' && result.log.skipReason==='bad_pgn') throw new SourceError('dna_replay_invalid','invalid stored move sequence');
           if (result.log.stopped) { await persistState(); return await finish('paused'); }
           const plan2 = planInsert(pool, result.puzzles);
+          report.skippedFull=(report.skippedFull||0)+plan2.skippedFull;
           for (const e of plan2.toEvict) await store.deletePuzzleRow(db, userId, e.rowId);
           const inserted = await store.insertPuzzles(db, userId, plan2.toInsert, iso(now()));
           pool = pool.filter((p) => !plan2.toEvict.includes(p)).concat(inserted);

@@ -1,6 +1,7 @@
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
 import { ownerSession } from './lib/admin-owner.mjs';
+import { appendLearningGames, hydrateLearningState, readLearningPage, assertLearningRefs } from './lib/evolution-learning-archive.mjs';
 
 const RATE = new Map();
 const MAX_BODY_BYTES = 200 * 1024;
@@ -9,9 +10,11 @@ const NO_STORE = { 'cache-control': 'no-store' };
 
 function parseBody(raw) {
   if (!raw || typeof raw !== 'string') return null;
-  if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return { __tooLarge: true };
+  const bytes = Buffer.byteLength(raw, 'utf8');
+  if (bytes > 1024 * 1024) return { __tooLarge: true };
   try {
     const parsed = JSON.parse(raw);
+    if (bytes > MAX_BODY_BYTES && parsed?.action !== 'append-learning-games') return { __tooLarge: true };
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
@@ -64,7 +67,7 @@ async function handleGetMine(event) {
       userId: session.user_id,
       isOwner: Boolean(ownerSession(event)),
       isMonthlyOwner: session.user_id === process.env.OREN_MONTHLY_OWNER_ID,
-      state: row?.state_json || null,
+      state: await hydrateLearningState(session.user_id, row?.state_json || null),
       revision: Number(row?.revision || 0),
       lastScanTs: Number(row?.last_scan_ts || 0),
       updatedAt: row?.updated_at || null,
@@ -111,6 +114,8 @@ async function handleSaveMine(session, body) {
         serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing?.state_json || null,
       }, NO_STORE);
     }
+    // A reference-only state is committed only if every referenced game already exists.
+    if (Array.isArray(nextState.learningGameRefs)) await assertLearningRefs(session.user_id,nextState.learningGameRefs);
     const nextRevision = hasExpected ? existingRevision + 1 : Math.max(incomingRev, existingRevision + 1);
     const nowIso = new Date().toISOString();
     const row = {
@@ -160,6 +165,23 @@ async function handlePublishPublicOren(event, session, body) {
   }
 }
 
+async function handleLearningArchiveRead(event) {
+  const session=await liveSession(event);
+  if(!session?.user_id)return json(401,{ok:false,error:'auth_required'},NO_STORE);
+  try {
+    const page=await readLearningPage(session.user_id,String(event.queryStringParameters?.after || ''));
+    return json(200,{ok:true,...page},NO_STORE);
+  } catch(e) { return json(e instanceof TypeError?400:503,{ok:false,error:'learning_archive_read_failed'},NO_STORE); }
+}
+
+async function handleLearningArchiveAppend(session,body) {
+  if(body.userId!==session.user_id)return json(403,{ok:false,error:'user_mismatch'},NO_STORE);
+  try {
+    const count=await appendLearningGames(session.user_id,body.games);
+    return json(200,{ok:true,count},NO_STORE);
+  } catch(e) { return json(e instanceof TypeError?400:503,{ok:false,error:'learning_archive_write_failed'},NO_STORE); }
+}
+
 export async function handler(event) {
   const method = event?.httpMethod || 'GET';
   if (method !== 'GET' && method !== 'POST') return json(405, { ok: false, error: 'method_not_allowed' }, NO_STORE);
@@ -173,6 +195,7 @@ export async function handler(event) {
     const action = String(event?.queryStringParameters?.action || 'public-oren').trim();
     if (action === 'public-oren') return handleGetPublicOren();
     if (action === 'mine') return handleGetMine(event);
+    if (action === 'learning-games') return handleLearningArchiveRead(event);
     return json(400, { ok: false, error: 'unknown_action' }, NO_STORE);
   }
   if (!strictSameOrigin(event)) return json(403, { ok: false, error: 'forbidden' }, NO_STORE);
@@ -182,6 +205,7 @@ export async function handler(event) {
   const session = await liveSession(event);
   if (!session?.user_id) return json(401, { ok: false, error: 'auth_required' }, NO_STORE);
   if (body.action === 'save-mine') return handleSaveMine(session, body);
+  if (body.action === 'append-learning-games') return handleLearningArchiveAppend(session, body);
   if (body.action === 'publish-public-oren') return handlePublishPublicOren(event, session, body);
   return json(400, { ok: false, error: 'unknown_action' }, NO_STORE);
 }

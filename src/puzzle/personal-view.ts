@@ -31,6 +31,7 @@ export function reportSummary(report: any): string {
     return 'לא מצאנו משחקים. הגדר שם משתמש של Chess.com או Lichess במסך הארכיון ונסה שוב.';
   }
   if (!report.gamesScanned) return 'אין משחקים חדשים לניתוח כרגע.';
+  if (report.skippedFull > 0 && !report.puzzlesAdded) return 'נמצאו מועמדים לפאזלים, אך המאגר מלא. לא נוספו פאזלים.';
   if (!report.puzzlesAdded) return 'נותחו ' + report.gamesScanned + ' משחקים ולא נמצאו טעויות שמתאימות לפאזל.';
   return 'נותחו ' + report.gamesScanned + ' משחקים ונוספו ' + report.puzzlesAdded + ' פאזלים מהטעויות שלך.';
 }
@@ -44,11 +45,11 @@ function DnaPanel({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
   if (job) {
     const total = job.gamesTotal || 0;
     body = h('div', null,
-      h('b', null, 'מנתח את המשחקים שלך'),
+      h('b', null, job.status==='waiting'?'דוח הפאזלים ממתין בתור':'מנתח את המשחקים שלך'),
       h('p', { className: 'muted', 'aria-live': 'polite' }, 'משחק ' + Math.min(job.gamesDone + 1, Math.max(total, 1)) + ' מתוך ' + total + ' • נוספו ' + job.puzzlesAdded + ' פאזלים'),
       h('div', { className: 'puzzle-progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': job.gamesDone },
         h('span', { style: { width: (total ? Math.round((job.gamesDone / total) * 100) : 5) + '%' } })),
-      h('p', { className: 'muted' }, 'אפשר להמשיך לתרגל. הניתוח נמשך ברקע וגם אם תסגור את האפליקציה.'));
+      h('p', { className: 'muted' }, 'אפשר להמשיך לתרגל. המשימה נשמרת בשרת.'));
   } else {
     body = h('div', null,
       h('b', null, seedsOnly ? 'עדיין אין לך פאזלים מהמשחקים שלך' : 'הבריכה שלך: ' + s.pool.total + ' פאזלים (' + s.pool.fresh + ' חדשים)'),
