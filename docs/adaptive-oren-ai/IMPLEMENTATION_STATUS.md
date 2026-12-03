@@ -10,8 +10,8 @@ Review date 2026-12-02. Phase 1 is IN_PROGRESS. The acceptance gate requires a s
 | V1-04 | Same-month accumulation | IN_PROGRESS | src/evolution-store.ts | Unchanged active snapshot, additional distinct archive rows |
 | V1-05 | Storage and migration | IN_PROGRESS | supabase/evolution-learning-archive.sql, netlify/functions/lib/evolution-learning-archive.mjs | 45/100/500, duplicates, SQL round trip |
 | V1-06 | Retry and concurrent writes | IN_PROGRESS | src/main.ts, netlify/functions/evolution-state.mjs | Interrupted save, simultaneous retries, previous active survives |
-| P2 | Puzzle dependency | NOT_STARTED | PR 174 | Queue and regression after V1 gate |
-| P3 | Chess Memory Core | NOT_STARTED | See PR 175 §9 | Historical import and recovery |
+| P2 | Puzzle dependency | IN_PROGRESS | PR 174 at 0044d1b | Independent PostgreSQL/engine gate passed; GitHub Verify project workflow is pending |
+| P3 | Chess Memory Core | IN_PROGRESS | See PR 175 §9 | Baseline source audit and import design; no implementation or acceptance tests yet |
 | P4 | Models, layers and drift | NOT_STARTED | See PR 175 §§10–13 | Blind evaluation and ablations |
 | P5 | Arena, feedback and gate | NOT_STARTED | See PR 175 §§14–15 | Paired games and version pinning |
 | P6 | Monthly jobs | NOT_STARTED | See PR 175 §13 | Week offline and recovery |
@@ -35,3 +35,17 @@ The seven user scenarios have evidence across the baseline and development runs.
 The development browser run also injected an archive-write outage before first creation and recovered from the saved DNA report. The tests used isolated services. See evidence/implementation-retry.json. Review remains open for the latest code, compatibility with cached historical analyses, status feedback and CI.
 
 On 2026-12-03 the explicit status correction and SQL input-type checks were committed at f16e28e. The independent browser, migration and focused regression evidence matched the exact patch digest. Hosted CI and remaining limitations must be checked before the merge decision. Historical DNA reports with neither archived source games nor a retained source PGN need reimport of the matching source games.
+
+## Phase 3 source audit, 2026-12-03
+
+Phase 3 work is isolated in `/workspace/veyra-chess-phase3` on `codex/phase3-chess-memory`, based on the tested Phase 2 commit `0044d1b443b8244cfff4723883999fcab86f9c6f`. No Phase 3 source or database changes have been made yet.
+
+- `src/game-archive.ts` already fetches public Chess.com month archives newest-first, extracts PGN metadata and currently caps a request at 1,000 games. Its browser path does not persist the full history.
+- `netlify/functions/sync.mjs` stores manually uploaded PGNs in `user_games`, with a 500-row cap and limited metadata. Its `pgn_hash` deduplicates normalized whitespace per account but does not retain Chess.com source IDs or support an unbounded history.
+- `src/course-game-identity.ts` recognizes Chess.com and Lichess IDs and supplies an existing course-level stable ID; its fallback move identity is a 32-bit hash and should not become the archive's only uniqueness key.
+- `scripts/private-monthly/collect.mjs` demonstrates Chess.com month archive fetching and uses `stableCourseGameId`, but it is hard-coded to the `orenzbit` account and stores training records in its private SQLite data. It is not a user archive importer.
+- `user_chess_dna_games` and `user_chess_dna_reports` already contain private DNA analyses, report fingerprints and source PGN for recent analyzed games. Historical reports without a stored PGN need a provider re-import when matching source history remains available.
+
+Proposed acceptance for the Chess.com slice: an authenticated user can start and resume a bounded import from their saved Chess.com username; each completed archive month is checkpointed only after its game writes succeed; replaying a month after a partial failure creates no duplicate memory entries; source game ID, URL, PGN, date, time class, player color, result and ratings are recorded only when present; existing DNA and uploaded games can be added to the same per-user memory index; rows stay isolated by owner and survive bot-version changes. Tests must cover several real PGNs served by a controlled Chess.com API fixture, more than one month, load-size bounds, invalid/missing metadata, duplicate import, partial write recovery, username changes, cross-account isolation, provider/source overlap, and preservation of source PGNs. Lichess support remains a later slice in the source order.
+
+This is a design checkpoint, not implementation evidence. Do not mark Phase 3 verified until the import and recovery path passes independent local database and API tests.
