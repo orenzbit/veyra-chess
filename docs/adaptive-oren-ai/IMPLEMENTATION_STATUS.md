@@ -33,3 +33,5 @@ The seven user scenarios have evidence across the baseline and development runs.
 | 7. Failed write preserves existing bot | Latest report, eight rows, revision and previous active preserved; retry resumed | evidence/same-month.log |
 
 The development browser run also injected an archive-write outage before first creation and recovered from the saved DNA report. The tests used isolated services. See evidence/implementation-retry.json. Review remains open for the latest code, compatibility with cached historical analyses, status feedback and CI.
+
+On 2026-12-03 the explicit status correction and SQL input-type checks were committed at f16e28e. The independent browser, migration and focused regression evidence matched the exact patch digest. Hosted CI and remaining limitations must be checked before the merge decision. Historical DNA reports with neither archived source games nor a retained source PGN need reimport of the matching source games.
