@@ -12,6 +12,8 @@ const KEYS = {
   puzzle_jobs: ['id'],
   user_app_state: ['user_id'],
   user_games: ['id'],
+  user_chess_dna_games: ['user_id','fingerprint','engine_version','analysis_schema_version'],
+  user_chess_dna_reports: ['user_id','report_id'],
 };
 
 const DEFAULTS = {
@@ -86,6 +88,10 @@ export function createFakeSupabase() {
     const method = String(options.method || 'GET').toUpperCase();
     const [rawName, query = ''] = path.replace(/^\//, '').split('?');
     const table = rawName;
+    if(table==='rpc/puzzle_pending_report'){
+      const {p_owner}=JSON.parse(options.body);
+      return rows('user_chess_dna_reports').filter(r=>r.user_id===p_owner && !rows('puzzle_jobs').some(j=>j.user_id===p_owner && j.report_id===r.report_id)).slice(0,1).map(r=>({report_id:r.report_id}));
+    }
     if (!(table in KEYS)) throw new Error('fake supabase: unknown table ' + table);
     const params = [...new URLSearchParams(query).entries()];
     const get = (k) => params.find(([key]) => key === k)?.[1];
@@ -129,6 +135,7 @@ export function createFakeSupabase() {
     if (method === 'PATCH') {
       const patch = JSON.parse(options.body);
       const hit = rows(table).filter((r) => matches(r, params));
+      if(table==='puzzle_jobs' && ['queued','running'].includes(patch.status) && hit.some(r=>rows(table).some(other=>other!==r && other.user_id===r.user_id && ['queued','running'].includes(other.status))))throw new FakeHttpError(409,{code:'23505'});
       for (const r of hit) Object.assign(r, structuredClone(patch));
       return wantRows ? structuredClone(hit) : null;
     }

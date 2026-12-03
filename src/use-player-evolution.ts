@@ -51,7 +51,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     setMicroLoop(initialMicroLoop);
     if (!userId) return;
     let current = true;
-    fetchMyEvolutionStateFromServer().then(result => {
+    fetchMyEvolutionStateFromServer(userId).then(result => {
       if (!current) return;
       if (!result.ok) {
         flushOfflineEvolutionQueue(userId).catch(() => {});
@@ -90,6 +90,28 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     void syncEvolutionStateToServer(next);
   }
 
+  function getCurrentEvolution() { return evolutionStateRef.current; }
+
+  // Accept only a server-confirmed DNA evolution result; retain local course activity.
+  function acceptEvolutionState(next: UserEvolutionState) {
+    if (!userId || dnaOwnerRef.current !== userId || next?.userId !== userId) return;
+    const current = evolutionStateRef.current;
+    const merged = mergeEvolutionStates(current, next, userId);
+    const localIsNewer = current?.userId === userId &&
+      (current.revision > next.revision || (current.revision === next.revision && Date.parse(current.updatedAt) > Date.parse(next.updatedAt)));
+    const accepted = { ...next, revision: Math.max(current?.userId === userId ? current.revision : 0, next.revision),
+      courseProgress: merged.courseProgress, microLoop: merged.microLoop,
+      lessonFollowUps: merged.lessonFollowUps, courseGames: merged.courseGames,
+      inProgressLesson: localIsNewer ? current.inProgressLesson : next.inProgressLesson };
+    evolutionStateRef.current = accepted;
+    saveLocalEvolutionState(accepted);
+    setEvolutionState(accepted);
+  }
+
+  function acceptPublicOrenBot(next) {
+    setPublicOrenBot(next || null);
+  }
+
   function handleToggleMicroStep(stepId, forceComplete = undefined) {
     const next = toggleMicroStep(microLoopRef.current, stepId, undefined, forceComplete);
     microLoopRef.current = next;
@@ -99,5 +121,5 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
   }
 
   return { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState,
-    isBrowserOffline, microLoop, updateEvolutionState, handleToggleMicroStep };
+    isBrowserOffline, microLoop, updateEvolutionState, getCurrentEvolution, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep };
 }

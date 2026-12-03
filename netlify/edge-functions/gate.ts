@@ -111,6 +111,17 @@ export default async (request:Request, context:any)=>{
     }
     return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
   }
+  if (url.pathname === '/.netlify/functions/puzzle-recovery-background' && request.method === 'POST') {
+    const secret=Deno.env.get('PUZZLES_JOB_SECRET');
+    const stamp=request.headers.get('x-puzzle-timestamp') || '';
+    const signature=request.headers.get('x-puzzle-signature') || '';
+    if (secret && /^\d{13}$/.test(stamp) && Math.abs(Date.now()-Number(stamp))<=120000 && /^[a-f0-9]{64}$/.test(signature)) {
+      const key=await crypto.subtle.importKey('raw',text.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+      const bytes=Uint8Array.from(signature.match(/../g)!,pair=>parseInt(pair,16));
+      if (await crypto.subtle.verify('HMAC',key,bytes,text.encode('puzzle-recovery:'+stamp))) return context.next();
+    }
+    return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
+  }
   const humanSecret=Deno.env.get('BOT_CHALLENGE_SECRET');
   if(!humanSecret) return new Response('Bot protection is not configured (BOT_CHALLENGE_SECRET missing).',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex'}});
   const humanCookie=parseCookies(request.headers.get('cookie')||'')['__Host-human'];

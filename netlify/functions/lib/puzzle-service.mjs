@@ -3,6 +3,8 @@ import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { store } from './puzzle-store.mjs';
 import { buildKits, kitMeta, toDto, applyAttempt, updateElo, refreshProfile, freshProfile, seedFromString } from './puzzle-kits.mjs';
 import { providerPlan, normalizeJobParams } from './puzzle-jobs.mjs';
+import { SourceError } from './puzzle-sources.mjs';
+import { ensureQueuedReport, queueSavedReport } from './puzzle-report-queue.mjs';
 import { localDateFor, normalizeTimezone, shouldApplyPendingTimezone } from './daily-streak.mjs';
 import {
   DAILY_GAMES_CAP, KIT_REGULAR, KIT_RUSH, MAX_ATTEMPTS_PER_USER, MAX_CHECKPOINT_ATTEMPTS, MAX_FINISHED_JOBS_PER_USER, MAX_RUSH_RUNS_PER_USER, POOL_CAP, POOL_LOW_WATER,
@@ -153,7 +155,7 @@ async function ensureKits(ctx, pool, state, only = null, exclude = {}) {
 
 export async function getPuzzleState(ctx) {
   const { db, userId, nowMs } = ctx;
-  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(db, userId), store.getState(db, userId), store.activeJob(db, userId), store.appUsernames(db, userId)]);
+  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(db, userId), store.getState(db, userId), ensureQueuedReport(db,userId,nowMs), store.appUsernames(db, userId)]);
   const { kits, poolMap, seedMap, profile } = await ensureKits(ctx, pool, state);
   return {
     ok: true, serverTime: new Date(nowMs).toISOString(), pool: poolSummary(pool),
@@ -332,7 +334,20 @@ async function createJobOrConflict(ctx, kind, params) {
 }
 
 export async function postDna(ctx, body) {
-  const params = normalizeJobParams({ source: ['auto', 'chesscom', 'lichess', 'saved'].includes(body?.source) ? body.source : 'auto', limit: body?.limit });
+  let params;
+  if (body?.source === 'dna-report') {
+    if (!UUID_RE.test(String(body.reportId || ''))) throw new ApiError(400,'bad_request','reportId');
+    let job;
+    try { job=await queueSavedReport(ctx.db,ctx.userId,body.reportId,ctx.nowMs); }
+    catch(e) {
+      if(e instanceof SourceError && e.code==='report_not_found')throw new ApiError(404,'report_not_found');
+      if(e instanceof SourceError)throw new ApiError(422,e.code==='no_dna_games'?'no_dna_games':'invalid_report');
+      throw e;
+    }
+    return {ok:true,jobId:job.id,status:job.status};
+  } else {
+    params=normalizeJobParams({source:body?.source,limit:body?.limit});
+  }
   const state = await store.getState(ctx.db, ctx.userId);
   const dayKey = new Date(ctx.nowMs).toISOString().slice(0, 10);
   if (state.counters?.dayKey === dayKey && (state.counters.gamesAnalyzedToday || 0) >= DAILY_GAMES_CAP) throw new ApiError(429, 'daily_cap');
@@ -343,7 +358,7 @@ export async function postDna(ctx, body) {
 
 /** Starts a background refill only when the server itself agrees one is needed. */
 export async function postRefill(ctx) {
-  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(ctx.db, ctx.userId), store.getState(ctx.db, ctx.userId), store.activeJob(ctx.db, ctx.userId), store.appUsernames(ctx.db, ctx.userId)]);
+  const [pool, state, activeJob, usernames] = await Promise.all([store.listPuzzles(ctx.db, ctx.userId), store.getState(ctx.db, ctx.userId), ensureQueuedReport(ctx.db,ctx.userId,ctx.nowMs), store.appUsernames(ctx.db, ctx.userId)]);
   if (activeJob) return { ok: true, started: false, jobId: activeJob.id };
   if (!computeRefillNeeded({ pool, state, usernames, activeJob, nowMs: ctx.nowMs })) return { ok: true, started: false };
   const { job } = await createJobOrConflict(ctx, 'refill', normalizeJobParams({ source: 'auto', limit: 10 }));
@@ -353,8 +368,12 @@ export async function postRefill(ctx) {
 
 export async function getJobStatus(ctx, id) {
   if (!isStr(id) || !UUID_RE.test(id)) throw new ApiError(400, 'bad_request', 'id');
-  const job = await store.getJob(ctx.db, ctx.userId, id);
+  let job = await store.getJob(ctx.db, ctx.userId, id);
   if (!job) throw new ApiError(404, 'not_found');
+  if(job.status==='waiting'){
+    await ensureQueuedReport(ctx.db,ctx.userId,ctx.nowMs);
+    job=await store.getJob(ctx.db,ctx.userId,id);
+  }
   return { ok: true, job: { ...jobDto(job), report: job.status === 'done' || job.status === 'failed' ? job.result : undefined } };
 }
 

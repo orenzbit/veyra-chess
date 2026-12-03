@@ -150,7 +150,11 @@ export function scanGame(game, engine, options = {}) {
   let plies;
   const chess = new Chess();
   try {
-    chess.loadPgn(game.pgn);
+    if(Array.isArray(game.replayMoves)){
+      for(const uci of game.replayMoves){
+        if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) || !chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||undefined}))throw Error('illegal cached move');
+      }
+    }else chess.loadPgn(game.pgn);
     plies = chess.history({ verbose: true });
   } catch {
     return skip('bad_pgn');
@@ -160,9 +164,10 @@ export function scanGame(game, engine, options = {}) {
   const stop = options.shouldStop || (() => false);
 
   const candidates = [];
+  const cachedCandidates = Array.isArray(game.candidateIndices) ? new Set(game.candidateIndices) : null;
   for (let i = BOOK_PLIES; i < Math.min(plies.length, MAX_PLIES); i += 1) {
     const p = plies[i];
-    if (p.color !== game.userColor) continue;
+    if (p.color !== game.userColor || (cachedCandidates && !cachedCandidates.has(i))) continue;
     if (stop()) { log.stopped = true; break; }
     const fenBefore = p.before;
     const fenAfter = p.after;
@@ -219,6 +224,7 @@ export function scanGame(game, engine, options = {}) {
       source: {
         gameKey: game.key, provider: game.provider, url: game.url || '', date: game.date || '',
         opponent: game.opponent || '', moveNumber, timeClass: game.timeClass || 'unknown', userColor: game.userColor,
+        ...(game.reportId ? {reportId:game.reportId,fingerprint:game.fingerprint} : {}),
       },
     });
   }

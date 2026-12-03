@@ -176,3 +176,60 @@ export async function fetchSavedPage(db, userId, usernames, cursor = {}, limit =
   }));
   return { games, cursor: { offset: offset + list.length }, exhausted: list.length < limit };
 }
+
+// The DNA cache stores the analyzed move sequence, not the original PGN. Use only
+// rows referenced by this account's confirmed report, and replay their legal moves.
+export async function loadDnaReportManifest(db, userId, reportId) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(reportId || ''))) throw new SourceError('invalid_report', 'invalid report id');
+  const rows = await db('user_chess_dna_reports?select=report_json,report_schema_version&user_id=eq.' + encodeURIComponent(userId) + '&report_id=eq.' + encodeURIComponent(reportId) + '&limit=1');
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row) throw new SourceError('report_not_found', 'saved DNA report not found');
+  const report = row.report_json;
+  const engineVersion = String(report?.engineVersion || '');
+  if (Number(row.report_schema_version) !== 2 || !/^[a-zA-Z0-9_.-]{1,128}$/.test(engineVersion)) throw new SourceError('invalid_report', 'invalid DNA report version');
+  const entries = [], seen = new Set();
+  for (const timeClass of ['rapid', 'blitz', 'bullet']) {
+    const section = report.timeControls?.[timeClass];
+    if (!section || !Array.isArray(section.games) || Number(section.count) !== section.games.length) throw new SourceError('invalid_report', 'invalid report games');
+    for (const game of section.games) {
+      if (!game || typeof game !== 'object' || Array.isArray(game)) throw new SourceError('invalid_report','invalid game reference');
+      const fingerprint = String(game.fingerprint || '').toLowerCase();
+      if (!/^[a-f0-9]{64}$/.test(fingerprint) || seen.has(fingerprint) || !['white','black'].includes(game.playerColor) || !/^\d{4}-\d{2}-\d{2}$/.test(String(game.date))) throw new SourceError('invalid_report', 'invalid game reference');
+      entries.push({fingerprint, playerColor:game.playerColor, date:game.date,timeClass});
+      seen.add(fingerprint);
+    }
+  }
+  if (entries.length > 150) throw new SourceError('invalid_report', 'too many DNA games');
+  return { entries, engineVersion };
+}
+
+export async function fetchDnaReportPage(db, userId, reportId, cursor = {}, limit = 10) {
+  const manifest = await loadDnaReportManifest(db, userId, reportId);
+  const offset = Math.max(0, Math.floor(Number(cursor.offset) || 0));
+  const selected = manifest.entries.slice(offset, offset + limit);
+  if (!selected.length) return {games:[],cursor:{offset},exhausted:true};
+  const rows = await db('user_chess_dna_games?select=fingerprint,game_json&user_id=eq.' + encodeURIComponent(userId) +
+    '&engine_version=eq.' + encodeURIComponent(manifest.engineVersion) +
+    '&analysis_schema_version=eq.2&fingerprint=in.' + encodeURIComponent('(' + selected.map(e=>e.fingerprint).join(',') + ')') + '&limit=' + selected.length);
+  const byId = new Map((Array.isArray(rows)?rows:[]).map(row=>[String(row.fingerprint).toLowerCase(),row.game_json]));
+  const games = selected.map(entry => {
+    const stored = byId.get(entry.fingerprint), moves = stored?.analysis?.moves;
+    if (!stored || stored.playerColor !== entry.playerColor || stored.date !== entry.date || stored.timeClass !== entry.timeClass ||
+        !Array.isArray(moves) || moves.length !== Number(stored.plies) || !moves.length ||
+        moves.some((m,i)=>!m || m.index !== i || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(m.playedUci || '')))) {
+      throw new SourceError('dna_replay_unavailable','saved DNA game has incomplete or incompatible moves');
+    }
+    const white = entry.playerColor === 'white', userColor = white?'w':'b';
+    const candidates = moves.filter((m,i)=>{
+      if ((i%2===0) !== white) return false;
+      const drop = (Number(m.whiteChanceBefore)-Number(m.whiteChanceAfter))*(white?1:-1);
+      return ['mistake','blunder','miss','inaccuracy'].includes(m.classification) || (Number.isFinite(drop) && drop>=10);
+    }).map(m=>m.index);
+    return {key:'dna:'+entry.fingerprint,provider:'dna-report',reportId,fingerprint:entry.fingerprint,
+      replayMoves:moves.map(m=>m.playedUci),candidateIndices:candidates,
+      clocks:moves.map(m=>typeof m.clockSeconds==='number'?m.clockSeconds:NaN),
+      userColor,date:entry.date,timeClass:entry.timeClass,variant:'Standard',headers:{},url:'',opponent:''};
+  });
+  const next = offset + selected.length;
+  return {games,cursor:{offset:next},exhausted:next>=manifest.entries.length};
+}
