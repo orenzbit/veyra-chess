@@ -45,7 +45,7 @@ const db=async query=>{
 };
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async (url,options={})=>{
-  if(String(url).includes('action=mine'))return Response.json({ok:true,isOwner:false,state:await hydrateLearningState(userId,state,db),revision:state.revision});
+  if(String(url).includes('action=mine'))return Response.json({ok:true,userId,isOwner:false,state:await hydrateLearningState(userId,state,db),revision:state.revision});
   const body=JSON.parse(options.body);
   if(body.action==='append-learning-games'){
     if(failArchive)return Response.json({ok:false},{status:503});

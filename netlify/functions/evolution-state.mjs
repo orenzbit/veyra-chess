@@ -1,7 +1,7 @@
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
 import { ownerSession } from './lib/admin-owner.mjs';
-import { appendLearningGames, hydrateLearningState, readLearningPage, assertLearningRefs } from './lib/evolution-learning-archive.mjs';
+import { appendLearningGames, hydrateLearningState, readLearningPage, readLearningGamesByRefs, assertLearningRefs } from './lib/evolution-learning-archive.mjs';
 
 const RATE = new Map();
 const MAX_BODY_BYTES = 200 * 1024;
@@ -169,8 +169,14 @@ async function handleLearningArchiveRead(event) {
   const session=await liveSession(event);
   if(!session?.user_id)return json(401,{ok:false,error:'auth_required'},NO_STORE);
   try {
+    const requested=event.queryStringParameters?.fingerprints;
+    if (requested) {
+      const refs=String(requested).split(',');
+      const games=await readLearningGamesByRefs(session.user_id,refs);
+      return json(200,{ok:true,userId:session.user_id,games},NO_STORE);
+    }
     const page=await readLearningPage(session.user_id,String(event.queryStringParameters?.after || ''));
-    return json(200,{ok:true,...page},NO_STORE);
+    return json(200,{ok:true,userId:session.user_id,...page},NO_STORE);
   } catch(e) { return json(e instanceof TypeError?400:503,{ok:false,error:'learning_archive_read_failed'},NO_STORE); }
 }
 

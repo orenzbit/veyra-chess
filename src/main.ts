@@ -52,7 +52,7 @@ import { PastYouBotPanel, chooseAdaptiveBotMove } from './past-you-bot.js';
 import { courseGameSplit, stableCourseGameId } from './course-game-identity.js';
 import { buildPersonalizedBotCourses, BotCoursesPage } from './bot-courses.js';
 import { DailyMicroLoopCard, BlunderRewindPanel, createCoachLifelineState, consumeCoachLifeline, evaluateBotMoveGuard, isMicroMissionCompleted, extractBlunderRewindCandidates, type ActiveMicroMission } from './training-modes.js';
-import { applyConfirmedDnaScanUpdate } from './evolution-store.js';
+import { applyConfirmedDnaScanUpdate, retryPersonalBotBuildFromSavedReport } from './evolution-store.js';
 import { usePlayerEvolution } from './use-player-evolution.js';
 import { diagnoseMistake, summarizeGame, MISTAKE_CLASSES, type Diagnosis } from './coach-words.js';
 import { CoachMistake, CoachSummary, CoachGood, hebrewWithMoves, type SummaryState } from './coach-words-panel.js';
@@ -679,6 +679,8 @@ function App(){
  useEffect(()=>{getJson('/api/features').then(r=>{setDecisiveEnabled(r.ok&&r.data?.decisiveMoments===true);setWeeklyEnabled(r.ok&&r.data?.weeklyReport===true);});},[]);
  const [dnaStatus,setDnaStatus]=useState('עדיין לא נוצר דוח DNA בחשבון הזה.');
  const [dnaError,setDnaError]=useState('');
+ const [botRetrying,setBotRetrying]=useState(false);
+ const [botRetryStatus,setBotRetryStatus]=useState('');
  const [statsLoading,setStatsLoading]=useState(false);
  const [includeBullet,setIncludeBulletState]=useState(()=>loadIncludeBullet());
  const setIncludeBullet=(value)=>{setIncludeBulletState(value);saveIncludeBullet(value);};
@@ -729,6 +731,21 @@ function App(){
  const [botCoachDefault,setBotCoachDefault]=useState(false);
  const [activeMicroMission,setActiveMicroMission]=useState(null as ActiveMicroMission|null);
  const { orenBaselineProfile, publicOrenBot, monthlyOwnerId, isOwnerAccount, evolutionState, isBrowserOffline, microLoop, updateEvolutionState, getCurrentEvolution, acceptEvolutionState, acceptPublicOrenBot, handleToggleMicroStep } = usePlayerEvolution(authUser?.id || null, dnaOwnerRef);
+ async function retrySavedDnaBot(){
+   const ownerId=authUser?.id;
+   if(!ownerId||botRetrying||isBrowserOffline)return;
+   setBotRetrying(true);setBotRetryStatus('בודק את הדוח השמור ואת משחקי המקור בארכיון…');
+   const note=await retryPersonalBotBuildFromSavedReport({userId:ownerId,isCurrentOwner:()=>dnaOwnerRef.current===ownerId,
+     getCurrentEvolution,isOwnerAccount,ChessCtor:Chess,onStateUpdated:next=>acceptEvolutionState(next),
+     onPublicOrenUpdated:next=>acceptPublicOrenBot(next)});
+   if(dnaOwnerRef.current===ownerId){
+     const active=getCurrentEvolution()?.userId===ownerId?getCurrentEvolution()?.personalBot?.active:null;
+     const status=note.includes('אין די משחקים')||note.includes('נדרשים לפחות')?'Needs More Games':active?'Bot Ready':'Bot Failed';
+     setBotRetryStatus(status+' · '+note);
+     setDnaStatus('DNA Complete · '+status+' · '+note);
+   }
+   setBotRetrying(false);
+ }
  const [courseEntry,setCourseEntry]=useState('list');
  const courseLaunchContext=useRef(null);
  courseLaunchContext.current={page,uid:authUser?.id,lesson:evolutionState?.inProgressLesson?.lessonId};
@@ -1176,6 +1193,18 @@ function App(){
        if(!cacheResponse.ok)throw new Error(cacheResponse.status===401?'צריך להתחבר מחדש כדי לטעון ניתוחים שמורים.':'לא הצלחתי לבדוק ניתוחים שמורים בשרת; לא אסמן ניתוח מקומי כאילו נשמר.');
        for(const row of cacheResponse.data?.games||[])cached.set(row.fingerprint,row.game_json);
      }
+     // Backfill source PGNs for older cache hits without repeating engine analysis.
+     for(const game of identified){
+       const stored=cached.get(game.fingerprint);
+       if(!stored||typeof stored.pgn==='string')continue;
+       assertSameDnaOwner();
+       const savedSource=await dnaRequest('/api/chess-dna',{method:'POST',timeoutMs:30000,
+         body:{action:'save-game',fingerprint:game.fingerprint,pgn:game.pgn,
+           game:{date:game.date,timeClass:game.timeClass,playerColor:game.playerColor,source:game.source,analysis:stored.analysis}}});
+       assertSameDnaOwner();
+       if(!savedSource.ok)throw new Error('לא ניתן לשמור PGN מקור עבור ניתוח שמור. לא בוצע ניתוח מנוע חוזר ולא נשמר דוח חדש.');
+       cached.set(game.fingerprint,{...stored,pgn:game.pgn,date:game.date,timeClass:game.timeClass,playerColor:game.playerColor,source:game.source});
+     }
      const scanMistakes:any[]=[];
      const fastOut=await executeFastDnaScan({identified,cached,openingSet,Chess,makeBoardState,parseGameClocks:(pgn,moves)=>{const clockTags=extractClockTags(pgn),parsedClockSeconds=clockTags.map(dnaClockSeconds);return clockTags.length===moves.length&&parsedClockSeconds.every(v=>v!==null)?parsedClockSeconds:[];},buildSaveGamePayload:(ar,analysis)=>({action:'save-game',fingerprint:ar.fingerprint,pgn:ar.pgn,game:{date:ar.date,timeClass:ar.timeClass,playerColor:ar.playerColor,source:ar.source,analysis}}),analyzeGameMoves,computeReviewSummary,ReviewAnalysisError,dnaRequest,onGameReady:(h,mv,ar)=>{if(mistakeReviewEnabled)try{scanMistakes.push(...mistakesFromGame(Chess,h,mv,ar.playerColor,ar.fingerprint,localDateKey()));}catch{}},assertSameOwner:assertSameDnaOwner,setStatus:setDnaStatus,setProgress:setDnaProgress,onPoolCreated:(p)=>{dnaPoolRef.current=p;}});
      const {analyzed}=fastOut; reusedCount=fastOut.reusedCount; analyzedCount=fastOut.analyzedCount; completedGames=fastOut.completedGames;
@@ -1208,7 +1237,10 @@ function App(){
      });
      assertSameDnaOwner();
      const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+evolutionNote;
-     setDnaStatus(savedNote);
+     const currentBot=getCurrentEvolution()?.userId===runOwnerId?getCurrentEvolution()?.personalBot?.active:null;
+     const botState=evolutionNote.includes('נדרשים לפחות')||evolutionNote.includes('אין די משחקים')?'Needs More Games'
+       :currentBot?'Bot Ready':evolutionNote.includes('נכשל')||evolutionNote.includes('לא אושרה')||evolutionNote.includes('לא נטען')?'Bot Failed':'Bot Building';
+     setDnaStatus('DNA Complete · '+botState+' · '+savedNote);
      if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
    }catch(error){
      const detail=String(error?.message||error||'שגיאה לא ידועה');
@@ -1517,7 +1549,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
          h('div',null,h('span',{className:'eyebrow'},'BOT ROSTER'),h('h1',null,en?'Choose an opponent by level':'בחר יריב לפי רמה'),h('p',{className:'muted'},en?`All ${bots.length} bots are open to play across 5 skill groups.`:`כל ${bots.length} הבוטים פתוחים למשחק ב־5 קבוצות רמה.`)),
          h('div',{className:'bot-level-ring'},h('b',null,`${defeatedBots.size}`),h('span',null,en?`/${bots.length} won`:`/${bots.length} נוצחו`))
        ),
-       h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'bots'),onOpenDna:openDnaPage}),
+       h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'bots'),onOpenDna:openDnaPage,onRetryBotBuild:retrySavedDnaBot,retrying:botRetrying,retryStatus:botRetryStatus}),
        h('section',{className:'bot-controls'},
          h('label',null,'הצד שלך',h('select',{value:playerSide,onChange:e=>setPlayerSide(e.target.value)},h('option',{value:'white'},'לבן'),h('option',{value:'black'},'שחור'),h('option',{value:'random'},'אקראי'))),
          h('label',null,'זמן',h('select',{value:clockMinutes,onChange:e=>setClockMinutes(Number(e.target.value))},h('option',{value:10},'10 דקות'),h('option',{value:5},'5 דקות'),h('option',{value:3},'3 דקות'))),
@@ -1554,7 +1586,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  }
 
  if(page==='adaptive') {
-   return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Adaptive Bots'}),h('div',{className:'top-actions'},h('button',{onClick:()=>setPage('bots')},'🤖 בוטים'),h('button',{onClick:()=>setPage('legends')},'🏆 אגדות'),h('button',{onClick:()=>setPage('review')},'סקירה'))),h('main',{className:'content adaptive-page'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'LEARNING SYSTEM'),h('h1',null,'Adaptive Bots'),h('p',{className:'muted'},'המערכת יכולה ללמוד מדפוסים מצטברים של משתמשים ולהתאים את רמת האימון, בלי לשלוח PGN גולמי למודל המשותף.'))),h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'adaptive'),onOpenDna:openDnaPage}),h('section',{className:'adaptive-grid'},h('div',{className:'panel'},h('h2',null,'הפרופיל האישי שלך'),h('p',{className:'muted'},adaptiveOptIn?'שיפור המערכת פעיל. המערכת יכולה לשלוח סיגנלים מצטברים.':'שיפור המערכת כבוי. שום סיגנל Adaptive לא נשלח לשרת.'),h('label',{className:'toggle-row'},h('input',{type:'checkbox',checked:adaptiveOptIn,onChange:e=>toggleAdaptive(e.target.checked)}),h('span',null,'אפשר שיפור Adaptive')),h('div',{className:'adaptive-pill-row'},h('span',{className:'adaptive-pill'},adaptiveOptIn?'ON':'OFF'),h('span',{className:'muted'},'השליטה אצלך'))),h('div',{className:'panel'},h('h2',null,'מה הבוט לומד'),h('div',{className:'adaptive-list'},['עקרונות הטעויות שחוזרים אצלך','שלב המשחק שבו הטעות קורית','חומרת הטעות','קצב ההסתגלות לרמת היריב'].map(x=>h('div',{key:x},'✓ ',x))),h('p',{className:'muted'},'המערכת המשותפת מקבלת סיגנלים מצטברים בלבד.'))),h('section',{className:'panel'},h('h2',null,'למידה בין משתמשים'),h('p',{className:'muted'},'כאשר שיפור המערכת פעיל, סיגנלים מצטברים ממשתמשים שונים יכולים לשפר את התנהגות ה-Adaptive Bot.')),
+   return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Adaptive Bots'}),h('div',{className:'top-actions'},h('button',{onClick:()=>setPage('bots')},'🤖 בוטים'),h('button',{onClick:()=>setPage('legends')},'🏆 אגדות'),h('button',{onClick:()=>setPage('review')},'סקירה'))),h('main',{className:'content adaptive-page'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'LEARNING SYSTEM'),h('h1',null,'Adaptive Bots'),h('p',{className:'muted'},'המערכת יכולה ללמוד מדפוסים מצטברים של משתמשים ולהתאים את רמת האימון, בלי לשלוח PGN גולמי למודל המשותף.'))),h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'adaptive'),onOpenDna:openDnaPage,onRetryBotBuild:retrySavedDnaBot,retrying:botRetrying,retryStatus:botRetryStatus}),h('section',{className:'adaptive-grid'},h('div',{className:'panel'},h('h2',null,'הפרופיל האישי שלך'),h('p',{className:'muted'},adaptiveOptIn?'שיפור המערכת פעיל. המערכת יכולה לשלוח סיגנלים מצטברים.':'שיפור המערכת כבוי. שום סיגנל Adaptive לא נשלח לשרת.'),h('label',{className:'toggle-row'},h('input',{type:'checkbox',checked:adaptiveOptIn,onChange:e=>toggleAdaptive(e.target.checked)}),h('span',null,'אפשר שיפור Adaptive')),h('div',{className:'adaptive-pill-row'},h('span',{className:'adaptive-pill'},adaptiveOptIn?'ON':'OFF'),h('span',{className:'muted'},'השליטה אצלך'))),h('div',{className:'panel'},h('h2',null,'מה הבוט לומד'),h('div',{className:'adaptive-list'},['עקרונות הטעויות שחוזרים אצלך','שלב המשחק שבו הטעות קורית','חומרת הטעות','קצב ההסתגלות לרמת היריב'].map(x=>h('div',{key:x},'✓ ',x))),h('p',{className:'muted'},'המערכת המשותפת מקבלת סיגנלים מצטברים בלבד.'))),h('section',{className:'panel'},h('h2',null,'למידה בין משתמשים'),h('p',{className:'muted'},'כאשר שיפור המערכת פעיל, סיגנלים מצטברים ממשתמשים שונים יכולים לשפר את התנהגות ה-Adaptive Bot.')),
      h('section',{className:'panel'},h('h2',null,'אבטחה ופרטיות'),h('p',{className:'muted'},'לפני פרסום מלא יש להשלים את audit האבטחה, הפרטיות וההרשאות בסביבת השרת האמיתית.'),h('a',{href:'/legal/privacy.html',target:'_blank'},'מדיניות פרטיות'))));
  }
 
