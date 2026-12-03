@@ -1,0 +1,24 @@
+{
+  "syntheticProviderTransport": true,
+  "genuineRecordedPgns": 4,
+  "realDnaEngine": true,
+  "games": [
+    {
+      "side": "black",
+      "plies": 27,
+      "end": "checkmate",
+      "pinnedAndLegal": true
+    },
+    {
+      "side": "white",
+      "plies": 50,
+      "end": "draw",
+      "pinnedAndLegal": true
+    }
+  ],
+  "archiveFaults": 1,
+  "retryReusedReportWithoutReanalysis": true,
+  "reportCount": 4,
+  "version": "v1",
+  "signOutAndIn": true
+}
