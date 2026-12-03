@@ -1,0 +1,3 @@
+PASS exact archived PGN round trip 45 real games in PostgreSQL
+PASS exact archived PGN round trip 100 real games in PostgreSQL
+PASS exact archived PGN round trip 500 real games in PostgreSQL

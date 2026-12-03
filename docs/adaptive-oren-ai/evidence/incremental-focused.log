@@ -1,0 +1,2 @@
+PASS: confirmed DNA report is wired to personal bot ingestion, state persistence, owner publication, and personal-puzzle job start.
+PASS: partial archive failure recovered from saved DNA PGNs; bot confirmed only after reference-complete state save; retry did not rerun DNA.

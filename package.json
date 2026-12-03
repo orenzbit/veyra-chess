@@ -72,7 +72,7 @@
     "check:capablanca": "node scripts/check-capablanca.mjs",
     "build:oren-bot": "node scripts/build-oren-bot.mjs --out=public/data/bots --base-index=public/data/bots/index.json",
     "check:oren-bot": "node scripts/check-oren-bot.mjs --pgn-dir=. --profile=public/data/bots/orenzbit.json --index=public/data/bots/index.json",
-    "check:evolution": "node scripts/check-evolution-features.mjs && node scripts/check-evolution-legacy-state.mjs && node scripts/check-first-personal-bot-real-games.mjs && npm run check:evolution-pipeline",
+    "check:evolution": "node scripts/check-evolution-features.mjs && node scripts/check-evolution-legacy-state.mjs && node scripts/check-first-personal-bot-real-games.mjs && node scripts/check-saved-dna-bot-retry.mjs && npm run check:evolution-pipeline",
     "check:dna-speed": "node scripts/check-dna-speed-counts.mjs",
     "check:private-monthly": "node scripts/check-private-monthly.mjs",
     "private:monthly": "node scripts/private-monthly.mjs",

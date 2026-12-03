@@ -18,6 +18,7 @@ import {
 import type { DailyMicroLoopState } from './training-modes.js';
 import { analyzeCourseGame } from './course-game-analysis.js';
 import { courseGamePlayedAt, courseGameSplit, isProtectedCourseGame, normalizeCourseGameSpeed, stableCourseGameId, type CourseGameSpeed, type CourseGameSplit } from './course-game-identity.js';
+import { DNA_ANALYSIS_SCHEMA_VERSION, DNA_ENGINE_VERSION } from './chess-dna.js';
 
 export type WeaknessCategoryId =
   | 'hanging-pieces-tactics'
@@ -948,7 +949,7 @@ export async function fetchPublicOrenBotFromServer(): Promise<{
   }
 }
 
-export async function fetchMyEvolutionStateFromServer(): Promise<{
+export async function fetchMyEvolutionStateFromServer(expectedUserId?: string | null): Promise<{
   ok: boolean;
   isOwner: boolean;
   isMonthlyOwner?: boolean;
@@ -959,6 +960,11 @@ export async function fetchMyEvolutionStateFromServer(): Promise<{
     const r = await fetch('/api/evolution-state?action=mine', { credentials: 'same-origin' });
     if (!r.ok) return { ok: false, isOwner: false, state: null, revision: 0 };
     const data = await r.json();
+    // A late response from the previous signed-in account must never be merged
+    // into the newly selected account, even when that response contains null state.
+    if (expectedUserId && data?.userId !== expectedUserId) {
+      return { ok: false, isOwner: false, state: null, revision: 0 };
+    }
     return {
       ok: Boolean(data?.ok),
       isOwner: Boolean(data?.isOwner),
@@ -1063,6 +1069,86 @@ export function encodeEvolutionStateForSave(state: UserEvolutionState): UserEvol
   if (activeAlias || blockedAlias) bot.candidate = null;
   return { ...state, learnedGames: [], personalBot: bot, activeCandidateAlias: activeAlias, blockedCandidateAlias: blockedAlias };
 }
+export type BotBuildStatus = 'bot_building' | 'bot_ready' | 'bot_failed' | 'needs_more_games';
+
+/** Retry model creation from the latest saved report and its archived PGNs; never reruns DNA analysis. */
+export async function retryPersonalBotBuildFromSavedReport(params: {
+  userId: string;
+  isCurrentOwner: () => boolean;
+  getCurrentEvolution: () => UserEvolutionState | null;
+  isOwnerAccount: boolean;
+  ChessCtor: any;
+  onStateUpdated: (next: UserEvolutionState) => void;
+  onPublicOrenUpdated: (pub: { activeSnapshot: AdaptiveBotSnapshot; pastSnapshot: AdaptiveBotSnapshot | null; updatedAt: string }) => void;
+  onBotStatus?: (status: BotBuildStatus) => void;
+}): Promise<string> {
+  const finish=(status: BotBuildStatus,note: string)=>{params.onBotStatus?.(status);return note;};
+  if (!params.isCurrentOwner()) return finish('bot_failed',' · ניסיון חוזר הופסק לאחר החלפת חשבון.');
+  params.onBotStatus?.('bot_building');
+  try {
+    const identityResponse = await fetch('/api/evolution-state?action=mine', { credentials: 'same-origin', cache: 'no-store' });
+    const identity = await identityResponse.json().catch(() => null);
+    if (!identityResponse.ok || identity?.userId !== params.userId) return finish('bot_failed',' · לא ניתן לאמת את החשבון הפעיל; ניסיון חוזר לא בוצע.');
+    const reportResponse = await fetch('/api/chess-dna?action=latest', { credentials: 'same-origin', cache: 'no-store' });
+    const reportData = await reportResponse.json().catch(() => null);
+    if (!params.isCurrentOwner()) return finish('bot_failed',' · ניסיון חוזר הופסק לאחר החלפת חשבון.');
+    if (!reportResponse.ok || !reportData?.ok || reportData?.report?.report_id == null) return finish('bot_failed',' · לא נמצא דוח DNA שמור שאפשר לנסות ממנו מחדש.');
+    const report = reportData.report.report_json;
+    const fingerprints = [...new Set(['bullet','blitz','rapid'].flatMap(bucket =>
+      (Array.isArray(report?.timeControls?.[bucket]?.games) ? report.timeControls[bucket].games : [])
+        .map((game: any) => String(game?.fingerprint || '')).filter(Boolean)))];
+    if (!fingerprints.length) return finish('bot_failed',' · הדוח השמור אינו כולל מזהי משחק מקוריים; לא ניתן לשחזר ממנו משחקים בלי לבצע סריקה חדשה.');
+
+    const analyzedGames: PersonalPgnGame[] = [];
+    const reportGames = new Map<string, any>(['bullet','blitz','rapid'].flatMap(bucket =>
+      (Array.isArray(report?.timeControls?.[bucket]?.games) ? report.timeControls[bucket].games : [])
+        .map((game: any) => [String(game?.fingerprint || ''), game] as [string, any])));
+    for (let i = 0; i < fingerprints.length; i += 50) {
+      if (!params.isCurrentOwner()) return finish('bot_failed',' · ניסיון חוזר הופסק לאחר החלפת חשבון.');
+      const batch = fingerprints.slice(i, i + 50);
+      const url = '/api/evolution-state?action=learning-games&fingerprints=' + encodeURIComponent(batch.join(','));
+      const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.userId !== params.userId || !Array.isArray(data?.games)) {
+        return finish('bot_failed',' · ה-PGN של דוח ה-DNA השמור אינו נגיש; הדוח נשמר והבוט הפעיל לא שונה.');
+      }
+      const found = new Map<string, PersonalPgnGame>(data.games.map((game: PersonalPgnGame) => [String(game?.fingerprint || ''), game]));
+      const missing = batch.filter(ref => !found.get(ref)?.pgn);
+      // The DNA cache also retains source PGNs for games saved after this change.
+      // Old saved analyses without PGN remain readable but cannot be used for a bot retry.
+      if (missing.length) {
+        const engine = encodeURIComponent(DNA_ENGINE_VERSION);
+        const fallbackUrl = '/api/chess-dna?action=games&fingerprints=' + encodeURIComponent(missing.join(',')) +
+          '&engineVersion=' + engine + '&analysisVersion=' + DNA_ANALYSIS_SCHEMA_VERSION;
+        const fallbackResponse = await fetch(fallbackUrl, { credentials: 'same-origin', cache: 'no-store' });
+        const fallback = await fallbackResponse.json().catch(() => null);
+        if (!fallbackResponse.ok || !Array.isArray(fallback?.games)) {
+          return finish('bot_failed',' · חלק ממשחקי המקור אינם זמינים בארכיון השמור; הדוח נשמר והבוט הפעיל לא שונה.');
+        }
+        for (const row of fallback.games) {
+          const stored = row?.game_json;
+          const pgn = typeof stored?.pgn === 'string' ? stored.pgn : '';
+          if (!pgn) continue;
+          const summary = reportGames.get(String(row.fingerprint)) || {};
+          found.set(String(row.fingerprint), { ...stored, ...summary, fingerprint: String(row.fingerprint), pgn,
+            timeClass: stored.timeClass, analysis: stored.analysis, source: stored.source || 'unknown' } as PersonalPgnGame);
+        }
+      }
+      const restored = batch.map(ref => found.get(ref));
+      if (restored.some(game => !game?.pgn)) return finish('bot_failed',' · הדוח השמור כולל משחקים ללא PGN מקור (בדוחות ישנים); לא ניתן לבנות מהם בוט בלי לייבא את המשחקים מחדש.');
+      analyzedGames.push(...restored as PersonalPgnGame[]);
+    }
+    if (!params.isCurrentOwner()) return finish('bot_failed',' · ניסיון חוזר הופסק לאחר החלפת חשבון.');
+    return applyConfirmedDnaScanUpdate({
+      runOwnerId: params.userId, getCurrentEvolution: params.getCurrentEvolution,
+      isCurrentOwner: params.isCurrentOwner, reportId: String(reportData.report.report_id), report,
+      analyzedGames, scanMistakes: [], isOwnerAccount: params.isOwnerAccount, ChessCtor: params.ChessCtor,
+      onStateUpdated: params.onStateUpdated, onPublicOrenUpdated: params.onPublicOrenUpdated, onBotStatus: params.onBotStatus,
+    });
+  } catch {
+    return finish('bot_failed',' · ניסיון יצירת הבוט מהדוח השמור נכשל. הדוח והמשחקים נשמרו; אפשר לנסות שוב.');
+  }
+}
 
 /** Runs post-DNA-save evolution ingestion, server sync, and owner-only public Oren Bot publish. */
 export async function applyConfirmedDnaScanUpdate(params: {
@@ -1077,14 +1163,17 @@ export async function applyConfirmedDnaScanUpdate(params: {
   ChessCtor: any;
   onStateUpdated: (next: UserEvolutionState) => void;
   onPublicOrenUpdated: (pub: { activeSnapshot: AdaptiveBotSnapshot; pastSnapshot: AdaptiveBotSnapshot | null; updatedAt: string }) => void;
+  onBotStatus?: (status: BotBuildStatus) => void;
 }): Promise<string> {
+  const status=(value: BotBuildStatus)=>params.onBotStatus?.(value);
+  status('bot_building');
   try {
     const scanTimestampMs = Date.now();
     for (let attempt = 0; attempt < 3; attempt += 1) {
       if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
-      const remote = await fetchMyEvolutionStateFromServer();
+      const remote = await fetchMyEvolutionStateFromServer(params.runOwnerId);
       if (!params.isCurrentOwner()) return ' · עדכון הלמידה הופסק לאחר החלפת חשבון.';
-      if (!remote.ok) return ' · דוח ה-DNA נשמר, אך מצב הלמידה בשרת לא נטען. לא הוחלפה גרסת הבוט.';
+      if (!remote.ok) { status('bot_failed'); return ' · דוח ה-DNA נשמר, אך מצב הלמידה בשרת לא נטען. לא הוחלפה גרסת הבוט.'; }
       if (remote.state && remote.state.userId !== params.runOwnerId) throw new Error('evolution_owner_mismatch');
       const local = params.getCurrentEvolution();
       const latestLocal = local?.userId === params.runOwnerId ? local : loadLocalEvolutionState(params.runOwnerId);
@@ -1116,10 +1205,13 @@ export async function applyConfirmedDnaScanUpdate(params: {
       if (reply.status === 409) continue;
       const ack = await reply.json().catch(() => null);
       if (!reply.ok || ack?.ok !== true || ack.revision !== proposed.revision) {
+        status('bot_failed');
         return ' · דוח ה-DNA נשמר, אך שמירת הלמידה לא אושרה בשרת. הבוט הקודם נשאר פעיל.';
       }
       if (!params.isCurrentOwner()) return ' · מצב הלמידה נשמר, אך החשבון הפעיל השתנה.';
       params.onStateUpdated(proposed);
+      status(ingestion.status === 'insufficient_games' ? 'needs_more_games'
+        : ingestion.status === 'blocked_by_gate' || !proposed.personalBot.active ? 'bot_failed' : 'bot_ready');
       let note = ' · ' + ingestion.messageHe;
       if (remote.isOwner && params.isOwnerAccount && ingestion.shouldPublishPublicOren && proposed.personalBot.active && ingestion.gate?.approved) {
         const pub = await publishPublicOrenBotToServer(proposed.personalBot.active, proposed.personalBot.past, ingestion.gate);
@@ -1132,8 +1224,10 @@ export async function applyConfirmedDnaScanUpdate(params: {
       }
       return note;
     }
+    status('bot_failed');
     return ' · דוח ה-DNA נשמר, אך התנגשות עדכונים מנעה אישור שמירת הלמידה. לא הוחלפה גרסת הבוט.';
   } catch {
+    status('bot_failed');
     return ' · עדכון הבוט האישי נכשל (הגרסה הקודמת נשמרה זמינה).';
   }
 }

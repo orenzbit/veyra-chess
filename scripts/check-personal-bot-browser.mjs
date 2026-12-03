@@ -36,7 +36,7 @@ async function contextFor(id){
     let body={ok:true};
     if(u.pathname==='/api/auth'&&a==='status')body={ok:true,configured:true,data:{configured:true}};
     if(u.pathname==='/api/auth'&&a==='session')body={ok:true,authenticated:true,user:{id,email:id+'@example.invalid'}};
-    if(u.pathname==='/api/evolution-state'&&a==='mine')body={ok:true,state:id===owner?await restore():null,revision:id===owner?wire.revision:0,isOwner:false};
+    if(u.pathname==='/api/evolution-state'&&a==='mine')body={ok:true,userId:id,state:id===owner?await restore():null,revision:id===owner?wire.revision:0,isOwner:false};
     await route.fulfill({status:200,json:body});
   });
   return ctx;

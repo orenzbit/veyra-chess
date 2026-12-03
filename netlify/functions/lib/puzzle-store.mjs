@@ -171,13 +171,18 @@ export const store = {
     });
     return Array.isArray(rows) && rows[0] ? rows[0] : null;
   },
-  /** Takes the lease. Returns the job row, or null when someone else holds a live lease. */
+  /** Takes the lease. Returns the job row, or null when someone else holds a live lease.
+   * Keep the null and expired predicates as separate requests: PostgREST may apply an
+   * OR filter again while forming PATCH RETURNING, yielding [] after a successful update.
+   */
   async claimJob(db, userId, jobId, nowIso, leaseUntilIso) {
-    const rows = await db(
-      `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&or=(lease_until.is.null,lease_until.lt.${enc(nowIso)})`,
-      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'running', lease_until: leaseUntilIso, updated_at: nowIso }) },
-    );
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    const base = `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)`;
+    const patch = { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'running', lease_until: leaseUntilIso, updated_at: nowIso }) };
+    for (const leaseFilter of ['lease_until=is.null', `lease_until=lt.${enc(nowIso)}`]) {
+      const rows = await db(`${base}&${leaseFilter}`, patch);
+      if (Array.isArray(rows) && rows[0]) return rows[0];
+    }
+    return null;
   },
   async patchJob(db, userId, jobId, patch) {
     await db(`puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}`, {
@@ -187,12 +192,14 @@ export const store = {
   /** Pause a capped job only if the row is still the idle version we inspected. */
   async pauseAtDailyCap(db, userId, jobId, expectedUpdatedAt, nowIso) {
     if (!expectedUpdatedAt) return null;
-    const rows = await db(
-      `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&updated_at=eq.${enc(expectedUpdatedAt)}&or=(lease_until.is.null,lease_until.lt.${enc(nowIso)})`,
-      { method: 'PATCH', headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ status: 'queued', error: 'daily_cap', lease_until: null, updated_at: nowIso }) },
-    );
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    const base = `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&updated_at=eq.${enc(expectedUpdatedAt)}`;
+    const patch = { method: 'PATCH', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status: 'queued', error: 'daily_cap', lease_until: null, updated_at: nowIso }) };
+    for (const leaseFilter of ['lease_until=is.null', `lease_until=lt.${enc(nowIso)}`]) {
+      const rows = await db(`${base}&${leaseFilter}`, patch);
+      if (Array.isArray(rows) && rows[0]) return rows[0];
+    }
+    return null;
   },
   async appUsernames(db, userId) {
     const rows = await db(`user_app_state?select=data&user_id=eq.${enc(userId)}&limit=1`);

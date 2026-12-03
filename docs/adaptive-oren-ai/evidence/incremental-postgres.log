@@ -1,0 +1,1 @@
+PASS: updated PGN JSON type constraint and account-scoped fixture succeed over a populated and clean database.

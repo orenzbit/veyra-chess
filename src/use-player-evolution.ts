@@ -51,7 +51,7 @@ export function usePlayerEvolution(userId: string | null, dnaOwnerRef: {current:
     setMicroLoop(initialMicroLoop);
     if (!userId) return;
     let current = true;
-    fetchMyEvolutionStateFromServer().then(result => {
+    fetchMyEvolutionStateFromServer(userId).then(result => {
       if (!current) return;
       if (!result.ok) {
         flushOfflineEvolutionQueue(userId).catch(() => {});

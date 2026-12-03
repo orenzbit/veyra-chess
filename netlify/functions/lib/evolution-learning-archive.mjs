@@ -19,7 +19,12 @@ export async function readLearningPage(userId, after, db = supabaseRequest) {
   if (!Array.isArray(rows)) throw Error('archive_read_failed');
   return {games:rows.map(r=>r.game_json),next:rows.length===PAGE_SIZE?rows.at(-1).fingerprint:null};
 }
-async function lookupLearningRefs(userId,refs,includeGame,db) {
+export async function readLearningGamesByRefs(userId, refs, db = supabaseRequest) {
+  if (!Array.isArray(refs) || refs.length < 1 || refs.length > 60 || !refs.every(validFingerprint)) throw new TypeError('invalid_learning_refs');
+  const found = await lookupLearningRefs(userId, refs, true, db, false);
+  return refs.map(ref => found.get(ref) || null);
+}
+async function lookupLearningRefs(userId,refs,includeGame,db,requireAll=true) {
   if (refs.length>60 || !refs.every(validFingerprint) || new Set(refs).size!==refs.length) throw new TypeError('invalid_learning_refs');
   const found=new Map();
   for(let i=0;i<refs.length;i+=PAGE_SIZE){
@@ -30,7 +35,7 @@ async function lookupLearningRefs(userId,refs,includeGame,db) {
     const rows=await db(scoped(userId)+'&select='+fields+'&fingerprint=in.'+encodeURIComponent(list)+'&limit='+keys.length);
     for(const row of rows||[])found.set(row.fingerprint,row.game_json || true);
   }
-  if(refs.some(k=>!found.has(k)))throw Error('learning_archive_incomplete');
+  if(requireAll && refs.some(k=>!found.has(k)))throw Error('learning_archive_incomplete');
   return found;
 }
 export async function assertLearningRefs(userId,refs,db=supabaseRequest) {

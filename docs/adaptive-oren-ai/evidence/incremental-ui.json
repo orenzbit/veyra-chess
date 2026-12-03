@@ -1,0 +1,12 @@
+{
+  "syntheticProviderTransport": true,
+  "genuineRecordedPgns": 4,
+  "realDnaEngine": true,
+  "games": [],
+  "archiveFaults": 1,
+  "retryReusedReportWithoutReanalysis": true,
+  "uiStatusChecks": true,
+  "reportCount": 4,
+  "version": "v1",
+  "signOutAndIn": true
+}

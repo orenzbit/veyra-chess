@@ -218,11 +218,11 @@ await test('Post-DNA save recovers from a conflict and never publishes without c
     { id:'confirm-b', fingerprint:'confirm-b', date:'2026-10-02', playerColor:'white', timeClass:'rapid', result:'win', pgn:'1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5 5. O-O d6 1-0', analysis:{summary:{whiteAcc:82,whiteAcpl:50},moves:[]} },
     { id:'confirm-c', fingerprint:'confirm-c', date:'2026-10-03', playerColor:'white', timeClass:'rapid', result:'win', pgn:'1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Be7 5. Bg5 O-O 1-0', analysis:{summary:{whiteAcc:85,whiteAcpl:48},moves:[]} },
   ];
-  let state=seed, saves=0, publishes=0, accepted=null, pubAccepted=0, owner=true, failure=false;
+  let state=seed, saves=0, publishes=0, accepted=null, pubAccepted=0, owner=true, failure=false, responseUserId=userId;
   const origFetch=globalThis.fetch, order=[];
   const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
   globalThis.fetch=async (url,options={})=>{
-    if(String(url).includes('action=mine'))return json({ok:true,isOwner:true,state,revision:state.revision});
+    if(String(url).includes('action=mine'))return json({ok:true,userId:responseUserId,isOwner:true,state,revision:state.revision});
     const body=JSON.parse(options.body);
     if(body.action==='append-learning-games')return json({ok:true,count:body.games.length});
     if(body.action==='save-mine'){
@@ -243,6 +243,10 @@ await test('Post-DNA save recovers from a conflict and never publishes without c
   };
   const params={runOwnerId:userId,getCurrentEvolution:()=>seed,isCurrentOwner:()=>owner,reportId:'confirmed-report',report:{source:{provider:'chesscom'}},analyzedGames:games,scanMistakes:[],isOwnerAccount:true,ChessCtor:Chess,onStateUpdated:next=>{accepted=next;},onPublicOrenUpdated:()=>{pubAccepted++;}};
   try{
+    responseUserId='another-account';
+    await evoStoreMod.applyConfirmedDnaScanUpdate(params);
+    assert.equal(saves,0,'a null or populated state from a different authenticated account must not be accepted');
+    responseUserId=userId;
     await evoStoreMod.applyConfirmedDnaScanUpdate(params);
     assert.equal(saves,2);assert.equal(accepted.revision,2);
     assert.equal(accepted.courseProgress['test:lesson'].drillsCorrect,3);
