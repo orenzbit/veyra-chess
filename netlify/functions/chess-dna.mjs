@@ -290,6 +290,9 @@ export async function handler(event, dependencies = {}) {
           !validateAnalysis(game.analysis)) return json(400, { ok: false, error: 'bad_game_analysis' });
       const end = classifyDnaGameEnd(pgn);
       const gameJson = {
+        // Private per-user source PGN: lets a saved report resume bot creation
+        // after a partial learning-archive write without rerunning DNA analysis.
+        pgn,
         date: game.date,
         timeClass,
         playerColor: game.playerColor,
@@ -299,7 +302,7 @@ export async function handler(event, dependencies = {}) {
         endCause: end.endCause,
         completedAt: new Date().toISOString(),
       };
-      if (Buffer.byteLength(JSON.stringify(gameJson), 'utf8') > MAX_ANALYSIS_BYTES) return json(413, { ok: false, error: 'game_analysis_too_large' });
+      if (Buffer.byteLength(JSON.stringify({ ...gameJson, pgn: undefined }), 'utf8') > MAX_ANALYSIS_BYTES) return json(413, { ok: false, error: 'game_analysis_too_large' });
       await db('user_chess_dna_games?on_conflict=user_id,fingerprint,engine_version,analysis_schema_version', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=representation' },

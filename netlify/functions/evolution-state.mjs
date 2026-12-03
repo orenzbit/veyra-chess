@@ -1,6 +1,7 @@
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
 import { ownerSession } from './lib/admin-owner.mjs';
+import { appendLearningGames, hydrateLearningState, readLearningPage, readLearningGamesByRefs, assertLearningRefs } from './lib/evolution-learning-archive.mjs';
 
 const RATE = new Map();
 const MAX_BODY_BYTES = 200 * 1024;
@@ -9,9 +10,11 @@ const NO_STORE = { 'cache-control': 'no-store' };
 
 function parseBody(raw) {
   if (!raw || typeof raw !== 'string') return null;
-  if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return { __tooLarge: true };
+  const bytes = Buffer.byteLength(raw, 'utf8');
+  if (bytes > 1024 * 1024) return { __tooLarge: true };
   try {
     const parsed = JSON.parse(raw);
+    if (bytes > MAX_BODY_BYTES && parsed?.action !== 'append-learning-games') return { __tooLarge: true };
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
@@ -64,7 +67,7 @@ async function handleGetMine(event) {
       userId: session.user_id,
       isOwner: Boolean(ownerSession(event)),
       isMonthlyOwner: session.user_id === process.env.OREN_MONTHLY_OWNER_ID,
-      state: row?.state_json || null,
+      state: await hydrateLearningState(session.user_id, row?.state_json || null),
       revision: Number(row?.revision || 0),
       lastScanTs: Number(row?.last_scan_ts || 0),
       updatedAt: row?.updated_at || null,
@@ -87,6 +90,11 @@ async function handleSaveMine(session, body) {
   }
   const incomingScanTs = Number(nextState.lastScanTimestampMs || 0);
   const incomingRev = Number(body.revision || 1);
+  const hasExpected = Object.prototype.hasOwnProperty.call(body, 'expectedRevision');
+  const expected = body.expectedRevision;
+  if (hasExpected && (!Number.isSafeInteger(expected) || expected < 0 || incomingRev !== expected + 1)) {
+    return json(400, { ok: false, error: 'invalid_expected_revision' }, NO_STORE);
+  }
   try {
     const existingRows = await supabaseRequest(
       `user_evolution_state?user_id=eq.${encodeURIComponent(session.user_id)}&select=revision,last_scan_ts,state_json&limit=1`
@@ -94,31 +102,35 @@ async function handleSaveMine(session, body) {
     const existing = Array.isArray(existingRows) ? existingRows[0] : null;
     const existingScanTs = Number(existing?.last_scan_ts || 0);
     const existingRevision = Number(existing?.revision || 0);
-    if (existing && incomingRev > 0 && incomingRev < existingRevision) {
+    if ((hasExpected && expected !== existingRevision) || (existing && !hasExpected && incomingRev <= existingRevision)) {
       return json(409, {
         ok: false, error: 'stale_revision', serverRevision: existingRevision,
-        serverLastScanTs: existingScanTs, state: existing.state_json,
+        serverLastScanTs: existingScanTs, state: existing?.state_json || null,
       }, NO_STORE);
     }
     if (existing && incomingScanTs > 0 && existingScanTs > 0 && incomingScanTs < existingScanTs) {
       return json(409, {
         ok: false, error: 'stale_scan_order',
-        serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing.state_json,
+        serverRevision: Number(existing.revision || 1), serverLastScanTs: existingScanTs, state: existing?.state_json || null,
       }, NO_STORE);
     }
-    const nextRevision = Math.max(incomingRev, Number(existing?.revision || 0) + 1);
+    // A reference-only state is committed only if every referenced game already exists.
+    if (Array.isArray(nextState.learningGameRefs)) await assertLearningRefs(session.user_id,nextState.learningGameRefs);
+    const nextRevision = hasExpected ? existingRevision + 1 : Math.max(incomingRev, existingRevision + 1);
     const nowIso = new Date().toISOString();
-    await supabaseRequest('user_evolution_state?on_conflict=user_id', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({
-        user_id: session.user_id,
-        state_json: nextState,
-        revision: nextRevision,
-        last_scan_ts: Math.max(incomingScanTs, existingScanTs),
-        updated_at: nowIso,
-      }),
-    });
+    const row = {
+      user_id: session.user_id, state_json: { ...nextState, revision: nextRevision }, revision: nextRevision,
+      last_scan_ts: Math.max(incomingScanTs, existingScanTs), updated_at: nowIso,
+    };
+    // Compare-and-swap prevents simultaneous readers from overwriting the winning revision.
+    const saved = existing
+      ? await supabaseRequest(`user_evolution_state?user_id=eq.${encodeURIComponent(session.user_id)}&revision=eq.${existingRevision}`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row),
+        })
+      : await supabaseRequest('user_evolution_state?on_conflict=user_id', {
+          method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row),
+        });
+    if (!Array.isArray(saved) || saved.length !== 1) return json(409, { ok: false, error: 'concurrent_write' }, NO_STORE);
     return json(200, { ok: true, revision: nextRevision, updatedAt: nowIso }, NO_STORE);
   } catch (err) {
     return json(503, { ok: false, error: 'save_failed', detail: String(err?.message || '') }, NO_STORE);
@@ -153,6 +165,29 @@ async function handlePublishPublicOren(event, session, body) {
   }
 }
 
+async function handleLearningArchiveRead(event) {
+  const session=await liveSession(event);
+  if(!session?.user_id)return json(401,{ok:false,error:'auth_required'},NO_STORE);
+  try {
+    const requested=event.queryStringParameters?.fingerprints;
+    if (requested) {
+      const refs=String(requested).split(',');
+      const games=await readLearningGamesByRefs(session.user_id,refs);
+      return json(200,{ok:true,userId:session.user_id,games},NO_STORE);
+    }
+    const page=await readLearningPage(session.user_id,String(event.queryStringParameters?.after || ''));
+    return json(200,{ok:true,userId:session.user_id,...page},NO_STORE);
+  } catch(e) { return json(e instanceof TypeError?400:503,{ok:false,error:'learning_archive_read_failed'},NO_STORE); }
+}
+
+async function handleLearningArchiveAppend(session,body) {
+  if(body.userId!==session.user_id)return json(403,{ok:false,error:'user_mismatch'},NO_STORE);
+  try {
+    const count=await appendLearningGames(session.user_id,body.games);
+    return json(200,{ok:true,count},NO_STORE);
+  } catch(e) { return json(e instanceof TypeError?400:503,{ok:false,error:'learning_archive_write_failed'},NO_STORE); }
+}
+
 export async function handler(event) {
   const method = event?.httpMethod || 'GET';
   if (method !== 'GET' && method !== 'POST') return json(405, { ok: false, error: 'method_not_allowed' }, NO_STORE);
@@ -166,6 +201,7 @@ export async function handler(event) {
     const action = String(event?.queryStringParameters?.action || 'public-oren').trim();
     if (action === 'public-oren') return handleGetPublicOren();
     if (action === 'mine') return handleGetMine(event);
+    if (action === 'learning-games') return handleLearningArchiveRead(event);
     return json(400, { ok: false, error: 'unknown_action' }, NO_STORE);
   }
   if (!strictSameOrigin(event)) return json(403, { ok: false, error: 'forbidden' }, NO_STORE);
@@ -175,6 +211,7 @@ export async function handler(event) {
   const session = await liveSession(event);
   if (!session?.user_id) return json(401, { ok: false, error: 'auth_required' }, NO_STORE);
   if (body.action === 'save-mine') return handleSaveMine(session, body);
+  if (body.action === 'append-learning-games') return handleLearningArchiveAppend(session, body);
   if (body.action === 'publish-public-oren') return handlePublishPublicOren(event, session, body);
   return json(400, { ok: false, error: 'unknown_action' }, NO_STORE);
 }
