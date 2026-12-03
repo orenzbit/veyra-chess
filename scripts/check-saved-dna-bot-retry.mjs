@@ -19,8 +19,10 @@ const originalFetch=globalThis.fetch;
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 globalThis.fetch=async(url,options={})=>{
   const parsed=new URL(String(url),'https://veyra.example');
-  if(parsed.pathname==='/api/evolution-state'&&parsed.searchParams.get('action')==='mine')
-    return response({ok:true,userId,isOwner:false,state:serverState,revision:serverState?.revision||0});
+  if(parsed.pathname==='/api/evolution-state'&&parsed.searchParams.get('action')==='mine'){
+    const hydrated=serverState?{...serverState,learnedGames:serverState.learningGameRefs.map(ref=>learningArchive.get(ref))}:null;
+    return response({ok:true,userId,isOwner:false,state:hydrated,revision:serverState?.revision||0});
+  }
   if(parsed.pathname==='/api/chess-dna'&&parsed.searchParams.get('action')==='latest')
     return response({ok:true,report:{report_id:'saved-report-id',report_json:report}});
   if(parsed.pathname==='/api/evolution-state'&&parsed.searchParams.get('action')==='learning-games'){
@@ -47,14 +49,17 @@ globalThis.fetch=async(url,options={})=>{
   throw Error('Unexpected request '+url);
 };
 try{
+  let lastStatus='unknown';
   const params={userId,isCurrentOwner:()=>true,getCurrentEvolution:()=>serverState||createEmptyEvolutionState(userId),isOwnerAccount:false,ChessCtor:Chess,
-    onStateUpdated:state=>{confirmed=state;},onPublicOrenUpdated:()=>assert.fail('private account must not publish public Oren bot')};
+    onStateUpdated:state=>{confirmed=state;},onBotStatus:status=>{lastStatus=status;},onPublicOrenUpdated:()=>assert.fail('private account must not publish public Oren bot')};
   const failed=await retryPersonalBotBuildFromSavedReport(params);
   assert.match(failed,/נכשל|לא אושרה/);
+  assert.equal(lastStatus,'bot_failed');
   assert.equal(saves,0,'partial archive writes must not claim a bot is ready');
   assert.equal(learningArchive.size,1,'failure fixture must leave one confirmed archive row');
   const retried=await retryPersonalBotBuildFromSavedReport(params);
   assert.match(retried,/ · /);
+  assert.equal(lastStatus,'bot_ready');
   assert.ok(confirmed?.personalBot?.active,'retry should build the first active bot from saved DNA evidence');
   assert.equal(confirmed.personalBot.active.version,'v1');
   assert.equal(saves,1);

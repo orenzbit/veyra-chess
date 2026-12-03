@@ -1039,10 +1039,11 @@ function PersonalBotCardsBlock({ personal, isOwner, isOffline, onPlayBot, onOpen
       : h('div', { className: 'evo-empty-card', 'data-personal-bot-empty': 'true' },
           h('strong', null, 'הבוט האישי הפרטי שלך עדיין לא נבנה'),
           h('p', { className: 'muted' }, 'סקירת DNA מעדכנת את התרגול האישי. כשתישמר גרסת בוט מאושרת בחשבון, היא תופיע כאן.'),
-          onRetryBotBuild && h('button', { className: 'evo-action-btn', disabled: Boolean(isOffline || retrying), onClick: onRetryBotBuild, 'data-retry-saved-dna-bot': 'true' }, retrying ? 'מנסה ליצור בוט מהדוח השמור…' : 'נסה ליצור בוט מהדוח השמור ←'),
-          retryStatus && h('p', { className: 'evo-gate-note muted', role: 'status', 'data-bot-retry-status': 'true' }, retryStatus),
           onOpenDna && h('button', { className: 'evo-action-btn', onClick: onOpenDna, disabled: Boolean(isOffline) }, isOffline ? 'סקירת DNA דורשת חיבור לרשת' : 'פתח סקירת DNA ←')
         ),
+    onRetryBotBuild && h('div', { className: 'evo-bot-retry', 'data-bot-retry': 'true' },
+      h('button', { className: 'evo-action-btn', disabled: Boolean(isOffline || retrying), onClick: onRetryBotBuild, 'data-retry-saved-dna-bot': 'true' }, retrying ? 'Bot Building · מנסה מהדוח השמור…' : 'Retry bot build from saved DNA report'),
+      retryStatus && h('p', { className: 'evo-gate-note muted', role: 'status', 'data-bot-retry-status': 'true' }, retryStatus)),
     personal?.lastScanStatusHe && h('p', { className: 'evo-gate-note muted', 'data-evo-scan-status': 'true' }, personal.lastScanStatusHe),
     lastDiff && h('p', { className: 'evo-gate-note', 'data-evo-bot-diff': 'true' }, '🔄 ', lastDiff.summaryHe),
     isOwner && h('p', { className: 'evo-owner-note muted' }, 'הגרסאות האישיות נשמרות בחשבון שלך.')

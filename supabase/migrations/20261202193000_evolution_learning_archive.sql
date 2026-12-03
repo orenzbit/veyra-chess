@@ -18,13 +18,14 @@ alter table public.user_evolution_learning_games
 
 alter table public.user_evolution_learning_games
   add constraint user_evolution_learning_games_fingerprint_check
-    check (length(btrim(fingerprint)) between 1 and 256) not valid,
+    check (length(btrim(fingerprint)) between 1 and 256 and fingerprint !~ '[[:cntrl:]]') not valid,
   add constraint user_evolution_learning_games_game_json_check
     check ((
       jsonb_typeof(game_json) = 'object'
       and game_json ? 'fingerprint'
       and game_json->>'fingerprint' = fingerprint
       and game_json ? 'pgn'
+      and jsonb_typeof(game_json->'pgn') = 'string'
       and length(btrim(game_json->>'pgn')) > 10
       and game_json ? 'playerColor'
       and game_json->>'playerColor' in ('white', 'black')

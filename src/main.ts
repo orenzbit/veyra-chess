@@ -68,6 +68,7 @@ const COLOR = (window as any).ChessBoardLib.COLOR;
 const BORDER_TYPE = (window as any).ChessBoardLib.BORDER_TYPE;
 
 const h = React.createElement;
+const botBuildStatusLabel=(status:string)=>({bot_building:'Bot Building',bot_ready:'Bot Ready',bot_failed:'Bot Failed',needs_more_games:'Needs More Games'}[status]||status);
 const {useEffect,useRef,useState} = React;
 
 const BOT_MANIFEST_URL = '/data/bots/index.json';
@@ -681,6 +682,8 @@ function App(){
  const [dnaError,setDnaError]=useState('');
  const [botRetrying,setBotRetrying]=useState(false);
  const [botRetryStatus,setBotRetryStatus]=useState('');
+ const [botBuildStatus,setBotBuildStatus]=useState('unknown');
+ useEffect(()=>{setBotRetrying(false);setBotRetryStatus('');setBotBuildStatus('unknown');},[authUser?.id]);
  const [statsLoading,setStatsLoading]=useState(false);
  const [includeBullet,setIncludeBulletState]=useState(()=>loadIncludeBullet());
  const setIncludeBullet=(value)=>{setIncludeBulletState(value);saveIncludeBullet(value);};
@@ -735,16 +738,16 @@ function App(){
    const ownerId=authUser?.id;
    if(!ownerId||botRetrying||isBrowserOffline)return;
    setBotRetrying(true);setBotRetryStatus('בודק את הדוח השמור ואת משחקי המקור בארכיון…');
+   let resultStatus='bot_building';
    const note=await retryPersonalBotBuildFromSavedReport({userId:ownerId,isCurrentOwner:()=>dnaOwnerRef.current===ownerId,
      getCurrentEvolution,isOwnerAccount,ChessCtor:Chess,onStateUpdated:next=>acceptEvolutionState(next),
-     onPublicOrenUpdated:next=>acceptPublicOrenBot(next)});
+     onPublicOrenUpdated:next=>acceptPublicOrenBot(next),onBotStatus:status=>{resultStatus=status;if(dnaOwnerRef.current===ownerId)setBotBuildStatus(status);}});
    if(dnaOwnerRef.current===ownerId){
-     const active=getCurrentEvolution()?.userId===ownerId?getCurrentEvolution()?.personalBot?.active:null;
-     const status=note.includes('אין די משחקים')||note.includes('נדרשים לפחות')?'Needs More Games':active?'Bot Ready':'Bot Failed';
+     const status=botBuildStatusLabel(resultStatus);
      setBotRetryStatus(status+' · '+note);
      setDnaStatus('DNA Complete · '+status+' · '+note);
    }
-   setBotRetrying(false);
+   if(dnaOwnerRef.current===ownerId)setBotRetrying(false);
  }
  const [courseEntry,setCourseEntry]=useState('list');
  const courseLaunchContext=useRef(null);
@@ -1154,6 +1157,7 @@ function App(){
    dnaLoadRequestRef.current++;
    setStatsLoading(false);
    dnaRunLockRef.current=true;
+   setBotBuildStatus('unknown');setBotRetryStatus('');
    const runOwnerId=authUser.id;
    let totalGames=0;let completedGames=0;let reusedCount=0;let analyzedCount=0;let reportSaved=false;
    dnaCancelRef.current=false;
@@ -1222,6 +1226,7 @@ function App(){
      }
      reportSaved=true;
      assertSameDnaOwner();
+     let botOutcome='bot_building';
      const evolutionNote = await applyConfirmedDnaScanUpdate({
        runOwnerId,
        getCurrentEvolution,
@@ -1234,14 +1239,13 @@ function App(){
        ChessCtor: Chess,
        onStateUpdated: next => acceptEvolutionState(next),
        onPublicOrenUpdated: next => acceptPublicOrenBot(next),
+       onBotStatus:status=>{botOutcome=status;if(dnaOwnerRef.current===runOwnerId)setBotBuildStatus(status);},
      });
      assertSameDnaOwner();
      const savedNote='הדוח נשמר בשרת. ניתוחי המשחקים שנשמרו יתאימו לשימוש חוזר רק אם ה-PGN, גרסת המנוע וגרסת הניתוח זהים.'+evolutionNote;
-     const currentBot=getCurrentEvolution()?.userId===runOwnerId?getCurrentEvolution()?.personalBot?.active:null;
-     const botState=evolutionNote.includes('נדרשים לפחות')||evolutionNote.includes('אין די משחקים')?'Needs More Games'
-       :currentBot?'Bot Ready':evolutionNote.includes('נכשל')||evolutionNote.includes('לא אושרה')||evolutionNote.includes('לא נטען')?'Bot Failed':'Bot Building';
+     const botState=botBuildStatusLabel(botOutcome);
      setDnaStatus('DNA Complete · '+botState+' · '+savedNote);
-     if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus(savedNote+dnaPuzzleStatus(puzzleOutcome));}
+     if(dnaOwnerRef.current===runOwnerId){const puzzleOutcome=await startPuzzlesAfterDna();if(dnaOwnerRef.current===runOwnerId)setDnaStatus('DNA Complete · '+botState+' · '+savedNote+dnaPuzzleStatus(puzzleOutcome));}
    }catch(error){
      const detail=String(error?.message||error||'שגיאה לא ידועה');
      if(reportSaved){
@@ -1354,6 +1358,12 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
    const classes=[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid']];
    const controls=dnaReport?.timeControls||{};
    const fmt=value=>value==null?'—':Number(value).toFixed(1)+'%';
+   const savedBot=evolutionState?.userId===authUser?.id?evolutionState?.personalBot?.active:null;
+   const botStatusText=botRetryStatus||(botRetrying?'Bot Building'
+     :botBuildStatus!=='unknown'?botBuildStatusLabel(botBuildStatus)+(savedBot?' · '+savedBot.version:'')
+     :dnaReport&&Date.parse(dnaReport.generatedAt||'')>Number(evolutionState?.lastScanTimestampMs||0)
+       ?'DNA Complete · bot status not confirmed for this report; retry available'
+       :savedBot?'Bot Ready · '+savedBot.version:'DNA Complete · bot status not confirmed; retry available');
    return h('div',{className:'archive-root dna-root'},
      h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),
      h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),h('div',{className:'top-actions'},h('button',{onClick:()=>setPage('courses')},'🎓 קורסי הבוטים'),h('button',{onClick:()=>setPage('archive')},'חזרה לארכיון'),h('button',{onClick:()=>setPage('review')},'לוח וניתוח'))),
@@ -1369,6 +1379,9 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
          h('button',{className:'archive-fetch-button',disabled:dnaRunning||!(archiveProvider==='chesscom'?username:lichessUsername).trim(),onClick:runDnaReview},dnaRunning?'מנתח ושומר במקביל…':'יצירת / עדכון דוח DNA'),
          dnaRunning&&h('button',{className:'dna-cancel-button',onClick:()=>{dnaCancelRef.current=true;dnaPoolRef.current?.terminateAll();dnaPoolRef.current=null;setDnaStatus('עוצר מיידית את כל מנועי הניתוח...');}},'ביטול ניתוח'),
          h('span',{className:'dna-status','aria-live':'polite'},dnaStatus),
+         dnaReport&&authUser?.id&&h('div',{className:'dna-bot-actions','data-dna-bot-status':botBuildStatus},
+           h('span',{className:'dna-status','aria-live':'polite'},botStatusText),
+           h('button',{className:'archive-fetch-button',disabled:botRetrying||isBrowserOffline,onClick:retrySavedDnaBot,'data-retry-saved-dna-bot':'true'},botRetrying?'Bot Building…':'Retry bot build from saved DNA report')),
          dnaRunning&&h('div',{className:'dna-progress'},h('div',{className:'dna-progress-track'},h('div',{className:'dna-progress-fill',style:{width:(dnaProgress.total?Math.round(dnaProgress.done/dnaProgress.total*100):0)+'%'}})),h('span',null,dnaProgress.done+' / '+dnaProgress.total+' משחקים')),
          dnaError&&h('p',{className:'dna-error',role:'alert'},dnaError)
        ),

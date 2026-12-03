@@ -18,6 +18,11 @@ do $$ begin
   exception when check_violation then null; end;
   begin
     insert into public.user_evolution_learning_games(user_id,fingerprint,game_json)
+    values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','non-string-pgn','{"fingerprint":"non-string-pgn","pgn":{"text":"1. e4 e5 2. Nf3 Nc6"},"playerColor":"white"}');
+    raise exception 'archive accepted a non-string PGN';
+  exception when check_violation then null; end;
+  begin
+    insert into public.user_evolution_learning_games(user_id,fingerprint,game_json)
     values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','   ','{"fingerprint":"   ","pgn":"1. e4 e5 2. Nf3 Nc6","playerColor":"white"}');
     raise exception 'archive accepted empty fingerprint';
   exception when check_violation then null; end;
