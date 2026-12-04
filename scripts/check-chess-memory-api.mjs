@@ -18,6 +18,14 @@ const handler = createHandler({
     calls.push(['import', userId, username]);
     return { status: 'more', state: internalState, added: 3, duplicates: 1, unverified: 0, pageGames: 4 };
   },
+  ingestLocalPage: async ({ userId, source }) => {
+    calls.push(['local', userId, source]);
+    return { status: 'more', state: { source, cursor: { afterId: 'saved-id' }, completed: false }, added: 1, duplicates: 0, unverified: 0, excluded: 0, decisionsAdded: 4 };
+  },
+  readLocalStatus: async (_db, userId, source) => {
+    calls.push(['local-status', userId, source]);
+    return { state: { source, cursor: {}, completed: false, gamesSeen: 1 } };
+  },
 });
 const base = { rawUrl: 'https://veyra.test/api/chess-memory', headers: { origin: 'https://veyra.test' } };
 const get = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { username: 'Oren' } });
@@ -35,6 +43,13 @@ const busyHandler = createHandler({ sessionFor: async () => ({ user_id: 'owner-u
 const busy = await busyHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'Oren' }) });
 assert.equal(busy.statusCode, 202);
 assert.equal(JSON.parse(busy.body).state.busy, true);
+const localPost = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'ingest-local', source: 'dna', userId: 'attacker-uuid' }) });
+assert.equal(localPost.statusCode, 200);
+assert.deepEqual(calls.at(-1), ['local', 'owner-uuid', 'dna'], 'local ingest binds the account to the authenticated session');
+assert.equal(JSON.parse(localPost.body).decisionsAdded, 4);
+const localGet = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { source: 'saved', userId: 'attacker-uuid' } });
+assert.equal(localGet.statusCode, 200);
+assert.deepEqual(calls.at(-1), ['local-status', 'owner-uuid', 'saved']);
 const forbidden = await handler({ ...base, httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'import', username: 'Oren' }) });
 assert.equal(forbidden.statusCode, 403);
 console.log('PASS: chess memory authenticated API DTO, owner binding, origin checks.');

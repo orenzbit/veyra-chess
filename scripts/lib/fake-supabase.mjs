@@ -16,6 +16,9 @@ const KEYS = {
   user_chess_dna_reports: ['user_id','report_id'],
   user_chess_memory_games: ['user_id','identity_key'],
   user_chess_memory_imports: ['user_id','username'],
+  user_chess_memory_aliases: ['user_id','source','source_game_id'],
+  user_chess_memory_ingest_state: ['user_id','source'],
+  user_chess_memory_decisions: ['user_id','identity_key','engine_version','analysis_schema_version','ply_index'],
 };
 
 const DEFAULTS = {
@@ -27,6 +30,9 @@ const DEFAULTS = {
   puzzle_game_log: () => ({ analyzed_at: new Date().toISOString(), plies_scanned: 0, candidates: 0, puzzles_added: 0, skip_reason: null, engine_version: 1 }),
   user_chess_memory_games: () => ({ import_batch_key: null, created_at: new Date().toISOString() }),
   user_chess_memory_imports: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0, last_error: null, updated_at: new Date().toISOString() }),
+  user_chess_memory_aliases: () => ({ source_url: null, created_at: new Date().toISOString() }),
+  user_chess_memory_ingest_state: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0, games_training_excluded: 0, last_error: null, updated_at: new Date().toISOString() }),
+  user_chess_memory_decisions: () => ({ white_chance_before: null, white_chance_after: null, clock_seconds: null, cp_loss: null, created_at: new Date().toISOString() }),
 };
 
 export class FakeHttpError extends Error {
@@ -58,6 +64,7 @@ function matchOne(row, col, expr) {
   const s = cell === null || cell === undefined ? null : String(cell);
   switch (op) {
     case 'eq': return s === val;
+    case 'neq': return s !== null && s !== val;
     case 'in': return parseList(val).includes(s);
     case 'is': return val === 'null' ? s === null : String(s) === val;
     case 'lt': return s !== null && s < val;
