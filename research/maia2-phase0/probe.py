@@ -10,6 +10,13 @@ from pathlib import Path
 
 HASHES = {'rapid':'65aae8465eed5e65df66a24ea7370715579f9e5435098d06fe18bdb1e267e997', 'blitz':'5090d5d0d49dc29787c08d13febbed5b2da81a18c2ddcd8a90070cd3b43c44b2'}
 
+def validate_distribution(probs, legal):
+    # inference_each rounds every individual probability to four decimals.
+    if set(probs) != legal or not all(math.isfinite(p) and 0 <= p <= 1 for p in probs.values()):
+        raise ValueError('Invalid legal-move distribution')
+    if abs(sum(probs.values()) - 1) > len(probs) * 0.00005 + 1e-7:
+        raise ValueError('Distribution exceeds four-decimal rounding tolerance')
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', choices=HASHES, required=True)
@@ -46,8 +53,7 @@ def main():
                     probs, _ = inference.inference_each(net, prepared, board.fen(), 1500, 1500)
                     elapsed = time.perf_counter() - start
                     legal = {m.uci() for m in board.legal_moves}
-                    assert set(probs) == legal and all(math.isfinite(p) and p >= 0 for p in probs.values())
-                    assert abs(sum(probs.values()) - 1) < 1e-5
+                    validate_distribution(probs, legal)
                     hits.append(max(probs, key=probs.get) == move.uci())
                     losses.append(-math.log(max(probs[move.uci()], 1e-12)))
                     latencies.append(elapsed)
