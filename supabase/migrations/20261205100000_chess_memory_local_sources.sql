@@ -11,7 +11,7 @@ create table if not exists public.user_chess_memory_aliases (
   provider_verified boolean not null default false,
   training_exclusion_reason text,
   created_at timestamptz not null default now(),
-  primary key (user_id, source, source_game_id),
+  primary key (user_id, source, source_game_id, identity_key),
   foreign key (user_id, identity_key)
     references public.user_chess_memory_games(user_id, identity_key) on delete cascade,
   constraint user_chess_memory_alias_source_chk check (source in ('chesscom','lichess','saved','dna')),
@@ -25,6 +25,9 @@ alter table public.user_chess_memory_aliases
   add column if not exists provider_verified boolean not null default false,
   add column if not exists training_exclusion_reason text;
 alter table public.user_chess_memory_aliases alter column training_eligible set default false;
+alter table public.user_chess_memory_aliases drop constraint if exists user_chess_memory_aliases_pkey;
+alter table public.user_chess_memory_aliases add constraint user_chess_memory_aliases_pkey
+  primary key (user_id, source, source_game_id, identity_key);
 alter table public.user_chess_memory_aliases drop constraint if exists user_chess_memory_alias_reason_chk;
 alter table public.user_chess_memory_aliases add constraint user_chess_memory_alias_reason_chk
   check (training_exclusion_reason is null or training_exclusion_reason in ('bot_practice','unknown_player','illegal_pgn','unverified_source'));

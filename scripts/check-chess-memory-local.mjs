@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createFakeSupabase } from './lib/fake-supabase.mjs';
 import { ENGINE_VERSION, ANALYSIS_SCHEMA_VERSION } from '../netlify/functions/chess-dna.mjs';
-import { canonicalizeGame, importNextChessComPage } from '../netlify/functions/lib/chess-memory-import.mjs';
+import { canonicalizeGame, getChessMemoryStatus, importNextChessComPage } from '../netlify/functions/lib/chess-memory-import.mjs';
 import { ingestLocalHistoryPage, getLocalIngestStatus } from '../netlify/functions/lib/chess-memory-local.mjs';
 
 const PGN = `[Event "Rated Blitz game"]\n[Site "https://www.chess.com/game/live/184658628628"]\n[Link "https://www.chess.com/game/live/184658628628"]\n[White "Oren"]\n[Black "Rival"]\n[UTCDate "2026.10.01"]\n[TimeControl "180+0"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *`;
@@ -14,10 +14,15 @@ function providerResponse(body) {
   return async () => ({ ok: true, status: 200, json: async () => body });
 }
 
-function providerFetch(pgn = PGN) {
+function providerFetch(inputPgns = [PGN]) {
+  const pgns = Array.isArray(inputPgns) ? inputPgns : [inputPgns];
+  const games = pgns.map((pgn, index) => ({
+    url: /^\[Link "([^"]+)"\]/m.exec(pgn)?.[1] || `https://www.chess.com/game/live/${184658628628 + index}`,
+    end_time: 1790900000 - index, pgn, time_class: 'blitz',
+  }));
   return async (input) => String(input).endsWith('/games/archives')
     ? providerResponse({ archives: ['https://api.chess.com/pub/player/oren/games/2026/10'] })()
-    : providerResponse({ games: [{ url: 'https://www.chess.com/game/live/184658628628', end_time: 1790900000, pgn, time_class: 'blitz' }] })();
+    : providerResponse({ games })();
 }
 
 function seedDna(db, userId, fingerprint, pgn = PGN) {
@@ -113,5 +118,45 @@ const divergentRows = db.rows('user_chess_memory_games').filter(row => row.user_
 assert.equal(divergentRows.length, 2, 'divergent PGN remains separate from the source-linked game');
 assert.ok(divergentRows.some(row => row.game_json.provenanceWarning === 'provider_link_content_mismatch' && row.game_json.trainingEligible === false));
 assert.equal(db.rows('user_chess_memory_aliases').filter(row => row.user_id === divergentOwner && row.source === 'chesscom').length, 1, 'divergent moves are not attached to the unrelated source alias');
+
+// A local claim that reuses a provider URL cannot block the authentic provider page or its later rows.
+const collisionOwner = 'owner-provider-collision';
+db.seed('user_app_state', [{ user_id: collisionOwner, data: { usernames: { chesscom: 'Oren' } } }]);
+const otherPgn = PGN.replace('1. e4 e5 2. Nf3 Nc6 *', '1. d4 d5 2. c4 e6 *');
+db.seed('user_games', [{ id: '00000000-0000-4000-8000-000000000004', user_id: collisionOwner, pgn: otherPgn, meta: { source: 'upload' }, created_at: '2026-12-03T00:00:00Z' }]);
+await runPage(db, collisionOwner, 'saved');
+const laterPgn = PGN.replaceAll('184658628628', '184658628630').replace('1. e4 e5 2. Nf3 Nc6 *', '1. c4 e5 2. Nc3 Nf6 *');
+const providerImport = (afterCheckpoint = null) => importNextChessComPage({
+  db, userId: collisionOwner, username: 'Oren', fetchImpl: providerFetch([PGN, laterPgn]), now: NOW, pageSize: 2, afterCheckpoint,
+});
+await assert.rejects(providerImport(({ phase }) => { if (phase === 'before-checkpoint') throw Error('collision checkpoint lost'); }), /collision checkpoint lost/);
+const collision = await providerImport();
+assert.equal(collision.status, 'complete', 'a link-content collision does not poison the import page');
+const collisionStatus = (await getChessMemoryStatus(db, collisionOwner, 'Oren')).state;
+assert.equal(collisionStatus.gamesSeen, 2);
+assert.equal(collisionStatus.gamesAdded, 2, 'verified provider rows remain counted after a lost checkpoint');
+assert.equal(collisionStatus.gamesDuplicate, 0);
+const collisionRows = db.rows('user_chess_memory_games').filter(row => row.user_id === collisionOwner);
+assert.equal(collisionRows.length, 3, 'conflicting local record is retained alongside both authentic provider games');
+const providerAliasRows = db.rows('user_chess_memory_aliases').filter(row => row.user_id === collisionOwner && row.source === 'chesscom' && row.source_game_id === 'https://www.chess.com/game/live/184658628628');
+assert.equal(providerAliasRows.length, 2, 'conflicting and verified source aliases coexist');
+const authenticRow = collisionRows.find(row => row.game_json.pgn === PGN);
+assert.ok(providerAliasRows.some(row => row.provider_verified && row.training_eligible && row.identity_key === authenticRow.identity_key));
+assert.ok(providerAliasRows.some(row => !row.provider_verified && !row.training_eligible));
+
+// Exact malformed source bytes can be resumed safely; a malformed row does not block later legal games.
+const malformedOwner = 'owner-malformed-retry';
+const malformedPgn = '[Event "unparsed"]\n[Link "https://www.chess.com/game/live/184658628631"]\n[White "Oren"]\n[Black "Rival"]\n\nnot legal pgn';
+const malformedLater = PGN.replace('184658628628', '184658628632');
+const malformedImport = (afterCheckpoint) => importNextChessComPage({
+  db, userId: malformedOwner, username: 'Oren', fetchImpl: providerFetch([malformedPgn, malformedLater]), now: NOW, pageSize: 2, afterCheckpoint,
+});
+await assert.rejects(malformedImport(({ phase }) => { if (phase === 'before-checkpoint') throw Error('malformed checkpoint lost'); }), /malformed checkpoint lost/);
+assert.equal((await malformedImport()).status, 'complete');
+const malformedStatus = (await getChessMemoryStatus(db, malformedOwner, 'Oren')).state;
+assert.equal(malformedStatus.gamesSeen, 2);
+assert.equal(malformedStatus.gamesAdded, 2);
+assert.equal(malformedStatus.gamesDuplicate, 0);
+assert.equal(malformedStatus.gamesUnverified, 1);
 
 console.log('PASS: saved/DNA ingestion, checkpoint idempotence, bot-training exclusion, source-order aliases, per-ply alignment and owner isolation.');

@@ -3,6 +3,7 @@ import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { ANALYSIS_SCHEMA_VERSION, ENGINE_VERSION } from '../chess-dna.mjs';
 import { parseHeaders, resolveUserColor, cleanUsername } from './puzzle-sources.mjs';
 import { canonicalizeGame } from './chess-memory-import.mjs';
+import { sameRecordedGame } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const MAX_SAVED_PAGE = 5;
@@ -24,12 +25,6 @@ function sourceReference(headers) {
     }
     return null;
   } catch { return null; }
-}
-
-function dateOnly(value) {
-  const raw = String(value || '');
-  const date = raw.replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, '$1-$2-$3');
-  return /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date + 'T00:00:00Z')) ? date : null;
 }
 
 function statusDto(state, now = Date.now()) {
@@ -85,16 +80,15 @@ async function release(db, userId, source, leaseId, revision, error, now) {
 }
 
 async function existingByAlias(db, userId, source, sourceId) {
-  const rows = await db(`user_chess_memory_aliases?select=identity_key&user_id=eq.${enc(userId)}&source=eq.${source}&source_game_id=eq.${enc(sourceId)}&limit=1`);
-  return Array.isArray(rows) ? rows[0]?.identity_key || null : null;
+  const rows = await db(`user_chess_memory_aliases?select=identity_key,provider_verified,training_eligible,training_exclusion_reason&user_id=eq.${enc(userId)}&source=eq.${source}&source_game_id=eq.${enc(sourceId)}&order=provider_verified.desc&limit=10`);
+  return Array.isArray(rows) ? rows : [];
 }
 
 async function existingProviderSource(db, userId, provider, url) {
-  if (!url) return null;
-  const alias = await existingByAlias(db, userId, provider, url);
-  if (alias) return alias;
+  if (!url) return [];
+  const aliases = await existingByAlias(db, userId, provider, url);
   const rows = await db(`user_chess_memory_games?select=identity_key&user_id=eq.${enc(userId)}&provider=eq.${provider}&source_game_id=eq.${enc(url)}&limit=1`);
-  return Array.isArray(rows) ? rows[0]?.identity_key || null : null;
+  return [...aliases.map(alias => alias.identity_key), ...(Array.isArray(rows) ? rows.map(row => row.identity_key) : [])];
 }
 
 async function memoryGame(db, userId, identityKey) {
@@ -102,35 +96,9 @@ async function memoryGame(db, userId, identityKey) {
   return Array.isArray(rows) ? rows[0] || null : null;
 }
 
-function comparablePgn(pgn) {
-  try {
-    const headers = parseHeaders(pgn);
-    const fen = String(headers.SetUp || '') === '1' ? String(headers.FEN || '') : '';
-    const initial = fen ? new Chess(fen) : new Chess();
-    const replay = new Chess();
-    replay.loadPgn(String(pgn));
-    const moves = replay.history({ verbose: true }).map(move => `${move.from}${move.to}${move.promotion || ''}`);
-    if (!moves.length) return null;
-    return {
-      initialFen: initial.fen(), moves,
-      white: String(headers.White || '').trim().toLowerCase(),
-      black: String(headers.Black || '').trim().toLowerCase(),
-      date: dateOnly(headers.UTCDate || headers.Date),
-    };
-  } catch { return null; }
-}
-
-function sameRecordedGame(incomingPgn, storedPgn) {
-  const incoming = comparablePgn(incomingPgn), stored = comparablePgn(storedPgn);
-  if (!incoming || !stored || incoming.initialFen !== stored.initialFen || incoming.moves.length !== stored.moves.length ||
-      incoming.moves.some((move, index) => move !== stored.moves[index])) return false;
-  for (const key of ['white', 'black', 'date']) if (incoming[key] && stored[key] && incoming[key] !== stored[key]) return false;
-  return true;
-}
-
 async function addAlias(db, userId, source, sourceId, identityKey, sourceUrl = null, { trainingEligible = false, providerVerified = false, exclusionReason = null } = {}) {
   if (!sourceId) return;
-  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id', {
+  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify([{ user_id: userId, source, source_game_id: String(sourceId).slice(0, 300), identity_key: identityKey, source_url: sourceUrl, training_eligible: Boolean(trainingEligible), provider_verified: Boolean(providerVerified), training_exclusion_reason: exclusionReason }]),
   });
@@ -188,23 +156,27 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
     provider: source, sourceGameId: sourceId, url: link?.url || null, pgn, headers, userColor,
     endTime: null, providerTimeClass: null, trainingExcluded: true,
   });
-  let identityKey = await existingByAlias(db, userId, source, sourceId);
-  if (!identityKey && link) identityKey = await existingProviderSource(db, userId, link.source, link.url);
+  let identityKey = null;
   let linkContentMismatch = false;
-  if (identityKey) {
-    const existing = await memoryGame(db, userId, identityKey);
-    if (existing?.game_json?.pgn && !sameRecordedGame(pgn, existing.game_json.pgn)) {
-      identityKey = null;
-      linkContentMismatch = Boolean(link);
+  const localAliases = await existingByAlias(db, userId, source, sourceId);
+  for (const alias of localAliases) {
+    const existing = await memoryGame(db, userId, alias.identity_key);
+    if (sameRecordedGame(pgn, existing?.game_json?.pgn)) { identityKey = alias.identity_key; break; }
+    linkContentMismatch = true;
+  }
+  if (!identityKey && link) {
+    const linkCandidates = await existingProviderSource(db, userId, link.source, link.url);
+    for (const candidateKey of linkCandidates) {
+      const existing = await memoryGame(db, userId, candidateKey);
+      if (sameRecordedGame(pgn, existing?.game_json?.pgn)) { identityKey = candidateKey; break; }
+      linkContentMismatch = true;
     }
   }
   const linkedIdentityKey = link ? link.source + ':' + sha(link.url) : null;
   if (!identityKey && linkedIdentityKey && !linkContentMismatch) {
     const candidate = await memoryGame(db, userId, linkedIdentityKey);
-    if (candidate) {
-      if (candidate.game_json?.pgn && sameRecordedGame(pgn, candidate.game_json.pgn)) identityKey = linkedIdentityKey;
-      else linkContentMismatch = true;
-    }
+    if (candidate?.game_json?.pgn && sameRecordedGame(pgn, candidate.game_json.pgn)) identityKey = linkedIdentityKey;
+    else if (candidate) linkContentMismatch = true;
   }
   let added = false;
   if (!identityKey) {

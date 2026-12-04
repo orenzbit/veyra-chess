@@ -16,7 +16,7 @@ const KEYS = {
   user_chess_dna_reports: ['user_id','report_id'],
   user_chess_memory_games: ['user_id','identity_key'],
   user_chess_memory_imports: ['user_id','username'],
-  user_chess_memory_aliases: ['user_id','source','source_game_id'],
+  user_chess_memory_aliases: ['user_id','source','source_game_id','identity_key'],
   user_chess_memory_ingest_state: ['user_id','source'],
   user_chess_memory_decisions: ['user_id','identity_key','engine_version','analysis_schema_version','ply_index'],
 };

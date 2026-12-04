@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
+import { sameRecordedGame } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const RESULT_RE = /^(?:1-0|0-1|1\/2-1\/2|\*)$/;
@@ -125,61 +126,59 @@ async function releaseImport(db, userId, username, leaseId, revision, error, now
 }
 
 async function findBySourceId(db, userId, sourceGameId) {
-  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key&user_id=eq.${enc(userId)}&provider=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&limit=1`);
+  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id,game_json&user_id=eq.${enc(userId)}&provider=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&limit=1`);
   return Array.isArray(rows) ? rows[0] || null : null;
 }
 async function findByAlias(db, userId, sourceGameId) {
-  const rows = await db(`user_chess_memory_aliases?select=identity_key&user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&limit=1`);
-  return Array.isArray(rows) ? rows[0]?.identity_key || null : null;
+  const rows = await db(`user_chess_memory_aliases?select=identity_key,training_eligible,provider_verified,training_exclusion_reason&user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&order=provider_verified.desc&limit=10`);
+  return Array.isArray(rows) ? rows : [];
 }
 async function findGameByIdentity(db, userId, identityKey) {
   const rows = await db(`user_chess_memory_games?select=identity_key,source_game_id,import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
   return Array.isArray(rows) ? rows[0] || null : null;
 }
-function samePgnMoves(a, b) {
-  try {
-    const first = new Chess(), second = new Chess();
-    first.loadPgn(String(a || '')); second.loadPgn(String(b || ''));
-    const uci = (game) => game.history({ verbose: true }).map(move => `${move.from}${move.to}${move.promotion || ''}`);
-    const x = uci(first), y = uci(second);
-    return x.length > 0 && x.length === y.length && x.every((move, index) => move === y[index]);
-  } catch { return false; }
-}
 async function saveChesscomAlias(db, userId, item) {
   if (!item.sourceGameId) return;
-  const exclusion = item.gameJson.trainingEligible ? null : (!item.legal ? 'illegal_pgn' : !item.gameJson.playerColor ? 'unknown_player' : null);
-  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id', {
+  const existingAliases = await findByAlias(db, userId, item.sourceGameId);
+  const hasBotExclusion = existingAliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
+  const eligible = item.gameJson.trainingEligible && !hasBotExclusion;
+  const exclusion = hasBotExclusion ? 'bot_practice' : (eligible ? null : (!item.legal ? 'illegal_pgn' : !item.gameJson.playerColor ? 'unknown_player' : 'unverified_source'));
+  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: userId, source: 'chesscom', source_game_id: item.sourceGameId, identity_key: item.identityKey, source_url: item.gameJson.sourceUrl || null, provider_verified: true, training_eligible: item.gameJson.trainingEligible, training_exclusion_reason: exclusion }]),
+    body: JSON.stringify([{ user_id: userId, source: 'chesscom', source_game_id: item.sourceGameId, identity_key: item.identityKey, source_url: item.gameJson.sourceUrl || null, provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion }]),
   });
-  const update = { provider_verified: true, training_eligible: item.gameJson.trainingEligible, training_exclusion_reason: exclusion };
+  const update = { provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion };
   for (const filter of ['training_exclusion_reason=is.null', 'training_exclusion_reason=neq.bot_practice']) {
-    await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(item.sourceGameId)}&${filter}`, {
+    await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(item.sourceGameId)}&identity_key=eq.${enc(item.identityKey)}&${filter}`, {
       method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(update),
     });
   }
 }
 async function findByFingerprint(db, userId, fingerprint) {
-  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
+  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
   return Array.isArray(rows) ? rows : [];
 }
 
 async function persistGame(db, userId, game, batchKey) {
   const item = canonicalizeGame(game);
+  let sourceConflict = false;
   if (item.sourceGameId) {
-    const aliasIdentity = await findByAlias(db, userId, item.sourceGameId);
-    if (aliasIdentity) {
-      const existing = await findGameByIdentity(db, userId, aliasIdentity);
-      if (!samePgnMoves(item.gameJson.pgn, existing?.game_json?.pgn)) throw new Error('provider_alias_content_mismatch');
-      await saveChesscomAlias(db, userId, { ...item, identityKey: aliasIdentity });
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+    const aliases = await findByAlias(db, userId, item.sourceGameId);
+    for (const alias of aliases) {
+      const existing = await findGameByIdentity(db, userId, alias.identity_key);
+      if (sameRecordedGame(item.gameJson.pgn, existing?.game_json?.pgn)) {
+        await saveChesscomAlias(db, userId, { ...item, identityKey: alias.identity_key });
+        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      }
     }
+    sourceConflict = aliases.length > 0;
     const existing = await findBySourceId(db, userId, item.sourceGameId);
     if (existing) {
-      const row = await findGameByIdentity(db, userId, existing.identity_key);
-      if (!samePgnMoves(item.gameJson.pgn, row?.game_json?.pgn)) throw new Error('provider_source_content_mismatch');
-      await saveChesscomAlias(db, userId, { ...item, identityKey: existing.identity_key });
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      if (sameRecordedGame(item.gameJson.pgn, existing.game_json?.pgn)) {
+        await saveChesscomAlias(db, userId, { ...item, identityKey: existing.identity_key });
+        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      }
+      sourceConflict = true;
     }
   }
   if (!item.sourceGameId && item.strongFallbackMatch) {
@@ -187,14 +186,19 @@ async function persistGame(db, userId, game, batchKey) {
     if (matches.length === 1 && !matches[0].source_game_id) return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
     if (matches.length > 1) item.identityKey = 'ambiguous:' + item.rawFingerprint;
   }
+  if (sourceConflict) {
+    item.identityKey = 'conflict:' + sha('veyra-chesscom-source-conflict-v1\n' + item.sourceGameId + '\n' + item.rawFingerprint);
+    item.gameJson.provenanceWarning = 'provider_source_content_mismatch';
+  }
   const rows = await db('user_chess_memory_games?on_conflict=user_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
     body: JSON.stringify([{
-      user_id: userId, identity_key: item.identityKey, provider: 'chesscom', source_game_id: item.sourceGameId, import_batch_key: batchKey,
+      user_id: userId, identity_key: item.identityKey, provider: 'chesscom', source_game_id: sourceConflict ? null : item.sourceGameId, import_batch_key: batchKey,
       fingerprint: item.fingerprint, game_json: item.gameJson,
     }]),
   });
-  const added = Array.isArray(rows) && rows.length > 0;
+  const stored = Array.isArray(rows) && rows[0] || await findGameByIdentity(db, userId, item.identityKey);
+  const added = Array.isArray(rows) && rows.length > 0 || stored?.import_batch_key === batchKey;
   await saveChesscomAlias(db, userId, item);
   return { added, duplicate: !added, unverified: !item.legal };
 }
