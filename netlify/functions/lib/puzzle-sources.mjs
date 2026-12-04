@@ -71,13 +71,13 @@ function pgnHash(pgn) {
   return crypto.createHash('sha256').update(String(pgn)).digest('hex').slice(0, 16);
 }
 
-function buildGame({ provider, key, url, pgn, endTime, usernames, providerTimeClass = null }) {
+function buildGame({ provider, key, url, pgn, endTime, usernames, providerTimeClass = null, sourceGameId = null }) {
   const headers = parseHeaders(pgn);
   const white = String(headers.White || '');
   const black = String(headers.Black || '');
   const userColor = resolveUserColor(headers, usernames);
   return {
-    provider, key, url: url || '', pgn, endTime: Number.isFinite(Number(endTime)) && Number(endTime) > 0 ? Number(endTime) : null, headers, userColor,
+    provider, key, sourceGameId: sourceGameId || null, url: url || '', pgn, endTime: Number.isFinite(Number(endTime)) && Number(endTime) > 0 ? Number(endTime) : null, headers, userColor,
     date: dateOf(headers), timeClass: timeClassOf(headers), providerTimeClass: ['bullet','blitz','rapid','classical','daily'].includes(String(providerTimeClass || '').toLowerCase()) ? String(providerTimeClass).toLowerCase() : null,
     opponent: userColor === 'w' ? black : userColor === 'b' ? white : '',
     variant: String(headers.Variant || 'Standard'),
@@ -141,7 +141,7 @@ export async function fetchChessComPage(username, cursor = {}, limit = 20, fetch
           String(g.uuid || '');
         const fallback = pgnHash(String(g.pgn).replace(/\r\n?/g, '\n').trim());
         const identity = providerIdentity || ('pgn:' + fallback);
-        return { raw: g, endTime, identity };
+        return { raw: g, endTime, identity, sourceGameId: providerIdentity || null };
       })
       .filter(({ endTime, identity }) => {
         if (beforeMonth) {
@@ -160,12 +160,12 @@ export async function fetchChessComPage(username, cursor = {}, limit = 20, fetch
         if (a.endTime !== null && b.endTime === null) return -1;
         return (b.endTime ?? 0) - (a.endTime ?? 0) || a.identity.localeCompare(b.identity);
       });
-    for (const { raw: g, endTime, identity } of list) {
+    for (const { raw: g, endTime, identity, sourceGameId } of list) {
       if (games.length >= pageLimit) { exhausted = false; break; }
       games.push(buildGame({
         provider: 'chesscom', key: 'chesscom:' + identity,
         url: /^https:\/\/www\.chess\.com\//i.test(String(g.url || '')) ? String(g.url) : '',
-        pgn: g.pgn, endTime, usernames: [name], providerTimeClass: g.time_class,
+        pgn: g.pgn, endTime, usernames: [name], providerTimeClass: g.time_class, sourceGameId,
       }));
       lastMonth = monthKey;
       lastEnd = endTime;
@@ -193,7 +193,7 @@ export async function fetchLichessPage(username, cursor = {}, limit = 20, fetchI
     const headers = parseHeaders(pgn);
     const id = (String(headers.Site || '').match(/lichess\.org\/([A-Za-z0-9]{8})/) || [])[1];
     const stamp = Date.parse(String(headers.UTCDate || '').replace(/\./g, '-') + 'T' + String(headers.UTCTime || '00:00:00') + 'Z');
-    const game = buildGame({ provider: 'lichess', key: id ? 'lichess:' + id : 'lichess:' + pgnHash(pgn), url: id ? 'https://lichess.org/' + id : '', pgn, endTime: Number.isFinite(stamp) ? Math.floor(stamp / 1000) : 0, usernames: [name] });
+    const game = buildGame({ provider: 'lichess', key: id ? 'lichess:' + id : 'lichess:' + pgnHash(pgn), url: id ? 'https://lichess.org/' + id : '', pgn, endTime: Number.isFinite(stamp) ? Math.floor(stamp / 1000) : 0, usernames: [name], sourceGameId: id || null });
     games.push(game);
     if (Number.isFinite(stamp)) untilMs = untilMs ? Math.min(untilMs, stamp - 1) : stamp - 1;
   }
@@ -209,7 +209,7 @@ export async function fetchSavedPage(db, userId, usernames, cursor = {}, limit =
   const rows = await db(`user_games?select=id,pgn,meta,created_at&user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&offset=${offset}&limit=${limit}`);
   const list = Array.isArray(rows) ? rows : [];
   const games = list.filter((r) => typeof r?.pgn === 'string').map((r) => buildGame({
-    provider: 'saved', key: 'saved:' + pgnHash(r.pgn), url: '', pgn: r.pgn,
+    provider: 'saved', key: 'saved:' + pgnHash(r.pgn), url: '', pgn: r.pgn, sourceGameId: r.id,
     endTime: Date.parse(r.created_at) / 1000, usernames,
   }));
   return { games, cursor: { offset: offset + list.length }, exhausted: list.length < limit };

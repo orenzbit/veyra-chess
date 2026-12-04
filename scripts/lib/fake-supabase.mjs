@@ -14,6 +14,8 @@ const KEYS = {
   user_games: ['id'],
   user_chess_dna_games: ['user_id','fingerprint','engine_version','analysis_schema_version'],
   user_chess_dna_reports: ['user_id','report_id'],
+  user_chess_memory_games: ['user_id','identity_key'],
+  user_chess_memory_imports: ['user_id','username'],
 };
 
 const DEFAULTS = {
@@ -23,6 +25,8 @@ const DEFAULTS = {
   puzzle_rush_runs: () => ({ puzzle_ids: [], created_at: new Date().toISOString() }),
   puzzle_jobs: () => ({ id: crypto.randomUUID(), status: 'queued', params: {}, progress: {}, result: {}, error: null, lease_until: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
   puzzle_game_log: () => ({ analyzed_at: new Date().toISOString(), plies_scanned: 0, candidates: 0, puzzles_added: 0, skip_reason: null, engine_version: 1 }),
+  user_chess_memory_games: () => ({ import_batch_key: null, created_at: new Date().toISOString() }),
+  user_chess_memory_imports: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0, last_error: null, updated_at: new Date().toISOString() }),
 };
 
 export class FakeHttpError extends Error {
@@ -117,6 +121,9 @@ export function createFakeSupabase() {
       const added = [];
       for (const item of items) {
         const row = { ...(DEFAULTS[table]?.() || {}), ...structuredClone(item) };
+        if (table === 'user_chess_memory_games' && row.source_game_id && rows(table).some((r) => r.user_id === row.user_id && r.provider === row.provider && r.source_game_id === row.source_game_id)) {
+          throw new FakeHttpError(409, { code: '23505', message: 'user_chess_memory_games_source_id_idx' });
+        }
         if (table === 'puzzle_jobs' && ['queued', 'running'].includes(row.status) && rows(table).some((r) => r.user_id === row.user_id && ['queued', 'running'].includes(r.status))) {
           throw new FakeHttpError(409, { code: '23505', message: 'puzzle_jobs_one_active_idx' });
         }
