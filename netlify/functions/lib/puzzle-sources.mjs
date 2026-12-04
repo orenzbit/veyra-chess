@@ -71,14 +71,14 @@ function pgnHash(pgn) {
   return crypto.createHash('sha256').update(String(pgn)).digest('hex').slice(0, 16);
 }
 
-function buildGame({ provider, key, url, pgn, endTime, usernames }) {
+function buildGame({ provider, key, url, pgn, endTime, usernames, providerTimeClass = null }) {
   const headers = parseHeaders(pgn);
   const white = String(headers.White || '');
   const black = String(headers.Black || '');
   const userColor = resolveUserColor(headers, usernames);
   return {
-    provider, key, url: url || '', pgn, endTime: Number(endTime) || 0, headers, userColor,
-    date: dateOf(headers), timeClass: timeClassOf(headers),
+    provider, key, url: url || '', pgn, endTime: Number.isFinite(Number(endTime)) && Number(endTime) > 0 ? Number(endTime) : null, headers, userColor,
+    date: dateOf(headers), timeClass: timeClassOf(headers), providerTimeClass: ['bullet','blitz','rapid','classical','daily'].includes(String(providerTimeClass || '').toLowerCase()) ? String(providerTimeClass).toLowerCase() : null,
     opponent: userColor === 'w' ? black : userColor === 'b' ? white : '',
     variant: String(headers.Variant || 'Standard'),
   };
@@ -99,7 +99,8 @@ async function getResponse(fetchImpl, url, accept) {
 
 /**
  * Chess.com page of games, newest first.
- * cursor: { beforeEndTime } - only games that ended strictly before it (unix seconds).
+ * Cursor is a stable archive-month/game tuple. Legacy time-only cursors re-read ties so
+ * games sharing a finish second are not lost; callers dedupe those rows.
  * returns { games, cursor, exhausted }
  */
 export async function fetchChessComPage(username, cursor = {}, limit = 20, fetchImpl = fetch) {
@@ -109,33 +110,70 @@ export async function fetchChessComPage(username, cursor = {}, limit = 20, fetch
   const archives = await (await getResponse(fetchImpl, root + '/games/archives', 'application/json')).json();
   // A provider answer must not steer the server elsewhere: only this user's own archive pages are fetched.
   const allowedPrefix = root + '/games/';
-  const urls = (Array.isArray(archives?.archives) ? archives.archives : []).filter((u) => typeof u === 'string' && u.toLowerCase().startsWith(allowedPrefix.toLowerCase()) && /\/\d{4}\/\d{2}$/.test(u)).slice().reverse();
-  const before = Number(cursor?.beforeEndTime) || Infinity;
+  const urls = (Array.isArray(archives?.archives) ? archives.archives : [])
+    .filter((u) => typeof u === 'string' && u.toLowerCase().startsWith(allowedPrefix.toLowerCase()) && /\/\d{4}\/\d{2}$/.test(u))
+    .slice().sort((a, b) => b.localeCompare(a));
+  const pageLimit = Math.max(1, Math.min(100, Math.floor(Number(limit) || 20)));
+  const beforeMonth = String(cursor?.beforeMonth || '');
+  const before = cursor?.beforeEndTime === null || cursor?.beforeEndTime === undefined || cursor?.beforeEndTime === ''
+    ? null : Number(cursor.beforeEndTime);
+  const hasLegacyBefore = !beforeMonth && Number.isFinite(before) && before > 0;
+  const beforeIdentity = String(cursor?.beforeIdentity || '');
   const games = [];
+  let lastMonth = beforeMonth;
   let lastEnd = before;
+  let lastIdentity = beforeIdentity;
   let exhausted = true;
+
   for (const url of urls) {
-    // Archive URLs end in /YYYY/MM; skip whole months that are entirely after the cursor.
+    if (games.length >= pageLimit) { exhausted = false; break; }
     const ym = url.match(/\/(\d{4})\/(\d{2})$/);
-    if (ym && Number.isFinite(before)) {
-      const monthStart = Date.UTC(Number(ym[1]), Number(ym[2]) - 1, 1) / 1000;
-      if (monthStart >= before) continue;
-    }
+    const monthKey = ym ? ym[1] + '/' + ym[2] : '';
+    if (beforeMonth && monthKey > beforeMonth) continue;
     const month = await (await getResponse(fetchImpl, url, 'application/json')).json();
     const list = (Array.isArray(month?.games) ? month.games : [])
-      .filter((g) => g && typeof g.pgn === 'string' && Number(g.end_time) < before)
-      .sort((a, b) => Number(b.end_time) - Number(a.end_time));
-    for (const g of list) {
-      if (games.length >= limit) { exhausted = false; break; }
+      .filter((g) => g && typeof g.pgn === 'string')
+      .map((g) => {
+        const rawEnd = g.end_time;
+        const end = rawEnd === null || rawEnd === undefined || rawEnd === '' ? null : Number(rawEnd);
+        const endTime = Number.isFinite(end) && end > 0 ? end : null;
+        const providerIdentity = /^https:\/\/www\.chess\.com\//i.test(String(g.url || '')) ? String(g.url) :
+          String(g.uuid || '');
+        const fallback = pgnHash(String(g.pgn).replace(/\r\n?/g, '\n').trim());
+        const identity = providerIdentity || ('pgn:' + fallback);
+        return { raw: g, endTime, identity };
+      })
+      .filter(({ endTime, identity }) => {
+        if (beforeMonth) {
+          if (monthKey < beforeMonth) return true;
+          if (monthKey > beforeMonth) return false;
+          if (before === null || !Number.isFinite(before)) return endTime === null && identity.localeCompare(beforeIdentity) > 0;
+          if (endTime === null) return true; // unknown times sort after dated games within a month
+          return endTime < before || (endTime === before && identity.localeCompare(beforeIdentity) > 0);
+        }
+        if (!hasLegacyBefore) return true;
+        if (endTime === null) return true;
+        return endTime < before || (endTime === before && (!beforeIdentity || identity.localeCompare(beforeIdentity) > 0));
+      })
+      .sort((a, b) => {
+        if (a.endTime === null && b.endTime !== null) return 1;
+        if (a.endTime !== null && b.endTime === null) return -1;
+        return (b.endTime ?? 0) - (a.endTime ?? 0) || a.identity.localeCompare(b.identity);
+      });
+    for (const { raw: g, endTime, identity } of list) {
+      if (games.length >= pageLimit) { exhausted = false; break; }
       games.push(buildGame({
-        provider: 'chesscom', key: 'chesscom:' + (g.url || g.uuid || g.end_time), url: /^https:\/\/www\.chess\.com\//.test(String(g.url || '')) ? String(g.url) : '',
-        pgn: g.pgn, endTime: g.end_time, usernames: [name],
+        provider: 'chesscom', key: 'chesscom:' + identity,
+        url: /^https:\/\/www\.chess\.com\//i.test(String(g.url || '')) ? String(g.url) : '',
+        pgn: g.pgn, endTime, usernames: [name], providerTimeClass: g.time_class,
       }));
-      lastEnd = Number(g.end_time);
+      lastMonth = monthKey;
+      lastEnd = endTime;
+      lastIdentity = identity;
     }
-    if (games.length >= limit) { exhausted = false; break; }
+    if (!exhausted) break;
   }
-  return { games, cursor: { beforeEndTime: lastEnd }, exhausted };
+  return { games, cursor: { beforeMonth: lastMonth, beforeEndTime: lastEnd, beforeIdentity: lastIdentity }, exhausted };
 }
 
 /**
