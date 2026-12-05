@@ -28,7 +28,7 @@ create or replace function public.enforce_ai_connection_limit()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = pg_catalog
 as $ai_limit$
 declare
   existing_count integer;
