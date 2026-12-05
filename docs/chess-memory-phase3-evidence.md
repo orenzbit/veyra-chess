@@ -1,5 +1,15 @@
 # Chess Memory Phase 3 import evidence
 
+## Saved games and DNA decision backfill, candidate `2ae7eea` (2026-12-05)
+
+The second isolated increment adds bounded, owner-scoped ingestion for saved `user_games` and current-version DNA analyses, plus per-ply decisions when the stored source PGN can be legally replayed and its move sequence matches the analysis. It retains bot-practice rows as private history while permanently excluding them from training. Legacy DNA analyses without a source PGN remain unavailable rather than receiving a reconstructed PGN. The existing engine, puzzle selection and course behavior are unchanged.
+
+The focused local checks passed on the exact candidate: authenticated API/DTO checks; saved and DNA ingestion; restart and lost-checkpoint retry; source-order alias convergence; owner isolation; bot exclusion; per-ply replay alignment; malformed PGN quarantine/retry; provider URL collision recovery; puzzle-source checks; and Netlify bundle checks. Six independent native PostgREST/PostgreSQL checks also passed against the immutable SHA, including migration reapply, permissions, alias collision recovery, malformed-PGN replay, and interrupted-checkpoint counters. Draft publication follows this evidence.
+
+The source alias rules keep locally uploaded and DNA sources unverified and ineligible for training. A verified public-provider record can be attached only after content comparison; conflicting content is preserved as a separate, ineligible row and cannot block later import pages. Same provider URL collisions retain separate aliases, including the verified public record and the conflicting local claim. Exact malformed PGN bytes can be retried idempotently, but malformed rows stay unverified and are not training data.
+
+Account ownership is enforced by the authenticated session for storage. The import request currently accepts a Chess.com username for choosing public history; server-side binding of that username to the user's saved linked provider account remains an acceptance item before using this memory for personal training. This slice uses public provider history only and does not access private provider APIs. Incremental/recent-game collection and Lichess ingestion also remain future slices.
+
 ## Chess.com archive importer, candidate `a97988d`
 
 The importer reads one bounded Chess.com page per authenticated request and persists both games and the continuation cursor to private owner-scoped tables. It uses a server-side lease and revision compare-and-set for checkpoint updates. A retry after writing games but before acknowledging a checkpoint is idempotent. Unknown provider metadata remains null; source PGNs that fail legal replay stay stored but are counted as unverified and are not legal training examples.
