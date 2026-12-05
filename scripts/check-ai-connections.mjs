@@ -249,6 +249,14 @@ await test('provider configuration edits require a fresh connection test and rev
   assert.equal(JSON.parse(settingsResponse.body).settings.shareChessContext, false);
 });
 
+await test('revoking provider consent also clears chess-context sharing', async () => {
+  await handler(event('POST', USER_A, 'settings', { providerConsent: true, shareChessContext: true }));
+  const revoked = await handler(event('POST', USER_A, 'settings', { providerConsent: false, shareChessContext: true }));
+  assert.equal(revoked.statusCode, 200);
+  assert.equal(JSON.parse(revoked.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(revoked.body).settings.shareChessContext, false);
+});
+
 await test('connection deletion is owner-scoped and clears the selected reference', async () => {
   const foreign = await handler(event('DELETE', USER_B, null, undefined, {
     queryStringParameters: { id: connectionId },
@@ -278,5 +286,5 @@ await test('rejects unknown adapters and overlong input without saving', async (
   assert.equal(connections.size, 0);
 });
 
-assert.equal(passed.length, 13);
-console.log('PASS: ' + passed.length + '/13 AI connection API suites');
+assert.equal(passed.length, 14);
+console.log('PASS: ' + passed.length + '/14 AI connection API suites');
