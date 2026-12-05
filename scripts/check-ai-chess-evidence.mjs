@@ -10,13 +10,13 @@ import {
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const passed = [];
-function test(name, run) {
-  run();
+async function test(name, run) {
+  await run();
   passed.push(name);
   console.log('PASS:', name);
 }
 
-test('verifies legal and illegal suggested moves without an AI request', () => {
+await test('verifies legal and illegal suggested moves without an AI request', () => {
   assert.deepEqual(verifySuggestedMove({ fen: START, suggestedMoveUci: 'e2e4', engineBestMoveUci: 'e2e4' }), {
     legal: true, reason: 'matches_engine_top_choice', engineBestMatch: true,
   });
@@ -28,14 +28,14 @@ test('verifies legal and illegal suggested moves without an AI request', () => {
   });
 });
 
-test('does not claim that every legal move is the engine best move', () => {
+await test('does not claim that every legal move is the engine best move', () => {
   const result = verifySuggestedMove({ fen: START, suggestedMoveUci: 'd2d4', engineBestMoveUci: 'e2e4' });
   assert.equal(result.legal, true);
   assert.equal(result.engineBestMatch, false);
   assert.equal(result.reason, 'legal_move_requires_quality_context');
 });
 
-test('rejects invalid FEN before calling the engine', async () => {
+await test('rejects invalid FEN before calling the engine', async () => {
   let called = false;
   await assert.rejects(
     () => analyzePositionForCoach({ fen: 'not a FEN', engine: { search: () => { called = true; return {}; } } }),
@@ -44,7 +44,7 @@ test('rejects invalid FEN before calling the engine', async () => {
   assert.equal(called, false);
 });
 
-test('uses bounded engine search and returns evidence with score perspective', async () => {
+await test('uses bounded engine search and returns evidence with score perspective', async () => {
   clearChessEvidenceCacheForTests();
   const calls = [];
   const engine = {
@@ -64,7 +64,7 @@ test('uses bounded engine search and returns evidence with score perspective', a
   assert.equal(result.cacheHit, false);
 });
 
-test('reuses cached deterministic analysis for repeated positions', async () => {
+await test('reuses cached deterministic analysis for repeated positions', async () => {
   clearChessEvidenceCacheForTests();
   let calls = 0;
   const engine = { search: () => { calls += 1; return { uci: 'e2e4', score: 12, depth: 6, nodes: 9000 }; } };
@@ -75,7 +75,7 @@ test('reuses cached deterministic analysis for repeated positions', async () => 
   assert.equal(second.cacheHit, true);
 });
 
-test('rejects unbounded engine budgets and invalid engine results', async () => {
+await test('rejects unbounded engine budgets and invalid engine results', async () => {
   await assert.rejects(() => analyzePositionForCoach({
     fen: START, budget: { maxDepth: 99 }, engine: { search: () => ({ uci: 'e2e4' }) },
   }), /AI_CHESS_DEPTH_LIMIT_INVALID/);
