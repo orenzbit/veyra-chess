@@ -126,15 +126,15 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
 });
 
 await suite('4. API-key encryption, ownership binding and tamper detection', async () => {
-  const secret = 'sk-test-only-not-a-real-key';
-  const encrypted = encryptApiKey(secret, { userId: A, connectionId: CONNECTION, masterKey: MASTER });
-  assert.notEqual(encrypted.api_key_ciphertext, secret);
-  assert.equal(decryptApiKey(encrypted, { userId: A, connectionId: CONNECTION, masterKey: MASTER }), secret);
+  const apiKeyFixture = 'fixture-key-material-for-unit-tests-only';
+  const encrypted = encryptApiKey(apiKeyFixture, { userId: A, connectionId: CONNECTION, masterKey: MASTER });
+  assert.notEqual(encrypted.api_key_ciphertext, apiKeyFixture);
+  assert.equal(decryptApiKey(encrypted, { userId: A, connectionId: CONNECTION, masterKey: MASTER }), apiKeyFixture);
   assert.throws(() => decryptApiKey(encrypted, { userId: B, connectionId: CONNECTION, masterKey: MASTER }), /AI_ENCRYPTION_DECRYPT_FAILED/);
   assert.throws(() => decryptApiKey(encrypted, { userId: A, connectionId: B, masterKey: MASTER }), /AI_ENCRYPTION_DECRYPT_FAILED/);
   const tampered = { ...encrypted, api_key_ciphertext: encrypted.api_key_ciphertext.slice(0, -2) + 'AA' };
   assert.throws(() => decryptApiKey(tampered, { userId: A, connectionId: CONNECTION, masterKey: MASTER }), /AI_ENCRYPTION_DECRYPT_FAILED/);
-  assert.throws(() => encryptApiKey(secret, { userId: A, connectionId: CONNECTION, masterKey: Buffer.alloc(12) }), /AI_ENCRYPTION_KEY_INVALID/);
+  assert.throws(() => encryptApiKey(apiKeyFixture, { userId: A, connectionId: CONNECTION, masterKey: Buffer.alloc(12) }), /AI_ENCRYPTION_KEY_INVALID/);
   assert.throws(() => encryptApiKey('bad\r\nheader', { userId: A, connectionId: CONNECTION, masterKey: MASTER }), /AI_PROVIDER_CREDENTIAL_INVALID/);
 });
 
