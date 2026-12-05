@@ -23,6 +23,36 @@ create table if not exists public.ai_connections (
 create index if not exists ai_connections_user_created_idx
   on public.ai_connections(user_id, created_at desc);
 
+-- Enforce the per-user connection cap atomically, including concurrent requests.
+create or replace function public.enforce_ai_connection_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  existing_count integer;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
+  select count(*) into existing_count
+  from public.ai_connections
+  where user_id = new.user_id
+    and id <> new.id;
+  if existing_count >= 10 then
+    raise exception using
+      errcode = '23514',
+      message = 'AI_CONNECTION_LIMIT_REACHED';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.enforce_ai_connection_limit() from public, anon, authenticated;
+drop trigger if exists ai_connections_limit_before_write on public.ai_connections;
+create trigger ai_connections_limit_before_write
+before insert or update of user_id on public.ai_connections
+for each row execute function public.enforce_ai_connection_limit();
+
 create table if not exists public.ai_settings (
   user_id uuid primary key references auth.users(id) on delete cascade,
   selected_connection_id uuid,
