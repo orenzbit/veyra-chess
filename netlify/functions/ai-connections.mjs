@@ -33,6 +33,12 @@ function safeText(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
+function boundedText(value, max) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  return text && text.length <= max && !/[\\r\\n\\u0000-\\u001f]/.test(text) ? text : null;
+}
+
 function parseBody(event) {
   if (Buffer.byteLength(String(event.body || ''), 'utf8') > MAX_BODY_BYTES) return { error: 'too_large' };
   try {
@@ -161,12 +167,14 @@ export function createHandler({
   }
 
   async function createConnection(userId, body) {
-    const adapterId = safeText(body.adapterId, 80);
-    if (!getAIProviderAdapter(adapterId)) return fail(400, 'AI_PROVIDER_ADAPTER_UNSUPPORTED');
-    const displayName = safeText(body.displayName, 80);
-    const modelId = safeText(body.modelId, 200);
-    const baseUrl = safeText(body.baseUrl, 2048);
+    const adapterId = boundedText(body.adapterId, 80);
+    if (!adapterId || !getAIProviderAdapter(adapterId)) return fail(400, 'AI_PROVIDER_ADAPTER_UNSUPPORTED');
+    const displayName = boundedText(body.displayName, 80);
+    const modelId = boundedText(body.modelId, 200);
+    const baseUrl = boundedText(body.baseUrl, 2048);
     if (!displayName || !modelId || !baseUrl) return fail(400, 'invalid_connection');
+    const existing = await db('ai_connections?select=id&user_id=eq.' + encodeURIComponent(userId) + '&limit=10');
+    if (Array.isArray(existing) && existing.length >= 10) return fail(409, 'connection_limit_reached');
     try { parseProviderBaseUrl(baseUrl); } catch { return fail(400, 'AI_PROVIDER_URL_INVALID'); }
     if (typeof body.apiKey !== 'string' || !body.apiKey.trim() || body.apiKey.length > 8192 || /[\r\n]/.test(body.apiKey)) {
       return fail(400, 'AI_PROVIDER_CREDENTIAL_INVALID');
@@ -208,35 +216,40 @@ export function createHandler({
   }
 
   async function updateConnection(userId, body) {
-    const connectionId = safeText(body.connectionId, 64);
+    const connectionId = boundedText(body.connectionId, 64);
     const existing = await connectionFor(userId, connectionId);
     if (!existing) return fail(404, 'connection_not_found');
 
-    const patch = { updated_at: now().toISOString(), status: 'untested', last_tested_at: null, last_error_code: null };
+    const patch = { updated_at: now().toISOString() };
     let changed = false;
+    let providerChanged = false;
     if (body.displayName !== undefined) {
-      const value = safeText(body.displayName, 80);
+      const value = boundedText(body.displayName, 80);
       if (!value) return fail(400, 'invalid_display_name');
       patch.display_name = value;
       changed = true;
     }
     if (body.modelId !== undefined) {
-      const value = safeText(body.modelId, 200);
+      const value = boundedText(body.modelId, 200);
       if (!value) return fail(400, 'AI_PROVIDER_MODEL_INVALID');
       patch.model_id = value;
       changed = true;
+      providerChanged = true;
     }
     if (body.baseUrl !== undefined) {
-      const value = safeText(body.baseUrl, 2048);
+      const value = boundedText(body.baseUrl, 2048);
+      if (!value) return fail(400, 'AI_PROVIDER_URL_INVALID');
       try { parseProviderBaseUrl(value); } catch { return fail(400, 'AI_PROVIDER_URL_INVALID'); }
       patch.base_url = value;
       changed = true;
+      providerChanged = true;
     }
     if (body.adapterId !== undefined) {
-      const value = safeText(body.adapterId, 80);
-      if (!getAIProviderAdapter(value)) return fail(400, 'AI_PROVIDER_ADAPTER_UNSUPPORTED');
+      const value = boundedText(body.adapterId, 80);
+      if (!value || !getAIProviderAdapter(value)) return fail(400, 'AI_PROVIDER_ADAPTER_UNSUPPORTED');
       patch.adapter_id = value;
       changed = true;
+      providerChanged = true;
     }
     if (body.apiKey !== undefined) {
       if (typeof body.apiKey !== 'string' || !body.apiKey.trim() || body.apiKey.length > 8192 || /[\r\n]/.test(body.apiKey)) {
@@ -253,8 +266,10 @@ export function createHandler({
         return fail(code === 'AI_ENCRYPTION_NOT_CONFIGURED' ? 503 : 400, code);
       }
       changed = true;
+      providerChanged = true;
     }
     if (!changed) return fail(400, 'no_connection_changes');
+    if (providerChanged) Object.assign(patch, { status: 'untested', last_tested_at: null, last_error_code: null });
 
     const updated = await db(
       'ai_connections?id=eq.' + encodeURIComponent(connectionId) + '&user_id=eq.' + encodeURIComponent(userId),
@@ -269,11 +284,11 @@ export function createHandler({
     return json(200, { ok: true, connection: safeConnection(row) }, NO_STORE);
   }
 
-  async function testConnection(userId, body) {
-    const connectionId = safeText(body.connectionId, 64);
+  async function testConnection(userId, body, event) {
+    const connectionId = boundedText(body.connectionId, 64);
     const existing = await connectionFor(userId, connectionId);
     if (!existing) return fail(404, 'connection_not_found');
-    if (!limit(RATE, clientIp(body.event || {}) + '|test|' + userId, 5, 60_000)) return fail(429, 'rate_limited');
+    if (!limit(RATE, clientIp(event) + '|test|' + userId, 5, 60_000)) return fail(429, 'rate_limited');
 
     let apiKey;
     try {
@@ -340,6 +355,7 @@ export function createHandler({
   }
 
   return async function handler(event) {
+    try {
     if (String(env.AI_COACH_ENABLED || '').trim().toLowerCase() !== 'true') return fail(404, 'DISABLED');
     const method = event.httpMethod || 'GET';
     if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) return fail(405, 'method_not_allowed');
@@ -369,7 +385,7 @@ export function createHandler({
     const action = safeText(query.action || body.action, 40);
 
     if (method === 'POST' && action === 'create') return createConnection(userId, body);
-    if (method === 'POST' && action === 'test') return testConnection(userId, { ...body, event });
+    if (method === 'POST' && action === 'test') return testConnection(userId, body, event);
     if (method === 'POST' && action === 'select') {
       const connectionId = body.connectionId === null ? null : safeText(body.connectionId, 64);
       if (connectionId !== null && !UUID_RE.test(connectionId)) return fail(400, 'invalid_connection_id');
@@ -420,6 +436,10 @@ export function createHandler({
     if (method === 'PATCH' && action === 'update') return updateConnection(userId, body);
     if (method === 'DELETE') return deleteConnection(userId, query.connectionId || query.id);
     return fail(400, 'bad_action');
+    } catch (error) {
+      console.error('ai-connections failed', safeProviderError(error));
+      return fail(500, 'server_error');
+    }
   };
 }
 
