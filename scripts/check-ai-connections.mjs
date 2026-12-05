@@ -5,7 +5,6 @@ const USER_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const USER_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const ORIGIN = 'https://veyra.test';
 const apiKeyFixture = 'fixture-key-material-for-unit-tests-only';
-const rotatedKeyFixture = 'rotated-fixture-key-material-for-unit-tests';
 const encryptionKey = Buffer.alloc(32, 7);
 
 function createFakeDb() {
@@ -240,5 +239,5 @@ await test('rejects unknown adapters and overlong input without saving', async (
   assert.equal(connections.size, 0);
 });
 
-assert.equal(passed.length, 10);
-console.log('PASS: ' + passed.length + '/10 AI connection API suites');
+assert.equal(passed.length, 11);
+console.log('PASS: ' + passed.length + '/11 AI connection API suites');
