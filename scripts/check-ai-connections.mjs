@@ -67,8 +67,8 @@ function createFakeDb() {
       }
       if (method === 'PATCH') {
         const row = settings.get(userId);
-        const consentConnectionId = filterValue(params, 'provider_consent_connection_id');
-        if (!row || (consentConnectionId && row.provider_consent_connection_id !== consentConnectionId)) return [];
+        const selectedConnectionId = filterValue(params, 'selected_connection_id');
+        if (!row || (selectedConnectionId && row.selected_connection_id !== selectedConnectionId)) return [];
         Object.assign(row, JSON.parse(options.body));
         return [row];
       }
