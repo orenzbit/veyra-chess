@@ -244,6 +244,7 @@ export function AICoachPage({
     if (nextSettings.memoryMode === 'private_only') {
       setConversations([]); setConversationId(null); setMessages([]); setMemoryNotes('');
     } else {
+      if (settings.memoryMode === 'private_only') { setConversationId(null); setMessages([]); }
       await loadConversations();
       const memoryResult = await request('/api/ai-coach?action=memory');
       if (memoryResult.ok) setMemoryNotes(typeof memoryResult.data?.notes === 'string' ? memoryResult.data.notes : '');
