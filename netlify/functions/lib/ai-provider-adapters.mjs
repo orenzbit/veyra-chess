@@ -73,13 +73,15 @@ function createOpenAiCompatibleAdapter({ request = requestOpenAiCompatible } = {
         fail('AI_PROVIDER_MODEL_INVALID');
       }
       const outputLimit = boundedTokenLimit(maxOutputTokens);
-      const payload = await request({
+      const requestFn = dependencies.requestOpenAiCompatible || request;
+      const transportDependencies = dependencies.transportDependencies || {};
+      const payload = await requestFn({
         baseUrl,
         apiKey,
         model: modelId.trim(),
         messages,
         maxOutputTokens: outputLimit,
-      }, dependencies);
+      }, transportDependencies);
       return normalizeOpenAiChatResponse(payload);
     },
   });
