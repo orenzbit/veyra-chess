@@ -110,12 +110,18 @@ function validateChatInput({ apiKey, model, messages, maxOutputTokens }) {
   if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\u0000-\u001f\u007f]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
   if (typeof model !== 'string' || !model.trim() || model.length > 200 || /[\r\n\u0000-\u001f]/.test(model)) fail('AI_PROVIDER_MODEL_INVALID');
   if (maxOutputTokens !== undefined && (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 64 || maxOutputTokens > AI_MAX_OUTPUT_TOKENS)) fail('AI_PROVIDER_OUTPUT_LIMIT_INVALID');
-  if (!Array.isArray(messages) || messages.length !== 2) fail('AI_PROVIDER_MESSAGES_INVALID');
+  if (!Array.isArray(messages) || messages.length < 2 || messages.length > 12) fail('AI_PROVIDER_MESSAGES_INVALID');
   if (messages[0]?.role !== 'system' || messages[0]?.content !== VEYRA_COACH_SYSTEM_PROMPT) fail('AI_PROVIDER_MESSAGES_INVALID');
-  const userMessage = messages[1];
-  if (!userMessage || typeof userMessage !== 'object' || Array.isArray(userMessage) ||
-      userMessage.role !== 'user' || typeof userMessage.content !== 'string' ||
-      userMessage.content.length > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_MESSAGES_INVALID');
+  let messageBytes = 0;
+  for (const message of messages.slice(1)) {
+    if (!message || typeof message !== 'object' || Array.isArray(message) ||
+        !['user', 'assistant'].includes(message.role) ||
+        typeof message.content !== 'string' || !message.content.trim() ||
+        message.content.length > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_MESSAGES_INVALID');
+    messageBytes += Buffer.byteLength(message.content, 'utf8');
+    if (messageBytes > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_REQUEST_TOO_LARGE');
+  }
+  if (messages[messages.length - 1]?.role !== 'user') fail('AI_PROVIDER_MESSAGES_INVALID');
 }
 
 export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages, maxOutputTokens = AI_DEFAULT_MAX_OUTPUT_TOKENS, timeoutMs = AI_REQUEST_TIMEOUT_MS, maxResponseBytes = AI_MAX_RESPONSE_BYTES }, dependencies = {}) {
