@@ -84,6 +84,7 @@ export async function resolvePublicProviderUrl(rawUrl, { resolveDns = dns.lookup
     if (timer) clearTimeout(timer);
   }
   if (!Array.isArray(records) || records.length === 0) fail('AI_PROVIDER_DNS_FAILED');
+  if (records.length > 16) fail('AI_PROVIDER_HOST_NOT_ALLOWED');
   const addresses = records.map((record) => record?.address);
   if (records.some((record) => record?.family !== 4 || !isPublicIPv4(record.address))) fail('AI_PROVIDER_HOST_NOT_ALLOWED');
   return { url, hostname: url.hostname, address: addresses[0] };
@@ -156,8 +157,8 @@ export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages
       },
     };
     timer = setTimeout(() => {
-      req?.destroy?.();
       finish(new Error('AI_PROVIDER_TIMEOUT'));
+      req?.destroy?.();
     }, timeoutMs);
     try {
       req = requestImpl(options, (res) => {
