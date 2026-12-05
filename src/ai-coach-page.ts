@@ -400,7 +400,7 @@ export function AICoachPage({
             h('label', { className: 'ai-toggle-row' },
               h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked, shareChessContext: e.target.checked ? value.shareChessContext : false })) }),
               h('span', null, text('אני מסכים לשלוח את השאלות שלי לספק הנבחר', 'I agree to send my questions to the selected provider'))),
-            h('p', { className: 'ai-privacy-note' }, text('השאלה והתשובה עוברות דרך ספק המודל שבחרת. מפתח ה-API לא נשלח בתוך הפרומפט.', 'Your question and the model response pass through your selected provider. The API key is never placed in the prompt.')),
+            h('p', { className: 'ai-privacy-note' }, text('השאלה נשלחת לספק שבחרת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API עצמו לעולם אינו נשלח בתוך הפרומפט.', 'Your question is sent to your selected provider. Do not include passwords or sensitive information. The API key itself is never placed in the prompt.')),
             h('label', { className: 'ai-toggle-row' },
               h('input', { type: 'checkbox', checked: settings.shareChessContext, disabled: !settings.providerConsent, onChange: (e: any) => setSettings(value => ({ ...value, shareChessContext: e.target.checked })) }),
               h('span', null, text('אפשר לשתף נתוני שחמט אישיים', 'Allow sharing personal chess context'))),
