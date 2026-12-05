@@ -293,6 +293,7 @@ export function AICoachPage({
     try {
     const body: any = { question: prompt, expectedSettings: { connectionId: savedSettings.selectedConnectionId, baseUrl: selectedConnection.baseUrl, modelId: selectedConnection.modelId, memoryMode: savedSettings.memoryMode, shareChessContext: savedSettings.shareChessContext } };
     if (conversationId && !privateOnly) body.conversationId = conversationId;
+    if (privateOnly) body.privateHistory = messages.slice(-6).map(({role,content}) => ({role,content:content.slice(0,600)}));
     if (savedSettings.shareChessContext && currentFen) body.chessContext = { fen: currentFen };
     const result = await request('/api/ai-coach?action=chat', 'POST', body);
     if (!result.ok) {
@@ -411,7 +412,7 @@ export function AICoachPage({
             h('label', { className: 'ai-toggle-row' },
               h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: saving || chatBusy || !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked, shareChessContext: e.target.checked ? value.shareChessContext : false })) }),
               h('span', null, text('אני מסכים לשלוח לספק את השאלות והקשר השיחה המופעל', 'I agree to send my questions and enabled chat context to the selected provider'))),
-            h('p', { className: 'ai-privacy-note' }, text('במצב Hybrid נשלחות גם 10 ההודעות האחרונות ופתקי הזיכרון. במצב Private Only הם אינם נשלחים או נשמרים. נתוני שחמט אישיים נשלחים רק אם מפעילים את ההרשאה הנפרדת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API אינו נשלח בפרומפט. גם במצב פרטי, ספק ה-AI עשוי לשמור את הבקשה לפי המדיניות שלו.', 'Hybrid sends the last 10 messages and saved memory notes too. Private Only does not send or store them. Personal chess data is sent only when its separate permission is enabled. Do not include passwords or sensitive information. The API key is not placed in the prompt. Even in private mode, the AI provider may retain the request according to its policy.')),
+            h('p', { className: 'ai-privacy-note' }, text('במצב Hybrid נשלחות גם 10 ההודעות האחרונות ופתקי הזיכרון. במצב Private Only השיחה נשארת בזיכרון הדפדפן עד סגירה או שיחה חדשה; עד שש הודעות קצרות מהשיחה הזמנית נשלחות להמשך שיחה, ללא טעינת זיכרון שמור. נתוני שחמט אישיים נשלחים רק אם מפעילים את ההרשאה הנפרדת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API אינו נשלח בפרומפט. גם במצב פרטי, ספק ה-AI עשוי לשמור את הבקשה לפי המדיניות שלו.', 'Hybrid sends the last 10 messages and saved memory notes too. Private Only sends up to six short messages from the current temporary chat, without loading saved memory or persisting the transcript in Veyra. Personal chess data is sent only when its separate permission is enabled. Do not include passwords or sensitive information. The API key is not placed in the prompt. Even in private mode, the AI provider may retain the request according to its policy.')),
             h('label', { className: 'ai-toggle-row' },
               h('input', { type: 'checkbox', checked: settings.shareChessContext, disabled: saving || chatBusy || !settings.providerConsent, onChange: (e: any) => setSettings(value => ({ ...value, shareChessContext: e.target.checked })) }),
               h('span', null, text('אפשר לשתף נתוני שחמט אישיים', 'Allow sharing personal chess context'))),
