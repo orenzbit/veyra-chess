@@ -193,23 +193,31 @@ export function createHandler({
       return fail(code === 'AI_ENCRYPTION_NOT_CONFIGURED' ? 503 : 400, code);
     }
 
-    const inserted = await db('ai_connections', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({
-        id,
-        user_id: userId,
-        display_name: displayName,
-        adapter_id: adapterId,
-        base_url: baseUrl,
-        model_id: modelId,
-        ...encrypted,
-        status: 'untested',
-        last_tested_at: null,
-        last_error_code: null,
-        updated_at: now().toISOString(),
-      }),
-    });
+    let inserted;
+    try {
+      inserted = await db('ai_connections', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          id,
+          user_id: userId,
+          display_name: displayName,
+          adapter_id: adapterId,
+          base_url: baseUrl,
+          model_id: modelId,
+          ...encrypted,
+          status: 'untested',
+          last_tested_at: null,
+          last_error_code: null,
+          updated_at: now().toISOString(),
+        }),
+      });
+    } catch (error) {
+      if (error?.body?.code === '23514' || String(error?.body?.message || '').includes('AI_CONNECTION_LIMIT_REACHED')) {
+        return fail(409, 'connection_limit_reached');
+      }
+      throw error;
+    }
     const row = Array.isArray(inserted) ? inserted[0] : null;
     if (!row) return fail(500, 'connection_save_failed');
     return json(201, { ok: true, connection: safeConnection(row) }, NO_STORE);
