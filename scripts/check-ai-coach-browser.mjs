@@ -48,6 +48,12 @@ try {
   await page.locator('.ai-coach-page input[type=checkbox]').nth(1).uncheck();
   await composer.fill('Another question');assert.equal(await submit.isDisabled(),true);
   await composer.press('Enter');assert.equal(calls.length,1);
+  await page.locator('.ai-coach-page input[type=checkbox]').nth(1).check();
+  await submit.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.ai-chat-message.assistant').length===2);
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[1].privateHistory.map(x=>x.role),['user','assistant']);
+  assert.equal(calls[1].privateHistory[0].content,'Explain a fork');
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'coach mobile layout');
   assert.deepEqual(errors,[]);

@@ -111,6 +111,9 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.equal(JSON.parse(sentBody).stream, false);
   assert.equal(JSON.parse(sentBody).max_tokens, 600, 'default output cap is sent to the provider');
   assert.equal(JSON.parse(sentBody).tools, undefined);
+  const extra = fakeRequest();
+  await requestOpenAiCompatible({baseUrl:BASE,apiKey:'fixture',model:'m',messages:[{role:'system',content:VEYRA_COACH_SYSTEM_PROMPT},{role:'user',content:'hi',tool_calls:[{id:'untrusted'}],user_id:B}]},{resolveDns:publicDns,requestImpl:extra.requestImpl});
+  assert.deepEqual(Object.keys(JSON.parse(extra.calls[0].sentBody).messages[1]).sort(),['content','role']);
   assert.equal(sentBody.includes('test-api-key'), false, 'API key must never enter the JSON prompt body');
   const historyMessages = buildCoachMessages({ question: 'continue', shareConsent: true, conversationHistory: [{ role: 'user', content: 'Earlier question' }, { role: 'assistant', content: 'Earlier answer' }] });
   const historyRequest = fakeRequest();

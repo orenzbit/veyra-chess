@@ -128,7 +128,9 @@ export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages
   validateChatInput({ apiKey, model, messages, maxOutputTokens });
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 60_000) fail('AI_PROVIDER_TIMEOUT_INVALID');
   if (!Number.isInteger(maxResponseBytes) || maxResponseBytes < 1024 || maxResponseBytes > AI_MAX_RESPONSE_BYTES) fail('AI_PROVIDER_RESPONSE_LIMIT_INVALID');
-  const body = JSON.stringify({ model: model.trim(), messages, stream: false, max_tokens: maxOutputTokens });
+  // Reconstruct the wire payload; never forward arbitrary message fields or tool descriptors.
+  const wireMessages = messages.map(({role,content}) => ({role,content}));
+  const body = JSON.stringify({ model: model.trim(), messages: wireMessages, stream: false, max_tokens: maxOutputTokens });
   if (Buffer.byteLength(body, 'utf8') > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_REQUEST_TOO_LARGE');
   const { url, hostname, address } = await resolvePublicProviderUrl(baseUrl, { resolveDns: dependencies.resolveDns || dns.lookup });
   const endpoint = new URL(url.toString());

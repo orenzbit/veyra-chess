@@ -36,6 +36,7 @@ export function normalizeOpenAiChatResponse(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) fail('AI_PROVIDER_INVALID_RESPONSE');
   const choice = Array.isArray(payload.choices) ? payload.choices[0] : null;
   const message = choice?.message;
+  if (message?.tool_calls != null || message?.function_call != null || ['tool_calls','function_call'].includes(choice?.finish_reason)) fail('AI_PROVIDER_UNSUPPORTED_ACTION');
   const text = extractText(message?.content).trim();
   if (!text) fail('AI_PROVIDER_EMPTY_RESPONSE');
 

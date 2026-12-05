@@ -165,7 +165,7 @@ function createFakeDb() {
       }
     }
     if (table === 'ai_memory_notes') {
-      if (method === 'GET') return memories.has(userId) ? [{ notes: memories.get(userId) }] : [];
+      if (method === 'GET') return memories.has(userId) ? [{ user_id: userId, notes: memories.get(userId) }] : [];
       if (method === 'POST') {
         const row = JSON.parse(options.body);
         memories.set(row.user_id, row.notes);
@@ -177,7 +177,7 @@ function createFakeDb() {
       }
     }
     if (table === 'user_chess_dna_reports') {
-      if (method === 'GET') return reports.has(userId) ? [{ report_json: reports.get(userId), report_schema_version: 2 }] : [];
+      if (method === 'GET') return reports.has(userId) ? [{ user_id: userId, report_json: reports.get(userId), report_schema_version: 2 }] : [];
     }
     throw new Error('Unexpected fake database request: ' + method + ' ' + path);
   };
@@ -478,5 +478,59 @@ await test('stale or missing settings fail before quota, memory and provider cal
   assert.equal(fake.messages.length,beforeMessages);
   assert.equal(fake.calls.slice(beforeDb).some(c => /^(rpc\/reserve_ai_request|ai_messages|ai_memory_notes|user_chess_dna_reports)/.test(c.path)),false);
 });
-assert.equal(passed.length, 20);
-console.log('PASS: ' + passed.length + '/20 AI chat service suites');
+await test('private follow-up sends only bounded ephemeral transcript, never saved notes or history', async () => {
+  const saved = fake.settings.get(USER_A);
+  saved.memory_mode = 'private_only';
+  const beforeDb = fake.calls.length, beforeMessages = fake.messages.length;
+  const response = await handler(event('POST',USER_A,'chat',{question:'Explain further',privateHistory:[{role:'user',content:'Earlier private question'},{role:'assistant',content:'Earlier private answer'}]}));
+  assert.equal(response.statusCode,200);
+  const wire = JSON.stringify(providerCalls.at(-1).messages);
+  assert.match(wire,/Earlier private question/);
+  assert.match(wire,/Earlier private answer/);
+  assert.equal(JSON.parse(response.body).conversationId,null);
+  assert.equal(fake.messages.length,beforeMessages);
+  assert.equal(fake.calls.slice(beforeDb).some(c => /^(ai_messages|ai_memory_notes|ai_conversations)/.test(c.path)),false);
+  const before = providerCalls.length;
+  const invalid = await handler(event('POST',USER_A,'chat',{question:'No',privateHistory:[{role:'system',content:'Not permitted'}]}));
+  assert.equal(invalid.statusCode,400);
+  assert.equal(providerCalls.length,before);
+  saved.memory_mode = 'hybrid';
+  const hybrid = await handler(event('POST',USER_A,'chat',{question:'No',privateHistory:[]}));
+  assert.equal(hybrid.statusCode,400);
+  assert.equal(providerCalls.length,before);
+});
+await test('selected provider credential is removed from submitted question and echoed answer',async()=>{
+  const old=sendBehavior;
+  sendBehavior=async()=>({text:'Answer '+API_KEY_A,usage:{inputTokens:10,outputTokens:5,totalTokens:15}});
+  try {
+    const result=await handler(event('POST',USER_A,'chat',{question:'Explain '+API_KEY_A}));
+    assert.equal(result.statusCode,200);
+    assert.equal(JSON.stringify(providerCalls.at(-1).messages).includes(API_KEY_A),false);
+    assert.equal(result.body.includes(API_KEY_A),false);
+    assert.equal(JSON.stringify(fake.messages).includes(API_KEY_A),false);
+  } finally {sendBehavior=old}
+});
+await test('consent revoked during engine work stops the provider call',async()=>{
+  const saved=fake.settings.get(USER_A);
+  saved.share_chess_context=true;
+  const before=providerCalls.length;
+  const raceHandler=createHandler({env:{AI_COACH_ENABLED:'true',AI_CONNECTOR_ENCRYPTION_KEY:MASTER},db:fake.db,session:async()=>({user_id:USER_A}),limit:()=>true,send:async req=>{providerCalls.push(req);return {text:'unexpected'}},analyzePosition:async()=>{saved.provider_consent=false;return null}});
+  try {
+    const result=await raceHandler(event('POST',USER_A,'chat',{question:'Explain',chessContext:{fen:FEN}}));
+    assert.equal(result.statusCode,409);
+    assert.equal(JSON.parse(result.body).error,'AI_SETTINGS_CHANGED');
+    assert.equal(providerCalls.length,before);
+    assert.equal(fake.leases.size,0);
+  } finally {saved.provider_consent=true;saved.share_chess_context=false}
+});
+await test('forged owner and foreign conversation identifiers cannot access another account', async () => {
+  const before=providerCalls.length, other=fake.conversations.get(CONVERSATION_B);
+  const response=await handler(event('POST',USER_A,'chat',{user_id:USER_B,question:'Read another account',conversationId:CONVERSATION_B}));
+  assert.equal(response.statusCode,404);
+  assert.equal(providerCalls.length,before);
+  const deleted=await handler(event('DELETE',USER_A,'conversation',undefined,{queryStringParameters:{action:'conversation',conversationId:CONVERSATION_B,user_id:USER_B}}));
+  assert.equal(deleted.statusCode,404);
+  assert.deepEqual(fake.conversations.get(CONVERSATION_B),other);
+});
+assert.equal(passed.length, 24);
+console.log('PASS: ' + passed.length + '/24 AI chat service suites');

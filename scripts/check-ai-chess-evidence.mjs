@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { Chess } from '../rules-src/chess-compat.mjs';
+import { buildCoachMessages } from '../netlify/functions/lib/ai-coach-policy.mjs';
 import {
   AI_CHESS_ENGINE_VERSION,
   analyzePositionForCoach,
@@ -88,5 +90,23 @@ await test('rejects unbounded engine budgets and invalid engine results', async 
   }), /AI_CHESS_ENGINE_ILLEGAL_MOVE/);
 });
 
-assert.equal(passed.length, 6);
-console.log('PASS: ' + passed.length + '/6 AI chess evidence suites');
+await test('real WASM engine evidence survives the coach prompt boundary', async () => {
+  clearChessEvidenceCacheForTests();
+  for (const fen of [START, '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1', '8/8/8/8/8/6k1/5q2/7K b - - 0 1']) {
+    const result = await analyzePositionForCoach({fen});
+    assert.equal(verifySuggestedMove({fen,suggestedMoveUci:result.bestMoveUci}).legal,true);
+    assert.ok(Number.isSafeInteger(result.nodes) && result.nodes >= 0, 'real engine must expose its measured node count');
+    assert.ok(Number.isInteger(result.depth) && result.depth >= 1, 'real engine must expose depth');
+    const messages = buildCoachMessages({question:'Explain the position',chessContext:{fen,engineEvidence:result},shareConsent:true});
+    const data = JSON.parse(messages.at(-1).content.split('\n\n').at(-1));
+    assert.equal(data.chess_context.engineEvidence?.bestMoveUci,result.bestMoveUci,'actual engine evidence must reach the model');
+    assert.equal(data.chess_context.engineEvidence.nodes,result.nodes);
+    if (fen !== START) {
+      const board=new Chess(fen);
+      board.move({from:result.bestMoveUci.slice(0,2),to:result.bestMoveUci.slice(2,4)});
+      assert.equal(board.isCheckmate(),true,'independently verify the forced mate in one');
+    }
+  }
+});
+assert.equal(passed.length, 7);
+console.log('PASS: ' + passed.length + '/7 AI chess evidence suites');

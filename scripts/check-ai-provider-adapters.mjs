@@ -112,5 +112,9 @@ await test('enforces output-token limits before provider use', async () => {
   assert.equal(called, false);
 });
 
-assert.equal(passed.length, 7);
-console.log('PASS: ' + passed.length + '/7 AI provider adapter suites');
+await test('rejects provider-generated action requests even if they include text',async()=>{
+  for(const message of [{content:'hello',tool_calls:[{id:'fixture'}]},{content:'hello',function_call:{name:'fixture'}}]) assert.throws(()=>normalizeOpenAiChatResponse({choices:[{message}]}),/AI_PROVIDER_UNSUPPORTED_ACTION/);
+  assert.throws(()=>normalizeOpenAiChatResponse({choices:[{message:{content:'hello'},finish_reason:'tool_calls'}]}),/AI_PROVIDER_UNSUPPORTED_ACTION/);
+});
+assert.equal(passed.length, 8);
+console.log('PASS: ' + passed.length + '/8 AI provider adapter suites');

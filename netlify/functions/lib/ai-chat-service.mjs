@@ -23,7 +23,7 @@ const SAFE_CHAT_ERRORS = new Set([
   'AI_PROVIDER_TIMEOUT', 'AI_PROVIDER_TIMEOUT_INVALID', 'AI_PROVIDER_DNS_FAILED',
   'AI_PROVIDER_DNS_TIMEOUT', 'AI_PROVIDER_HOST_NOT_ALLOWED', 'AI_PROVIDER_REDIRECT_BLOCKED',
   'AI_PROVIDER_RESPONSE_TOO_LARGE', 'AI_PROVIDER_REQUEST_TOO_LARGE',
-  'AI_PROVIDER_INVALID_RESPONSE', 'AI_PROVIDER_EMPTY_RESPONSE',
+  'AI_PROVIDER_INVALID_RESPONSE', 'AI_PROVIDER_EMPTY_RESPONSE', 'AI_PROVIDER_UNSUPPORTED_ACTION', 'AI_SETTINGS_CHANGED',
   'AI_ENCRYPTION_NOT_CONFIGURED', 'AI_ENCRYPTION_KEY_INVALID',
   'AI_ENCRYPTION_DECRYPT_FAILED', 'AI_PROVIDER_SHARING_NOT_ALLOWED',
   'AI_COACH_QUESTION_INVALID', 'AI_CHESS_FEN_INVALID',
@@ -62,9 +62,9 @@ function parseBody(event) {
 
 function safeError(error) {
   const code = safeAiError(error);
-  if (SAFE_CHAT_ERRORS.has(code)) return code;
   const raw = typeof error?.message === 'string' ? error.message : '';
-  return SAFE_CHAT_ERRORS.has(raw) ? raw : 'AI_PROVIDER_ERROR';
+  if (SAFE_CHAT_ERRORS.has(raw)) return raw;
+  return SAFE_CHAT_ERRORS.has(code) ? code : 'AI_PROVIDER_ERROR';
 }
 
 function rpcValue(value, name) {
@@ -91,7 +91,8 @@ async function settingsFor(db, userId) {
     'ai_settings?select=user_id,selected_connection_id,provider_consent,provider_consent_connection_id,share_chess_context,memory_mode,default_output_tokens,daily_request_limit,max_parallel_requests' +
     '&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
   );
-  const settings = { ...defaultSettings(), ...(Array.isArray(rows) ? rows[0] || {} : {}) };
+  const row = Array.isArray(rows) ? rows.find(item => item?.user_id === userId) : null;
+  const settings = { ...defaultSettings(), ...(row || {}) };
   settings.provider_consent = settings.provider_consent === true &&
     Boolean(settings.provider_consent_connection_id) &&
     settings.provider_consent_connection_id === settings.selected_connection_id;
@@ -105,7 +106,7 @@ async function connectionFor(db, userId, connectionId) {
     '&id=eq.' + encodeURIComponent(connectionId) +
     '&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
   );
-  return Array.isArray(rows) ? rows[0] || null : null;
+  return Array.isArray(rows) ? rows.find(row => row?.user_id === userId && row?.id === connectionId) || null : null;
 }
 
 function safeDnaSummary(report) {
@@ -142,12 +143,12 @@ function safeDnaSummary(report) {
 
 async function latestDnaSummary(db, userId) {
   const rows = await db(
-    'user_chess_dna_reports?select=report_json,report_schema_version,created_at' +
+    'user_chess_dna_reports?select=user_id,report_json,report_schema_version,created_at' +
     '&user_id=eq.' + encodeURIComponent(userId) +
     '&report_schema_version=eq.' + REPORT_SCHEMA_VERSION +
     '&order=created_at.desc&limit=1',
   );
-  return safeDnaSummary(Array.isArray(rows) ? rows[0]?.report_json : null);
+  return safeDnaSummary(Array.isArray(rows) ? rows.find(row => row?.user_id === userId)?.report_json : null);
 }
 
 function safeClientChessContext(input) {
@@ -199,7 +200,7 @@ async function conversationFor(db, userId, conversationId) {
     '&id=eq.' + encodeURIComponent(conversationId) +
     '&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
   );
-  return Array.isArray(rows) ? rows[0] || null : null;
+  return Array.isArray(rows) ? rows.find(row => row?.user_id === userId && row?.id === conversationId) || null : null;
 }
 
 async function createConversation(db, userId, question, now) {
@@ -214,43 +215,45 @@ async function createConversation(db, userId, question, now) {
 
 async function recentHistory(db, userId, conversationId) {
   const rows = await db(
-    'ai_messages?select=role,content,created_at' +
+    'ai_messages?select=user_id,conversation_id,role,content,created_at' +
     '&user_id=eq.' + encodeURIComponent(userId) +
     '&conversation_id=eq.' + encodeURIComponent(conversationId) +
     '&order=created_at.desc&limit=' + HISTORY_LIMIT,
   );
   return (Array.isArray(rows) ? rows : [])
     .slice().reverse()
-    .filter((row) => ['user', 'assistant'].includes(row?.role) && typeof row?.content === 'string')
+    .filter((row) => row?.user_id === userId && row?.conversation_id === conversationId && ['user', 'assistant'].includes(row?.role) && typeof row?.content === 'string')
     .map((row) => ({ role: row.role, content: row.content }));
 }
 
 async function memoryNotesFor(db, userId) {
   const rows = await db(
-    'ai_memory_notes?select=notes&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
+    'ai_memory_notes?select=user_id,notes&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
   );
-  return Array.isArray(rows) && typeof rows[0]?.notes === 'string' ? rows[0].notes : '';
+  const row = Array.isArray(rows) ? rows.find(item => item?.user_id === userId) : null;
+  return typeof row?.notes === 'string' ? row.notes : '';
 }
 
 async function listConversations(db, userId) {
   const rows = await db(
-    'ai_conversations?select=id,title,created_at,updated_at' +
+    'ai_conversations?select=id,user_id,title,created_at,updated_at' +
     '&user_id=eq.' + encodeURIComponent(userId) +
     '&order=updated_at.desc&limit=30',
   );
-  return Array.isArray(rows) ? rows : [];
+  return Array.isArray(rows) ? rows.filter(row => row?.user_id === userId).map(({id,title,created_at,updated_at}) => ({id,title,created_at,updated_at})) : [];
 }
 
 async function listMessages(db, userId, conversationId) {
   const conversation = await conversationFor(db, userId, conversationId);
   if (!conversation) return null;
   const rows = await db(
-    'ai_messages?select=id,role,content,created_at,input_tokens,output_tokens' +
+    'ai_messages?select=id,user_id,conversation_id,role,content,created_at,input_tokens,output_tokens' +
     '&user_id=eq.' + encodeURIComponent(userId) +
     '&conversation_id=eq.' + encodeURIComponent(conversationId) +
     '&order=created_at.asc&limit=100',
   );
-  return { conversation, messages: Array.isArray(rows) ? rows : [] };
+  const {id,title,created_at,updated_at} = conversation;
+  return { conversation: {id,title,created_at,updated_at}, messages: Array.isArray(rows) ? rows.filter(row => row?.user_id === userId && row?.conversation_id === conversationId).map(({id,role,content,created_at,input_tokens,output_tokens}) => ({id,role,content,created_at,input_tokens,output_tokens})) : [] };
 }
 
 async function saveChatTurn({ db, userId, conversationId, question, answer, usage, now }) {
@@ -331,7 +334,8 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
     return fail(503, 'AI_ENCRYPTION_DECRYPT_FAILED');
   }
 
-  const question = typeof body.question === 'string' ? body.question.trim() : '';
+  const redactCredential = value => typeof value === 'string' && apiKey.trim().length >= 8 ? value.split(apiKey.trim()).join('[credential redacted]') : value;
+  const question = typeof body.question === 'string' ? redactCredential(body.question.trim()) : '';
   if (!question || question.length > MAX_QUESTION_CHARS) return fail(400, 'AI_COACH_QUESTION_INVALID');
   if (body.conversationId !== undefined && body.conversationId !== null && !UUID_RE.test(String(body.conversationId))) {
     return fail(400, 'AI_CONVERSATION_ID_INVALID');
@@ -339,6 +343,8 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
 
   const persistentMemory = settings.memory_mode !== 'private_only';
   if (!persistentMemory && body.conversationId) return fail(409, 'AI_MEMORY_PRIVATE_MODE');
+  if (body.privateHistory !== undefined && (persistentMemory || !Array.isArray(body.privateHistory) || body.privateHistory.length > 6 || body.privateHistory.some(item => !plainObject(item) || !['user','assistant'].includes(item.role) || typeof item.content !== 'string' || item.content.length > 600))) return fail(400, 'AI_PRIVATE_HISTORY_INVALID');
+  const privateHistory = persistentMemory ? [] : (body.privateHistory || []).map(({role,content}) => ({role,content:redactCredential(content)}));
 
   let conversation = null;
   let createdConversation = false;
@@ -389,11 +395,21 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
       question,
       chessContext,
       knowledge: VEYRA_COACH_KNOWLEDGE,
-      conversationHistory: history,
-      learnerMemory: memory,
+      conversationHistory: history.map(({role,content}) => ({role,content:redactCredential(content)})),
+      learnerMemory: redactCredential(memory),
+      privateHistory,
       shareConsent: settings.provider_consent === true,
     });
 
+    // Recheck authoritative settings after the potentially slow history/engine work.
+    const fresh = await settingsFor(db,userId);
+    const freshConnection = await connectionFor(db,userId,connection.id);
+    const unchanged = fresh.provider_consent === true && fresh.selected_connection_id === connection.id &&
+      fresh.memory_mode === settings.memory_mode && fresh.share_chess_context === settings.share_chess_context &&
+      freshConnection?.status === 'connected' && freshConnection.base_url === connection.base_url &&
+      freshConnection.model_id === connection.model_id && freshConnection.adapter_id === connection.adapter_id &&
+      freshConnection.api_key_ciphertext === connection.api_key_ciphertext && freshConnection.api_key_iv === connection.api_key_iv && freshConnection.api_key_tag === connection.api_key_tag;
+    if (!unchanged) throw new Error('AI_SETTINGS_CHANGED');
     const response = await send({
       adapterId: connection.adapter_id,
       connection: { baseUrl: connection.base_url, apiKey, modelId: connection.model_id },
@@ -404,7 +420,7 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
       throw new Error('AI_PROVIDER_EMPTY_RESPONSE');
     }
 
-    let answer = sanitizeCoachText(response.text.trim(), MAX_STORED_MESSAGE_CHARS);
+    let answer = sanitizeCoachText(redactCredential(response.text.trim()), MAX_STORED_MESSAGE_CHARS);
     if (!answer) throw new Error('AI_PROVIDER_EMPTY_RESPONSE');
     usage = response.usage || null;
 
@@ -428,8 +444,11 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
     let memorySaved = false;
     if (persistentMemory && conversation?.id) {
       try {
-        await saveChatTurn({ db, userId, conversationId: conversation.id, question, answer, usage, now });
-        memorySaved = true;
+        const current = await settingsFor(db,userId);
+        if (current.memory_mode === settings.memory_mode && current.provider_consent === true && current.selected_connection_id === connection.id && current.share_chess_context === settings.share_chess_context) {
+          await saveChatTurn({ db, userId, conversationId: conversation.id, question, answer, usage, now });
+          memorySaved = true;
+        } else if (createdConversation) await deleteConversation(db,userId,conversation.id);
       } catch (error) {
         console.error('ai-chat memory save failed', safeError(error));
       }
@@ -459,6 +478,7 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
     }
     const code = safeError(error);
     console.error('ai-chat provider request failed', code);
+    if (code === 'AI_SETTINGS_CHANGED') return fail(409, code);
     if (code === 'AI_CHESS_FEN_INVALID') return fail(422, code);
     if (code.startsWith('AI_CHESS_ENGINE_')) return fail(503, code);
     return fail(502, code);
