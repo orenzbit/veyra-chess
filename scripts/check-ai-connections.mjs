@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHandler } from '../netlify/functions/ai-connections.mjs';
+import { encryptApiKey } from '../netlify/functions/lib/ai-security.mjs';
 
 const USER_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const USER_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
