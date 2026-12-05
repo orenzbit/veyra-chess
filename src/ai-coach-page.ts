@@ -400,7 +400,6 @@ export function AICoachPage({
             h('label', null, text('מצב זיכרון', 'Memory mode'),
               h('select', { value: settings.memoryMode, onChange: (e: any) => setSettings(value => ({ ...value, memoryMode: e.target.value })) },
                 h('option', { value: 'hybrid' }, text('Hybrid: היסטוריה אחרונה + פתקים', 'Hybrid: recent history + notes')),
-                h('option', { value: 'persistent' }, text('Persistent: שמירת שיחות', 'Persistent: save conversations')),
                 h('option', { value: 'private_only' }, text('Private Only: ללא שמירה', 'Private Only: do not save')))),
             h('button', { disabled: saving, onClick: saveSettings }, text('שמור הגדרות', 'Save settings')),
             h('button', { className: 'ai-danger-button', disabled: saving, onClick: purgeMemory }, text('מחק את כל הזיכרון השמור', 'Delete all saved memory'))),
