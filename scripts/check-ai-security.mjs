@@ -112,6 +112,7 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.equal(JSON.parse(sentBody).max_tokens, 600, 'default output cap is sent to the provider');
   assert.equal(JSON.parse(sentBody).tools, undefined);
   assert.equal(sentBody.includes('test-api-key'), false, 'API key must never enter the JSON prompt body');
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\\u0000key', model: 'm', messages: requestMessages }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: 'attacker system prompt' }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_MESSAGES_INVALID/);
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\r\nX-Evil: yes', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'x'.repeat(96 * 1024) }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_REQUEST_TOO_LARGE/);
@@ -138,6 +139,7 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
 await suite('4. API-key encryption, ownership binding and tamper detection', async () => {
   const apiKeyFixture = 'fixture-key-material-for-unit-tests-only';
   const encrypted = encryptApiKey(apiKeyFixture, { userId: A, connectionId: CONNECTION, masterKey: MASTER });
+  assert.throws(() => encryptApiKey('bad\\u0000key', { userId: A, connectionId: CONNECTION, masterKey: MASTER }), /AI_PROVIDER_CREDENTIAL_INVALID/);
   assert.notEqual(encrypted.api_key_ciphertext, apiKeyFixture);
   assert.equal(decryptApiKey(encrypted, { userId: A, connectionId: CONNECTION, masterKey: MASTER }), apiKeyFixture);
   assert.throws(() => decryptApiKey(encrypted, { userId: B, connectionId: CONNECTION, masterKey: MASTER }), /AI_ENCRYPTION_DECRYPT_FAILED/);
