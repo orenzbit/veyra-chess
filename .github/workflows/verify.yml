@@ -34,6 +34,8 @@ jobs:
             npm run check:ai-security
             npm run check:ai-provider-adapters
             npm run check:ai-chess-evidence
+            npm run check:ai-coach-migration
+            npm run check:ai-connections
           done
       - name: Verify Supabase repair migration in isolated Postgres 17
         run: bash scripts/check-supabase-migration.sh
