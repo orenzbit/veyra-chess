@@ -132,6 +132,7 @@ async function writeSettings({ db, userId, patch, now }) {
       patch.selectedConnectionId !== current.selectedConnectionId &&
       patch.shareChessContext === undefined) next.shareChessContext = false;
   if (next.providerConsent && !next.selectedConnectionId) return { error: 'provider_not_selected' };
+  if (!next.providerConsent) next.shareChessContext = false;
   if (next.selectedConnectionId !== null && !await connectionFor(db, userId, next.selectedConnectionId)) {
     return { error: 'connection_not_found' };
   }
@@ -273,7 +274,7 @@ async function updateConnection({ db, env, userId, body, now }) {
   if (result.patch.status === 'untested') {
     await db(
       'ai_settings?user_id=eq.' + encodeURIComponent(userId) +
-      '&provider_consent_connection_id=eq.' + encodeURIComponent(connectionId),
+      '&selected_connection_id=eq.' + encodeURIComponent(connectionId),
       {
         method: 'PATCH',
         body: JSON.stringify({
