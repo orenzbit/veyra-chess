@@ -48,6 +48,7 @@ end;
 $ai_limit$;
 
 revoke all on function public.enforce_ai_connection_limit() from public, anon, authenticated;
+grant execute on function public.enforce_ai_connection_limit() to service_role;
 drop trigger if exists ai_connections_limit_before_write on public.ai_connections;
 create trigger ai_connections_limit_before_write
 before insert or update of user_id on public.ai_connections
