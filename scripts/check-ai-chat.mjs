@@ -386,13 +386,15 @@ await test('daily request quota blocks a model call', async () => {
 });
 
 await test('parallel request limit blocks a model call', async () => {
-  fake.leases.set('already-running', { user_id: USER_A });
+  fake.leases.set('already-running-1', { user_id: USER_A });
+  fake.leases.set('already-running-2', { user_id: USER_A });
   const before = providerCalls.length;
   const response = await handler(event('POST', USER_A, 'chat', { question: 'This must wait' }));
   assert.equal(response.statusCode, 429);
   assert.equal(JSON.parse(response.body).error, 'AI_PARALLEL_LIMIT_REACHED');
   assert.equal(providerCalls.length, before);
-  fake.leases.delete('already-running');
+  fake.leases.delete('already-running-1');
+  fake.leases.delete('already-running-2');
 });
 
 await test('provider failure releases the lease and does not persist a failed turn', async () => {
