@@ -251,7 +251,7 @@ export function AICoachPage({
     notify(text('ההגדרות נשמרו.', 'Settings saved.'), 'success');
   }
 
-  async function loadConversation(id: string) {
+  async function loadConversation(id: string, preserveMetadata: boolean = false) {
     const result = await request('/api/ai-coach?action=messages&conversationId=' + encodeURIComponent(id));
     if (!result.ok) {
       notify(errorMessage(result.data?.error || 'NETWORK_ERROR', language === 'en'), 'error');
@@ -259,7 +259,7 @@ export function AICoachPage({
     }
     setConversationId(id);
     setMessages(Array.isArray(result.data?.messages) ? result.data.messages : []);
-    setLastUsage(null); setLastEvidence(null); setMoveChecks([]);
+    if (!preserveMetadata) { setLastUsage(null); setLastEvidence(null); setMoveChecks([]); }
   }
 
   function newConversation() {
@@ -303,7 +303,7 @@ export function AICoachPage({
       ]);
     } else if (result.data?.conversationId) {
       setConversationId(result.data.conversationId);
-      await loadConversation(result.data.conversationId);
+      await loadConversation(result.data.conversationId, true);
       await loadConversations();
     }
     notify(result.data?.memorySaved === false && !privateOnly
