@@ -8,6 +8,8 @@ import {
   sendWithAIProvider,
 } from '../netlify/functions/lib/ai-provider-adapters.mjs';
 
+const apiKeyFixture = 'fixture-key-material-for-unit-tests-only';
+
 const validMessages = [
   { role: 'system', content: 'fixed system policy' },
   { role: 'user', content: 'Explain this chess position.' },
@@ -69,14 +71,14 @@ await test('uses only the manually selected adapter and connection', async () =>
   };
   const result = await sendWithAIProvider({
     adapterId: OPENAI_COMPATIBLE_ADAPTER_ID,
-    connection: { baseUrl: 'https://provider.example.invalid/v1', apiKey: 'fixture-provider-key', modelId: 'fixture-model' },
+    connection: { baseUrl: 'https://provider.example.invalid/v1', apiKey: apiKeyFixture, modelId: 'fixture-model' },
     messages: validMessages,
   }, { requestOpenAiCompatible: fakeRequest });
 
   assert.equal(calls.length, 1, 'one provider request only');
   assert.equal(calls[0].model, 'fixture-model');
   assert.equal(calls[0].baseUrl, 'https://provider.example.invalid/v1');
-  assert.equal(calls[0].apiKey, 'fixture-provider-key');
+  assert.equal(calls[0].apiKey, apiKeyFixture);
   assert.equal(calls[0].maxOutputTokens, DEFAULT_COACH_MAX_OUTPUT_TOKENS);
   assert.equal(result.text, 'Verified adapter response.');
 });
