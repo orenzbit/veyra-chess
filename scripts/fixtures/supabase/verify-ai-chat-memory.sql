@@ -20,6 +20,41 @@ BEGIN
     RAISE EXCEPTION 'provider consent must default to false';
   END IF;
 
+  INSERT INTO public.ai_connections (
+    id, user_id, display_name, adapter_id, base_url, model_id,
+    api_key_ciphertext, api_key_iv, api_key_tag, encryption_version, status
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', owner_a, 'Consent binding fixture',
+    'openai-compatible-chat-completions', 'https://api.provider.com/v1', 'fixture-model',
+    'ciphertext-fixture', 'abcdefghijklmnop', 'abcdefghijklmnopqrstuv', 1, 'connected'
+  );
+
+  UPDATE public.ai_settings
+  SET selected_connection_id = '11111111-1111-4111-8111-111111111111',
+      provider_consent = true,
+      provider_consent_connection_id = '11111111-1111-4111-8111-111111111111',
+      provider_consent_at = now()
+  WHERE user_id = owner_a;
+
+  BEGIN
+    INSERT INTO public.ai_settings(user_id, provider_consent_connection_id)
+    VALUES (owner_b, '11111111-1111-4111-8111-111111111111');
+    RAISE EXCEPTION 'a user bound provider consent to another user connection';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  DELETE FROM public.ai_connections
+  WHERE id = '11111111-1111-4111-8111-111111111111' AND user_id = owner_a;
+
+  IF EXISTS (
+    SELECT 1 FROM public.ai_settings
+    WHERE user_id = owner_a
+      AND (selected_connection_id IS NOT NULL OR provider_consent_connection_id IS NOT NULL)
+  ) THEN
+    RAISE EXCEPTION 'deleting a provider did not clear selected/consented provider references';
+  END IF;
+
   INSERT INTO public.ai_conversations(id, user_id, title)
   VALUES (conversation_a, owner_a, 'Private chess conversation')
   ON CONFLICT (id) DO NOTHING;
