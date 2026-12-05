@@ -280,6 +280,18 @@ async function deleteConversation(db, userId, conversationId) {
   return Array.isArray(rows) && rows.length > 0;
 }
 
+async function purgeUserMemory(db, userId) {
+  await db(
+    'ai_conversations?user_id=eq.' + encodeURIComponent(userId),
+    { method: 'DELETE' },
+  );
+  await db(
+    'ai_memory_notes?user_id=eq.' + encodeURIComponent(userId),
+    { method: 'DELETE' },
+  );
+  return true;
+}
+
 async function readMemory(db, userId, settings) {
   if (settings.memory_mode === 'private_only') return { notes: '', privateOnly: true };
   return { notes: await memoryNotesFor(db, userId), privateOnly: false };
@@ -493,10 +505,13 @@ async function handleRequest(event, dependencies) {
   }
 
   if (method === 'DELETE') {
+    if (action === 'all-memory') {
+      await purgeUserMemory(dependencies.db, userId);
+      return json(200, { ok: true, deleted: true }, NO_STORE);
+    }
     if (action !== 'conversation') return fail(400, 'bad_action');
     const conversationId = boundedText(query.conversationId, 64);
     if (!conversationId || !UUID_RE.test(conversationId)) return fail(400, 'AI_CONVERSATION_ID_INVALID');
-    if (settings.memory_mode === 'private_only') return fail(409, 'AI_MEMORY_PRIVATE_MODE');
     const deleted = await deleteConversation(dependencies.db, userId, conversationId);
     return deleted ? json(200, { ok: true, deleted: true }, NO_STORE) : fail(404, 'AI_CONVERSATION_NOT_FOUND');
   }
