@@ -27,6 +27,12 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify AI Coach security boundary five times
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "AI Coach security pass ${pass}/5"
+            npm run check:ai-security
+          done
       - name: Verify Supabase repair migration in isolated Postgres 17
         run: bash scripts/check-supabase-migration.sh
       - name: Check committed rules bundle before build
