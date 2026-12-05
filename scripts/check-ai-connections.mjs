@@ -223,6 +223,7 @@ await test('provider consent is revoked when the user switches connections', asy
   const switched = await handler(event('POST', USER_A, 'select', { connectionId: secondId }));
   assert.equal(switched.statusCode, 200);
   assert.equal(JSON.parse(switched.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(switched.body).settings.shareChessContext, false);
   assert.equal(settings.get(USER_A).provider_consent_connection_id, null);
   await handler(event('POST', USER_A, 'select', { connectionId }));
 });
@@ -237,7 +238,7 @@ await test('display-name edits preserve a successful connection status', async (
 });
 
 await test('provider configuration edits require a fresh connection test and revoke consent', async () => {
-  await handler(event('POST', USER_A, 'settings', { providerConsent: true }));
+  await handler(event('POST', USER_A, 'settings', { providerConsent: true, shareChessContext: true }));
   const response = await handler(event('PATCH', USER_A, 'update', {
     connectionId, modelId: 'model-fixture-v2',
   }));
@@ -245,6 +246,7 @@ await test('provider configuration edits require a fresh connection test and rev
   assert.equal(JSON.parse(response.body).connection.status, 'untested');
   const settingsResponse = await handler(event('GET', USER_A, 'settings'));
   assert.equal(JSON.parse(settingsResponse.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(settingsResponse.body).settings.shareChessContext, false);
 });
 
 await test('connection deletion is owner-scoped and clears the selected reference', async () => {
