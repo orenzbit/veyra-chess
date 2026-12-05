@@ -66,4 +66,27 @@ BEGIN
   IF NOT has_table_privilege('service_role', 'public.ai_settings', 'SELECT,INSERT,UPDATE,DELETE') THEN
     RAISE EXCEPTION 'service_role is missing settings table privileges';
   END IF;
+
+  INSERT INTO public.ai_connections (
+    user_id, display_name, adapter_id, base_url, model_id,
+    api_key_ciphertext, api_key_iv, api_key_tag, encryption_version, status
+  )
+  SELECT owner_b, 'Cap test ' || n, 'openai-compatible-chat-completions',
+    'https://api.provider.com/v1', 'fixture-model',
+    'ciphertext-fixture', 'abcdefghijklmnop', 'abcdefghijklmnopqrstuv', 1, 'untested'
+  FROM generate_series(1, 10) AS n;
+
+  BEGIN
+    INSERT INTO public.ai_connections (
+      user_id, display_name, adapter_id, base_url, model_id,
+      api_key_ciphertext, api_key_iv, api_key_tag, encryption_version, status
+    ) VALUES (
+      owner_b, 'Cap overflow', 'openai-compatible-chat-completions',
+      'https://api.provider.com/v1', 'fixture-model',
+      'ciphertext-fixture', 'abcdefghijklmnop', 'abcdefghijklmnopqrstuv', 1, 'untested'
+    );
+    RAISE EXCEPTION 'more than ten connections were accepted for one user';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
 END $$;
