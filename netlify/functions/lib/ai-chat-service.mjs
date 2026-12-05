@@ -311,10 +311,9 @@ async function writeMemory(db, userId, settings, notes, now) {
 
 async function handleChat({ db, env, userId, body, settings, send, analyzePosition, verifyMove, now }) {
   if (!UUID_RE.test(String(settings.selected_connection_id || ''))) return fail(409, 'AI_PROVIDER_NOT_SELECTED');
-  if (settings.provider_consent !== true) return fail(428, 'AI_PROVIDER_CONSENT_REQUIRED');
-
   const connection = await connectionFor(db, userId, settings.selected_connection_id);
   if (!connection) return fail(409, 'AI_PROVIDER_NOT_SELECTED');
+  if (settings.provider_consent !== true) return fail(428, 'AI_PROVIDER_CONSENT_REQUIRED');
   if (connection.status !== 'connected') return fail(409, 'AI_CONNECTION_NOT_TESTED');
 
   let apiKey;
