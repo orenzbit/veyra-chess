@@ -29,7 +29,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $ai_limit$
 declare
   existing_count integer;
 begin
@@ -45,7 +45,7 @@ begin
   end if;
   return new;
 end;
-$;
+$ai_limit$;
 
 revoke all on function public.enforce_ai_connection_limit() from public, anon, authenticated;
 drop trigger if exists ai_connections_limit_before_write on public.ai_connections;
