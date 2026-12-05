@@ -62,9 +62,9 @@ function parseBody(event) {
 
 function safeError(error) {
   const code = safeAiError(error);
-  if (SAFE_CHAT_ERRORS.has(code)) return code;
   const raw = typeof error?.message === 'string' ? error.message : '';
-  return SAFE_CHAT_ERRORS.has(raw) ? raw : 'AI_PROVIDER_ERROR';
+  if (SAFE_CHAT_ERRORS.has(raw)) return raw;
+  return SAFE_CHAT_ERRORS.has(code) ? code : 'AI_PROVIDER_ERROR';
 }
 
 function rpcValue(value, name) {

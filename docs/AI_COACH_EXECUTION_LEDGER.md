@@ -32,3 +32,7 @@ Outstanding release risks: in-flight consent/deletion races; quota on connection
 ## AC-06 and AC-07 follow-up
 
 AC-06: VERIFIED at #187 b8b285ba355493c8ccee17c593e74bafdd7fe7f4, Actions 47576897288 and 47576897250 (both success; browser mock and repeated server tests). AC-07: IMPLEMENTED partially: current global Private Only mode sends up to six 600-character turns from browser RAM, no saved notes or conversation, no persistent transcript. Per-conversation toggle remains outstanding. Current increment also checks owner IDs on returned chat rows, strips wire message extras, refuses provider action calls, redacts exact selected credential when at least 8 characters, rechecks consent before outbound and persistence. All new gates awaiting CI. Recheck reduces but cannot eliminate simultaneous cross-tab race; provider retention and short/encoded/unknown secrets remain limitations. No production release.
+
+### Failed CI and correction
+
+Initial #188 CI 47578412955 failed on stale-consent error mapping (502 instead of 409; the provider call was prevented). The generic safe error shadowed the specific allowlisted code. Corrected ordering; rerun required. Also found that the real WASM wrapper exposes its node count as raw.nodes, while AI evidence read result.nodes; this caused actual engine evidence to be omitted by the prompt allowlist. Corrected AI wrapper only; added real-WASM three-position regression including independently checked mate in one for both colors, a second private browser turn, and forged-owner chat/delete checks. All pending new CI.

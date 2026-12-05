@@ -523,5 +523,14 @@ await test('consent revoked during engine work stops the provider call',async()=
     assert.equal(fake.leases.size,0);
   } finally {saved.provider_consent=true;saved.share_chess_context=false}
 });
-assert.equal(passed.length, 23);
-console.log('PASS: ' + passed.length + '/23 AI chat service suites');
+await test('forged owner and foreign conversation identifiers cannot access another account', async () => {
+  const before=providerCalls.length, other=fake.conversations.get(CONVERSATION_B);
+  const response=await handler(event('POST',USER_A,'chat',{user_id:USER_B,question:'Read another account',conversationId:CONVERSATION_B}));
+  assert.equal(response.statusCode,404);
+  assert.equal(providerCalls.length,before);
+  const deleted=await handler(event('DELETE',USER_A,'conversation',undefined,{queryStringParameters:{action:'conversation',conversationId:CONVERSATION_B,user_id:USER_B}}));
+  assert.equal(deleted.statusCode,404);
+  assert.deepEqual(fake.conversations.get(CONVERSATION_B),other);
+});
+assert.equal(passed.length, 24);
+console.log('PASS: ' + passed.length + '/24 AI chat service suites');

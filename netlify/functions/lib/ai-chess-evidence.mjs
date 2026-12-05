@@ -82,7 +82,8 @@ export async function analyzePositionForCoach({ fen, budget, engine, engineVersi
     evaluationCp: Number.isFinite(result.score) ? Math.max(-100_000, Math.min(100_000, Math.trunc(result.score))) : null,
     evaluationPerspective: 'white',
     depth: Number.isInteger(result.depth) ? result.depth : null,
-    nodes: Number.isSafeInteger(result.nodes) ? result.nodes : null,
+    // The existing WASM wrapper exposes the real node count under raw.nodes.
+    nodes: Number.isSafeInteger(result.nodes) ? result.nodes : Number.isSafeInteger(result.raw?.nodes) ? result.raw.nodes : null,
     legalMoveCount: legalMoves.length,
     isGameOver: legalMoves.length === 0,
     engineVersion,
