@@ -389,7 +389,7 @@ export function AICoachPage({
             h('h2', null, text('פרטיות והגדרות', 'Privacy and settings')),
             h('p', { className: 'muted' }, text('ההסכמה קשורה לספק המסוים שבחרת. החלפת ספק או שינוי כתובת/מודל מבטלים אותה.', 'Consent is tied to the provider you selected. Switching providers or changing the endpoint/model revokes it.')),
             h('label', { className: 'ai-toggle-row' },
-              h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked })) }),
+              h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked, shareChessContext: e.target.checked ? value.shareChessContext : false })) }),
               h('span', null, text('אני מסכים לשלוח את השאלות שלי לספק הנבחר', 'I agree to send my questions to the selected provider'))),
             h('p', { className: 'ai-privacy-note' }, text('השאלה והתשובה עוברות דרך ספק המודל שבחרת. מפתח ה-API לא נשלח בתוך הפרומפט.', 'Your question and the model response pass through your selected provider. The API key is never placed in the prompt.')),
             h('label', { className: 'ai-toggle-row' },
