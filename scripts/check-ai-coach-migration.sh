@@ -24,7 +24,11 @@ SQL
 psql_local < public/data/supabase-schema.sql >/dev/null
 psql_local -1 < supabase/migrations/20261205210000_ai_connections_and_settings.sql >/dev/null
 psql_local < scripts/fixtures/supabase/verify-ai-connections.sql >/dev/null
-# Reapply to confirm idempotent DDL.
+psql_local -1 < supabase/migrations/20261205220000_ai_chat_memory_and_usage.sql >/dev/null
+psql_local < scripts/fixtures/supabase/verify-ai-chat-memory.sql >/dev/null
+# Reapply both migrations to confirm idempotent DDL.
 psql_local -1 < supabase/migrations/20261205210000_ai_connections_and_settings.sql >/dev/null
+psql_local -1 < supabase/migrations/20261205220000_ai_chat_memory_and_usage.sql >/dev/null
 psql_local < scripts/fixtures/supabase/verify-ai-connections.sql >/dev/null
-echo 'PASS: AI connections/settings schema, RLS, browser denial, service grants, owner-bound selection and delete cleanup'
+psql_local < scripts/fixtures/supabase/verify-ai-chat-memory.sql >/dev/null
+echo 'PASS: AI connection, chat, memory, consent, quota, concurrency, RLS, grants and ownership migrations'
