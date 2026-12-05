@@ -1,5 +1,11 @@
 # Chess Memory Phase 3 import evidence
 
+## Server-side provider username binding, candidate `linked-account` (2026-12-05)
+
+Chess.com status and import requests now read only the configured username field from that authenticated owner's `user_app_state`. A body or query username that differs from the saved value is rejected with `provider_account_mismatch` before status lookup or provider import; malformed values return `bad_username`, and a missing saved username returns `provider_account_not_linked`. Saved-game and DNA local ingestion remain available without a provider username. The focused API check covers mismatched and malformed request names, a missing account setting, owner binding, origin checks, and status DTO privacy, and the saved/DNA regression check still passes.
+
+This binds history selection to the user-declared username in the saved settings. It does not verify control of that public Chess.com profile, and it does not use a private provider API. Authenticated incremental/recent-game ingestion remains a separate next slice.
+
 ## Saved games and DNA decision backfill, candidate `2ae7eea` (2026-12-05)
 
 The second isolated increment adds bounded, owner-scoped ingestion for saved `user_games` and current-version DNA analyses, plus per-ply decisions when the stored source PGN can be legally replayed and its move sequence matches the analysis. It retains bot-practice rows as private history while permanently excluding them from training. Legacy DNA analyses without a source PGN remain unavailable rather than receiving a reconstructed PGN. The existing engine, puzzle selection and course behavior are unchanged.
