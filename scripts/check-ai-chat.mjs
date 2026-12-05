@@ -133,11 +133,17 @@ function createFakeDb() {
         return [row];
       }
       if (method === 'DELETE') {
-        const row = conversations.get(id);
-        if (!row || row.user_id !== userId) return [];
-        conversations.delete(id);
-        for (let i = messages.length - 1; i >= 0; i--) if (messages[i].conversation_id === id && messages[i].user_id === userId) messages.splice(i, 1);
-        return [row];
+        if (id) {
+          const row = conversations.get(id);
+          if (!row || row.user_id !== userId) return [];
+          conversations.delete(id);
+          for (let i = messages.length - 1; i >= 0; i--) if (messages[i].conversation_id === id && messages[i].user_id === userId) messages.splice(i, 1);
+          return [row];
+        }
+        const removed = [...conversations.values()].filter(row => row.user_id === userId);
+        for (const row of removed) conversations.delete(row.id);
+        for (let i = messages.length - 1; i >= 0; i--) if (messages[i].user_id === userId) messages.splice(i, 1);
+        return removed;
       }
     }
     if (table === 'ai_messages') {
@@ -164,6 +170,10 @@ function createFakeDb() {
         const row = JSON.parse(options.body);
         memories.set(row.user_id, row.notes);
         return [{ notes: row.notes }];
+      }
+      if (method === 'DELETE') {
+        memories.delete(userId);
+        return [];
       }
     }
     if (table === 'user_chess_dna_reports') {
@@ -417,6 +427,19 @@ await test('memory private mode rejects attempts to save persistent notes', asyn
   fake.settings.get(USER_A).memory_mode = 'hybrid';
 });
 
+await test('user can purge their saved memory even after switching to private-only mode', async () => {
+  const beforeBConversation = fake.conversations.get(CONVERSATION_B);
+  const beforeBMemory = fake.memories.get(USER_B);
+  fake.settings.get(USER_A).memory_mode = 'private_only';
+  const response = await handler(event('DELETE', USER_A, 'all-memory'));
+  assert.equal(response.statusCode, 200);
+  assert.equal([...fake.conversations.values()].some(row => row.user_id === USER_A), false);
+  assert.equal(fake.conversations.get(CONVERSATION_B), beforeBConversation);
+  assert.equal(fake.memories.has(USER_A), false);
+  assert.equal(fake.memories.get(USER_B), beforeBMemory);
+  fake.settings.get(USER_A).memory_mode = 'hybrid';
+});
+
 await test('malformed questions and cross-origin writes are rejected before model calls', async () => {
   const before = providerCalls.length;
   const tooLong = await handler(event('POST', USER_A, 'chat', { question: 'x'.repeat(4001) }));
@@ -428,5 +451,5 @@ await test('malformed questions and cross-origin writes are rejected before mode
   assert.equal(providerCalls.length, before);
 });
 
-assert.equal(passed.length, 16);
-console.log('PASS: ' + passed.length + '/16 AI chat service suites');
+assert.equal(passed.length, 17);
+console.log('PASS: ' + passed.length + '/17 AI chat service suites');
