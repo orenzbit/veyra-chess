@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
+import { sameRecordedGame } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const RESULT_RE = /^(?:1-0|0-1|1\/2-1\/2|\*)$/;
@@ -16,7 +17,7 @@ function validDate(value) {
   const text = String(value || '').replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, '$1-$2-$3');
   return /^\d{4}-\d\d-\d\d$/.test(text) && Number.isFinite(Date.parse(text + 'T00:00:00Z')) ? text : null;
 }
-function canonicalizeGame(game) {
+export function canonicalizeGame(game) {
   const pgn = String(game?.pgn || '');
   const headers = game?.headers && typeof game.headers === 'object' ? game.headers : parseHeaders(pgn);
   const white = String(headers.White || '').trim();
@@ -41,6 +42,8 @@ function canonicalizeGame(game) {
     ? game.sourceGameId.trim().slice(0, 300) : null;
   const result = RESULT_RE.test(String(headers.Result || '')) ? String(headers.Result) : null;
   const userColor = game?.userColor === 'w' ? 'white' : game?.userColor === 'b' ? 'black' : null;
+  const provider = ['chesscom', 'lichess', 'saved', 'dna'].includes(String(game?.provider || '').toLowerCase())
+    ? String(game.provider).toLowerCase() : 'chesscom';
   const whiteRating = validRating(headers.WhiteElo);
   const blackRating = validRating(headers.BlackElo);
   const endTime = Number(game?.endTime);
@@ -51,9 +54,10 @@ function canonicalizeGame(game) {
   const timeClass = ['bullet', 'blitz', 'rapid', 'classical', 'daily'].includes(String(game?.providerTimeClass || '').toLowerCase())
     ? String(game.providerTimeClass).toLowerCase() : null;
   const gameJson = {
-    provider: 'chesscom', sourceGameId, sourceUrl: game?.url || null, fingerprint, pgn,
+    provider, sourceGameId, sourceUrl: game?.url || null, fingerprint, pgn,
     playedAt, date, timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
     white, black, whiteRating, blackRating,
+    trainingEligible: ['chesscom', 'lichess'].includes(provider) && legal && game?.trainingExcluded !== true && userColor !== null,
     userRating: userColor === 'white' ? whiteRating : userColor === 'black' ? blackRating : null,
     opponentRating: userColor === 'white' ? blackRating : userColor === 'black' ? whiteRating : null,
     variant: String(game?.variant || headers.Variant || 'Standard'),
@@ -63,7 +67,7 @@ function canonicalizeGame(game) {
   // supports the player/date/move match. Same-day rematches otherwise stay distinct.
   const strongFallbackMatch = Boolean(legal && white && black && date && playedAt && moves.length);
   const identityKey = sourceGameId
-    ? 'chesscom:' + sha(sourceGameId)
+    ? provider + ':' + sha(sourceGameId)
     : (strongFallbackMatch ? 'pgn:' + fingerprint : 'raw:' + rawFingerprint);
   return { identityKey, sourceGameId, fingerprint, gameJson, rawFingerprint, strongFallbackMatch, legal };
 }
@@ -122,33 +126,80 @@ async function releaseImport(db, userId, username, leaseId, revision, error, now
 }
 
 async function findBySourceId(db, userId, sourceGameId) {
-  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key&user_id=eq.${enc(userId)}&provider=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&limit=1`);
+  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id,game_json&user_id=eq.${enc(userId)}&provider=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&limit=1`);
   return Array.isArray(rows) ? rows[0] || null : null;
 }
+async function findByAlias(db, userId, sourceGameId) {
+  const rows = await db(`user_chess_memory_aliases?select=identity_key,training_eligible,provider_verified,training_exclusion_reason&user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(sourceGameId)}&order=provider_verified.desc&limit=10`);
+  return Array.isArray(rows) ? rows : [];
+}
+async function findGameByIdentity(db, userId, identityKey) {
+  const rows = await db(`user_chess_memory_games?select=identity_key,source_game_id,import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
+  return Array.isArray(rows) ? rows[0] || null : null;
+}
+async function saveChesscomAlias(db, userId, item) {
+  if (!item.sourceGameId) return;
+  const existingAliases = await findByAlias(db, userId, item.sourceGameId);
+  const hasBotExclusion = existingAliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
+  const eligible = item.gameJson.trainingEligible && !hasBotExclusion;
+  const exclusion = hasBotExclusion ? 'bot_practice' : (eligible ? null : (!item.legal ? 'illegal_pgn' : !item.gameJson.playerColor ? 'unknown_player' : 'unverified_source'));
+  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
+    method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify([{ user_id: userId, source: 'chesscom', source_game_id: item.sourceGameId, identity_key: item.identityKey, source_url: item.gameJson.sourceUrl || null, provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion }]),
+  });
+  const update = { provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion };
+  for (const filter of ['training_exclusion_reason=is.null', 'training_exclusion_reason=neq.bot_practice']) {
+    await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(item.sourceGameId)}&identity_key=eq.${enc(item.identityKey)}&${filter}`, {
+      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(update),
+    });
+  }
+}
 async function findByFingerprint(db, userId, fingerprint) {
-  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
+  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
   return Array.isArray(rows) ? rows : [];
 }
 
 async function persistGame(db, userId, game, batchKey) {
   const item = canonicalizeGame(game);
+  let sourceConflict = false;
   if (item.sourceGameId) {
+    const aliases = await findByAlias(db, userId, item.sourceGameId);
+    for (const alias of aliases) {
+      const existing = await findGameByIdentity(db, userId, alias.identity_key);
+      if (sameRecordedGame(item.gameJson.pgn, existing?.game_json?.pgn)) {
+        await saveChesscomAlias(db, userId, { ...item, identityKey: alias.identity_key });
+        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      }
+    }
+    sourceConflict = aliases.length > 0;
     const existing = await findBySourceId(db, userId, item.sourceGameId);
-    if (existing) return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+    if (existing) {
+      if (sameRecordedGame(item.gameJson.pgn, existing.game_json?.pgn)) {
+        await saveChesscomAlias(db, userId, { ...item, identityKey: existing.identity_key });
+        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      }
+      sourceConflict = true;
+    }
   }
   if (!item.sourceGameId && item.strongFallbackMatch) {
     const matches = await findByFingerprint(db, userId, item.fingerprint);
-    if (matches.length === 1) return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
+    if (matches.length === 1 && !matches[0].source_game_id) return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
     if (matches.length > 1) item.identityKey = 'ambiguous:' + item.rawFingerprint;
+  }
+  if (sourceConflict) {
+    item.identityKey = 'conflict:' + sha('veyra-chesscom-source-conflict-v1\n' + item.sourceGameId + '\n' + item.rawFingerprint);
+    item.gameJson.provenanceWarning = 'provider_source_content_mismatch';
   }
   const rows = await db('user_chess_memory_games?on_conflict=user_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
     body: JSON.stringify([{
-      user_id: userId, identity_key: item.identityKey, provider: 'chesscom', source_game_id: item.sourceGameId, import_batch_key: batchKey,
+      user_id: userId, identity_key: item.identityKey, provider: 'chesscom', source_game_id: sourceConflict ? null : item.sourceGameId, import_batch_key: batchKey,
       fingerprint: item.fingerprint, game_json: item.gameJson,
     }]),
   });
-  const added = Array.isArray(rows) && rows.length > 0;
+  const stored = Array.isArray(rows) && rows[0] || await findGameByIdentity(db, userId, item.identityKey);
+  const added = Array.isArray(rows) && rows.length > 0 || stored?.import_batch_key === batchKey;
+  await saveChesscomAlias(db, userId, item);
   return { added, duplicate: !added, unverified: !item.legal };
 }
 

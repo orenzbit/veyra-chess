@@ -2,6 +2,7 @@ import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseReques
 import { liveSession } from './auth.mjs';
 import { cleanUsername } from './lib/puzzle-sources.mjs';
 import { chessMemoryStatusDto, getChessMemoryStatus, importNextChessComPage } from './lib/chess-memory-import.mjs';
+import { getLocalIngestStatus, ingestLocalHistoryPage } from './lib/chess-memory-local.mjs';
 
 const RATE = new Map();
 const NO_STORE = { 'cache-control': 'no-store' };
@@ -12,7 +13,7 @@ function parseBody(raw) {
   catch { return null; }
 }
 
-export function createHandler({ sessionFor = liveSession, db = supabaseRequest, importPage = importNextChessComPage, readStatus = getChessMemoryStatus } = {}) {
+export function createHandler({ sessionFor = liveSession, db = supabaseRequest, importPage = importNextChessComPage, readStatus = getChessMemoryStatus, ingestLocalPage = ingestLocalHistoryPage, readLocalStatus = getLocalIngestStatus } = {}) {
 return async function handler(event) {
   const method = String(event.httpMethod || 'GET').toUpperCase();
   if (!['GET', 'POST'].includes(method)) return json(405, { ok: false, error: 'method_not_allowed' }, NO_STORE);
@@ -26,15 +27,28 @@ return async function handler(event) {
   if (method === 'POST') {
     body = parseBody(event.body || '');
     if (!body) return json(400, { ok: false, error: 'invalid_body' }, NO_STORE);
-    if (body.action !== 'import') return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
+    if (body.action !== 'import' && body.action !== 'ingest-local') return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
   }
-  const username = cleanUsername(method === 'POST' ? body.username : query.username);
-  if (!username) return json(400, { ok: false, error: 'bad_username' }, NO_STORE);
+  const action = method === 'POST' ? body.action : String(query.action || 'status');
   try {
     if (method === 'GET') {
+      if (['saved', 'dna'].includes(String(query.source || ''))) {
+        const result = await readLocalStatus(db, session.user_id, query.source);
+        return json(200, { ok: true, ...result }, NO_STORE);
+      }
+      const username = cleanUsername(query.username);
+      if (!username) return json(400, { ok: false, error: 'bad_username' }, NO_STORE);
       const result = await readStatus(db, session.user_id, username);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
+    if (action === 'ingest-local') {
+      if (!['saved', 'dna'].includes(String(body.source || ''))) return json(400, { ok: false, error: 'bad_memory_source' }, NO_STORE);
+      const result = await ingestLocalPage({ db, userId: session.user_id, source: body.source });
+      if (result.status === 'busy') return json(202, { ok: true, ...result }, NO_STORE);
+      return json(200, { ok: true, ...result }, NO_STORE);
+    }
+    const username = cleanUsername(body.username);
+    if (!username) return json(400, { ok: false, error: 'bad_username' }, NO_STORE);
     const result = await importPage({ db, userId: session.user_id, username });
     const { state: _internalState, ...counts } = result;
     const safeResult = { ...counts, state: chessMemoryStatusDto(result.state) };
