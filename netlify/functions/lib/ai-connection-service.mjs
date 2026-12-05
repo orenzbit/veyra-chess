@@ -397,7 +397,7 @@ async function handleSettings({ db, userId, body, now }) {
   const parsed = parseSettingsPatch(body);
   if (parsed.error) return fail(400, parsed.error);
   const saved = await writeSettings({ db, userId, patch: parsed.patch, now });
-  if (saved.error) return fail(404, saved.error);
+  if (saved.error) return fail(saved.error === 'provider_not_selected' ? 409 : 404, saved.error);
   return json(200, { ok: true, settings: saved.settings }, NO_STORE);
 }
 
