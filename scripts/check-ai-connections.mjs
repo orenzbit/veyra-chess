@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHandler } from '../netlify/functions/ai-connections.mjs';
+import { encryptApiKey } from '../netlify/functions/lib/ai-security.mjs';
 
 const USER_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const USER_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -63,6 +64,13 @@ function createFakeDb() {
         const saved = { created_at: '2026-12-05T00:00:00.000Z', ...settings.get(ownerId), ...row };
         settings.set(ownerId, saved);
         return [saved];
+      }
+      if (method === 'PATCH') {
+        const row = settings.get(userId);
+        const selectedConnectionId = filterValue(params, 'selected_connection_id');
+        if (!row || (selectedConnectionId && row.selected_connection_id !== selectedConnectionId)) return [];
+        Object.assign(row, JSON.parse(options.body));
+        return [row];
       }
     }
     throw new Error('Unexpected fake database request: ' + method + ' ' + path);
@@ -179,6 +187,7 @@ await test('manual selection and approved settings persist without enabling auto
     coachBehavior: 'both',
     memoryMode: 'hybrid',
     shareChessContext: true,
+    providerConsent: true,
     proactiveEnabled: false,
     defaultOutputTokens: 600,
     dailyRequestLimit: 50,
@@ -192,6 +201,8 @@ await test('manual selection and approved settings persist without enabling auto
   assert.equal(value.memoryMode, 'hybrid');
   assert.equal(value.providerSelection, 'manual');
   assert.equal(value.shareChessContext, true);
+  assert.equal(value.providerConsent, true);
+  assert.equal(settings.get(USER_A).provider_consent_connection_id, connectionId);
   assert.equal(value.maxParallelRequests, 2);
 });
 
@@ -200,6 +211,21 @@ await test('rejects malformed selected connection identifiers', async () => {
   assert.equal(response.statusCode, 400);
   const settingsResponse = await handler(event('GET', USER_A, 'settings'));
   assert.equal(JSON.parse(settingsResponse.body).settings.selectedConnectionId, connectionId);
+});
+
+await test('provider consent is revoked when the user switches connections', async () => {
+  const secondId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  connections.set(secondId, {
+    ...[...connections.values()][0],
+    id: secondId,
+    ...encryptApiKey('second-fixture-key', { userId: USER_A, connectionId: secondId, masterKey: encryptionKey }),
+  });
+  const switched = await handler(event('POST', USER_A, 'select', { connectionId: secondId }));
+  assert.equal(switched.statusCode, 200);
+  assert.equal(JSON.parse(switched.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(switched.body).settings.shareChessContext, false);
+  assert.equal(settings.get(USER_A).provider_consent_connection_id, null);
+  await handler(event('POST', USER_A, 'select', { connectionId }));
 });
 
 await test('display-name edits preserve a successful connection status', async () => {
@@ -211,12 +237,24 @@ await test('display-name edits preserve a successful connection status', async (
   assert.equal(JSON.parse(response.body).connection.displayName, 'Renamed provider');
 });
 
-await test('provider configuration edits require a fresh connection test', async () => {
+await test('provider configuration edits require a fresh connection test and revoke consent', async () => {
+  await handler(event('POST', USER_A, 'settings', { providerConsent: true, shareChessContext: true }));
   const response = await handler(event('PATCH', USER_A, 'update', {
     connectionId, modelId: 'model-fixture-v2',
   }));
   assert.equal(response.statusCode, 200);
   assert.equal(JSON.parse(response.body).connection.status, 'untested');
+  const settingsResponse = await handler(event('GET', USER_A, 'settings'));
+  assert.equal(JSON.parse(settingsResponse.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(settingsResponse.body).settings.shareChessContext, false);
+});
+
+await test('revoking provider consent also clears chess-context sharing', async () => {
+  await handler(event('POST', USER_A, 'settings', { providerConsent: true, shareChessContext: true }));
+  const revoked = await handler(event('POST', USER_A, 'settings', { providerConsent: false, shareChessContext: true }));
+  assert.equal(revoked.statusCode, 200);
+  assert.equal(JSON.parse(revoked.body).settings.providerConsent, false);
+  assert.equal(JSON.parse(revoked.body).settings.shareChessContext, false);
 });
 
 await test('connection deletion is owner-scoped and clears the selected reference', async () => {
@@ -231,6 +269,7 @@ await test('connection deletion is owner-scoped and clears the selected referenc
   const settingsResponse = await handler(event('GET', USER_A, 'settings'));
   assert.equal(JSON.parse(settingsResponse.body).settings.selectedConnectionId, null);
   assert.equal(connections.has(connectionId), false);
+  connections.delete('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
 });
 
 await test('rejects unknown adapters and overlong input without saving', async () => {
@@ -247,5 +286,5 @@ await test('rejects unknown adapters and overlong input without saving', async (
   assert.equal(connections.size, 0);
 });
 
-assert.equal(passed.length, 12);
-console.log('PASS: ' + passed.length + '/12 AI connection API suites');
+assert.equal(passed.length, 14);
+console.log('PASS: ' + passed.length + '/14 AI connection API suites');
