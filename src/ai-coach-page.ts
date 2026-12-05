@@ -377,7 +377,7 @@ export function AICoachPage({
         h('div', null,
           h('span', { className: 'eyebrow' }, 'VEYRA AI COACH'),
           h('h1', null, text('המאמן האישי שלך לשחמט', 'Your personal chess coach')),
-          h('p', { className: 'muted' }, text('חבר מודל משלך, קבע מה מותר לו לראות, ושאל שאלות על שחמט ועל המשחקים שלך.', 'Connect your own model, control what it can see, and ask about chess and your games.')))),
+          h('p', { className: 'muted' }, text('חבר מודל משלך, קבע מה מותר לו לראות, ושאל שאלות על שחמט ועל המשחקים שלך. שיחות זמינות כעת; אימון יוזם עדיין בפיתוח.', 'Connect your own model, control what it can see, and ask about chess and your games. Chat is available now; proactive coaching is still in development.')))),
       message && h('div', { className: 'ai-coach-notice ' + messageKind, role: 'status' }, message),
       loading ? h('section', { className: 'panel ai-coach-loading' }, text('טוען את הגדרות המאמן...', 'Loading coach settings...')) :
       h('div', { className: 'ai-coach-layout' },
