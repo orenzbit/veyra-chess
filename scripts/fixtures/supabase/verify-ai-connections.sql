@@ -6,7 +6,7 @@ DECLARE
   connection_a uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   selected uuid;
 BEGIN
-  INSERT INTO auth.users(id) VALUES (owner_a), (owner_b);
+  INSERT INTO auth.users(id) VALUES (owner_a), (owner_b) ON CONFLICT (id) DO NOTHING;
 
   INSERT INTO public.ai_connections (
     id, user_id, display_name, adapter_id, base_url, model_id,
@@ -18,7 +18,8 @@ BEGIN
   );
 
   INSERT INTO public.ai_settings(user_id, selected_connection_id)
-  VALUES (owner_a, connection_a);
+  VALUES (owner_a, connection_a)
+  ON CONFLICT (user_id) DO UPDATE SET selected_connection_id = EXCLUDED.selected_connection_id;
 
   SELECT selected_connection_id INTO selected
   FROM public.ai_settings WHERE user_id = owner_a;
