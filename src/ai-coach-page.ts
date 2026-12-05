@@ -239,7 +239,15 @@ export function AICoachPage({
       notify(errorMessage(result.data?.error || 'NETWORK_ERROR', language === 'en'), 'error');
       return;
     }
-    setSettings({ ...DEFAULT_SETTINGS, ...(result.data?.settings || {}) });
+    const nextSettings = { ...DEFAULT_SETTINGS, ...(result.data?.settings || {}) };
+    setSettings(nextSettings);
+    if (nextSettings.memoryMode === 'private_only') {
+      setConversations([]); setConversationId(null); setMessages([]); setMemoryNotes('');
+    } else {
+      await loadConversations();
+      const memoryResult = await request('/api/ai-coach?action=memory');
+      if (memoryResult.ok) setMemoryNotes(typeof memoryResult.data?.notes === 'string' ? memoryResult.data.notes : '');
+    }
     notify(text('ההגדרות נשמרו.', 'Settings saved.'), 'success');
   }
 
