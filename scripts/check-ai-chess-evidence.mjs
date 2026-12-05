@@ -82,6 +82,7 @@ await test('rejects unbounded engine budgets and invalid engine results', async 
   await assert.rejects(() => analyzePositionForCoach({
     fen: START, budget: null, engine: { search: () => ({ uci: 'e2e4' }) },
   }), /AI_CHESS_BUDGET_INVALID/);
+  clearChessEvidenceCacheForTests();
   await assert.rejects(() => analyzePositionForCoach({
     fen: START, engine: { search: () => ({ uci: 'e2e5', score: 0 }) },
   }), /AI_CHESS_ENGINE_ILLEGAL_MOVE/);
