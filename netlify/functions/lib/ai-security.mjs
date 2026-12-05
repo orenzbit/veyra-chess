@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
 import https from 'node:https';
 import net from 'node:net';
+import { VEYRA_COACH_SYSTEM_PROMPT } from './ai-coach-policy.mjs';
 
 export const AI_REQUEST_TIMEOUT_MS = 20_000;
 export const AI_DNS_TIMEOUT_MS = 5_000;
@@ -106,10 +107,12 @@ function pinnedLookup(expectedHostname, pinnedAddress) {
 function validateChatInput({ apiKey, model, messages }) {
   if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\r\n]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
   if (typeof model !== 'string' || !model.trim() || model.length > 200 || /[\r\n\u0000-\u001f]/.test(model)) fail('AI_PROVIDER_MODEL_INVALID');
-  if (!Array.isArray(messages) || messages.length < 1 || messages.length > 16) fail('AI_PROVIDER_MESSAGES_INVALID');
-  for (const message of messages) {
-    if (!message || typeof message !== 'object' || Array.isArray(message) ||
-        !['system', 'user', 'assistant'].includes(message.role) ||
+  if (!Array.isArray(messages) || messages.length < 2 || messages.length > 16) fail('AI_PROVIDER_MESSAGES_INVALID');
+  if (messages[0]?.role !== 'system' || messages[0]?.content !== VEYRA_COACH_SYSTEM_PROMPT) fail('AI_PROVIDER_MESSAGES_INVALID');
+  for (let index = 0; index < messages.length; index += 1) {
+    const message = messages[index];
+    const allowedRole = index === 0 ? message?.role === 'system' : ['user', 'assistant'].includes(message?.role);
+    if (!message || typeof message !== 'object' || Array.isArray(message) || !allowedRole ||
         typeof message.content !== 'string' || message.content.length > 24_000) fail('AI_PROVIDER_MESSAGES_INVALID');
   }
 }
