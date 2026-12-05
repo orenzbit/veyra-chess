@@ -128,6 +128,9 @@ async function writeSettings({ db, userId, patch, now }) {
   if (patch.selectedConnectionId !== undefined &&
       patch.selectedConnectionId !== current.selectedConnectionId &&
       patch.providerConsent === undefined) next.providerConsent = false;
+  if (patch.selectedConnectionId !== undefined &&
+      patch.selectedConnectionId !== current.selectedConnectionId &&
+      patch.shareChessContext === undefined) next.shareChessContext = false;
   if (next.providerConsent && !next.selectedConnectionId) return { error: 'provider_not_selected' };
   if (next.selectedConnectionId !== null && !await connectionFor(db, userId, next.selectedConnectionId)) {
     return { error: 'connection_not_found' };
@@ -277,6 +280,7 @@ async function updateConnection({ db, env, userId, body, now }) {
           provider_consent: false,
           provider_consent_at: null,
           provider_consent_connection_id: null,
+          share_chess_context: false,
         }),
       },
     );
