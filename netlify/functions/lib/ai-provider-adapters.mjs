@@ -99,7 +99,7 @@ const REGISTRY = Object.freeze({
  */
 export function getAIProviderAdapter(adapterId) {
   if (typeof adapterId !== 'string') return null;
-  return REGISTRY[adapterId] || null;
+  return Object.hasOwn(REGISTRY, adapterId) ? REGISTRY[adapterId] : null;
 }
 
 export function listAIProviderAdapters() {
