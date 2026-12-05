@@ -293,7 +293,7 @@ async function writeMemory(db, userId, settings, notes, now) {
   return json(200, { ok: true, notes: safeNotes }, NO_STORE);
 }
 
-async function handleChat({ db, env, userId, body, settings, send, now }) {
+async function handleChat({ db, env, userId, body, settings, send, analyzePosition, verifyMove, now }) {
   if (settings.provider_consent !== true) return fail(428, 'AI_PROVIDER_CONSENT_REQUIRED');
   if (!UUID_RE.test(String(settings.selected_connection_id || ''))) return fail(409, 'AI_PROVIDER_NOT_SELECTED');
 
@@ -359,11 +359,10 @@ async function handleChat({ db, env, userId, body, settings, send, now }) {
     let engineEvidence = null;
     if (typeof chessContext.fen === 'string' && chessContext.fen.trim()) {
       try {
-        engineEvidence = await analyzePositionForCoach({ fen: chessContext.fen.trim() });
+        engineEvidence = await analyzePosition({ fen: chessContext.fen.trim() });
         chessContext.engineEvidence = engineEvidence;
       } catch (error) {
-        const code = safeError(error);
-        return fail(code === 'AI_PROVIDER_ERROR' ? 503 : 422, code);
+        throw new Error(safeError(error));
       }
     }
 
@@ -394,7 +393,7 @@ async function handleChat({ db, env, userId, body, settings, send, now }) {
     if (engineEvidence) {
       const candidates = [...new Set(answer.match(/\b[a-h][1-8][a-h][1-8][qrbn]?\b/gi) || [])].slice(0, 5);
       for (const move of candidates) {
-        moveChecks.push({ move: move.toLowerCase(), ...verifySuggestedMove({
+        moveChecks.push({ move: move.toLowerCase(), ...verifyMove({
           fen: engineEvidence.fen,
           suggestedMoveUci: move,
           engineBestMoveUci: engineEvidence.bestMoveUci,
@@ -441,7 +440,9 @@ async function handleChat({ db, env, userId, body, settings, send, now }) {
     }
     const code = safeError(error);
     console.error('ai-chat provider request failed', code);
-    return fail(code === 'AI_PROVIDER_ERROR' ? 502 : 502, code);
+    if (code === 'AI_CHESS_FEN_INVALID') return fail(422, code);
+    if (code.startsWith('AI_CHESS_ENGINE_')) return fail(503, code);
+    return fail(502, code);
   } finally {
     try {
       if (completed) await completeRequest(db, userId, requestId, usage);
@@ -510,6 +511,8 @@ export function createAIChatHandler(options = {}) {
     session: options.session || liveSession,
     limit: options.limit || rateLimit,
     send: options.send || sendWithAIProvider,
+    analyzePosition: options.analyzePosition || analyzePositionForCoach,
+    verifyMove: options.verifyMove || verifySuggestedMove,
     now: options.now || (() => new Date()),
   };
   return async function handler(event) {
