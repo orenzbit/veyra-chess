@@ -88,10 +88,14 @@ function defaultSettings() {
 
 async function settingsFor(db, userId) {
   const rows = await db(
-    'ai_settings?select=user_id,selected_connection_id,provider_consent,share_chess_context,memory_mode,default_output_tokens,daily_request_limit,max_parallel_requests' +
+    'ai_settings?select=user_id,selected_connection_id,provider_consent,provider_consent_connection_id,share_chess_context,memory_mode,default_output_tokens,daily_request_limit,max_parallel_requests' +
     '&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
   );
-  return { ...defaultSettings(), ...(Array.isArray(rows) ? rows[0] || {} : {}) };
+  const settings = { ...defaultSettings(), ...(Array.isArray(rows) ? rows[0] || {} : {}) };
+  settings.provider_consent = settings.provider_consent === true &&
+    Boolean(settings.provider_consent_connection_id) &&
+    settings.provider_consent_connection_id === settings.selected_connection_id;
+  return settings;
 }
 
 async function connectionFor(db, userId, connectionId) {
