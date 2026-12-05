@@ -64,6 +64,13 @@ function createFakeDb() {
         settings.set(ownerId, saved);
         return [saved];
       }
+      if (method === 'PATCH') {
+        const row = settings.get(userId);
+        const consentConnectionId = filterValue(params, 'provider_consent_connection_id');
+        if (!row || (consentConnectionId && row.provider_consent_connection_id !== consentConnectionId)) return [];
+        Object.assign(row, JSON.parse(options.body));
+        return [row];
+      }
     }
     throw new Error('Unexpected fake database request: ' + method + ' ' + path);
   };
@@ -194,6 +201,7 @@ await test('manual selection and approved settings persist without enabling auto
   assert.equal(value.providerSelection, 'manual');
   assert.equal(value.shareChessContext, true);
   assert.equal(value.providerConsent, true);
+  assert.equal(settings.get(USER_A).provider_consent_connection_id, connectionId);
   assert.equal(value.maxParallelRequests, 2);
 });
 
@@ -202,6 +210,20 @@ await test('rejects malformed selected connection identifiers', async () => {
   assert.equal(response.statusCode, 400);
   const settingsResponse = await handler(event('GET', USER_A, 'settings'));
   assert.equal(JSON.parse(settingsResponse.body).settings.selectedConnectionId, connectionId);
+});
+
+await test('provider consent is revoked when the user switches connections', async () => {
+  const secondId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  connections.set(secondId, {
+    ...[...connections.values()][0],
+    id: secondId,
+    ...encryptApiKey('second-fixture-key', { userId: USER_A, connectionId: secondId, masterKey: encryptionKey }),
+  });
+  const switched = await handler(event('POST', USER_A, 'select', { connectionId: secondId }));
+  assert.equal(switched.statusCode, 200);
+  assert.equal(JSON.parse(switched.body).settings.providerConsent, false);
+  assert.equal(settings.get(USER_A).provider_consent_connection_id, null);
+  await handler(event('POST', USER_A, 'select', { connectionId }));
 });
 
 await test('display-name edits preserve a successful connection status', async () => {
@@ -213,12 +235,15 @@ await test('display-name edits preserve a successful connection status', async (
   assert.equal(JSON.parse(response.body).connection.displayName, 'Renamed provider');
 });
 
-await test('provider configuration edits require a fresh connection test', async () => {
+await test('provider configuration edits require a fresh connection test and revoke consent', async () => {
+  await handler(event('POST', USER_A, 'settings', { providerConsent: true }));
   const response = await handler(event('PATCH', USER_A, 'update', {
     connectionId, modelId: 'model-fixture-v2',
   }));
   assert.equal(response.statusCode, 200);
   assert.equal(JSON.parse(response.body).connection.status, 'untested');
+  const settingsResponse = await handler(event('GET', USER_A, 'settings'));
+  assert.equal(JSON.parse(settingsResponse.body).settings.providerConsent, false);
 });
 
 await test('connection deletion is owner-scoped and clears the selected reference', async () => {
@@ -249,5 +274,5 @@ await test('rejects unknown adapters and overlong input without saving', async (
   assert.equal(connections.size, 0);
 });
 
-assert.equal(passed.length, 12);
-console.log('PASS: ' + passed.length + '/12 AI connection API suites');
+assert.equal(passed.length, 13);
+console.log('PASS: ' + passed.length + '/13 AI connection API suites');
