@@ -8,6 +8,8 @@ export const AI_REQUEST_TIMEOUT_MS = 20_000;
 export const AI_DNS_TIMEOUT_MS = 5_000;
 export const AI_MAX_REQUEST_BYTES = 96 * 1024;
 export const AI_MAX_RESPONSE_BYTES = 1024 * 1024;
+export const AI_DEFAULT_MAX_OUTPUT_TOKENS = 600;
+export const AI_MAX_OUTPUT_TOKENS = 8_192;
 
 const BLOCKED_IPV4 = [
   ['0.0.0.0', 8],
@@ -104,9 +106,10 @@ function pinnedLookup(expectedHostname, pinnedAddress) {
   };
 }
 
-function validateChatInput({ apiKey, model, messages }) {
+function validateChatInput({ apiKey, model, messages, maxOutputTokens }) {
   if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\r\n]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
   if (typeof model !== 'string' || !model.trim() || model.length > 200 || /[\r\n\u0000-\u001f]/.test(model)) fail('AI_PROVIDER_MODEL_INVALID');
+  if (maxOutputTokens !== undefined && (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 64 || maxOutputTokens > AI_MAX_OUTPUT_TOKENS)) fail('AI_PROVIDER_OUTPUT_LIMIT_INVALID');
   if (!Array.isArray(messages) || messages.length !== 2) fail('AI_PROVIDER_MESSAGES_INVALID');
   if (messages[0]?.role !== 'system' || messages[0]?.content !== VEYRA_COACH_SYSTEM_PROMPT) fail('AI_PROVIDER_MESSAGES_INVALID');
   const userMessage = messages[1];
@@ -115,11 +118,11 @@ function validateChatInput({ apiKey, model, messages }) {
       userMessage.content.length > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_MESSAGES_INVALID');
 }
 
-export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages, timeoutMs = AI_REQUEST_TIMEOUT_MS, maxResponseBytes = AI_MAX_RESPONSE_BYTES }, dependencies = {}) {
-  validateChatInput({ apiKey, model, messages });
+export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages, maxOutputTokens = AI_DEFAULT_MAX_OUTPUT_TOKENS, timeoutMs = AI_REQUEST_TIMEOUT_MS, maxResponseBytes = AI_MAX_RESPONSE_BYTES }, dependencies = {}) {
+  validateChatInput({ apiKey, model, messages, maxOutputTokens });
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 60_000) fail('AI_PROVIDER_TIMEOUT_INVALID');
   if (!Number.isInteger(maxResponseBytes) || maxResponseBytes < 1024 || maxResponseBytes > AI_MAX_RESPONSE_BYTES) fail('AI_PROVIDER_RESPONSE_LIMIT_INVALID');
-  const body = JSON.stringify({ model: model.trim(), messages, stream: false });
+  const body = JSON.stringify({ model: model.trim(), messages, stream: false, max_tokens: maxOutputTokens });
   if (Buffer.byteLength(body, 'utf8') > AI_MAX_REQUEST_BYTES) fail('AI_PROVIDER_REQUEST_TOO_LARGE');
   const { url, hostname, address } = await resolvePublicProviderUrl(baseUrl, { resolveDns: dependencies.resolveDns || dns.lookup });
   const endpoint = new URL(url.toString());
