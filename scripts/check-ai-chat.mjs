@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { encryptApiKey } from '../netlify/functions/lib/ai-security.mjs';
 import { createHandler } from '../netlify/functions/ai-coach.mjs';
 
@@ -315,7 +316,9 @@ await test('disabled chess-context sharing prevents DNA queries and engine analy
   assert.equal(response.statusCode, 200);
   assert.equal(engineCalls, 0);
   assert.equal(fake.calls.filter(call => call.path.startsWith('user_chess_dna_reports?')).length, beforeCalls);
-  assert.equal(providerCalls.at(-1).messages.join?.('') || providerCalls.at(-1).messages.map(x=>x.content).join(''), '');
+  const prompt = providerCalls.at(-1).messages.map(x => x.content).join('\\n');
+  assert.equal(prompt.includes(FEN), false);
+  assert.equal(prompt.includes('dnaSummary'), false);
 });
 
 await test('explicit chess-context sharing adds only the authenticated DNA summary and server engine evidence', async () => {
