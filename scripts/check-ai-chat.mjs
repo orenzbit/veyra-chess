@@ -461,5 +461,5 @@ await test('malformed questions and cross-origin writes are rejected before mode
   assert.equal(providerCalls.length, before);
 });
 
-assert.equal(passed.length, 18);
-console.log('PASS: ' + passed.length + '/18 AI chat service suites');
+assert.equal(passed.length, 19);
+console.log('PASS: ' + passed.length + '/19 AI chat service suites');
