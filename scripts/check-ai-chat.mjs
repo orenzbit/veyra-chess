@@ -45,7 +45,7 @@ function createFakeDb() {
   }]]);
   const messages = [];
   const memories = new Map([[USER_A, 'Prefers short Hebrew explanations'], [USER_B, 'PRIVATE USER B MEMORY DO NOT DISCLOSE']]);
-  const reports = new Map([[USER_B, { timeControls: { rapid: { count: 77, averageAccuracy: 99.9 } } }]);
+  const reports = new Map([[USER_B, { timeControls: { rapid: { count: 77, averageAccuracy: 99.9 } } }]]);
   const usage = new Map();
   const leases = new Map();
   const calls = [];
