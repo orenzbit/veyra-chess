@@ -44,6 +44,7 @@ function errorMessage(code: string, en: boolean): string {
   const he: Record<string, string> = {
     DISABLED: 'מאמן ה-AI עדיין לא הופעל בשרת.',
     UNAUTHENTICATED: 'צריך להתחבר מחדש.',
+    AI_SETTINGS_CHANGED: 'הגדרות המאמן השתנו. בדוק אותן ושלח מחדש באופן ידני.',
     AI_PROVIDER_CONSENT_REQUIRED: 'לפני שליחת שאלה צריך לאשר שליחת תוכן לספק שבחרת.',
     AI_PROVIDER_NOT_SELECTED: 'בחר חיבור API לפני תחילת השיחה.',
     AI_CONNECTION_NOT_TESTED: 'צריך לבדוק את החיבור בהצלחה לפני השימוש בו.',
@@ -61,6 +62,7 @@ function errorMessage(code: string, en: boolean): string {
   const enText: Record<string, string> = {
     DISABLED: 'The AI Coach has not been enabled on the server yet.',
     UNAUTHENTICATED: 'Please sign in again.',
+    AI_SETTINGS_CHANGED: 'Coach settings changed. Review them and send again manually.',
     AI_PROVIDER_CONSENT_REQUIRED: 'Approve sending content to your selected provider before sending a question.',
     AI_PROVIDER_NOT_SELECTED: 'Select an API connection before starting a chat.',
     AI_CONNECTION_NOT_TESTED: 'Test the connection successfully before using it.',
@@ -92,6 +94,8 @@ export function AICoachPage({
   const [language, setLanguage] = useState(getLang());
   const [connections, setConnections] = useState<Connection[]>([]);
   const [settings, setSettings] = useState<CoachSettings>(DEFAULT_SETTINGS);
+  const [savedSettings, setSavedSettings] = useState<CoachSettings>(DEFAULT_SETTINGS);
+  const sending = useRef(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -112,8 +116,10 @@ export function AICoachPage({
   const [memorySaved, setMemorySaved] = useState<boolean | null>(null);
   const requestGeneration = useRef(0);
   const selectedConnection = connections.find(item => item.id === settings.selectedConnectionId) || null;
-  const privateOnly = settings.memoryMode === 'private_only';
-  const canChat = Boolean(settings.providerConsent && selectedConnection?.status === 'connected' && !loading && !chatBusy);
+  const privateOnly = savedSettings.memoryMode === 'private_only';
+  const settingsDirty = settings.providerConsent !== savedSettings.providerConsent || settings.shareChessContext !== savedSettings.shareChessContext || settings.memoryMode !== savedSettings.memoryMode || settings.selectedConnectionId !== savedSettings.selectedConnectionId;
+  const canChat = Boolean(savedSettings.providerConsent && selectedConnection?.status === 'connected' && !settingsDirty && !loading && !saving && !chatBusy);
+  function applySavedSettings(next: CoachSettings) { setSettings(next); setSavedSettings(next); }
 
   const text = (he: string, en: string) => language === 'en' ? en : he;
   const notify = (value: string, kind: 'info' | 'error' | 'success' = 'info') => {
@@ -138,7 +144,7 @@ export function AICoachPage({
       return;
     }
     setConnections(Array.isArray(connectionResult.data?.connections) ? connectionResult.data.connections : []);
-    if (settingsResult.ok) setSettings({ ...DEFAULT_SETTINGS, ...(settingsResult.data?.settings || {}) });
+    if (settingsResult.ok) applySavedSettings({ ...DEFAULT_SETTINGS, ...(settingsResult.data?.settings || {}) });
     else notify(errorMessage(settingsResult.data?.error || 'NETWORK_ERROR', language === 'en'), 'error');
     if (memoryResult.ok) setMemoryNotes(typeof memoryResult.data?.notes === 'string' ? memoryResult.data.notes : '');
     await loadConversations();
@@ -208,7 +214,7 @@ export function AICoachPage({
       notify(errorMessage(result.data?.error || 'NETWORK_ERROR', language === 'en'), 'error');
       return;
     }
-    if (result.data?.settings) setSettings({ ...DEFAULT_SETTINGS, ...result.data.settings });
+    if (result.data?.settings) applySavedSettings({ ...DEFAULT_SETTINGS, ...result.data.settings });
     else await loadSettingsAndConnections();
     setConversationId(null); setMessages([]);
     notify(text('הספק נבחר. נדרשת הסכמה חדשה לשליחת תוכן לספק הזה.', 'Provider selected. New consent is required for this provider.'), 'success');
@@ -240,11 +246,11 @@ export function AICoachPage({
       return;
     }
     const nextSettings = { ...DEFAULT_SETTINGS, ...(result.data?.settings || {}) };
-    setSettings(nextSettings);
+    applySavedSettings(nextSettings);
     if (nextSettings.memoryMode === 'private_only') {
       setConversations([]); setConversationId(null); setMessages([]); setMemoryNotes('');
     } else {
-      if (settings.memoryMode === 'private_only') { setConversationId(null); setMessages([]); }
+      if (savedSettings.memoryMode === 'private_only') { setConversationId(null); setMessages([]); }
       await loadConversations();
       const memoryResult = await request('/api/ai-coach?action=memory');
       if (memoryResult.ok) setMemoryNotes(typeof memoryResult.data?.notes === 'string' ? memoryResult.data.notes : '');
@@ -272,8 +278,9 @@ export function AICoachPage({
 
   async function sendQuestion() {
     const prompt = question.trim();
-    if (!prompt || chatBusy) return;
-    if (!settings.providerConsent) {
+    if (!prompt || sending.current || chatBusy || loading || saving) return;
+    if (settingsDirty) { notify(text('יש לשמור את שינויי הפרטיות לפני שליחת שאלה.', 'Save privacy changes before sending a question.'), 'error'); return; }
+    if (!savedSettings.providerConsent) {
       notify(text('צריך לאשר קודם שליחת תוכן לספק שבחרת.', 'First approve sending content to your selected provider.'), 'error');
       return;
     }
@@ -281,13 +288,15 @@ export function AICoachPage({
       notify(text('בחר חיבור שנבדק בהצלחה.', 'Select a connection that passed its test.'), 'error');
       return;
     }
+    sending.current = true;
     setChatBusy(true); setMessage(''); setMemorySaved(null);
-    const body: any = { question: prompt };
+    try {
+    const body: any = { question: prompt, expectedSettings: { connectionId: savedSettings.selectedConnectionId, baseUrl: selectedConnection.baseUrl, modelId: selectedConnection.modelId, memoryMode: savedSettings.memoryMode, shareChessContext: savedSettings.shareChessContext } };
     if (conversationId && !privateOnly) body.conversationId = conversationId;
-    if (settings.shareChessContext && currentFen) body.chessContext = { fen: currentFen };
+    if (savedSettings.shareChessContext && currentFen) body.chessContext = { fen: currentFen };
     const result = await request('/api/ai-coach?action=chat', 'POST', body);
-    setChatBusy(false);
     if (!result.ok) {
+      if (result.data?.error === 'AI_SETTINGS_CHANGED') await loadSettingsAndConnections();
       notify(errorMessage(result.data?.error || 'NETWORK_ERROR', language === 'en'), 'error');
       return;
     }
@@ -296,7 +305,8 @@ export function AICoachPage({
     setLastEvidence(result.data?.chessEvidence || null);
     setMoveChecks(Array.isArray(result.data?.moveChecks) ? result.data.moveChecks : []);
     setMemorySaved(result.data?.memorySaved === true);
-    if (privateOnly) {
+    if (privateOnly || result.data?.memorySaved !== true) {
+      if (!privateOnly && result.data?.conversationId) setConversationId(result.data.conversationId);
       setMessages(previous => [
         ...previous,
         { role: 'user', content: prompt },
@@ -310,6 +320,7 @@ export function AICoachPage({
     notify(result.data?.memorySaved === false && !privateOnly
       ? text('התשובה התקבלה, אך לא הצלחתי לשמור את היסטוריית השיחה.', 'Answer received, but the conversation history could not be saved.')
       : text('המאמן השיב.', 'The coach replied.'), result.data?.memorySaved === false && !privateOnly ? 'error' : 'success');
+    } finally { sending.current = false; setChatBusy(false); }
   }
 
   async function saveMemoryNotes() {
@@ -366,9 +377,9 @@ export function AICoachPage({
       h('div', { className: 'ai-connection-meta' }, connection.modelId, h('span', null, connection.baseUrl)),
       isSelected && h('span', { className: 'ai-selected-label' }, text('הספק הנבחר', 'Selected provider')),
       h('div', { className: 'ai-connection-actions' },
-        !isSelected && h('button', { disabled: saving || connection.status !== 'connected', onClick: () => selectConnection(connection.id) }, text('בחר ספק', 'Select')),
-        h('button', { disabled: saving, onClick: () => testConnection(connection.id) }, text('בדוק חיבור', 'Test connection')),
-        h('button', { disabled: saving, className: 'ai-danger-button', onClick: () => deleteConnection(connection.id) }, text('מחק', 'Delete'))));
+        !isSelected && h('button', { disabled: saving || chatBusy || connection.status !== 'connected', onClick: () => selectConnection(connection.id) }, text('בחר ספק', 'Select')),
+        h('button', { disabled: saving || chatBusy, onClick: () => testConnection(connection.id) }, text('בדוק חיבור', 'Test connection')),
+        h('button', { disabled: saving || chatBusy, className: 'ai-danger-button', onClick: () => deleteConnection(connection.id) }, text('מחק', 'Delete'))));
   });
 
   return h('div', { className: 'app-shell ai-coach-page', dir: language === 'en' ? 'ltr' : 'rtl' },
@@ -390,7 +401,7 @@ export function AICoachPage({
             h('label', null, text('כתובת API בסיסית', 'Base API URL'), h('input', { value: baseUrl, maxLength: 2048, onChange: (e: any) => setBaseUrl(e.target.value), placeholder: 'https://api.example.com/v1', dir: 'ltr', autoComplete: 'url' })),
             h('label', null, text('מזהה מודל', 'Model ID'), h('input', { value: modelId, maxLength: 200, onChange: (e: any) => setModelId(e.target.value), placeholder: 'model-id', dir: 'ltr', autoComplete: 'off' })),
             h('label', null, text('מפתח API', 'API key'), h('input', { type: 'password', value: apiKey, maxLength: 8192, onChange: (e: any) => setApiKey(e.target.value), placeholder: '••••••••••••', autoComplete: 'new-password' })),
-            h('button', { className: 'primary', disabled: saving || connections.length >= 10, onClick: addConnection }, saving ? text('שומר...', 'Saving...') : text('שמור חיבור', 'Save connection'))),
+            h('button', { className: 'primary', disabled: saving || chatBusy || connections.length >= 10, onClick: addConnection }, saving ? text('שומר...', 'Saving...') : text('שמור חיבור', 'Save connection'))),
           h('section', { className: 'panel ai-coach-panel' },
             h('h2', null, text('החיבורים שלי', 'My connections')),
             connections.length ? connectionCards : h('p', { className: 'muted' }, text('עדיין לא הוספת חיבור API.', 'You have not added an API connection yet.'))),
@@ -398,31 +409,31 @@ export function AICoachPage({
             h('h2', null, text('פרטיות והגדרות', 'Privacy and settings')),
             h('p', { className: 'muted' }, text('ההסכמה קשורה לספק המסוים שבחרת. החלפת ספק או שינוי כתובת/מודל מבטלים אותה.', 'Consent is tied to the provider you selected. Switching providers or changing the endpoint/model revokes it.')),
             h('label', { className: 'ai-toggle-row' },
-              h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked, shareChessContext: e.target.checked ? value.shareChessContext : false })) }),
+              h('input', { type: 'checkbox', checked: settings.providerConsent, disabled: saving || chatBusy || !selectedConnection, onChange: (e: any) => setSettings(value => ({ ...value, providerConsent: e.target.checked, shareChessContext: e.target.checked ? value.shareChessContext : false })) }),
               h('span', null, text('אני מסכים לשלוח לספק את השאלות והקשר השיחה המופעל', 'I agree to send my questions and enabled chat context to the selected provider'))),
-            h('p', { className: 'ai-privacy-note' }, text('במצב Hybrid נשלחות גם 10 ההודעות האחרונות ופתקי הזיכרון. במצב Private Only הם אינם נשלחים או נשמרים. נתוני שחמט אישיים נשלחים רק אם מפעילים את ההרשאה הנפרדת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API לעולם אינו נשלח בפרומפט.', 'Hybrid sends the last 10 messages and saved memory notes too. Private Only does not send or store them. Personal chess data is sent only when its separate permission is enabled. Do not include passwords or sensitive information. The API key is never placed in the prompt.')),
+            h('p', { className: 'ai-privacy-note' }, text('במצב Hybrid נשלחות גם 10 ההודעות האחרונות ופתקי הזיכרון. במצב Private Only הם אינם נשלחים או נשמרים. נתוני שחמט אישיים נשלחים רק אם מפעילים את ההרשאה הנפרדת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API אינו נשלח בפרומפט. גם במצב פרטי, ספק ה-AI עשוי לשמור את הבקשה לפי המדיניות שלו.', 'Hybrid sends the last 10 messages and saved memory notes too. Private Only does not send or store them. Personal chess data is sent only when its separate permission is enabled. Do not include passwords or sensitive information. The API key is not placed in the prompt. Even in private mode, the AI provider may retain the request according to its policy.')),
             h('label', { className: 'ai-toggle-row' },
-              h('input', { type: 'checkbox', checked: settings.shareChessContext, disabled: !settings.providerConsent, onChange: (e: any) => setSettings(value => ({ ...value, shareChessContext: e.target.checked })) }),
+              h('input', { type: 'checkbox', checked: settings.shareChessContext, disabled: saving || chatBusy || !settings.providerConsent, onChange: (e: any) => setSettings(value => ({ ...value, shareChessContext: e.target.checked })) }),
               h('span', null, text('אפשר לשתף נתוני שחמט אישיים', 'Allow sharing personal chess context'))),
             h('p', { className: 'ai-privacy-note' }, text('כאשר מופעל, השרת יכול לשלוח את העמדה הנוכחית ואת סיכום Chess DNA של החשבון שלך. כאשר כבוי, הנתונים האלה לא נשלפים ולא נשלחים.', 'When enabled, the server may send the current position and your account’s Chess DNA summary. When off, those data are neither fetched nor sent.')),
             currentFen && h('p', { className: 'ai-context-available' }, text('זמינה עמדה מהלוח הנוכחי.', 'A position from the current board is available.')),
             h('label', null, text('מצב זיכרון', 'Memory mode'),
-              h('select', { value: settings.memoryMode, onChange: (e: any) => setSettings(value => ({ ...value, memoryMode: e.target.value })) },
+              h('select', { value: settings.memoryMode, disabled: saving || chatBusy, onChange: (e: any) => setSettings(value => ({ ...value, memoryMode: e.target.value })) },
                 h('option', { value: 'hybrid' }, text('Hybrid: היסטוריה אחרונה + פתקים', 'Hybrid: recent history + notes')),
                 h('option', { value: 'private_only' }, text('Private Only: ללא שמירה', 'Private Only: do not save')))),
-            h('button', { disabled: saving, onClick: saveSettings }, text('שמור הגדרות', 'Save settings')),
-            h('button', { className: 'ai-danger-button', disabled: saving, onClick: purgeMemory }, text('מחק את כל הזיכרון השמור', 'Delete all saved memory'))),
+            h('button', { disabled: saving || chatBusy, onClick: saveSettings }, text('שמור הגדרות', 'Save settings')),
+            h('button', { className: 'ai-danger-button', disabled: saving || chatBusy, onClick: purgeMemory }, text('מחק את כל הזיכרון השמור', 'Delete all saved memory'))),
           !privateOnly && h('section', { className: 'panel ai-coach-panel' },
             h('h2', null, text('פתקי זיכרון', 'Memory notes')),
             h('p', { className: 'muted' }, text('כתוב העדפות לימוד שתרצה שהמאמן יזכור. אל תכתוב סיסמאות, מפתחות API או מידע רגיש.', 'Save learning preferences for the coach. Do not include passwords, API keys or sensitive information.')),
             h('textarea', { value: memoryNotes, maxLength: 2000, rows: 4, onChange: (e: any) => setMemoryNotes(e.target.value), placeholder: text('למשל: להסביר בעברית, רעיון אחד בכל פעם.', 'e.g. Explain one idea at a time.') }),
-            h('button', { disabled: saving, onClick: saveMemoryNotes }, text('שמור פתקים', 'Save notes'))),
+            h('button', { disabled: saving || chatBusy, onClick: saveMemoryNotes }, text('שמור פתקים', 'Save notes'))),
           h('section', { className: 'panel ai-coach-panel' },
-            h('div', { className: 'ai-panel-heading' }, h('h2', null, text('שיחות קודמות', 'Previous conversations')), h('button', { onClick: newConversation }, text('חדשה +', 'New +'))),
+            h('div', { className: 'ai-panel-heading' }, h('h2', null, text('שיחות קודמות', 'Previous conversations')), h('button', { disabled: saving || chatBusy, onClick: newConversation }, text('חדשה +', 'New +'))),
             privateOnly ? h('p', { className: 'muted' }, text('מצב Private Only פעיל. שיחות קודמות אינן נטענות.', 'Private Only is active. Previous chats are not loaded.'))
               : conversations.length ? conversations.map(item => h('button', {
                 key: item.id, className: 'ai-conversation-item' + (conversationId === item.id ? ' is-active' : ''),
-                onClick: () => loadConversation(item.id),
+                disabled: saving || chatBusy || settingsDirty, onClick: () => loadConversation(item.id),
               }, h('strong', null, item.title), h('small', null, item.updated_at ? new Date(item.updated_at).toLocaleString(language === 'en' ? 'en-US' : 'he-IL') : '')))
               : h('p', { className: 'muted' }, text('עדיין אין שיחות שמורות.', 'No saved conversations yet.')))),
         h('section', { className: 'panel ai-coach-chat-panel' },
@@ -430,7 +441,8 @@ export function AICoachPage({
             h('div', null, h('span', { className: 'eyebrow' }, 'CHAT'),
               h('h2', null, text('שיחה עם המאמן', 'Chat with your coach')),
               h('p', { className: 'muted' }, selectedConnection ? selectedConnection.displayName + ' · ' + selectedConnection.modelId : text('לא נבחר ספק', 'No provider selected'))),
-            conversationId && !privateOnly && h('button', { className: 'ai-danger-button', onClick: deleteCurrentConversation }, text('מחק שיחה', 'Delete chat'))),
+            conversationId && !privateOnly && h('button', { className: 'ai-danger-button', disabled: saving || chatBusy, onClick: deleteCurrentConversation }, text('מחק שיחה', 'Delete chat'))),
+          settingsDirty && h('div', { className: 'ai-chat-gate' }, text('יש לשמור את שינויי הפרטיות לפני שליחת שאלה.', 'Save privacy changes before sending a question.')),
           !settings.providerConsent && h('div', { className: 'ai-chat-gate' }, text('כדי להתחיל, בחר ספק, בדוק את החיבור ואשר שליחת שאלות לספק.', 'To start, select a provider, test it and approve sending questions to that provider.')),
           settings.providerConsent && selectedConnection?.status !== 'connected' && h('div', { className: 'ai-chat-gate' }, text('החיבור עדיין לא נבדק בהצלחה. בדוק אותו באזור החיבורים.', 'The connection has not passed its test yet. Test it in the connections section.')),
           h('div', { className: 'ai-chat-messages', 'aria-live': 'polite' },
@@ -456,7 +468,7 @@ export function AICoachPage({
               placeholder: text('כתוב שאלה למאמן... (Enter לשליחה, Shift+Enter לשורה חדשה)', 'Ask your coach... (Enter to send, Shift+Enter for a new line)'),
             }),
             h('div', { className: 'ai-chat-composer-foot' },
-              h('span', { className: 'muted' }, settings.shareChessContext && currentFen ? text('העמדה הנוכחית תשותף', 'Current position will be shared') : text('ללא שיתוף עמדה', 'No board position shared')),
+              h('span', { className: 'muted' }, savedSettings.shareChessContext && currentFen ? text('העמדה הנוכחית תשותף', 'Current position will be shared') : text('ללא שיתוף עמדה', 'No board position shared')),
               h('button', { className: 'primary', type: 'submit', disabled: !canChat || !question.trim() }, chatBusy ? text('המאמן חושב...', 'Coach is thinking...') : text('שלח שאלה', 'Send question'))))),
         h('p', { className: 'ai-coach-footer-note' }, text('המאמן משתמש במנוע Veyra לראיות שחמט כאשר עמדה נשלחת. מודל השפה מסביר, הוא אינו מקור האמת לחוקיות מהלכים.', 'The coach uses Veyra’s engine for chess evidence when a position is shared. The language model explains; it is not the authority on move legality.')))));
 }
