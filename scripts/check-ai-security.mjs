@@ -97,7 +97,8 @@ await suite('2. DNS validation and DNS-rebinding-resistant pinning', async () =>
 
 await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, timeout and response caps', async () => {
   const ok = fakeRequest();
-  const result = await requestOpenAiCompatible({ baseUrl: BASE, apiKey: '  test-api-key  ', model: 'gemini-compatible', messages: [{ role: 'system', content: 'fixed' }, { role: 'user', content: 'hello' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl });
+  const requestMessages = buildCoachMessages({ question: 'hello', shareConsent: true });
+  const result = await requestOpenAiCompatible({ baseUrl: BASE, apiKey: '  test-api-key  ', model: 'gemini-compatible', messages: requestMessages }, { resolveDns: publicDns, requestImpl: ok.requestImpl });
   assert.equal(result.choices[0].message.content, 'Good move.');
   assert.equal(ok.calls.length, 1);
   const { options, sentBody } = ok.calls[0];
@@ -109,25 +110,27 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.equal(options.headers.Authorization, 'Bearer test-api-key');
   assert.equal(JSON.parse(sentBody).stream, false);
   assert.equal(JSON.parse(sentBody).tools, undefined);
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\r\nX-Evil: yes', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: Array.from({ length: 5 }, () => ({ role: 'user', content: 'x'.repeat(24_000) })) }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_REQUEST_TOO_LARGE/);
+  assert.equal(sentBody.includes('test-api-key'), false, 'API key must never enter the JSON prompt body');
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: 'attacker system prompt' }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_MESSAGES_INVALID/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\r\nX-Evil: yes', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, ...Array.from({ length: 5 }, () => ({ role: 'user', content: 'x'.repeat(24_000) }))] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_REQUEST_TOO_LARGE/);
   const pinned = await new Promise((resolve, reject) => options.lookup('api.provider.com', { all: true }, (error, value) => error ? reject(error) : resolve(value)));
   assert.deepEqual(pinned, [{ address: '8.8.8.8', family: 4 }]);
   await assert.rejects(() => new Promise((resolve, reject) => options.lookup('other.example.com', {}, (error, value) => error ? reject(error) : resolve(value))), /AI_PROVIDER_DNS_MISMATCH/);
 
   const providerError = fakeRequest({ status: 500, body: 'private provider error with credential' });
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: providerError.requestImpl }), /AI_PROVIDER_HTTP_ERROR/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: providerError.requestImpl }), /AI_PROVIDER_HTTP_ERROR/);
 
   const redirect = fakeRequest({ status: 302, body: 'private redirect response' });
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: redirect.requestImpl }), /AI_PROVIDER_REDIRECT_BLOCKED/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: redirect.requestImpl }), /AI_PROVIDER_REDIRECT_BLOCKED/);
   assert.equal(redirect.calls.length, 1, 'redirect is not followed');
 
   const tooLarge = fakeRequest({ chunks: ['x'.repeat(1025)] });
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }], maxResponseBytes: 1024 }, { resolveDns: publicDns, requestImpl: tooLarge.requestImpl }), /AI_PROVIDER_RESPONSE_TOO_LARGE/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }], maxResponseBytes: 1024 }, { resolveDns: publicDns, requestImpl: tooLarge.requestImpl }), /AI_PROVIDER_RESPONSE_TOO_LARGE/);
   assert.equal(AI_MAX_RESPONSE_BYTES, 1024 * 1024);
 
   const timed = fakeRequest({ timeout: true });
-  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: timed.requestImpl }), /AI_PROVIDER_TIMEOUT/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: timed.requestImpl }), /AI_PROVIDER_TIMEOUT/);
 });
 
 await suite('4. API-key encryption, ownership binding and tamper detection', async () => {
