@@ -107,7 +107,7 @@ function pinnedLookup(expectedHostname, pinnedAddress) {
 }
 
 function validateChatInput({ apiKey, model, messages, maxOutputTokens }) {
-  if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\r\n]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
+  if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\u0000-\u001f\u007f]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
   if (typeof model !== 'string' || !model.trim() || model.length > 200 || /[\r\n\u0000-\u001f]/.test(model)) fail('AI_PROVIDER_MODEL_INVALID');
   if (maxOutputTokens !== undefined && (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 64 || maxOutputTokens > AI_MAX_OUTPUT_TOKENS)) fail('AI_PROVIDER_OUTPUT_LIMIT_INVALID');
   if (!Array.isArray(messages) || messages.length !== 2) fail('AI_PROVIDER_MESSAGES_INVALID');
@@ -230,7 +230,7 @@ function associatedData(userId, connectionId) {
 }
 
 export function encryptApiKey(apiKey, { userId, connectionId, masterKey } = {}) {
-  if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\r\n]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
+  if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey.length > 8192 || /[\u0000-\u001f\u007f]/.test(apiKey)) fail('AI_PROVIDER_CREDENTIAL_INVALID');
   const key = encryptionKey(masterKey);
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
