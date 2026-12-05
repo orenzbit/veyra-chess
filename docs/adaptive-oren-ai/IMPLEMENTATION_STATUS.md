@@ -2,11 +2,15 @@
 
 ## Status update, 2026-12-05
 
-Phase 3 now has two isolated draft increments: the bounded Chess.com history importer in PR 177 and saved-game/DNA-decision backfill on `codex/phase3-memory-decisions`, based on PR 177. The latter candidate is `2ae7eeaffb6b9303e38c0c573e9574d412f8f419`; focused local API, ingestion, recovery, puzzle-source and bundle checks and six independent native PostgREST/PostgreSQL checks pass. Its stacked draft PR is being published. These increments are not production deployments and do not complete the broader Phase 3 acceptance. See [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md).
+Phase 3 now has two isolated draft increments: the bounded Chess.com history importer in PR 177 and saved-game/DNA-decision backfill in stacked draft PR 179 on `codex/phase3-memory-decisions`. The latter code candidate is `2ae7eeaffb6b9303e38c0c573e9574d412f8f419`; focused local API, ingestion, recovery, puzzle-source and bundle checks and six independent native PostgREST/PostgreSQL checks pass. The PR head is `224781368c06ebf48f8aa08af2cecd725a05ba71`. These increments are not production deployments and do not complete the broader Phase 3 acceptance. See [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md).
 
 Remaining Phase 3 acceptance includes binding the public-history username to the user's server-side saved provider account before personal training, incremental/recent-game collection, Lichess ingestion, and broader end-to-end review. The current import request accepts a Chess.com username to choose public history; storage remains bound to the authenticated owner. No private provider API is used.
 
-Review date 2026-12-02. Phase 1 is IN_PROGRESS. The acceptance gate requires a saved DNA report, a confirmed private server snapshot, a fresh authenticated read and terminal games in both colors.
+The seven Phase 1 user scenarios passed in isolated local browser/service runs: first DNA report and V1 persistence, history-dependent move choice, both colors, reload and account reauthentication, same-month accumulation, database archive round trip, and failed-write recovery. Evidence references are listed in the historical checkpoint below. This is local acceptance evidence, not a hosted or production run.
+
+Phase 2 commit `0044d1b443b8244cfff4723883999fcab86f9c6f` has successful GitHub checks: [Verify project run 47206256189](https://github.com/orenzbit/veyra-chess/actions/runs/47206256189) and [Code Guardian & Safety Gate run 47206256424](https://github.com/orenzbit/veyra-chess/actions/runs/47206256424). PR 174 remains a draft; its instructions still require review and explicitly authorized setup before any deployment or database application.
+
+The table below is the **2026-12-02 historical snapshot** of roadmap state. Its original Phase 1 and Phase 2 states are retained as then-current context; use the dated status updates above for current evidence.
 
 | ID | Requirement | State | Source | Required evidence |
 |---|---|---|---|---|
@@ -16,8 +20,8 @@ Review date 2026-12-02. Phase 1 is IN_PROGRESS. The acceptance gate requires a s
 | V1-04 | Same-month accumulation | IN_PROGRESS | src/evolution-store.ts | Unchanged active snapshot, additional distinct archive rows |
 | V1-05 | Storage and migration | IN_PROGRESS | supabase/evolution-learning-archive.sql, netlify/functions/lib/evolution-learning-archive.mjs | 45/100/500, duplicates, SQL round trip |
 | V1-06 | Retry and concurrent writes | IN_PROGRESS | src/main.ts, netlify/functions/evolution-state.mjs | Interrupted save, simultaneous retries, previous active survives |
-| P2 | Puzzle dependency | IN_PROGRESS | PR 174 at 0044d1b | Independent PostgreSQL/engine gate passed; GitHub Verify project workflow is pending |
-| P3 | Chess Memory Core | IN_PROGRESS | PR 177 and stacked draft PR 178; see Chess Memory Phase 3 evidence | Bounded public archive import and saved/DNA decision backfill implemented and locally verified; remaining source/identity acceptance items pending |
+| P2 | Puzzle dependency | IN_PROGRESS | [PR 174](https://github.com/orenzbit/veyra-chess/pull/174) at 0044d1b | Independent PostgreSQL/engine gate passed; CI succeeded in runs 47206256189 and 47206256424; PR remains draft |
+| P3 | Chess Memory Core | IN_PROGRESS | PR 177 and stacked draft PR 179; see Chess Memory Phase 3 evidence | Bounded public archive import and saved/DNA decision backfill implemented and locally verified; remaining source/identity acceptance items pending |
 | P4 | Models, layers and drift | NOT_STARTED | See PR 175 §§10–13 | Blind evaluation and ablations |
 | P5 | Arena, feedback and gate | NOT_STARTED | See PR 175 §§14–15 | Paired games and version pinning |
 | P6 | Monthly jobs | NOT_STARTED | See PR 175 §13 | Week offline and recovery |
