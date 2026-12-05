@@ -66,6 +66,15 @@ BEGIN
   IF NOT has_table_privilege('service_role', 'public.ai_settings', 'SELECT,INSERT,UPDATE,DELETE') THEN
     RAISE EXCEPTION 'service_role is missing settings table privileges';
   END IF;
+  IF has_function_privilege('anon', 'public.enforce_ai_connection_limit()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon unexpectedly has trigger function execution';
+  END IF;
+  IF has_function_privilege('authenticated', 'public.enforce_ai_connection_limit()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated unexpectedly has trigger function execution';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.enforce_ai_connection_limit()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'service_role is missing trigger function execution';
+  END IF;
 
   INSERT INTO public.ai_connections (
     user_id, display_name, adapter_id, base_url, model_id,
