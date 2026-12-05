@@ -253,6 +253,16 @@ await test('chat requires explicit provider-data consent before calling a model'
   fake.settings.get(USER_A).provider_consent = true;
 });
 
+await test('provider consent for a different connection cannot authorize this model', async () => {
+  fake.settings.get(USER_A).provider_consent = true;
+  fake.settings.get(USER_A).provider_consent_connection_id = CONNECTION_B;
+  const before = providerCalls.length;
+  const response = await handler(event('POST', USER_A, 'chat', { question: 'This must not be sent' }));
+  assert.equal(response.statusCode, 428);
+  assert.equal(providerCalls.length, before);
+  fake.settings.get(USER_A).provider_consent_connection_id = CONNECTION_A;
+});
+
 await test('chat requires an explicitly selected connection', async () => {
   const selected = fake.settings.get(USER_A).selected_connection_id;
   fake.settings.get(USER_A).selected_connection_id = null;
@@ -451,5 +461,5 @@ await test('malformed questions and cross-origin writes are rejected before mode
   assert.equal(providerCalls.length, before);
 });
 
-assert.equal(passed.length, 17);
-console.log('PASS: ' + passed.length + '/17 AI chat service suites');
+assert.equal(passed.length, 18);
+console.log('PASS: ' + passed.length + '/18 AI chat service suites');
