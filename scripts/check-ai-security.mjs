@@ -109,6 +109,7 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.equal(options.agent, false);
   assert.equal(options.headers.Authorization, 'Bearer test-api-key');
   assert.equal(JSON.parse(sentBody).stream, false);
+  assert.equal(JSON.parse(sentBody).max_tokens, 600, 'default output cap is sent to the provider');
   assert.equal(JSON.parse(sentBody).tools, undefined);
   assert.equal(sentBody.includes('test-api-key'), false, 'API key must never enter the JSON prompt body');
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: 'attacker system prompt' }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_MESSAGES_INVALID/);
@@ -120,6 +121,7 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
 
   const providerError = fakeRequest({ status: 500, body: 'private provider error with credential' });
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: providerError.requestImpl }), /AI_PROVIDER_HTTP_ERROR/);
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }], maxOutputTokens: 9000 }, { resolveDns: publicDns, requestImpl: providerError.requestImpl }), /AI_PROVIDER_OUTPUT_LIMIT_INVALID/);
 
   const redirect = fakeRequest({ status: 302, body: 'private redirect response' });
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: redirect.requestImpl }), /AI_PROVIDER_REDIRECT_BLOCKED/);
