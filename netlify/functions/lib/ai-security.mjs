@@ -4,6 +4,7 @@ import https from 'node:https';
 import net from 'node:net';
 
 export const AI_REQUEST_TIMEOUT_MS = 20_000;
+export const AI_DNS_TIMEOUT_MS = 5_000;
 export const AI_MAX_REQUEST_BYTES = 96 * 1024;
 export const AI_MAX_RESPONSE_BYTES = 1024 * 1024;
 
@@ -12,6 +13,7 @@ const BLOCKED_IPV4 = [
   ['10.0.0.0', 8],
   ['100.64.0.0', 10],
   ['127.0.0.0', 8],
+  ['168.63.129.16', 32],
   ['169.254.0.0', 16],
   ['172.16.0.0', 12],
   ['192.0.0.0', 24],
@@ -65,13 +67,21 @@ export function parseProviderBaseUrl(rawUrl) {
   return url;
 }
 
-export async function resolvePublicProviderUrl(rawUrl, { resolveDns = dns.lookup } = {}) {
+export async function resolvePublicProviderUrl(rawUrl, { resolveDns = dns.lookup, timeoutMs = AI_DNS_TIMEOUT_MS } = {}) {
   const url = parseProviderBaseUrl(rawUrl);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 10 || timeoutMs > 15_000) fail('AI_PROVIDER_DNS_TIMEOUT');
   let records;
+  let timer;
   try {
-    records = await resolveDns(url.hostname, { all: true, verbatim: true, family: 4 });
-  } catch {
+    records = await Promise.race([
+      Promise.resolve().then(() => resolveDns(url.hostname, { all: true, verbatim: true, family: 4 })),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('AI_PROVIDER_DNS_TIMEOUT')), timeoutMs); }),
+    ]);
+  } catch (error) {
+    if (error?.message === 'AI_PROVIDER_DNS_TIMEOUT') fail('AI_PROVIDER_DNS_TIMEOUT');
     fail('AI_PROVIDER_DNS_FAILED');
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   if (!Array.isArray(records) || records.length === 0) fail('AI_PROVIDER_DNS_FAILED');
   const addresses = records.map((record) => record?.address);
@@ -117,10 +127,13 @@ export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages
   const raw = await new Promise((resolve, reject) => {
     let settled = false;
     let size = 0;
+    let timer;
+    let req;
     const chunks = [];
     const finish = (error, value) => {
       if (settled) return;
       settled = true;
+      if (timer) clearTimeout(timer);
       if (error) reject(error);
       else resolve(value);
     };
@@ -142,7 +155,10 @@ export async function requestOpenAiCompatible({ baseUrl, apiKey, model, messages
         'Content-Length': String(Buffer.byteLength(body, 'utf8')),
       },
     };
-    let req;
+    timer = setTimeout(() => {
+      req?.destroy?.();
+      finish(new Error('AI_PROVIDER_TIMEOUT'));
+    }, timeoutMs);
     try {
       req = requestImpl(options, (res) => {
         const status = Number(res.statusCode || 0);
@@ -242,7 +258,7 @@ export function decryptApiKey(record, { userId, connectionId, masterKey } = {}) 
 
 const SAFE_ERROR_CODES = new Set([
   'AI_PROVIDER_URL_INVALID', 'AI_PROVIDER_PORT_NOT_ALLOWED', 'AI_PROVIDER_HOST_NOT_ALLOWED',
-  'AI_PROVIDER_DNS_FAILED', 'AI_PROVIDER_CREDENTIAL_INVALID', 'AI_PROVIDER_MODEL_INVALID',
+  'AI_PROVIDER_DNS_FAILED', 'AI_PROVIDER_DNS_TIMEOUT', 'AI_PROVIDER_CREDENTIAL_INVALID', 'AI_PROVIDER_MODEL_INVALID',
   'AI_PROVIDER_MESSAGES_INVALID', 'AI_PROVIDER_REQUEST_TOO_LARGE', 'AI_PROVIDER_TIMEOUT_INVALID',
   'AI_PROVIDER_RESPONSE_LIMIT_INVALID', 'AI_PROVIDER_REDIRECT_BLOCKED', 'AI_PROVIDER_HTTP_ERROR',
   'AI_PROVIDER_RESPONSE_TOO_LARGE', 'AI_PROVIDER_NETWORK_ERROR', 'AI_PROVIDER_TIMEOUT',
