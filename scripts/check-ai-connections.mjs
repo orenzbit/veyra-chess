@@ -194,6 +194,13 @@ await test('manual selection and approved settings persist without enabling auto
   assert.equal(value.maxParallelRequests, 2);
 });
 
+await test('rejects malformed selected connection identifiers', async () => {
+  const response = await handler(event('POST', USER_A, 'settings', { selectedConnectionId: 42 }));
+  assert.equal(response.statusCode, 400);
+  const settingsResponse = await handler(event('GET', USER_A, 'settings'));
+  assert.equal(JSON.parse(settingsResponse.body).settings.selectedConnectionId, connectionId);
+});
+
 await test('display-name edits preserve a successful connection status', async () => {
   const response = await handler(event('PATCH', USER_A, 'update', {
     connectionId, displayName: 'Renamed provider',
@@ -239,5 +246,5 @@ await test('rejects unknown adapters and overlong input without saving', async (
   assert.equal(connections.size, 0);
 });
 
-assert.equal(passed.length, 11);
-console.log('PASS: ' + passed.length + '/11 AI connection API suites');
+assert.equal(passed.length, 12);
+console.log('PASS: ' + passed.length + '/12 AI connection API suites');
