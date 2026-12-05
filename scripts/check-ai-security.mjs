@@ -90,6 +90,7 @@ await suite('2. DNS validation and DNS-rebinding-resistant pinning', async () =>
   await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: async () => [{ address: '8.8.8.8', family: 4 }, { address: '10.0.0.2', family: 4 }] }), /AI_PROVIDER_HOST_NOT_ALLOWED/);
   await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: async () => [{ address: '::1', family: 6 }] }), /AI_PROVIDER_HOST_NOT_ALLOWED/);
   await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: async () => [] }), /AI_PROVIDER_DNS_FAILED/);
+  await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: async () => Array.from({ length: 17 }, () => ({ address: '8.8.8.8', family: 4 })) }), /AI_PROVIDER_HOST_NOT_ALLOWED/);
   await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: async () => { throw new Error('resolver detail'); } }), /AI_PROVIDER_DNS_FAILED/);
   await assert.rejects(() => resolvePublicProviderUrl(BASE, { resolveDns: () => new Promise(() => {}), timeoutMs: 10 }), /AI_PROVIDER_DNS_TIMEOUT/);
 });
@@ -114,7 +115,10 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.deepEqual(pinned, [{ address: '8.8.8.8', family: 4 }]);
   await assert.rejects(() => new Promise((resolve, reject) => options.lookup('other.example.com', {}, (error, value) => error ? reject(error) : resolve(value))), /AI_PROVIDER_DNS_MISMATCH/);
 
-  const redirect = fakeRequest({ status: 302, body: 'secret redirect body' });
+  const providerError = fakeRequest({ status: 500, body: 'private provider error with credential' });
+  await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: providerError.requestImpl }), /AI_PROVIDER_HTTP_ERROR/);
+
+  const redirect = fakeRequest({ status: 302, body: 'private redirect response' });
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: redirect.requestImpl }), /AI_PROVIDER_REDIRECT_BLOCKED/);
   assert.equal(redirect.calls.length, 1, 'redirect is not followed');
 
