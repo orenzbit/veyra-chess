@@ -27,6 +27,8 @@ await test('registry exposes only compiled, explicit adapters', async () => {
   assert.equal(adapters[0].capabilities.streaming, false);
   assert.equal(adapters[0].capabilities.tools, false);
   assert.equal(getAIProviderAdapter('user-supplied-code'), null);
+  assert.equal(getAIProviderAdapter('constructor'), null);
+  assert.equal(getAIProviderAdapter('toString'), null);
 });
 
 await test('normalizes a standard Chat Completions response and usage', async () => {
