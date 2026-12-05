@@ -7,6 +7,19 @@ import { getLocalIngestStatus, ingestLocalHistoryPage } from './lib/chess-memory
 const RATE = new Map();
 const NO_STORE = { 'cache-control': 'no-store' };
 const MAX_BODY_BYTES = 2000;
+async function linkedChessComUsername(db, userId) {
+  const chessComColumn = encodeURIComponent('chesscom:data->usernames->>chesscom');
+  const rows = await db(`user_app_state?select=${chessComColumn}&user_id=eq.${encodeURIComponent(userId)}&limit=1`);
+  const username = cleanUsername(rows?.[0]?.chesscom);
+  return username || '';
+}
+
+function linkedUsernameRequestError(requested, linked, supplied) {
+  if (!supplied) return null;
+  if (typeof requested !== 'string' || !cleanUsername(requested)) return 'bad_username';
+  return requested.trim().toLowerCase() === linked.toLowerCase() ? null : 'provider_account_mismatch';
+}
+
 function parseBody(raw) {
   if (!raw || typeof raw !== 'string' || Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return null;
   try { const value = JSON.parse(raw); return value && typeof value === 'object' && !Array.isArray(value) ? value : null; }
@@ -36,8 +49,10 @@ return async function handler(event) {
         const result = await readLocalStatus(db, session.user_id, query.source);
         return json(200, { ok: true, ...result }, NO_STORE);
       }
-      const username = cleanUsername(query.username);
-      if (!username) return json(400, { ok: false, error: 'bad_username' }, NO_STORE);
+      const username = await linkedChessComUsername(db, session.user_id);
+      if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
+      const usernameError = linkedUsernameRequestError(query.username, username, Object.hasOwn(query, 'username'));
+      if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
       const result = await readStatus(db, session.user_id, username);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
@@ -47,8 +62,10 @@ return async function handler(event) {
       if (result.status === 'busy') return json(202, { ok: true, ...result }, NO_STORE);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
-    const username = cleanUsername(body.username);
-    if (!username) return json(400, { ok: false, error: 'bad_username' }, NO_STORE);
+    const username = await linkedChessComUsername(db, session.user_id);
+    if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
+    const usernameError = linkedUsernameRequestError(body.username, username, Object.hasOwn(body, 'username'));
+    if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
     const result = await importPage({ db, userId: session.user_id, username });
     const { state: _internalState, ...counts } = result;
     const safeResult = { ...counts, state: chessMemoryStatusDto(result.state) };

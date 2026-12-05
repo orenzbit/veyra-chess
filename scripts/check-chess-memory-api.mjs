@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import { createHandler } from '../netlify/functions/chess-memory.mjs';
 
 const calls = [];
+const ownerBoundDb = async (path) => {
+  calls.push(['db', path]);
+  if (String(path).startsWith('user_app_state?')) {
+    assert.match(String(path), /select=chesscom%3Adata-%3Eusernames-%3E%3Echesscom/);
+    return [{ chesscom: 'SavedAccount' }];
+  }
+  return [];
+};
 const internalState = {
   username: 'oren', cursor: { beforeMonth: '2026/09' }, completed: false, revision: 12,
   lease_id: 'internal-lease', lease_until: new Date(Date.now() + 60000).toISOString(),
@@ -9,7 +17,7 @@ const internalState = {
 };
 const handler = createHandler({
   sessionFor: async () => ({ user_id: 'owner-uuid' }),
-  db: async () => [],
+  db: ownerBoundDb,
   readStatus: async (_db, userId, username) => {
     calls.push(['status', userId, username]);
     return { state: { username, completed: false, cursor: {}, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0 } };
@@ -28,19 +36,31 @@ const handler = createHandler({
   },
 });
 const base = { rawUrl: 'https://veyra.test/api/chess-memory', headers: { origin: 'https://veyra.test' } };
-const get = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { username: 'Oren' } });
+const mismatchedGet = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { username: 'ForgedAccount' } });
+assert.equal(mismatchedGet.statusCode, 409);
+assert.equal(JSON.parse(mismatchedGet.body).error, 'provider_account_mismatch');
+assert.equal(calls.some(call => call[0] === 'status'), false, 'mismatched status username is rejected before the import state is read');
+const get = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { username: 'savedaccount' } });
 assert.equal(get.statusCode, 200);
-assert.deepEqual(calls[0], ['status', 'owner-uuid', 'Oren']);
-const post = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'Oren' }) });
+assert.deepEqual(calls.find(call => call[0] === 'status'), ['status', 'owner-uuid', 'SavedAccount']);
+const mismatchedPost = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'ForgedAccount' }) });
+assert.equal(mismatchedPost.statusCode, 409);
+assert.equal(JSON.parse(mismatchedPost.body).error, 'provider_account_mismatch');
+assert.equal(calls.some(call => call[0] === 'import'), false, 'mismatched import username cannot reach the provider importer');
+const invalidPost = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 123 }) });
+assert.equal(invalidPost.statusCode, 400);
+assert.equal(JSON.parse(invalidPost.body).error, 'bad_username');
+assert.equal(calls.some(call => call[0] === 'import'), false, 'non-string import username cannot reach the provider importer');
+const post = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'savedaccount' }) });
 assert.equal(post.statusCode, 200);
-assert.deepEqual(calls[1], ['import', 'owner-uuid', 'Oren']);
+assert.deepEqual(calls.find(call => call[0] === 'import'), ['import', 'owner-uuid', 'SavedAccount']);
 const payload = JSON.parse(post.body);
 assert.equal(payload.state.username, 'oren');
 assert.equal(payload.state.busy, true);
 assert.equal(payload.added, 3);
 for (const key of ['user_id', 'revision', 'lease_id', 'lease_until', 'last_error']) assert.ok(!(key in payload.state), `internal ${key} omitted`);
-const busyHandler = createHandler({ sessionFor: async () => ({ user_id: 'owner-uuid' }), importPage: async () => ({ status: 'busy', state: internalState }) });
-const busy = await busyHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'Oren' }) });
+const busyHandler = createHandler({ sessionFor: async () => ({ user_id: 'owner-uuid' }), db: ownerBoundDb, importPage: async () => ({ status: 'busy', state: internalState }) });
+const busy = await busyHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'SavedAccount' }) });
 assert.equal(busy.statusCode, 202);
 assert.equal(JSON.parse(busy.body).state.busy, true);
 const localPost = await handler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'ingest-local', source: 'dna', userId: 'attacker-uuid' }) });
@@ -52,4 +72,12 @@ assert.equal(localGet.statusCode, 200);
 assert.deepEqual(calls.at(-1), ['local-status', 'owner-uuid', 'saved']);
 const forbidden = await handler({ ...base, httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'import', username: 'Oren' }) });
 assert.equal(forbidden.statusCode, 403);
-console.log('PASS: chess memory authenticated API DTO, owner binding, origin checks.');
+const unlinkedHandler = createHandler({
+  sessionFor: async () => ({ user_id: 'owner-uuid' }),
+  db: async () => [],
+  importPage: async () => { throw new Error('must not import an arbitrary request username'); },
+});
+const unlinked = await unlinkedHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'ForgedAccount' }) });
+assert.equal(unlinked.statusCode, 409);
+assert.equal(JSON.parse(unlinked.body).error, 'provider_account_not_linked');
+console.log('PASS: chess memory authenticated API DTO, owner binding, linked-provider username binding, origin checks.');
