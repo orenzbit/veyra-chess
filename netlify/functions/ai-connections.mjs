@@ -387,7 +387,7 @@ export function createHandler({
     if (method === 'POST' && action === 'create') return createConnection(userId, body);
     if (method === 'POST' && action === 'test') return testConnection(userId, body, event);
     if (method === 'POST' && action === 'select') {
-      const connectionId = body.connectionId === null ? null : safeText(body.connectionId, 64);
+      const connectionId = body.connectionId === null ? null : boundedText(body.connectionId, 64);
       if (connectionId !== null && !UUID_RE.test(connectionId)) return fail(400, 'invalid_connection_id');
       const saved = await writeSettings(userId, { selectedConnectionId: connectionId });
       if (saved.error) return fail(404, saved.error);
@@ -424,7 +424,7 @@ export function createHandler({
         patch.maxParallelRequests = body.maxParallelRequests;
       }
       if (body.selectedConnectionId !== undefined) {
-        const connectionId = body.selectedConnectionId === null ? null : safeText(body.selectedConnectionId, 64);
+        const connectionId = body.selectedConnectionId === null ? null : boundedText(body.selectedConnectionId, 64);
         if (connectionId !== null && !UUID_RE.test(connectionId)) return fail(400, 'invalid_connection_id');
         patch.selectedConnectionId = connectionId;
       }
