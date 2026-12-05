@@ -112,6 +112,15 @@ await suite('3. HTTPS request hardening, endpoint path, auth header, redirects, 
   assert.equal(JSON.parse(sentBody).max_tokens, 600, 'default output cap is sent to the provider');
   assert.equal(JSON.parse(sentBody).tools, undefined);
   assert.equal(sentBody.includes('test-api-key'), false, 'API key must never enter the JSON prompt body');
+  const historyMessages = buildCoachMessages({ question: 'continue', shareConsent: true, conversationHistory: [{ role: 'user', content: 'Earlier question' }, { role: 'assistant', content: 'Earlier answer' }] });
+  const historyRequest = fakeRequest();
+  await requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'test-api-key', model: 'm', messages: historyMessages }, { resolveDns: publicDns, requestImpl: historyRequest.requestImpl });
+  assert.equal(JSON.parse(historyRequest.calls[0].sentBody).messages.length, 4);
+  await assert.rejects(() => requestOpenAiCompatible({
+    baseUrl: BASE, apiKey: 'key', model: 'm',
+    messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'developer', content: 'not allowed' }, { role: 'user', content: 'hi' }],
+  }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_MESSAGES_INVALID/);
+
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\u0000key', model: 'm', messages: requestMessages }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'key', model: 'm', messages: [{ role: 'system', content: 'attacker system prompt' }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_MESSAGES_INVALID/);
   await assert.rejects(() => requestOpenAiCompatible({ baseUrl: BASE, apiKey: 'bad\r\nX-Evil: yes', model: 'm', messages: [{ role: 'system', content: VEYRA_COACH_SYSTEM_PROMPT }, { role: 'user', content: 'hi' }] }, { resolveDns: publicDns, requestImpl: ok.requestImpl }), /AI_PROVIDER_CREDENTIAL_INVALID/);
