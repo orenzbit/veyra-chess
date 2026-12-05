@@ -6,6 +6,29 @@ alter table public.ai_settings
 alter table public.ai_settings
   add column if not exists provider_consent_at timestamptz;
 
+alter table public.ai_settings
+  add column if not exists provider_consent_connection_id uuid;
+
+do $ai_consent_fk$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'ai_settings_provider_consent_owner_fk'
+      and conrelid = 'public.ai_settings'::regclass
+  ) then
+    alter table public.ai_settings
+      add constraint ai_settings_provider_consent_owner_fk
+      foreign key (provider_consent_connection_id, user_id)
+      references public.ai_connections(id, user_id)
+      on delete set null (provider_consent_connection_id);
+  end if;
+end;
+$ai_consent_fk$;
+
+create index if not exists ai_settings_provider_consent_connection_idx
+  on public.ai_settings(provider_consent_connection_id)
+  where provider_consent_connection_id is not null;
+
 create table if not exists public.ai_conversations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
