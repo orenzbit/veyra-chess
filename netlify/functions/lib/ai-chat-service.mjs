@@ -316,6 +316,10 @@ async function handleChat({ db, env, userId, body, settings, send, analyzePositi
   if (settings.provider_consent !== true) return fail(428, 'AI_PROVIDER_CONSENT_REQUIRED');
   if (connection.status !== 'connected') return fail(409, 'AI_CONNECTION_NOT_TESTED');
 
+  // Client expectations only restrict execution; server settings remain authoritative.
+  const expected = body.expectedSettings;
+  if (!plainObject(expected) || expected.connectionId !== connection.id || expected.baseUrl !== connection.base_url || expected.modelId !== connection.model_id || expected.memoryMode !== settings.memory_mode || expected.shareChessContext !== (settings.share_chess_context === true)) return fail(409, 'AI_SETTINGS_CHANGED');
+
   let apiKey;
   try {
     apiKey = decryptApiKey(connection, {

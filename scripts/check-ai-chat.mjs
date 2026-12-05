@@ -187,6 +187,10 @@ function createFakeDb() {
 
 function event(method, user, action, body, extra = {}) {
   const query = action ? '?action=' + action : '';
+  if (action === 'chat' && body && typeof body === 'object' && !Object.hasOwn(body, 'expectedSettings')) {
+    const saved = fake.settings.get(user), conn = fake.connections.get(saved?.selected_connection_id);
+    body = { ...body, expectedSettings: { connectionId: conn?.id, baseUrl: conn?.base_url, modelId: conn?.model_id, memoryMode: saved?.memory_mode, shareChessContext: saved?.share_chess_context === true } };
+  }
   return {
     httpMethod: method,
     queryStringParameters: action ? { action } : {},
@@ -461,5 +465,18 @@ await test('malformed questions and cross-origin writes are rejected before mode
   assert.equal(providerCalls.length, before);
 });
 
-assert.equal(passed.length, 19);
-console.log('PASS: ' + passed.length + '/19 AI chat service suites');
+await test('stale or missing settings fail before quota, memory and provider calls', async () => {
+  const saved = fake.settings.get(USER_A), conn = fake.connections.get(saved.selected_connection_id);
+  const valid = { connectionId: conn.id, baseUrl: conn.base_url, modelId: conn.model_id, memoryMode: saved.memory_mode, shareChessContext: saved.share_chess_context === true };
+  const before = providerCalls.length, beforeDb = fake.calls.length, beforeMessages = fake.messages.length;
+  for (const expectedSettings of [null, {}, {...valid,memoryMode:'private_only'}, {...valid,shareChessContext:!valid.shareChessContext}, {...valid,connectionId:CONNECTION_B}, {...valid,modelId:'stale-model'}, {...valid,baseUrl:'https://old-provider.example.invalid/v1'}]) {
+    const response = await handler(event('POST',USER_A,'chat',{question:'Do not send',expectedSettings}));
+    assert.equal(response.statusCode,409);
+    assert.equal(JSON.parse(response.body).error,'AI_SETTINGS_CHANGED');
+  }
+  assert.equal(providerCalls.length,before);
+  assert.equal(fake.messages.length,beforeMessages);
+  assert.equal(fake.calls.slice(beforeDb).some(c => /^(rpc\/reserve_ai_request|ai_messages|ai_memory_notes|user_chess_dna_reports)/.test(c.path)),false);
+});
+assert.equal(passed.length, 20);
+console.log('PASS: ' + passed.length + '/20 AI chat service suites');

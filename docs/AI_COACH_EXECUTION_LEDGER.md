@@ -1,0 +1,30 @@
+# Veyra AI Coach execution ledger
+
+Updated 2026-12-06. Track exact acceptance criteria, commit and CI evidence. A green CI is evidence for that revision only, not release approval. No production merge, deploy, migration or real credentials without owner approval. Never change Chess DNA, Adaptive Oren bot or arrows for this feature.
+
+Approved: BOTH chat and proactive; HYBRID persistent and optional private sessions; MANUAL provider; BYOK; chess engine + LLM, no benchmark cutoff.
+
+| ID | Task / dependencies | Acceptance gate | State / evidence |
+|---|---|---|---|
+| AC-00 | Security | SSRF, encryption, role allowlist, caps | VERIFIED at #181 7dedd276eaad5b7fc198479f27798fd790e21f59; Actions 47532425694, 47532425696 |
+| AC-01 | Adapter registry / 00 | Single selected adapter, no fallback, normalized usage | VERIFIED mocked at #182 0e15cf049bc10448eef9d4924d8a52d6f1c55645; Actions 47568743805, 47568743862 |
+| AC-02 | Chess evidence / 01 | Bounded search, real rules, cache | VERIFIED injected engine at #182; real engine quality remains unverified |
+| AC-03 | BYOK / 00,01 | Owner CRUD, encrypted keys, isolated SQL | VERIFIED at #183 2891098188a7f58609f97e91f3b190a274e84595; Actions 47570850996,47570851120 |
+| AC-04 | Chat and memory foundation / 02,03 | Scoped history, private-only no persistence, consent, quota | VERIFIED mocked and isolated SQL at #184 1e784f0c6dc186870e049b1400200dec4871a346; Actions 47574543251,47574543269 |
+| AC-05 | UI / 04 | Connect/test/select, privacy, chats, mobile | IMPLEMENTED #186 77ae249c208995fb73e0f5bea2afc53c6370785e, general CI passed Actions 47575200195,47575200174; dedicated UI interaction coverage pending |
+| AC-06 | Privacy consistency / 04,05 | Block unsaved privacy and reject stale provider/mode/sharing before quota, memory or provider | IMPLEMENTED in current increment; new CI and browser test pending |
+| AC-07 | Private sessions / 04,06 | Per-conversation private mode; ephemeral bounded history, no persistence/old memory | NOT_STARTED |
+| AC-08 | Chess benchmark / 02 | Verified fixtures, optional 5-case single-call screening, separate 500-case development corpus, independent grading | NOT_STARTED |
+| AC-09 | Response integrity / 02,08 | Structured recommendations, verify sequential variations, suppress unsupported moves, assess explanation quality | NOT_STARTED; current UCI regex warning insufficient |
+| AC-10 | Usage / 04,08 | All provider calls quota-bound, deduplication, one active request per conversation, unknown usage visible, latency and tokens measured | PARTIAL: chat limits implemented |
+| AC-11 | Native adapters / 00,01 | Gemini and Anthropic fixtures, approved real tests; model discovery | NOT_STARTED |
+| AC-12 | Knowledge admin / 04 | Draft/publish/versions/rollback/retrieval and permission tests | NOT_STARTED; static library exists |
+| AC-13 | Long-term memory / 04,07 | Approved proposals, editing and deletion, privacy races | NOT_STARTED |
+| AC-14 | Proactive coaching / 08,09,10 | Opt-in deduplicated events, quota, manual provider, insights | NOT_STARTED |
+| AC-15 | Release / all | Real provider approved isolated environment, actual engine/browser, isolation, performance, rollback | BLOCKED by prior gates and approval |
+
+## Execution rules
+
+Each task: inspect existing code, specify acceptance gate, implement isolated change, self-review adversarially, run unit/integration/negative/browser/regression tests as appropriate. Repeat critical suites five times when useful, but distinguish repeats from independent tests. Record failures, fixes, exact run URLs and remaining limitations. Never label code as verified merely because written. No paid services or user quota in automated tests. Check final PR base and dependencies, no merging without approval. Sources: https://github.com/orenzbit/veyra-chess/pulls and https://github.com/orenzbit/veyra-chess/actions .
+
+Outstanding release risks: in-flight consent/deletion races; quota on connection tests; request idempotency; private conversation follow-ups; provider retention; real engine score perspective and quality; native compatibility. Do not claim those are solved. Merge order: #181, #182, #183, #184, #186, then this increment (review stacked diffs and retarget bases). #185 is superseded.
