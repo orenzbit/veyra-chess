@@ -179,6 +179,7 @@ await test('manual selection and approved settings persist without enabling auto
     coachBehavior: 'both',
     memoryMode: 'hybrid',
     shareChessContext: true,
+    providerConsent: true,
     proactiveEnabled: false,
     defaultOutputTokens: 600,
     dailyRequestLimit: 50,
@@ -192,6 +193,7 @@ await test('manual selection and approved settings persist without enabling auto
   assert.equal(value.memoryMode, 'hybrid');
   assert.equal(value.providerSelection, 'manual');
   assert.equal(value.shareChessContext, true);
+  assert.equal(value.providerConsent, true);
   assert.equal(value.maxParallelRequests, 2);
 });
 
