@@ -12,6 +12,7 @@ function fail(code) {
 }
 
 function normalizeBudget(budget = {}) {
+  if (!budget || typeof budget !== 'object' || Array.isArray(budget)) fail('AI_CHESS_BUDGET_INVALID');
   const maxDepth = budget.maxDepth ?? DEFAULT_CHESS_SEARCH_BUDGET.maxDepth;
   const nodeLimit = budget.nodeLimit ?? DEFAULT_CHESS_SEARCH_BUDGET.nodeLimit;
   if (!Number.isInteger(maxDepth) || maxDepth < 2 || maxDepth > MAX_CHESS_SEARCH_BUDGET.maxDepth) {
@@ -24,8 +25,12 @@ function normalizeBudget(budget = {}) {
 }
 
 function legalMovesForFen(fen) {
-  const game = new Chess(fen);
-  return game.moves({ verbose: true }).map((move) => move.lan);
+  try {
+    const game = new Chess(fen);
+    return game.moves({ verbose: true }).map((move) => move.lan);
+  } catch {
+    fail('AI_CHESS_FEN_INVALID');
+  }
 }
 
 function remember(key, value) {
@@ -81,7 +86,7 @@ export async function analyzePositionForCoach({ fen, budget, engine, engineVersi
     legalMoveCount: legalMoves.length,
     isGameOver: legalMoves.length === 0,
     engineVersion,
-    searchBudget: limits,
+    searchBudget: Object.freeze({ ...limits }),
     source: 'veyra-chess-engine',
     cacheHit: false,
   });
