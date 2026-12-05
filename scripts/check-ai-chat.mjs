@@ -29,12 +29,12 @@ function createFakeDb() {
   ]);
   const settings = new Map([
     [USER_A, {
-      user_id: USER_A, selected_connection_id: CONNECTION_A, provider_consent: true,
+      user_id: USER_A, selected_connection_id: CONNECTION_A, provider_consent: true, provider_consent_connection_id: CONNECTION_A,
       share_chess_context: false, memory_mode: 'hybrid', default_output_tokens: 600,
       daily_request_limit: 50, max_parallel_requests: 2,
     }],
     [USER_B, {
-      user_id: USER_B, selected_connection_id: CONNECTION_B, provider_consent: true,
+      user_id: USER_B, selected_connection_id: CONNECTION_B, provider_consent: true, provider_consent_connection_id: CONNECTION_B,
       share_chess_context: false, memory_mode: 'hybrid', default_output_tokens: 600,
       daily_request_limit: 50, max_parallel_requests: 2,
     }],
