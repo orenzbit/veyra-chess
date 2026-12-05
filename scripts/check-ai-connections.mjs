@@ -59,8 +59,9 @@ function createFakeDb() {
       }
       if (method === 'POST') {
         const row = JSON.parse(options.body);
-        const saved = { created_at: '2026-12-05T00:00:00.000Z', ...settings.get(userId), ...row };
-        settings.set(userId, saved);
+        const ownerId = row.user_id || userId;
+        const saved = { created_at: '2026-12-05T00:00:00.000Z', ...settings.get(ownerId), ...row };
+        settings.set(ownerId, saved);
         return [saved];
       }
     }
