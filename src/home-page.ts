@@ -5,7 +5,7 @@ const useState = React.useState as <T>(value: T) => [T, (next: T | ((previous: T
 const useEffect = React.useEffect as (effect: () => void | (() => void), deps: unknown[]) => void;
 const useRef = React.useRef as <T>(value: T) => { current: T };
 
-export type HomeDestination = 'archive' | 'review' | 'dna' | 'bots' | 'legends' | 'puzzles' | 'openings' | 'daily-streak';
+export type HomeDestination = 'archive' | 'review' | 'dna' | 'ai-coach' | 'bots' | 'legends' | 'puzzles' | 'openings' | 'daily-streak';
 type HomeBoard = { setPosition: (fen: string, animated?: boolean) => void | Promise<unknown>; destroy: () => void };
 export type HomeBoardFactory = (element: HTMLDivElement, fen: string) => HomeBoard;
 const POSITIONS = {
@@ -125,7 +125,7 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
           h('div', null, h('div', { className: 'ch-eyebrow' }, 'CHESS DNA'), h('h2', null, text('לא עוד טבלה.', 'Not another table.'), h('br'), text('הסיפור של המשחק שלך.', 'The story of your chess.')),
             h('p', { className: 'ch-intro' }, text('פתח את הדוח הקיים כדי לראות מדדים מהמשחקים שלך. אין כאן נתונים אישיים מומצאים או הבטחה לשיפור.', 'Open the existing report to see metrics from your games. No fabricated personal data or promises of improvement.')),
             link('dna', 'פתיחת Chess DNA', 'Open Chess DNA', 'ch-button ch-accent'),
-            h('div', { className: 'ch-tool-list' }, link('bots', 'בוטים', 'Bots'), link('legends', 'אגדות', 'Legends'), link('puzzles', 'פאזלים', 'Puzzles'), link('openings', 'פתיחות', 'Openings'), link('daily-streak', 'רצף יומי', 'Daily streak'))),
+            h('div', { className: 'ch-tool-list' }, link('bots', 'בוטים', 'Bots'), link('legends', 'אגדות', 'Legends'), link('puzzles', 'פאזלים', 'Puzzles'), link('openings', 'פתיחות', 'Openings'), link('daily-streak', 'רצף יומי', 'Daily streak'), link('ai-coach', 'מאמן AI', 'AI Coach'))),
           h('img', { className: 'ch-coach', src: '/coach-avatar.webp', alt: text('מאמן Veyra — האיור הקיים', 'Veyra coach — existing artwork'), loading: 'lazy' }))),
       h('footer', { className: 'ch-footer' },
         h('p', null, text('בטא פרטית · מגיל 18 · הרשמה דורשת אישור מפעיל ואימות אימייל. אווטרים חדשים ותגובות המאמן עדיין בפיתוח.', 'Private beta · Ages 18+ · Signup requires operator approval and email verification. New avatars and coach reactions are still future work.')),
