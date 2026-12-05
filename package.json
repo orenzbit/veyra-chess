@@ -14,7 +14,7 @@
     "preview:local": "node scripts/local-preview.mjs",
     "check:bots": "node scripts/check-bots.mjs",
     "check:blindfold": "tsc -p tsconfig.json && node scripts/check-blindfold.mjs && node scripts/check-blindfold-rtl.mjs && node scripts/check-blindfold-endings.mjs",
-    "check:release": "npm run check:ai-security && npm run check:ai-provider-adapters && npm run check:ai-chess-evidence && npm run check && npm run check:daily-streak && npm run check:blindfold && npm run check:review-determinism && npm run check:rules && npm run check:mit-only && npm run check:bots && npm run check:legends && npm run check:capablanca && npm run check:clock && npm run check:contracts && npm run check:archive-api && node scripts/check-archive-load.mjs && npm run check:access && npm run check:human && npm run check:puzzles && npm run check:chess-dna && node scripts/check-release.mjs && npm run check:openings && npm run check:bot-worker && npm run check:evolution && npm run check:dna-speed && npm run check:private-monthly && npm run check:private-monthly-site",
+    "check:release": "npm run check:ai-security && npm run check:ai-provider-adapters && npm run check:ai-chess-evidence && npm run check:ai-coach-migration && npm run check && npm run check:daily-streak && npm run check:blindfold && npm run check:review-determinism && npm run check:rules && npm run check:mit-only && npm run check:bots && npm run check:legends && npm run check:capablanca && npm run check:clock && npm run check:contracts && npm run check:archive-api && node scripts/check-archive-load.mjs && npm run check:access && npm run check:human && npm run check:puzzles && npm run check:chess-dna && node scripts/check-release.mjs && npm run check:openings && npm run check:bot-worker && npm run check:evolution && npm run check:dna-speed && npm run check:private-monthly && npm run check:private-monthly-site",
     "check:bot-worker": "tsc -p tsconfig.json && node scripts/check-bot-worker.mjs && node scripts/check-bot-game-history.mjs && node scripts/check-bot-memory-guard.mjs && node scripts/check-bot-campaign.mjs",
     "check:bot-start": "tsc -p tsconfig.json && node scripts/check-bot-start-position.mjs",
     "check:bot-depth-cap": "tsc -p tsconfig.json && node scripts/check-bot-depth-cap.mjs",
@@ -79,7 +79,8 @@
     "check:private-monthly-site": "node scripts/check-private-monthly-site.mjs",
     "check:ai-security": "node scripts/check-ai-security.mjs",
     "check:ai-provider-adapters": "node scripts/check-ai-provider-adapters.mjs",
-    "check:ai-chess-evidence": "node scripts/check-ai-chess-evidence.mjs"
+    "check:ai-chess-evidence": "node scripts/check-ai-chess-evidence.mjs",
+    "check:ai-coach-migration": "bash scripts/check-ai-coach-migration.sh"
   },
   "dependencies": {
     "js-chess-engine": "^2.4.6",
