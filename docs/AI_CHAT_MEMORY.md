@@ -5,7 +5,7 @@
 ## Included
 
 - Adds POST /api/ai-coach?action=chat for actual model responses through the user's manually selected connection.
-- Requires a separate, explicit provider_consent setting before any question is sent to the selected provider. Consent defaults to false.
+- Requires a separate, explicit provider_consent setting before any question is sent to the selected provider. Consent defaults to false and is cryptographically irrelevant but database-bound to the exact selected connection; changing or deleting that connection revokes consent.
 - Chess-context sharing is a separate opt-in. When it is off, Veyra does not query Chess DNA reports, forward the current FEN, or run position analysis for the provider prompt.
 - When chess-context sharing is enabled, the server loads only the latest Chess DNA report scoped by the authenticated user ID and reduces it to allowlisted aggregates. Raw PGNs, emails, usernames, account IDs and API keys are not forwarded.
 - If a FEN is supplied with chess-context sharing enabled, Veyra runs its own bounded local WASM engine and adds the resulting evidence. Client-supplied evaluation and best-move fields are ignored.
@@ -25,6 +25,7 @@
 - GET /api/ai-coach?action=conversations
 - GET /api/ai-coach?action=messages&conversationId=UUID
 - DELETE /api/ai-coach?action=conversation&conversationId=UUID
+- DELETE /api/ai-coach?action=all-memory
 - GET /api/ai-coach?action=memory
 - POST /api/ai-coach?action=memory with notes
 
@@ -42,7 +43,7 @@ No environment variables, production secrets, live Supabase tables or production
 
 - Only the OpenAI-compatible Chat Completions adapter is executable in this increment.
 - Streaming, tools, native Gemini/Anthropic serializers, proactive coaching, and the user-facing settings/chat UI are not included.
-- Hybrid memory is deliberately bounded: recent chat turns plus user-edited notes. Automatic long-term memory extraction is not included.
+- Hybrid memory is deliberately bounded: recent chat turns plus user-edited notes. Automatic long-term memory extraction is not included. Users can purge their saved conversations and notes, including while Private Only mode is active.
 - The model is an explanation layer, not the chess rules authority. Veyra's local engine provides deterministic evidence when a position is supplied.
 - Provider tests are mocked. No real user API key is used by automated tests.
 - No merge or production deployment.
