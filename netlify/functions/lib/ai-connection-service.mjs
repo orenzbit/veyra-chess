@@ -81,7 +81,9 @@ function publicSettings(row) {
     memoryMode: row.memory_mode || defaults.memoryMode,
     providerSelection: 'manual',
     shareChessContext: row.share_chess_context === true,
-    providerConsent: row.provider_consent === true,
+    providerConsent: row.provider_consent === true &&
+      Boolean(row.provider_consent_connection_id) &&
+      row.provider_consent_connection_id === row.selected_connection_id,
     proactiveEnabled: row.proactive_enabled === true,
     defaultOutputTokens: Number.isInteger(row.default_output_tokens) ? row.default_output_tokens : defaults.defaultOutputTokens,
     dailyRequestLimit: Number.isInteger(row.daily_request_limit) ? row.daily_request_limit : defaults.dailyRequestLimit,
@@ -114,7 +116,7 @@ async function connectionFor(db, userId, connectionId) {
 }
 
 async function settingsFor(db, userId) {
-  const rows = await db('ai_settings?select=user_id,selected_connection_id,coach_behavior,memory_mode,provider_selection,share_chess_context,provider_consent,provider_consent_at,proactive_enabled,default_output_tokens,daily_request_limit,max_parallel_requests' +
+  const rows = await db('ai_settings?select=user_id,selected_connection_id,coach_behavior,memory_mode,provider_selection,share_chess_context,provider_consent,provider_consent_at,provider_consent_connection_id,proactive_enabled,default_output_tokens,daily_request_limit,max_parallel_requests' +
     '&user_id=eq.' + encodeURIComponent(userId) + '&limit=1');
   return Array.isArray(rows) ? rows[0] || null : null;
 }
@@ -123,6 +125,10 @@ async function writeSettings({ db, userId, patch, now }) {
   const currentRow = await settingsFor(db, userId);
   const current = publicSettings(currentRow);
   const next = { ...current, ...patch };
+  if (patch.selectedConnectionId !== undefined &&
+      patch.selectedConnectionId !== current.selectedConnectionId &&
+      patch.providerConsent === undefined) next.providerConsent = false;
+  if (next.providerConsent && !next.selectedConnectionId) return { error: 'provider_not_selected' };
   if (next.selectedConnectionId !== null && !await connectionFor(db, userId, next.selectedConnectionId)) {
     return { error: 'connection_not_found' };
   }
@@ -134,7 +140,10 @@ async function writeSettings({ db, userId, patch, now }) {
     provider_selection: 'manual',
     share_chess_context: next.shareChessContext,
     provider_consent: next.providerConsent,
-    provider_consent_at: next.providerConsent ? (currentRow?.provider_consent_at || now().toISOString()) : null,
+    provider_consent_connection_id: next.providerConsent ? next.selectedConnectionId : null,
+    provider_consent_at: next.providerConsent
+      ? (currentRow?.provider_consent_connection_id === next.selectedConnectionId ? currentRow.provider_consent_at : null) || now().toISOString()
+      : null,
     proactive_enabled: next.proactiveEnabled,
     default_output_tokens: next.defaultOutputTokens,
     daily_request_limit: next.dailyRequestLimit,
@@ -258,6 +267,20 @@ async function updateConnection({ db, env, userId, body, now }) {
   if (!existing) return fail(404, 'connection_not_found');
   const result = buildConnectionPatch({ body, existing, userId, env, connectionId, now });
   if (result.error) return fail(result.error === 'AI_ENCRYPTION_NOT_CONFIGURED' ? 503 : 400, result.error);
+  if (result.patch.status === 'untested') {
+    await db(
+      'ai_settings?user_id=eq.' + encodeURIComponent(userId) +
+      '&provider_consent_connection_id=eq.' + encodeURIComponent(connectionId),
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          provider_consent: false,
+          provider_consent_at: null,
+          provider_consent_connection_id: null,
+        }),
+      },
+    );
+  }
   const updated = await db('ai_connections?id=eq.' + encodeURIComponent(connectionId) + '&user_id=eq.' + encodeURIComponent(userId), {
     method: 'PATCH',
     headers: { Prefer: 'return=representation' },
