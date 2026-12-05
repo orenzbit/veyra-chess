@@ -351,8 +351,11 @@ function parseSettingsPatch(body) {
     patch.maxParallelRequests = body.maxParallelRequests;
   }
   if (body.selectedConnectionId !== undefined) {
-    const id = body.selectedConnectionId === null ? null : boundedText(body.selectedConnectionId, 64);
-    if (id !== null && !UUID_RE.test(id)) return { error: 'invalid_connection_id' };
+    let id = null;
+    if (body.selectedConnectionId !== null) {
+      id = boundedText(body.selectedConnectionId, 64);
+      if (!id || !UUID_RE.test(id)) return { error: 'invalid_connection_id' };
+    }
     patch.selectedConnectionId = id;
   }
   return Object.keys(patch).length ? { patch } : { error: 'no_settings_changes' };
