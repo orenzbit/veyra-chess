@@ -68,7 +68,7 @@ BEGIN
     RAISE EXCEPTION 'daily quota should block the next request, got %', result_code;
   END IF;
 
-  IF NOT public.reserve_ai_request(owner_b, request_b, 5, 1) = 'reserved' THEN
+  IF public.reserve_ai_request(owner_b, request_b, 5, 1) <> 'reserved' THEN
     RAISE EXCEPTION 'a separate user should have an independent quota';
   END IF;
   IF NOT public.release_ai_request(owner_b, request_b) THEN
