@@ -79,11 +79,12 @@ function errorMessage(code: string, en: boolean): string {
 }
 
 export function AICoachPage({
-  user, currentFen, onBack, Brand, LangButton, AccountButton,
+  user, currentFen, onBack, onOpenAccount, Brand, LangButton, AccountButton,
 }: {
   user: { id?: string } | null;
   currentFen?: string | null;
   onBack: () => void;
+  onOpenAccount: () => void;
   Brand: typeof React.Component;
   LangButton: typeof React.Component;
   AccountButton: typeof React.Component;
@@ -342,7 +343,7 @@ export function AICoachPage({
     h(Brand, { section: 'Veyra AI Coach' }),
     h('div', { className: 'top-actions' },
       h(LangButton),
-      h(AccountButton, { user, onOpen: () => { window.dispatchEvent(new CustomEvent('veyra-open-account')); } }),
+      h(AccountButton, { user, onOpen: onOpenAccount }),
       h('button', { onClick: onBack }, text('חזרה', 'Back'))));
 
   const connectionCards = connections.map(connection => {
@@ -433,7 +434,7 @@ export function AICoachPage({
                 h('p', null, text('אפשר לשאול על רעיון טקטי, תוכנית בעמדה, טעות במשחק או מושג שאתה לומד.', 'Ask about a tactic, a plan in a position, a game mistake or a concept you are learning.')))),
           lastEvidence && h('div', { className: 'ai-evidence-card' },
             h('strong', null, text('ראיית מנוע Veyra', 'Veyra engine evidence')),
-            h('span', null, text('הערכה מנקודת מבט הלבן', 'Evaluation from White’s perspective') + ': ' + (lastEvidence.evaluationCp > 0 ? '+' : '') + (lastEvidence.evaluationCp / 100).toFixed(2)),
+            h('span', null, text('הערכה מנקודת מבט הלבן', 'Evaluation from White’s perspective') + ': ' + (Number.isFinite(lastEvidence.evaluationCp) ? (lastEvidence.evaluationCp > 0 ? '+' : '') + (lastEvidence.evaluationCp / 100).toFixed(2) : text('לא זמינה', 'not available'))),
             h('span', null, text('מהלך מוביל', 'Top move') + ': ' + lastEvidence.bestMoveUci),
             h('span', null, text('עומק חיפוש', 'Search depth') + ': ' + lastEvidence.depth)),
           moveChecks.some(item => !item.legal) && h('div', { className: 'ai-chat-warning' }, text('Veyra זיהתה הצעת מהלך לא חוקית בתשובת המודל וסימנה אותה.', 'Veyra detected an illegal move suggestion in the model answer and flagged it.')),
