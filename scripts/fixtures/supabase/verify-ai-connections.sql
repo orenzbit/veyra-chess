@@ -89,4 +89,5 @@ BEGIN
   EXCEPTION WHEN check_violation THEN
     NULL;
   END;
+  DELETE FROM public.ai_connections WHERE user_id = owner_b;
 END $$;
