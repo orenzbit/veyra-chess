@@ -261,6 +261,7 @@ await test('connection deletion is owner-scoped and clears the selected referenc
   const settingsResponse = await handler(event('GET', USER_A, 'settings'));
   assert.equal(JSON.parse(settingsResponse.body).settings.selectedConnectionId, null);
   assert.equal(connections.has(connectionId), false);
+  connections.delete('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
 });
 
 await test('rejects unknown adapters and overlong input without saving', async () => {
