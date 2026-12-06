@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
+import { processSavedMemoryOutboxItem } from './lib/chess-memory-saved-outbox.mjs';
 
 // Cross-device sync for a signed-in account: app preferences, archive reviews, opening progress, and saved games.
 // The user id always comes from the encrypted session cookie, never from the request.
@@ -10,6 +11,28 @@ const MAX_APP_STATE_BYTES = 200 * 1024;
 const MAX_PGN_BYTES = 200 * 1024;
 const MAX_GAMES = 500;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function saveGameAndQueueMemory({ db = supabaseRequest, userId, pgn, pgnHash, meta, project = processSavedMemoryOutboxItem }) {
+  const savedRows = await db('rpc/save_user_game_with_limit', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ p_user_id: userId, p_pgn_hash: pgnHash, p_pgn: pgn, p_meta: meta }),
+  });
+  const saved = Array.isArray(savedRows) ? savedRows[0] : null;
+  if (saved?.outcome === 'game_limit') return { status: 'game_limit' };
+  if (!saved || !['saved', 'existing'].includes(saved.outcome) || !saved.game_id) throw new Error('source_save_not_confirmed');
+  const sourceGameId = saved.game_id;
+
+  // The SQL RPC inserts or repairs the outbox receipt in the same transaction
+  // as the source save, including exact retries of rows from before rollout.
+  try {
+    const result = await project({ db, userId, sourceGameId });
+    return { status: 'saved', memoryStatus: result?.status || 'pending' };
+  } catch {
+    // The source write is already durable and its trigger-created queue row
+    // remains available to the scheduled worker.
+    return { status: 'saved', memoryStatus: 'pending' };
+  }
+}
 
 const validRating = (value) => value !== null && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 100 && Number(value) <= 4000;
 
@@ -132,11 +155,12 @@ export function mergeAppStateData(existingInput, incomingInput) {
   });
 }
 
-export async function handler(event) {
+export function createSyncHandler({ db = supabaseRequest, sessionFor = liveSession, saveGame = saveGameAndQueueMemory } = {}) {
+return async function handler(event) {
   if (!sameOrigin(event)) return json(403, { ok: false, error: 'forbidden' }, { 'cache-control': 'no-store' });
   if (event.httpMethod !== 'GET' && !strictSameOrigin(event)) return json(403, { ok: false, error: 'forbidden' }, { 'cache-control': 'no-store' });
   if (String(event.body || '').length > MAX_PROGRESS_BYTES + MAX_PGN_BYTES) return json(413, { ok: false, error: 'too_large' }, { 'cache-control': 'no-store' });
-  const session = await liveSession(event);
+  const session = await sessionFor(event);
   if (!session?.user_id) return json(401, { ok: false, error: 'UNAUTHENTICATED' });
   const ip = clientIp(event);
   if (!rateLimit(requests, `${ip}|${session.user_id}`, 60, 60 * 1000)) return json(429, { ok: false, error: 'rate_limited' });
@@ -147,13 +171,13 @@ export async function handler(event) {
     if (event.httpMethod === 'GET') {
       if (q.game) {
         if (!UUID_RE.test(q.game)) return json(400, { ok: false, error: 'bad_id' });
-        const rows = await supabaseRequest(`user_games?select=id,pgn,meta,created_at&user_id=eq.${uid}&id=eq.${q.game}&limit=1`);
+        const rows = await db(`user_games?select=id,pgn,meta,created_at&user_id=eq.${uid}&id=eq.${q.game}&limit=1`);
         return json(200, { ok: true, game: rows?.[0] || null });
       }
       const [prog, games, appState] = await Promise.all([
-        supabaseRequest(`user_progress?select=data,updated_at&user_id=eq.${uid}&limit=1`),
-        supabaseRequest(`user_games?select=id,meta,created_at&user_id=eq.${uid}&order=created_at.desc&limit=${MAX_GAMES}`),
-        supabaseRequest(`user_app_state?select=data,updated_at&user_id=eq.${uid}&limit=1`),
+        db(`user_progress?select=data,updated_at&user_id=eq.${uid}&limit=1`),
+        db(`user_games?select=id,meta,created_at&user_id=eq.${uid}&order=created_at.desc&limit=${MAX_GAMES}`),
+        db(`user_app_state?select=data,updated_at&user_id=eq.${uid}&limit=1`),
       ]);
       return json(200, {
         ok: true,
@@ -177,9 +201,9 @@ export async function handler(event) {
         const data = body.progress;
         if (!data || typeof data !== 'object' || Array.isArray(data)) return json(400, { ok: false, error: 'bad_progress' });
         if (JSON.stringify(data).length > MAX_PROGRESS_BYTES) return json(413, { ok: false, error: 'too_large' });
-        const currentRows = await supabaseRequest(`user_progress?select=data&user_id=eq.${uid}&limit=1`);
+        const currentRows = await db(`user_progress?select=data&user_id=eq.${uid}&limit=1`);
         const mergedData = mergeProgressData(currentRows?.[0]?.data || {}, data);
-        await supabaseRequest('user_progress?on_conflict=user_id', {
+        await db('user_progress?on_conflict=user_id', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify([{ user_id: session.user_id, data: mergedData, updated_at: new Date().toISOString() }]),
@@ -190,10 +214,10 @@ export async function handler(event) {
         const data = sanitizeAppState(body.appState);
         if (!data) return json(400, { ok: false, error: 'bad_app_state' });
         if (JSON.stringify(data).length > MAX_APP_STATE_BYTES) return json(413, { ok: false, error: 'too_large' });
-        const currentRows = await supabaseRequest(`user_app_state?select=data&user_id=eq.${uid}&limit=1`);
+        const currentRows = await db(`user_app_state?select=data&user_id=eq.${uid}&limit=1`);
         const mergedData = mergeAppStateData(currentRows?.[0]?.data || {}, data);
         if (JSON.stringify(mergedData).length > MAX_APP_STATE_BYTES) return json(413, { ok: false, error: 'too_large' });
-        await supabaseRequest('user_app_state?on_conflict=user_id', {
+        await db('user_app_state?on_conflict=user_id', {
           method: 'POST',
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify([{ user_id: session.user_id, data: mergedData, updated_at: new Date().toISOString() }]),
@@ -215,20 +239,15 @@ export async function handler(event) {
         source: String(meta.source || 'upload').slice(0, 20),
         moves: Math.max(0, Math.min(1000, Number(meta.moves) || 0)),
       };
-      const count = await supabaseRequest(`user_games?select=id&user_id=eq.${uid}&limit=${MAX_GAMES + 1}`);
-      if ((count || []).length >= MAX_GAMES) return json(409, { ok: false, error: 'game_limit' });
       const pgn_hash = crypto.createHash('sha256').update(pgn.replace(/\s+/g, ' ')).digest('hex');
-      await supabaseRequest('user_games?on_conflict=user_id,pgn_hash', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-        body: JSON.stringify([{ user_id: session.user_id, pgn_hash, pgn, meta: safeMeta }]),
-      });
-      return json(200, { ok: true });
+      const saved = await saveGame({ db, userId: session.user_id, pgn, pgnHash: pgn_hash, meta: safeMeta });
+      if (saved.status === 'game_limit') return json(409, { ok: false, error: 'game_limit' });
+      return json(200, { ok: true, memoryStatus: saved.memoryStatus });
     }
 
     if (event.httpMethod === 'DELETE') {
       if (!UUID_RE.test(String(q.game || ''))) return json(400, { ok: false, error: 'bad_id' });
-      await supabaseRequest(`user_games?user_id=eq.${uid}&id=eq.${q.game}`, { method: 'DELETE' });
+      await db(`user_games?user_id=eq.${uid}&id=eq.${q.game}`, { method: 'DELETE' });
       return json(200, { ok: true });
     }
 
@@ -237,3 +256,6 @@ export async function handler(event) {
     return json(503, { ok: false, error: 'sync_unavailable' });
   }
 }
+}
+
+export const handler = createSyncHandler();
