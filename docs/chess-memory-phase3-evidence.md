@@ -1,10 +1,20 @@
 # Chess Memory Phase 3 import evidence
 
+## Incremental saved-game projection, candidate `b755468` (2026-12-06)
+
+The normal signed-in `/api/sync` save now uses `save_user_game_with_limit`, which serializes a per-owner admission decision in PostgreSQL. It checks for an existing normalized PGN before enforcing the 500-game limit, so an identical retry at capacity returns the existing row; concurrent distinct saves cannot pass the final slot together. New source rows atomically create owner-scoped outbox work through a database trigger, and an identical retry of a legacy source row creates its missing outbox receipt in the same SQL transaction. The outbox is keyed by source UUID, so deleting and readding identical PGN content does not collide with a stale receipt.
+
+Each `/api/sync` save attempts a bounded one-row projection immediately. A memory-write failure does not undo or turn the saved game into a failed upload; its durable outbox item remains pending with exponential backoff. The Netlify v2 default scheduled function runs every ten minutes and drains at most five due items, using per-row leases and read-back confirmation. It queries pending and expired-lease work separately so actively leased rows cannot occupy the bounded scan. The worker can recover without a later browser request. Exact retries and the worker share the idempotent saved-game projector. Bot-practice games remain private memory and are excluded from training; missing play time and time class remain null.
+
+Local checks passed on frozen commit `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc`: `npm run check:chess-memory` (3 suites), `npm run check:sync-isolation` (2 suites), `npm run check:account-sync`, `node scripts/check-puzzle-sources.mjs`, `node scripts/check-netlify-bundle.mjs` (5 assertions), and `git diff --check`. Root also passed `npm run prebuild && npm run check` on the candidate. The outbox tests cover the normal sync handler, owner scoping, atomic capacity race, duplicate retry at the cap, failed projection followed by scheduled recovery without another client call, deletion/re-addition, legacy-source enqueue, bot exclusion, backoff, and lease starvation.
+
+An independent verifier ran five fresh local PostgreSQL/PostgREST checks against the exact frozen SHA. They covered migration reapply, legacy RPC enqueue transaction/rollback, concurrent cap admission, scheduled recovery without client replay, and queue lease/retry lifecycle. Synthetic PGN fixtures only; this increment contains no public Chess.com corpus or corpus metrics. No hosted or production database was written.
+
 ## Server-side provider username binding, candidate `linked-account` (2026-12-05)
 
 Chess.com status and import requests now read only the configured username field from that authenticated owner's `user_app_state`. A body or query username that differs from the saved value is rejected with `provider_account_mismatch` before status lookup or provider import; malformed values return `bad_username`, and a missing saved username returns `provider_account_not_linked`. Saved-game and DNA local ingestion remain available without a provider username. The focused API check covers mismatched and malformed request names, a missing account setting, owner binding, origin checks, and status DTO privacy, and the saved/DNA regression check still passes.
 
-This binds history selection to the user-declared username in the saved settings. It does not verify control of that public Chess.com profile, and it does not use a private provider API. Authenticated incremental/recent-game ingestion remains a separate next slice.
+This binds history selection to the user-declared username in the saved settings. It does not verify control of that public Chess.com profile, and it does not use a private provider API. Incremental/recent public provider collection and Lichess ingestion remain later slices.
 
 ## Saved games and DNA decision backfill, candidate `2ae7eea` (2026-12-05)
 

@@ -1,10 +1,10 @@
 # Adaptive Oren AI implementation status
 
-## Status update, 2026-12-05
+## Status update, 2026-12-06
 
-Phase 3 now has two isolated draft increments: the bounded Chess.com history importer in PR 177 and saved-game/DNA-decision backfill in stacked draft PR 179 on `codex/phase3-memory-decisions`. The latter code candidate is `2ae7eeaffb6b9303e38c0c573e9574d412f8f419`; focused local API, ingestion, recovery, puzzle-source and bundle checks and six independent native PostgREST/PostgreSQL checks pass. The PR head is `224781368c06ebf48f8aa08af2cecd725a05ba71`. These increments are not production deployments and do not complete the broader Phase 3 acceptance. See [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md).
+Phase 3 has three stacked draft PRs: [#177](https://github.com/orenzbit/veyra-chess/pull/177) imports bounded Chess.com archive pages, [#179](https://github.com/orenzbit/veyra-chess/pull/179) backfills saved games and DNA decisions, and [#180](https://github.com/orenzbit/veyra-chess/pull/180) binds Chess.com requests to the saved account setting. The next frozen code candidate is `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc` on `codex/chess-memory-incremental`, based on #180; its stacked draft is pending publication. Focused local checks and five independent fresh PostgREST/PostgreSQL checks pass on that exact SHA. These are isolated development checks, not production deployment or hosted CI evidence. See [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md) and the [Phase 3 plan](../chess-memory-phase3-plan.md).
 
-Remaining Phase 3 acceptance includes binding the public-history username to the user's server-side saved provider account before personal training, incremental/recent-game collection, Lichess ingestion, and broader end-to-end review. The current import request accepts a Chess.com username to choose public history; storage remains bound to the authenticated owner. No private provider API is used.
+Remaining Phase 3 acceptance includes incremental/recent public-provider collection, Lichess ingestion, proof of ownership for user-declared provider names if required for personal training, and broader end-to-end review. Current user storage is bound to the authenticated owner; the username saved in settings is user-declared and not provider-verified. No private provider API is used.
 
 The seven Phase 1 user scenarios passed in isolated local browser/service runs: first DNA report and V1 persistence, history-dependent move choice, both colors, reload and account reauthentication, same-month accumulation, database archive round trip, and failed-write recovery. Evidence references are listed in the historical checkpoint below. This is local acceptance evidence, not a hosted or production run.
 
@@ -21,7 +21,7 @@ The table below is the **2026-12-02 historical snapshot** of roadmap state. Its 
 | V1-05 | Storage and migration | IN_PROGRESS | supabase/evolution-learning-archive.sql, netlify/functions/lib/evolution-learning-archive.mjs | 45/100/500, duplicates, SQL round trip |
 | V1-06 | Retry and concurrent writes | IN_PROGRESS | src/main.ts, netlify/functions/evolution-state.mjs | Interrupted save, simultaneous retries, previous active survives |
 | P2 | Puzzle dependency | IN_PROGRESS | [PR 174](https://github.com/orenzbit/veyra-chess/pull/174) at 0044d1b | Independent PostgreSQL/engine gate passed; CI succeeded in runs 47206256189 and 47206256424; PR remains draft |
-| P3 | Chess Memory Core | IN_PROGRESS | PR 177 and stacked draft PR 179; see Chess Memory Phase 3 evidence | Bounded public archive import and saved/DNA decision backfill implemented and locally verified; remaining source/identity acceptance items pending |
+| P3 | Chess Memory Core | IN_PROGRESS | PRs 177, 179, 180; next slice frozen at `b755468`; see the [Phase 3 plan](../chess-memory-phase3-plan.md) | Archive import, saved/DNA backfill, account binding, and saved-game outbox are locally/native verified; Lichess and integrated acceptance remain |
 | P4 | Models, layers and drift | NOT_STARTED | See PR 175 §§10–13 | Blind evaluation and ablations |
 | P5 | Arena, feedback and gate | NOT_STARTED | See PR 175 §§14–15 | Paired games and version pinning |
 | P6 | Monthly jobs | NOT_STARTED | See PR 175 §13 | Week offline and recovery |
