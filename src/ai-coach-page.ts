@@ -84,13 +84,11 @@ function errorMessage(code: string, en: boolean): string {
 }
 
 export function AICoachPage({
-  user, currentFen, learnProgress, learnEnabled, onOpenLearn, onOpenDna, onBack, onOpenAccount, Brand, LangButton, AccountButton,
+  user, currentFen, learnProgress, onOpenDna, onBack, onOpenAccount, Brand, LangButton, AccountButton,
 }: {
   user: { id?: string } | null;
   currentFen?: string | null;
   learnProgress?: { done?: string[] } | null;
-  learnEnabled?: boolean;
-  onOpenLearn?: () => void;
   onOpenDna?: () => void;
   onBack: () => void;
   onOpenAccount: () => void;
@@ -437,7 +435,7 @@ export function AICoachPage({
             step.kind === 'opening' && h('small', null, text(step.role === 'play' ? 'הפתיחה שאתה משחק' : 'פתיחה שהיריבים משחקים נגדך', step.role === 'play' ? 'An opening you play' : 'An opening opponents play against you'))),
           h('button', { className: index === 0 ? 'primary' : '', onClick: () => askAboutStep(step) }, text('שוחח עם המאמן על המטרה', 'Discuss this goal with the coach')))))
           : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')),
-        learnEnabled && onOpenLearn && h('button', { onClick: onOpenLearn }, text('פתח את מסלול הלמידה', 'Open the learning path')))
+        : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')))
       : null);
 
   const connectionCards = connections.map(connection => {
