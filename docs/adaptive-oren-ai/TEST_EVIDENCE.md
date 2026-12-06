@@ -42,3 +42,7 @@ The ordinary PR 174 branch update was pushed to `fix/puzzles-from-confirmed-dna-
 ## Phase 3 initial source audit, 2026-12-03
 
 Read-only examination of `src/game-archive.ts`, `netlify/functions/sync.mjs`, `src/course-game-identity.ts`, `netlify/functions/chess-dna.mjs`, `scripts/private-monthly/collect.mjs`, and `public/data/supabase-schema.sql` found the existing import and persistence boundaries described in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). This was a source audit only; no Phase 3 code was written and no import/integration tests were run. The next evidence should cover bounded public Chess.com archive import, exact PGN/source metadata persistence, duplicate and partial-retry recovery, owner isolation, and re-indexing existing Veyra games.
+
+## Phase 3 saved-game outbox, 2026-12-06
+
+For the fixed scope, commands, test counts, exact candidate SHA, fresh local database runs, and limits, see [Chess Memory Phase 3 plan](../chess-memory-phase3-plan.md) and [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md). Frozen code SHA `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc` is in stacked draft [PR #189](https://github.com/orenzbit/veyra-chess/pull/189). Local suites and five independent fresh PostgREST/PostgreSQL checks passed; hosted CI has not run. The outbox fixture uses synthetic PGNs only. No production database or deployment was used.

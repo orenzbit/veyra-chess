@@ -53,6 +53,7 @@ globalThis.fetch = async (url, options = {}) => {
   if (target === 'rpc/auth_session_active') return new Response('true', { status: 200 }); // session check, not storage
   calls.push({ target, method, body });
   if (failWrites && method !== 'GET') return new Response(JSON.stringify({ message: 'down' }), { status: 500 });
+  if (target === 'rpc/save_user_game_with_limit') return new Response(JSON.stringify([{ outcome: 'saved', game_id: GAME }]), { status: 200 });
   if (method === 'GET') {
     if (target.startsWith('user_progress?')) return new Response(JSON.stringify([{ data: storedProgress, updated_at: '2026-10-19T00:00:00.000Z' }]), { status: 200 });
     if (target.startsWith('user_app_state?')) return new Response(JSON.stringify([{ data: { version: 1, archiveReviews: {}, usernames: { chesscom: 'a', lichess: '' } }, updated_at: '2026-10-19T00:00:00.000Z' }]), { status: 200 });
@@ -170,11 +171,12 @@ try {
   }));
   assert.equal(save.statusCode, 200);
   everyCallScopedToA();
-  const gameWrite = calls.find((call) => call.method === 'POST' && call.target.startsWith('user_games'));
-  assert.equal(gameWrite.body[0].user_id, USER_A);
-  assert.match(gameWrite.body[0].pgn_hash, /^[0-9a-f]{64}$/);
-  assert.equal(gameWrite.body[0].meta.moves, 1000);
-  assert.equal(gameWrite.body[0].meta.extra, undefined);
+  const gameWrite = calls.find((call) => call.method === 'POST' && call.target === 'rpc/save_user_game_with_limit');
+  assert.equal(gameWrite.body.p_user_id, USER_A);
+  assert.match(gameWrite.body.p_pgn_hash, /^[0-9a-f]{64}$/);
+  assert.equal(gameWrite.body.p_meta.moves, 1000);
+  assert.equal(gameWrite.body.p_meta.extra, undefined);
+  assert.ok(calls.some((call) => call.method === 'GET' && call.target.startsWith(`user_chess_memory_saved_outbox?select=*&user_id=eq.${USER_A}`)), 'outbox item is addressed to the signed-in owner');
   console.log('PASS: game saves are scoped to the session user, hashed and metadata-bounded.');
 
   // 8. Deletes filter by user AND id; another user's id in the query is never trusted.

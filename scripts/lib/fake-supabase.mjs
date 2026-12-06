@@ -12,6 +12,7 @@ const KEYS = {
   puzzle_jobs: ['id'],
   user_app_state: ['user_id'],
   user_games: ['id'],
+  user_chess_memory_saved_outbox: ['user_id','source_game_id'],
   user_chess_dna_games: ['user_id','fingerprint','engine_version','analysis_schema_version'],
   user_chess_dna_reports: ['user_id','report_id'],
   user_chess_memory_games: ['user_id','identity_key'],
@@ -24,6 +25,8 @@ const KEYS = {
 const DEFAULTS = {
   user_puzzles: () => ({ id: crypto.randomUUID(), accepted: [], played: '', motif: 'general', phase: 'middlegame', origin: 'harvest', source: {}, stats: {}, next_due: new Date().toISOString(), status: 'active', engine_version: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
   user_puzzle_state: () => ({ profile: {}, kits: {}, rush_best: 0, counters: {}, cursors: {}, updated_at: new Date().toISOString() }),
+  user_games: () => ({ id: crypto.randomUUID(), created_at: new Date().toISOString() }),
+  user_chess_memory_saved_outbox: () => ({ status: 'pending', attempts: 0, available_at: new Date().toISOString(), lease_id: null, lease_until: null, last_error: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null }),
   puzzle_attempts: () => ({ via_alt: false, created_at: new Date().toISOString() }),
   puzzle_rush_runs: () => ({ puzzle_ids: [], created_at: new Date().toISOString() }),
   puzzle_jobs: () => ({ id: crypto.randomUUID(), status: 'queued', params: {}, progress: {}, result: {}, error: null, lease_until: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
@@ -99,7 +102,22 @@ export function createFakeSupabase() {
     const method = String(options.method || 'GET').toUpperCase();
     const [rawName, query = ''] = path.replace(/^\//, '').split('?');
     const table = rawName;
-    if(table==='rpc/puzzle_pending_report'){
+    if (table === 'rpc/save_user_game_with_limit') {
+      const { p_user_id: userId, p_pgn_hash: pgnHash, p_pgn: pgn, p_meta: meta } = JSON.parse(options.body);
+      const existing = rows('user_games').find(row => row.user_id === userId && row.pgn_hash === pgnHash);
+      if (existing) {
+        if (!rows('user_chess_memory_saved_outbox').some(row => row.user_id === userId && row.source_game_id === existing.id)) {
+          rows('user_chess_memory_saved_outbox').push({ ...(DEFAULTS.user_chess_memory_saved_outbox()), user_id: userId, source_game_id: existing.id, pgn_hash: pgnHash });
+        }
+        return [{ outcome: 'existing', game_id: existing.id }];
+      }
+      if (rows('user_games').filter(row => row.user_id === userId).length >= 500) return [{ outcome: 'game_limit', game_id: null }];
+      const source = { ...(DEFAULTS.user_games()), user_id: userId, pgn_hash: pgnHash, pgn, meta };
+      rows('user_games').push(source);
+      rows('user_chess_memory_saved_outbox').push({ ...(DEFAULTS.user_chess_memory_saved_outbox()), user_id: userId, source_game_id: source.id, pgn_hash: pgnHash });
+      return [{ outcome: 'saved', game_id: source.id }];
+    }
+    if (table === 'rpc/puzzle_pending_report') {
       const {p_owner}=JSON.parse(options.body);
       return rows('user_chess_dna_reports').filter(r=>r.user_id===p_owner && !rows('puzzle_jobs').some(j=>j.user_id===p_owner && j.report_id===r.report_id)).slice(0,1).map(r=>({report_id:r.report_id}));
     }
@@ -143,6 +161,9 @@ export function createFakeSupabase() {
         }
         rows(table).push(row);
         added.push(row);
+        if (table === 'user_games') {
+          rows('user_chess_memory_saved_outbox').push({ ...(DEFAULTS.user_chess_memory_saved_outbox()), user_id: row.user_id, source_game_id: row.id, pgn_hash: row.pgn_hash });
+        }
       }
       return wantRows ? structuredClone(added) : null;
     }

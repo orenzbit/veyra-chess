@@ -11,6 +11,7 @@ const MAX_DNA_PAGE = 1;
 const MAX_DNA_PLIES = 3000;
 const SOURCE_SET = new Set(['saved', 'dna']);
 const sha = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+const normalizedPgn = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 
 function sourceReference(headers) {
   const value = String(headers.Link || headers.Site || '');
@@ -164,6 +165,12 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
     if (sameRecordedGame(pgn, existing?.game_json?.pgn)) { identityKey = alias.identity_key; break; }
     linkContentMismatch = true;
   }
+  if (!identityKey && source === 'saved') {
+    const candidates = await db(`user_chess_memory_games?select=identity_key,game_json&user_id=eq.${enc(userId)}&provider=eq.saved&fingerprint=eq.${enc(game.fingerprint)}&order=created_at.asc&limit=5`);
+    for (const candidate of Array.isArray(candidates) ? candidates : []) {
+      if (normalizedPgn(candidate.game_json?.pgn) === normalizedPgn(pgn)) { identityKey = candidate.identity_key; break; }
+    }
+  }
   if (!identityKey && link) {
     const linkCandidates = await existingProviderSource(db, userId, link.source, link.url);
     for (const candidateKey of linkCandidates) {
@@ -238,6 +245,13 @@ async function loadUsernames(db, userId) {
   const chesscom = cleanUsername(names.chesscom);
   const lichess = cleanUsername(names.lichess);
   return [chesscom, lichess].filter(Boolean);
+}
+
+export async function ingestSavedGameRecord({ db, userId, row }) {
+  if (!userId || !row?.id) throw new Error('saved_game_required');
+  const usernames = await loadUsernames(db, userId);
+  const batchKey = sha(`veyra-memory-saved-record-v1\n${userId}\n${row.id}`);
+  return persistItem(db, userId, 'saved', row, batchKey, usernames);
 }
 
 async function fetchRows(db, userId, source, cursor, limit) {
