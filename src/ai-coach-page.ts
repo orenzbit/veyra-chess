@@ -434,8 +434,7 @@ export function AICoachPage({
           h('div', null, h('strong', null, proactiveStepTitle(step)), h('p', { className: 'muted' }, step.reason[language === 'en' ? 'en' : 'he']),
             step.kind === 'opening' && h('small', null, text(step.role === 'play' ? 'הפתיחה שאתה משחק' : 'פתיחה שהיריבים משחקים נגדך', step.role === 'play' ? 'An opening you play' : 'An opening opponents play against you'))),
           h('button', { className: index === 0 ? 'primary' : '', onClick: () => askAboutStep(step) }, text('שוחח עם המאמן על המטרה', 'Discuss this goal with the coach')))))
-          : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')),
-        : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')))
+          : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')))
       : null);
 
   const connectionCards = connections.map(connection => {
