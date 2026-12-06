@@ -42,10 +42,10 @@ The current slice adds incremental projection after the existing normal `/api/sy
 
 ### P3-04 — Incremental saved-game outbox projection
 
-- **State:** IMPLEMENTED; exact-SHA local validation passed, independent native validation passed 5/5. Draft PR publication pending.
+- **State:** VERIFIED on frozen code SHA `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc` in local checks and five independent native database runs; stacked draft [PR #189](https://github.com/orenzbit/veyra-chess/pull/189) is open, hosted CI is pending.
 - **Work / reason:** Ensure every normal saved-game write can update memory without relying on the completed historical cursor or a later client request.
 - **Files:** `netlify/functions/sync.mjs`, `netlify/functions/lib/chess-memory-local.mjs`, `netlify/functions/lib/chess-memory-saved-outbox.mjs`, `netlify/functions/chess-memory-saved-outbox-hourly.mjs`, `supabase/migrations/20261206100000_chess_memory_saved_outbox.sql`, `scripts/check-chess-memory-outbox.mjs`.
-- **Depends on:** PR #180; frozen code candidate `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc`.
+- **Depends on:** PR #180; frozen code candidate `b755468e8023d0dc3ac28384e9ddbdc8d0e42bbc`; stacked draft PR #189.
 - **Do not change:** Saved-game capacity (500), browser roles' table access, historical checkpoint semantics, or production database.
 - **Risk:** The migration must be applied before deployment. The worker processes at most five rows per ten-minute run, so sustained load beyond that rate can build backlog. Only saved-row writes through the RPC receive the per-owner atomic cap.
 - **Acceptance / evidence:** Same-PGN resend at cap; concurrent distinct and identical submissions at the cap; source/outbox transaction rollback; worker retry without client traffic; lease expiry/backoff; delete/readd and legacy-row queue repair; bot remains excluded; unknown time metadata remains null. Local and five independent fresh native DB checks passed. See the evidence document; no corpus data is part of this slice.
@@ -74,6 +74,6 @@ The current slice adds incremental projection after the existing normal `/api/sy
 
 - The normal saved-game source write and its outbox receipt use one SQL transaction. A scheduled v2 default handler drains up to five due rows every ten minutes; no new secret or external service is added.
 - A failed in-process projection returns the normal source-save success while durable work stays pending with backoff. A worker retry and exact sync retry use the same idempotent projector.
-- Synthetic PGNs are used in the P3-04 test suite. Public corpus metrics are not part of PR #181.
+- Synthetic PGNs are used in the P3-04 test suite. Public corpus metrics are not part of PR #189.
 - No production migration, remote DB write, merge, deploy, or preview configuration change was performed.
-- Local tests and fresh isolated PostgREST/PostgreSQL runs are not a hosted deployment verification. PR #181 has no GitHub CI result yet.
+- Local tests and fresh isolated PostgREST/PostgreSQL runs are not a hosted deployment verification. PR #189 has no GitHub CI result yet.
