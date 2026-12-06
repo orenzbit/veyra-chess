@@ -13,7 +13,7 @@ try {
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   const errors=[], calls=[];
   const conn={id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',displayName:'Fixture',baseUrl:'https://provider.example.invalid/v1',modelId:'fixture-model',status:'connected',adapterId:'openai-compatible-chat-completions'};
-  let settings={selectedConnectionId:conn.id,coachBehavior:'both',memoryMode:'hybrid',providerSelection:'manual',providerConsent:true,shareChessContext:true,defaultOutputTokens:600,dailyRequestLimit:50,maxParallelRequests:2};
+  let settings={selectedConnectionId:conn.id,coachBehavior:'both',memoryMode:'hybrid',providerSelection:'manual',providerConsent:true,shareChessContext:true,proactiveEnabled:false,defaultOutputTokens:600,dailyRequestLimit:50,maxParallelRequests:2};
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('tabia_onboarding_seen','1'));
   await page.route('**/api/**',async route=>{
@@ -24,6 +24,7 @@ try {
       if(action==='list')json={ok:true,connections:[conn]};
       if(action==='settings'){if(req.method()==='POST')settings={...settings,...req.postDataJSON()};json={ok:true,settings};}
     }
+    if(url.pathname==='/api/chess-dna'&&action==='latest')json={ok:true,report:{created_at:'2026-12-06T00:00:00.000Z',report_json:{timeControls:{blitz:{count:6,userMoves:180,classificationCounts:{blunder:8,miss:2},clock:{clockedUserMoves:180,lowTimeMoves:10},games:[{opening:'Italian Game Two Knights Defense',playerColor:'white',result:'0-1',accuracy:60,userMoves:30},{opening:'Italian Game Two Knights Defense',playerColor:'white',result:'0-1',accuracy:58,userMoves:30},{opening:'Italian Game Giuoco Piano',playerColor:'white',result:'0-1',accuracy:70,userMoves:30},{opening:'Italian Game',playerColor:'white',result:'0-1',accuracy:65,userMoves:30},{opening:'Italian Game',playerColor:'white',result:'1-0',accuracy:80,userMoves:30},{opening:'Italian Game',playerColor:'white',result:'1/2-1/2',accuracy:75,userMoves:30}]}}}};
     if(url.pathname==='/api/ai-coach'){
       if(action==='memory')json={ok:true,notes:''};
       if(action==='conversations')json={ok:true,conversations:[]};
@@ -54,8 +55,16 @@ try {
   assert.equal(calls.length,2);
   assert.deepEqual(calls[1].privateHistory.map(x=>x.role),['user','assistant']);
   assert.equal(calls[1].privateHistory[0].content,'Explain a fork');
+  await page.locator('.ai-coach-page input[type=checkbox]').nth(2).check();
+  await page.getByRole('button',{name:'שמור הגדרות',exact:true}).click();
+  await page.locator('.ai-proactive-panel').waitFor();
+  await page.getByText('Italian Game',{exact:false}).first().waitFor();
+  assert.equal(calls.length,2,'building a proactive plan must not call the AI provider');
+  await page.getByRole('button',{name:'שוחח עם המאמן על המטרה'}).first().click();
+  assert.match(await composer.inputValue(),/Italian Game/);
+  assert.equal(calls.length,2,'prefilling a lesson prompt must not call the provider');
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'coach mobile layout');
   assert.deepEqual(errors,[]);
-  console.log('PASS: coach UI saved privacy, keyboard guard, private request contract, mobile layout (mock API)');
+  console.log('PASS: coach UI privacy, private follow-up, proactive DNA plan without provider calls, lesson prompt, mobile layout (mock APIs)');
 } finally {if(browser)await browser.close();server.kill()}
