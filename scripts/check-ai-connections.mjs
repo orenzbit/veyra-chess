@@ -188,7 +188,7 @@ await test('manual selection and approved settings persist without enabling auto
     memoryMode: 'hybrid',
     shareChessContext: true,
     providerConsent: true,
-    proactiveEnabled: false,
+    proactiveEnabled: true,
     defaultOutputTokens: 600,
     dailyRequestLimit: 50,
     maxParallelRequests: 2,
@@ -202,7 +202,11 @@ await test('manual selection and approved settings persist without enabling auto
   assert.equal(value.providerSelection, 'manual');
   assert.equal(value.shareChessContext, true);
   assert.equal(value.providerConsent, true);
+  assert.equal(value.proactiveEnabled, true);
   assert.equal(settings.get(USER_A).provider_consent_connection_id, connectionId);
+  const disabledProactive = await handler(event('POST', USER_A, 'settings', { proactiveEnabled: false }));
+  assert.equal(disabledProactive.statusCode, 200);
+  assert.equal(JSON.parse(disabledProactive.body).settings.proactiveEnabled, false);
   assert.equal(value.maxParallelRequests, 2);
 });
 

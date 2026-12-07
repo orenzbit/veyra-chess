@@ -20,7 +20,7 @@ Approved: BOTH chat and proactive; HYBRID persistent and optional private sessio
 | AC-11 | Native adapters / 00,01 | Gemini and Anthropic fixtures, approved real tests; model discovery | NOT_STARTED |
 | AC-12 | Knowledge admin / 04 | Draft/publish/versions/rollback/retrieval and permission tests | NOT_STARTED; static library exists |
 | AC-13 | Long-term memory / 04,07 | Approved proposals, editing and deletion, privacy races | NOT_STARTED |
-| AC-14 | Proactive coaching / 08,09,10 | Opt-in deduplicated events, quota, manual provider, insights | NOT_STARTED |
+| AC-14 | Proactive coaching / 08,09,10 | Opt-in plan from verified DNA, progress-aware next step, no hidden provider calls | IMPLEMENTED V1 in this PR: deterministic local plan, manual refresh, lesson prompt; browser + settings tests pending. Background scheduler, model-generated plan narration and game-outcome reassessment remain NOT_STARTED |
 | AC-15 | Release / all | Real provider approved isolated environment, actual engine/browser, isolation, performance, rollback | BLOCKED by prior gates and approval |
 
 ## Execution rules
@@ -36,3 +36,7 @@ AC-06: VERIFIED at #187 b8b285ba355493c8ccee17c593e74bafdd7fe7f4, Actions 475768
 ### Failed CI and correction
 
 Initial #188 CI 47578412955 failed on stale-consent error mapping (502 instead of 409; the provider call was prevented). The generic safe error shadowed the specific allowlisted code. Corrected ordering; rerun required. Also found that the real WASM wrapper exposes its node count as raw.nodes, while AI evidence read result.nodes; this caused actual engine evidence to be omitted by the prompt allowlist. Corrected AI wrapper only; added real-WASM three-position regression including independently checked mate in one for both colors, a second private browser turn, and forged-owner chat/delete checks. All pending new CI.
+
+## AC-14 Proactive Coach V1
+
+V1 reuses the existing src/dna-plan.ts engine already used by Learn; it does not create a competing diagnosis algorithm or modify Chess DNA. The ai_settings.proactive_enabled column already exists and is persisted by the current connection settings endpoint, so no Supabase migration is needed. The AI Coach UI exposes an opt-in switch. Only after saving it, the page reads the authenticated user's latest /api/chess-dna?action=latest report and the static repertoire file. The browser computes a plan using the same deterministic DNA plan function and learnProgress.done; it requires at least 5 analysed games before calling the plan personalised. Completed opening practice/endgame nodes are skipped. The UI shows the focus, evidence sentence, progress and up to three unfinished goals. A user can prefill a general lesson question; no provider call occurs until the user explicitly presses Send. Personal DNA is not included in that generic prompt. The model only receives DNA/board context under the existing separate shareChessContext permission. Refresh recomputes from the latest saved DNA report. No background jobs, scheduled AI calls, hidden provider usage, or autonomous API requests are part of V1. Future phases: verified game-outcome reassessment, opt-in bounded model-generated coaching summaries, and background scheduling with quota/idempotency controls.

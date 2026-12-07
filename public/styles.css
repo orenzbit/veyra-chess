@@ -1392,6 +1392,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .ai-coach-content{padding-top:28px}
 .ai-coach-hero{margin-bottom:20px}
 .ai-coach-layout{display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:18px;align-items:start}
+.ai-proactive-panel{margin:0 0 18px;gap:14px}
+.ai-proactive-panel .eyebrow{display:block;margin-bottom:4px;font-size:10px;letter-spacing:.12em;color:var(--body-muted)}
+.ai-proactive-panel h2{font-size:20px}
+.ai-proactive-body{display:flex;flex-direction:column;gap:13px}
+.ai-proactive-summary{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:11px 13px;border:1px solid var(--hairline);border-radius:11px;background:var(--surface-pearl);font-size:13px}
+.ai-proactive-summary span{color:var(--body-muted)}
+.ai-proactive-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:coach-step}
+.ai-proactive-step{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;padding:13px;border:1px solid var(--hairline);border-radius:12px;background:var(--surface-pearl);counter-increment:coach-step}
+.ai-proactive-step>div{min-width:0}
+.ai-proactive-step strong{display:block;overflow-wrap:anywhere}
+.ai-proactive-step p{margin:7px 0;font-size:12px;line-height:1.5}
+.ai-proactive-step small{color:var(--body-muted);font-size:11px}
+.ai-proactive-step button{min-height:36px;border:1px solid var(--hairline);border-radius:9px;padding:7px 10px;background:var(--canvas);color:var(--ink);font-weight:650;cursor:pointer}
+.ai-proactive-step button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+@media(max-width:980px){.ai-proactive-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.ai-proactive-steps{grid-template-columns:1fr}.ai-proactive-summary{align-items:flex-start;flex-direction:column;gap:5px}}
 .ai-coach-sidebar{display:flex;flex-direction:column;gap:14px;min-width:0}
 .ai-coach-panel{display:flex;flex-direction:column;gap:11px;min-width:0}
 .ai-coach-panel h2,.ai-coach-chat-panel h2{margin:0;font-size:19px}

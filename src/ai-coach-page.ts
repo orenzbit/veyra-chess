@@ -1,4 +1,7 @@
 import { getLang } from './i18n.js';
+import { buildDnaPlan } from './dna-plan.js';
+import { planProgress } from './dna-next-steps.js';
+import { ENDGAMES } from './endgames.js';
 
 const h = React.createElement;
 const useState = React.useState as <T>(value: T | (() => T)) => [T, (next: T | ((previous: T) => T)) => void];
@@ -12,7 +15,7 @@ type Connection = {
 };
 type CoachSettings = {
   selectedConnectionId: string | null; coachBehavior: string; memoryMode: 'hybrid' | 'persistent' | 'private_only';
-  providerSelection: 'manual'; shareChessContext: boolean; providerConsent: boolean;
+  providerSelection: 'manual'; shareChessContext: boolean; providerConsent: boolean; proactiveEnabled: boolean;
   defaultOutputTokens: number; dailyRequestLimit: number; maxParallelRequests: number;
 };
 type ChatMessage = { id?: string; role: 'user' | 'assistant'; content: string; created_at?: string };
@@ -20,7 +23,7 @@ type Conversation = { id: string; title: string; updated_at?: string; created_at
 
 const DEFAULT_SETTINGS: CoachSettings = {
   selectedConnectionId: null, coachBehavior: 'both', memoryMode: 'hybrid',
-  providerSelection: 'manual', shareChessContext: false, providerConsent: false,
+  providerSelection: 'manual', shareChessContext: false, providerConsent: false, proactiveEnabled: false,
   defaultOutputTokens: 600, dailyRequestLimit: 50, maxParallelRequests: 2,
 };
 
@@ -81,10 +84,12 @@ function errorMessage(code: string, en: boolean): string {
 }
 
 export function AICoachPage({
-  user, currentFen, onBack, onOpenAccount, Brand, LangButton, AccountButton,
+  user, currentFen, learnProgress, onOpenDna, onBack, onOpenAccount, Brand, LangButton, AccountButton,
 }: {
   user: { id?: string } | null;
   currentFen?: string | null;
+  learnProgress?: { done?: string[] } | null;
+  onOpenDna?: () => void;
   onBack: () => void;
   onOpenAccount: () => void;
   Brand: typeof React.Component;
@@ -114,10 +119,14 @@ export function AICoachPage({
   const [lastEvidence, setLastEvidence] = useState<any>(null);
   const [moveChecks, setMoveChecks] = useState<any[]>([]);
   const [memorySaved, setMemorySaved] = useState<boolean | null>(null);
+  const [proactiveReport, setProactiveReport] = useState<any>(null);
+  const [proactiveRepertoire, setProactiveRepertoire] = useState<any[] | null>(null);
+  const [proactiveStatus, setProactiveStatus] = useState<'idle' | 'loading' | 'ready' | 'empty' | 'error'>('idle');
+  const [proactiveRefresh, setProactiveRefresh] = useState(0);
   const requestGeneration = useRef(0);
   const selectedConnection = connections.find(item => item.id === settings.selectedConnectionId) || null;
   const privateOnly = savedSettings.memoryMode === 'private_only';
-  const settingsDirty = settings.providerConsent !== savedSettings.providerConsent || settings.shareChessContext !== savedSettings.shareChessContext || settings.memoryMode !== savedSettings.memoryMode || settings.selectedConnectionId !== savedSettings.selectedConnectionId;
+  const settingsDirty = settings.providerConsent !== savedSettings.providerConsent || settings.shareChessContext !== savedSettings.shareChessContext || settings.memoryMode !== savedSettings.memoryMode || settings.selectedConnectionId !== savedSettings.selectedConnectionId || settings.proactiveEnabled !== savedSettings.proactiveEnabled;
   const canChat = Boolean(savedSettings.providerConsent && selectedConnection?.status === 'connected' && !settingsDirty && !loading && !saving && !chatBusy);
   function applySavedSettings(next: CoachSettings) { setSettings(next); setSavedSettings(next); }
 
@@ -155,6 +164,27 @@ export function AICoachPage({
     window.addEventListener('tabia-language-change', onLanguage);
     return () => window.removeEventListener('tabia-language-change', onLanguage);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!savedSettings.proactiveEnabled || savedSettings.coachBehavior === 'chat_only') {
+      setProactiveReport(null); setProactiveRepertoire(null); setProactiveStatus('idle');
+      return () => { active = false; };
+    }
+    setProactiveStatus('loading');
+    Promise.all([
+      request('/api/chess-dna?action=latest'),
+      fetch('/data/repertoire.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : Promise.reject(new Error('repertoire_unavailable'))),
+    ]).then(([reportResult, repertoire]) => {
+      if (!active) return;
+      if (!reportResult.ok) { setProactiveStatus('error'); return; }
+      const report = reportResult.data?.report?.report_json;
+      if (!report || typeof report !== 'object') { setProactiveReport(null); setProactiveRepertoire(Array.isArray(repertoire) ? repertoire : null); setProactiveStatus('empty'); return; }
+      if (!Array.isArray(repertoire)) { setProactiveStatus('error'); return; }
+      setProactiveReport(report); setProactiveRepertoire(repertoire); setProactiveStatus('ready');
+    }).catch(() => { if (active) setProactiveStatus('error'); });
+    return () => { active = false; };
+  }, [user?.id, savedSettings.proactiveEnabled, savedSettings.coachBehavior, proactiveRefresh]);
 
   useEffect(() => {
     let active = true;
@@ -239,6 +269,7 @@ export function AICoachPage({
       providerConsent: settings.providerConsent,
       shareChessContext: settings.shareChessContext,
       memoryMode: settings.memoryMode,
+      proactiveEnabled: settings.proactiveEnabled,
     });
     setSaving(false);
     if (!result.ok) {
@@ -367,6 +398,45 @@ export function AICoachPage({
       h(AccountButton, { user, onOpen: onOpenAccount }),
       h('button', { onClick: onBack }, text('חזרה', 'Back'))));
 
+  const doneLearnNodes = new Set(Array.isArray(learnProgress?.done) ? learnProgress.done : []);
+  const proactivePlan = proactiveStatus === 'ready' && proactiveReport && proactiveRepertoire
+    ? buildDnaPlan({ report: proactiveReport, openings: proactiveRepertoire, endgames: ENDGAMES, progress: planProgress([...doneLearnNodes]) })
+    : null;
+  const proactiveStepDone = (step: any) => step.kind === 'endgame'
+    ? doneLearnNodes.has('e:' + step.endgameId + ':p')
+    : Array.isArray(step.lineIds) && step.lineIds.length > 0 && step.lineIds.every((id: string) => doneLearnNodes.has('o:' + step.openingId + ':' + id + ':p'));
+  const proactiveRemaining = proactivePlan ? proactivePlan.steps.filter(step => !proactiveStepDone(step)) : [];
+  const proactiveCompleted = proactivePlan ? proactivePlan.steps.length - proactiveRemaining.length : 0;
+  const proactiveStepTitle = (step: any): string => {
+    if (step.kind === 'endgame') return ENDGAMES.find(item => item.id === step.endgameId)?.name[language === 'en' ? 'en' : 'he'] || step.endgameId;
+    return proactiveRepertoire?.find(item => item.id === step.openingId)?.name || step.openingId;
+  };
+  const askAboutStep = (step: any) => {
+    const title = proactiveStepTitle(step);
+    setQuestion(text(
+      'אני רוצה להתאמן על ' + title + '. בנה לי שיעור קצר ומדורג: הסבר רעיון אחד, הצג דוגמה, ואז שאל אותי שאלה אחת בכל פעם. אל תיתן לי את הפתרון לפני שניסיתי.',
+      'I want to train ' + title + '. Build a short progressive lesson: explain one idea, show an example, then ask me one question at a time. Do not reveal the solution before I try.'
+    ));
+  };
+  const proactivePanel = savedSettings.proactiveEnabled && savedSettings.coachBehavior !== 'chat_only' && h('section', { className: 'panel ai-coach-panel ai-proactive-panel', 'data-ai-proactive': proactiveStatus },
+    h('div', { className: 'ai-panel-heading' }, h('div', null, h('span', { className: 'eyebrow' }, 'PROACTIVE COACH'), h('h2', null, text('תוכנית האימון שלי', 'My training plan'))), h('button', { disabled: proactiveStatus === 'loading', onClick: () => setProactiveRefresh(value => value + 1) }, text('רענן', 'Refresh'))),
+    h('p', { className: 'muted' }, text('ההמלצות מחושבות מנתוני ה-DNA וההתקדמות שלך בתוך Veyra. פתיחת התוכנית אינה שולחת בקשה למודל ואינה צורכת מכסת API.', 'Recommendations are calculated from your Veyra DNA report and learning progress. Opening this plan does not call your model or use API quota.')),
+    proactiveStatus === 'loading' ? h('p', { className: 'muted' }, text('טוען את דוח ה-DNA השמור...', 'Loading your saved DNA report...'))
+      : proactiveStatus === 'error' ? h('div', { className: 'ai-chat-gate' }, text('לא הצלחתי לטעון את דוח ה-DNA או את ספר הפתיחות. נסה לרענן.', 'Could not load the DNA report or opening repertoire. Try refreshing.'))
+      : proactiveStatus === 'empty' ? h('div', { className: 'ai-chat-gate' }, text('עדיין אין דוח DNA שמור. צור דוח כדי שהמאמן יוכל לזהות דפוסים אמיתיים.', 'There is no saved DNA report yet. Create one so the coach can identify real patterns.'), onOpenDna && h('button', { className: 'primary', onClick: onOpenDna }, text('פתח דוח DNA', 'Open DNA report')))
+      : proactivePlan && !proactivePlan.personalised ? h('div', { className: 'ai-chat-gate' }, text('עדיין אין מספיק נתונים לאבחון אישי. נדרשים לפחות 5 משחקים מנותחים בדוח. עד אז לא ננחש מה החולשה שלך.', 'There is not enough data for a personal diagnosis yet. At least 5 analysed games are required. Until then, we will not guess your weakness.'), onOpenDna && h('button', { className: 'primary', onClick: onOpenDna }, text('עדכן דוח DNA', 'Update DNA report')))
+      : proactivePlan ? h('div', { className: 'ai-proactive-body' },
+        h('div', { className: 'ai-proactive-summary' },
+          h('strong', null, text('מוקד האימון: ', 'Training focus: ') + (proactivePlan.focus === 'openings' ? text('פתיחות', 'Openings') : proactivePlan.focus === 'endgames' ? text('סיומים', 'Endgames') : text('מאוזן', 'Balanced'))),
+          h('span', null, text(proactivePlan.games + ' משחקים נותחו', proactivePlan.games + ' games analysed')),
+          h('span', null, text(proactiveCompleted + ' מתוך ' + proactivePlan.steps.length + ' יעדים הושלמו', proactiveCompleted + ' of ' + proactivePlan.steps.length + ' goals completed'))),
+        proactiveRemaining.length ? h('ol', { className: 'ai-proactive-steps' }, proactiveRemaining.slice(0, 3).map((step: any, index: number) => h('li', { className: 'ai-proactive-step', key: step.kind + ':' + (step.openingId || step.endgameId) },
+          h('div', null, h('strong', null, proactiveStepTitle(step)), h('p', { className: 'muted' }, step.reason[language === 'en' ? 'en' : 'he']),
+            step.kind === 'opening' && h('small', null, text(step.role === 'play' ? 'הפתיחה שאתה משחק' : 'פתיחה שהיריבים משחקים נגדך', step.role === 'play' ? 'An opening you play' : 'An opening opponents play against you'))),
+          h('button', { className: index === 0 ? 'primary' : '', onClick: () => askAboutStep(step) }, text('שוחח עם המאמן על המטרה', 'Discuss this goal with the coach')))))
+          : h('div', { className: 'ai-chat-gate' }, text('השלמת את כל היעדים שבתוכנית הנוכחית. אחרי משחקים חדשים, רענן את דוח ה-DNA כדי לבדוק אם סדר העדיפויות השתנה.', 'You completed every goal in this plan. After new games, refresh your DNA report to see whether priorities have changed.')))
+      : null);
+
   const connectionCards = connections.map(connection => {
     const isSelected = settings.selectedConnectionId === connection.id;
     const statusLabel = connection.status === 'connected' ? text('מחובר', 'Connected')
@@ -390,9 +460,10 @@ export function AICoachPage({
         h('div', null,
           h('span', { className: 'eyebrow' }, 'VEYRA AI COACH'),
           h('h1', null, text('המאמן האישי שלך לשחמט', 'Your personal chess coach')),
-          h('p', { className: 'muted' }, text('חבר מודל משלך, קבע מה מותר לו לראות, ושאל שאלות על שחמט ועל המשחקים שלך. שיחות זמינות כעת; אימון יוזם עדיין בפיתוח.', 'Connect your own model, control what it can see, and ask about chess and your games. Chat is available now; proactive coaching is still in development.')))),
+          h('p', { className: 'muted' }, text('חבר מודל משלך, קבע מה מותר לו לראות, וקבל תוכנית אימון שמזהה מה כדאי לשפר. המאמן יציע את הצעד הבא, ואתה מחליט מתי לשלוח שאלה למודל.', 'Connect your own model, control what it can see, and get a training plan that identifies what to improve. The coach suggests the next step; you decide when to send a question to the model.')))),
       message && h('div', { className: 'ai-coach-notice ' + messageKind, role: 'status' }, message),
       loading ? h('section', { className: 'panel ai-coach-loading' }, text('טוען את הגדרות המאמן...', 'Loading coach settings...')) :
+      proactivePanel,
       h('div', { className: 'ai-coach-layout' },
         h('aside', { className: 'ai-coach-sidebar' },
           h('section', { className: 'panel ai-coach-panel' },
@@ -415,7 +486,11 @@ export function AICoachPage({
             h('p', { className: 'ai-privacy-note' }, text('במצב Hybrid נשלחות גם 10 ההודעות האחרונות ופתקי הזיכרון. במצב Private Only השיחה נשארת בזיכרון הדפדפן עד סגירה או שיחה חדשה; עד שש הודעות קצרות מהשיחה הזמנית נשלחות להמשך שיחה, ללא טעינת זיכרון שמור. נתוני שחמט אישיים נשלחים רק אם מפעילים את ההרשאה הנפרדת. אל תכלול סיסמאות או מידע רגיש. מפתח ה-API אינו נשלח בפרומפט. גם במצב פרטי, ספק ה-AI עשוי לשמור את הבקשה לפי המדיניות שלו.', 'Hybrid sends the last 10 messages and saved memory notes too. Private Only sends up to six short messages from the current temporary chat, without loading saved memory or persisting the transcript in Veyra. Personal chess data is sent only when its separate permission is enabled. Do not include passwords or sensitive information. The API key is not placed in the prompt. Even in private mode, the AI provider may retain the request according to its policy.')),
             h('label', { className: 'ai-toggle-row' },
               h('input', { type: 'checkbox', checked: settings.shareChessContext, disabled: saving || chatBusy || !settings.providerConsent, onChange: (e: any) => setSettings(value => ({ ...value, shareChessContext: e.target.checked })) }),
-              h('span', null, text('אפשר לשתף נתוני שחמט אישיים', 'Allow sharing personal chess context'))),
+              h('span', null, text('אפשר לשתף נתוני שחמט אישיים עם ספק ה-AI', 'Allow sharing personal chess data with the AI provider'))),
+            h('label', { className: 'ai-toggle-row' },
+              h('input', { type: 'checkbox', checked: settings.proactiveEnabled, disabled: saving || chatBusy, onChange: (e: any) => setSettings(value => ({ ...value, proactiveEnabled: e.target.checked })) }),
+              h('span', null, text('הפעל מאמן יוזם', 'Enable proactive coach'))),
+            h('p', { className: 'ai-privacy-note' }, text('הפעלת המאמן היוזם קוראת את דוח ה-DNA וההתקדמות שלך מתוך Veyra ומחשבת תוכנית מקומית. היא אינה שולחת את הנתונים לספק ואינה צורכת מכסת API. רק אם תבחר לשוחח עם המאמן ותשלח הודעה, תתבצע בקשת מודל. נתוני DNA יישלחו רק אם הרשאת השיתוף הנפרדת מופעלת.', 'Proactive mode reads your Veyra DNA report and learning progress to calculate a local plan. It does not send that data to the provider or use API quota. A model request happens only if you choose to chat and send a message. DNA data is sent only when the separate sharing permission is enabled.')),
             h('p', { className: 'ai-privacy-note' }, text('כאשר מופעל, השרת יכול לשלוח את העמדה הנוכחית ואת סיכום Chess DNA של החשבון שלך. כאשר כבוי, הנתונים האלה לא נשלפים ולא נשלחים.', 'When enabled, the server may send the current position and your account’s Chess DNA summary. When off, those data are neither fetched nor sent.')),
             currentFen && h('p', { className: 'ai-context-available' }, text('זמינה עמדה מהלוח הנוכחי.', 'A position from the current board is available.')),
             h('label', null, text('מצב זיכרון', 'Memory mode'),
