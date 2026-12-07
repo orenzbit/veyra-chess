@@ -55,7 +55,10 @@ export function canonicalizeGame(game) {
     ? String(game.providerTimeClass).toLowerCase() : null;
   const gameJson = {
     provider, sourceGameId, sourceUrl: game?.url || null, fingerprint, pgn,
-    playedAt, date, timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
+    playedAt, sourceCreatedAt: Number.isSafeInteger(game?.createdAt) && game.createdAt > 0 ? new Date(game.createdAt).toISOString() : null,
+    sourceSpeed: typeof game?.sourceSpeed === 'string' ? game.sourceSpeed.slice(0, 32) : null,
+    sourceClocksCentiseconds: Array.isArray(game?.clocks) && game.clocks.every(value => Number.isInteger(value) && value >= 0 && value <= 8640000) ? game.clocks.slice(0, 6000) : null,
+    timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
     white, black, whiteRating, blackRating,
     trainingEligible: ['chesscom', 'lichess'].includes(provider) && legal && game?.trainingExcluded !== true && userColor !== null,
     userRating: userColor === 'white' ? whiteRating : userColor === 'black' ? blackRating : null,
