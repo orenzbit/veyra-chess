@@ -198,6 +198,9 @@ function playerColor(row, username) {
   const black = typeof blackId === 'string' && blackId.toLowerCase() === wanted;
   return white === black ? null : white ? 'w' : 'b';
 }
+function itemUnverified(item, canonicalGame = item.gameJson) {
+  return !item.legal || canonicalGame?.provenanceWarning === 'provider_source_content_mismatch';
+}
 async function persistLichessGame(db, userId, username, row, batchKey) {
   const sourceId = row.sourceGameId;
   const color = playerColor(row, username);
@@ -214,7 +217,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, alias.identity_key));
       await saveAlias(db, userId, sourceId, alias.identity_key, sourceId, eligible);
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
   }
   const existing = await gameByIdentity(db, userId, identityKey);
@@ -223,7 +226,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, identityKey));
       await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
     identityKey = `conflict:${sha(`lichess\n${sourceId}\n${sha(row.pgn)}`)}`;
     item.gameJson.trainingEligible = false;
@@ -242,7 +245,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
   const added = Boolean(Array.isArray(rows) && rows.length) || stored?.import_batch_key === batchKey;
   const eligible = item.gameJson.trainingEligible && !(await hasBotExclusion(db, userId, identityKey));
   await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-  return { added, duplicate: !added, unverified: !item.legal || !eligible };
+  return { added, duplicate: !added, unverified: itemUnverified(item) };
 }
 
 export async function getLichessImportState(db, userId, username) {
