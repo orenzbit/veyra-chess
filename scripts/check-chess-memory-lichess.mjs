@@ -83,4 +83,16 @@ assert.equal(canonical.gameJson.sourceCreatedAt, new Date(tied[0].createdAt).toI
 assert.equal(canonical.gameJson.sourceSpeed, 'ultrabullet');
 assert.deepEqual(canonical.gameJson.sourceClocksCentiseconds, [12345, 12001]);
 assert.equal(canonical.gameJson.trainingEligible, true);
-console.log('PASS: Lichess pager tuple ties, inclusive/exclusive boundaries, 100-row tie boundary, saturated cohort, and provenance fields.');
+
+let slowCalls = 0;
+const slowRows = [makeRow('aA000001', baseTime + 1), makeRow('Zz000002', baseTime), makeRow('bB000003', baseTime)];
+await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', limit: 2, timeoutMs: 35, fetchImpl: async (_input, options) => {
+  slowCalls++;
+  if (slowCalls === 1) return new Response(slowRows.map(row => JSON.stringify(row)).join('\n') + '\n');
+  return new Promise((resolve, reject) => {
+    const keepAlive = setTimeout(() => reject(new Error('deadline was not enforced')), 100);
+    options.signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(options.signal.reason); }, { once: true });
+  });
+} }), error => error.code === 'provider_timeout');
+assert.equal(slowCalls, 2, 'adaptive tie lookahead shares one bounded provider deadline');
+console.log('PASS: Lichess pager tuple ties, inclusive/exclusive boundaries, 100-row tie boundary, saturated cohort, source provenance, and shared adaptive-request deadline.');

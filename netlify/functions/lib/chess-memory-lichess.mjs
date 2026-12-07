@@ -70,7 +70,7 @@ function olderThanCursor(row, cursor) {
   return row.createdAt < cursor.createdAt || (row.createdAt === cursor.createdAt && row.id < cursor.id);
 }
 
-export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MAX_PAGE, fetchImpl = fetch, maxBytes = MAX_BYTES } = {}) {
+export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MAX_PAGE, fetchImpl = fetch, maxBytes = MAX_BYTES, timeoutMs = 12000 } = {}) {
   const clean = cleanUsername(username);
   if (!clean) throw providerError('bad_username', 400);
   const pageLimit = Math.max(1, Math.min(MAX_PAGE, Number.isFinite(Number(limit)) ? Math.floor(Number(limit)) : MAX_PAGE));
@@ -80,11 +80,20 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
   // Lichess documents createdAt as the by-user time key, but does not promise
   // inclusive/exclusive boundary behavior. Re-fetch one millisecond of overlap.
   if (Number.isSafeInteger(cursor?.createdAt) && cursor.createdAt > 0) url.searchParams.set('until', String(cursor.createdAt + 1));
+  const deadline = Date.now() + Math.max(1, Math.min(12000, Number(timeoutMs) || 12000));
   let requestMax = Math.min(PROVIDER_MAX, pageLimit + 1);
   let rows;
   while (true) {
     url.searchParams.set('max', String(requestMax));
-    const response = await fetchImpl(url, { headers: { accept: 'application/x-ndjson' }, signal: AbortSignal.timeout(12000) });
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw providerError('provider_timeout');
+    let response;
+    try {
+      response = await fetchImpl(url, { headers: { accept: 'application/x-ndjson' }, signal: AbortSignal.timeout(remaining) });
+    } catch (error) {
+      if (Date.now() >= deadline || error?.name === 'TimeoutError' || error?.name === 'AbortError') throw providerError('provider_timeout');
+      throw error;
+    }
     rows = parseNdjson(await boundedText(response, maxBytes));
     if (rows.some(row => !validProviderRow(row))) throw providerError('provider_invalid_game');
     const orderedProbe = rows.slice().sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
