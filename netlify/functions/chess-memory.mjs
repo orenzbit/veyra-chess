@@ -84,6 +84,11 @@ return async function handler(event) {
       const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
       return json(409, { ok: false, status: 'incomplete', error: code, state: current.state }, NO_STORE);
     }
+    if (provider === 'lichess' && code === 'provider_timeout') {
+      const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
+      const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
+      return json(503, { ok: false, status: 'retryable', error: 'provider_timeout', state: current.state }, NO_STORE);
+    }
     return json(503, { ok: false, error: 'memory_unavailable' }, NO_STORE);
   }
 }
