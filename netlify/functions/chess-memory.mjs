@@ -51,8 +51,15 @@ return async function handler(event) {
       if (action === 'memory-history' || action === 'training-memory') {
         const after = query.after || '';
         if (typeof after !== 'string' || after.length > 300) return json(400, { ok: false, error: 'bad_memory_cursor' }, NO_STORE);
+        const identityKey = query.identityKey || '';
+        const plyAfter = query.plyAfter === undefined ? 0 : Number(query.plyAfter);
+        const plyLimit = query.plyLimit === undefined ? undefined : Number(query.plyLimit);
+        if ((typeof identityKey !== 'string' || identityKey.length > 300) || !Number.isInteger(plyAfter) || plyAfter < 0 ||
+            (plyLimit !== undefined && (!Number.isInteger(plyLimit) || plyLimit < 1 || plyLimit > 100))) {
+          return json(400, { ok: false, error: 'bad_memory_cursor' }, NO_STORE);
+        }
         const reader = action === 'training-memory' ? getTrainingMemoryPage : getMemoryHistoryPage;
-        const result = await reader(db, session.user_id, { after, limit: query.limit });
+        const result = await reader(db, session.user_id, { after, identityKey, limit: query.limit, plyAfter, plyLimit });
         return json(200, { ok: true, ...result }, NO_STORE);
       }
       if (action === 'ply-backfill-status') {
