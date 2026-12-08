@@ -1,12 +1,12 @@
 # Chess Memory Phase 3 plan and status
 
-Last reviewed: 2026-12-06. Branch: `codex/chess-memory-incremental`, based on PR #180 commit `a8448f0d568981de612a9d360cda0b545ab2339c`.
+Last reviewed: 2026-12-07. Current development branch: `codex/chess-memory-lichess`, stacked on PR #189 (`8757c26506b4609173164b4e705825e55f8c8083`).
 
 ## Original acceptance and scope
 
 Phase 3's original acceptance is an authenticated, resumable private game-memory path: bounded provider archive imports; durable source PGNs and only metadata actually present; owner isolation; retry without duplicate memory; saved uploads and DNA analyses joining the same per-user index; and legal, source-aligned decisions only. A source that cannot be verified or replayed stays ineligible. Existing engine, puzzle selection, course behavior, and production data are outside this phase's current changes.
 
-The current slice adds incremental projection after the existing normal `/api/sync` saved-game write. It uses a transaction-backed per-owner 500-game limit and durable outbox, then a bounded scheduled worker. It does not implement incremental public-provider collection, Lichess import, UI changes, engine/training consumption, or hosted setup. Public provider account names are user-declared saved settings; the code does not prove ownership of those public profiles.
+PR #189 adds incremental projection after the existing normal `/api/sync` saved-game write. It uses a transaction-backed per-owner 500-game limit and durable outbox, then a bounded scheduled worker. The current P3-05 branch adds Lichess history intake separately; neither increment implements memory-driven engine/training consumption or hosted setup. Public provider account names are user-declared saved settings; the code does not prove ownership of those public profiles.
 
 ## Fixed work items
 
@@ -52,13 +52,13 @@ The current slice adds incremental projection after the existing normal `/api/sy
 
 ### P3-05 — Lichess history import
 
-- **State:** NOT_STARTED.
-- **Work / reason:** Add public Lichess history to the private memory through a source-specific bounded pager and cursor.
-- **Files:** Planned new memory source adapter/checkpoint code; existing `netlify/functions/lib/chess-memory-local.mjs` and migrations only after contract review.
-- **Depends on:** P3-04 and a reviewed cursor contract with Sol.
-- **Do not change:** Existing `fetchLichessPage` puzzle behavior; use a separate memory NDJSON pager.
-- **Risk:** Lichess game feeds can share millisecond timestamps; invalid headers, partial NDJSON, or same-time cohorts larger than the bounded overlap must not silently advance the cursor. Time-control speed labels and clock units must not be invented.
-- **Acceptance / evidence:** Controlled pages with tied `createdAt` and IDs; no omitted or repeated game across a cursor boundary; transport/truncation retry preserves cursor; authoritative nested player identity; exact canonical URL alias and per-provider checkpoints; legal and unverified/variant policy; PGN/clock roundtrip through isolated Postgres.
+- **State:** VERIFIED for controlled synthetic/native coverage on code candidate `226a7b3a02fb269662fd12dd397b34c16941802a`. Five fresh native runs and an integrated retry probe passed on core parent `19f3273de9ed8fad8f6c9018a33f7db22f8598c9`; the final route-only timeout DTO delta passed both focused suites under independent Luna review. Stacked draft [PR #191](https://github.com/orenzbit/veyra-chess/pull/191) is open; Code Guardian run `48015705801` passed, and no Verify project run is listed yet. Live provider behavior remains unverified.
+- **Work / reason:** Add public Lichess history to the private memory through a provider-specific bounded NDJSON pager, durable owner/provider checkpoint, and exact source aliases.
+- **Files:** `netlify/functions/lib/chess-memory-lichess.mjs`, `netlify/functions/chess-memory.mjs`, `netlify/functions/lib/chess-memory-import.mjs`, `netlify/functions/lib/chess-memory-local.mjs`, `supabase/migrations/20261207100000_chess_memory_lichess_import.sql`, and `scripts/check-chess-memory-lichess.mjs`.
+- **Depends on:** P3-04, PR #189 code base, and the reviewed tuple-cursor contract.
+- **Do not change:** Existing `fetchLichessPage` puzzle behavior, engine behavior, puzzle selection, production data, or provider-private APIs.
+- **Risk:** Lichess time filters do not document boundary inclusivity, and games can share a millisecond timestamp. A cohort that reaches the 1,000-record provider cap is returned as explicit incomplete with unchanged cursor. The user-saved profile name is not proof of profile ownership. Live endpoint access from this environment remains blocked.
+- **Acceptance / evidence:** Local tests cover inclusive/exclusive `until`, mixed-case IDs and same-millisecond ties, a 3-game tie at the default 100-row boundary, a saturated trailing cohort, a shared 12-second adaptive-fetch deadline, retryable timeout DTO, and source metadata. Five native runs on parent `19f3273` checked owner/provider separation, no network or writes on username mismatch, PGN/clock roundtrip, bot exclusion, saved-first 12-character URL normalization, divergent-link isolation, interrupted-checkpoint retry/counters, 103 source records, outages, and overflow. Independent Luna review ran API and pager component suites on exact `226a7b3`. Live provider coverage remains separate and unverified. See the evidence document.
 
 ### P3-06 — Integrated Phase 3 acceptance
 
@@ -68,7 +68,7 @@ The current slice adds incremental projection after the existing normal `/api/sy
 - **Depends on:** P3-01 through P3-05.
 - **Do not change:** Engine behavior, puzzle selection, production setup, or deployment without the required approval.
 - **Risk:** Provider outages and unavailable source PGNs may leave records explicitly unverified; that must remain visible and excluded from training.
-- **Acceptance / evidence:** Independent local API/database checks, owner-switch checks, retry under failure, source-count reconciliation, and a clear boundary between recorded fixtures and live-provider coverage.
+- **Acceptance / evidence:** Independent local API/database checks, owner-switch checks, retry under failure, source-count reconciliation, and a clear boundary between recorded fixtures and live-provider coverage. Before any model use, persist pre-move FEN plus UCI for every eligible legal game across saved uploads, provider history, and legacy PGNs, including games with no engine analysis, and expose an owner-scoped read projection for shared consumers. Keep bot-practice history independent from the training index. Then run a blinded, pinned-version local full-bot test for both colors through terminal outcomes; report a measured weakness target and verify preserved strengths; test restoring the previous active model after failed promotion. This gate is future work and is not established by import-only tests.
 
 ## Decisions and verification limits
 

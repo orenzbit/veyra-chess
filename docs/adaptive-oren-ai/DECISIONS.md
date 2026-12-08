@@ -1,5 +1,9 @@
 # Phase 1 decisions
 
+## Phase 3 Lichess intake, 2026-12-07
+
+The current isolated implementation and verification state are recorded in the [Phase 3 plan](../chess-memory-phase3-plan.md#p3-05--lichess-history-import) and [evidence](../chess-memory-phase3-evidence.md#lichess-history-import-candidate-226a7b3). Lichess memory pagination uses a separate NDJSON adapter and provider-scoped cursor; the existing puzzle fetcher is intentionally untouched. Import-only proof does not authorize model consumption. The remaining P3-06 contract includes durable pre-move FEN/UCI for all eligible legal sources, owner-scoped shared reads, bot-practice exclusion, and a blinded full-bot test gate.
+
 Use the existing PR 173 archive and revision-checked state API as the baseline. Inspect append, retrieval and confirmed reload before changing schema. Keep DNA analysis and PR 174 puzzle-specific code out of this patch.
 
 Treat recorded PGNs, synthetic annotations, in-memory API fixtures, isolated SQL tests and authenticated end-to-end games as distinct evidence. A bounded game can satisfy legal move checks but a completed game requires a terminal board or a genuine game-ending event.

@@ -80,4 +80,52 @@ const unlinkedHandler = createHandler({
 const unlinked = await unlinkedHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', username: 'ForgedAccount' }) });
 assert.equal(unlinked.statusCode, 409);
 assert.equal(JSON.parse(unlinked.body).error, 'provider_account_not_linked');
+const lichessCalls = [];
+const lichessHandler = createHandler({
+  sessionFor: async () => ({ user_id: 'owner-uuid' }),
+  db: async path => {
+    lichessCalls.push(['db', String(path)]);
+    if (String(path).startsWith('user_app_state?')) {
+      assert.match(String(path), /lichess%3Adata-%3Eusernames-%3E%3Elichess/);
+      return [{ lichess: 'FixtureUser' }];
+    }
+    return [];
+  },
+  importLichessPage: async ({ userId, username }) => {
+    lichessCalls.push(['import', userId, username]);
+    return { status: 'more', state: { username: username.toLowerCase(), cursor: { createdAt: 1000, id: 'Game0001' }, completed: false, revision: 2, lease_id: 'private', games_seen: 2 }, added: 2 };
+  },
+  readLichessStatus: async (_db, userId, username) => ({ state: { username, cursor: {}, completed: false, games_seen: 0 } }),
+});
+const badLichess = await lichessHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', provider: 'lichess', username: 'other' }) });
+assert.equal(badLichess.statusCode, 409);
+assert.equal(JSON.parse(badLichess.body).error, 'provider_account_mismatch');
+assert.equal(lichessCalls.some(call => call[0] === 'import'), false, 'provider mismatch is rejected before importing');
+const goodLichess = await lichessHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', provider: 'lichess' }) });
+assert.equal(goodLichess.statusCode, 200);
+assert.deepEqual(lichessCalls.find(call => call[0] === 'import'), ['import', 'owner-uuid', 'FixtureUser']);
+const lichessPayload = JSON.parse(goodLichess.body);
+assert.equal(lichessPayload.state.provider, 'lichess');
+assert.equal(lichessPayload.state.username, 'fixtureuser');
+assert.ok(!('lease_id' in lichessPayload.state));
+const incompleteLichessHandler = createHandler({
+  sessionFor: async () => ({ user_id: 'owner-uuid' }),
+  db: async path => String(path).startsWith('user_app_state?') ? [{ lichess: 'FixtureUser' }] : [],
+  importLichessPage: async () => { throw Object.assign(new Error('timestamp_tie_overflow'), { code: 'timestamp_tie_overflow' }); },
+  readLichessStatus: async () => ({ state: { provider: 'lichess', username: 'fixtureuser', cursor: { createdAt: 1000, id: 'Game0001' }, completed: false, gamesSeen: 3, gamesAdded: 0, gamesDuplicate: 0, gamesUnverified: 0, updatedAt: null, busy: false } }),
+});
+const incomplete = await incompleteLichessHandler({ ...base, httpMethod: 'POST', body: JSON.stringify({ action: 'import', provider: 'lichess' }) });
+assert.equal(incomplete.statusCode, 409);
+assert.deepEqual(JSON.parse(incomplete.body), { ok: false, status: 'incomplete', error: 'timestamp_tie_overflow',
+  state: { provider: 'lichess', username: 'fixtureuser', cursor: { createdAt: 1000, id: 'Game0001' }, completed: false, gamesSeen: 3, gamesAdded: 0, gamesDuplicate: 0, gamesUnverified: 0, updatedAt: null, busy: false } });
+const timeoutLichessHandler = createHandler({
+  sessionFor: async () => ({ user_id: 'owner-uuid' }),
+  db: async path => String(path).startsWith('user_app_state?') ? [{ lichess: 'FixtureUser' }] : [],
+  importLichessPage: async () => { throw Object.assign(new Error('provider_timeout'), { code: 'provider_timeout' }); },
+  readLichessStatus: async () => ({ state: { provider: 'lichess', username: 'fixtureuser', cursor: { createdAt: 1000, id: 'Game0001' }, completed: false, gamesSeen: 3, gamesAdded: 2, gamesDuplicate: 1, gamesUnverified: 0, updatedAt: null, busy: false } }),
+});
+const timeout = await timeoutLichessHandler({ ...base, headers: { ...base.headers, 'x-nf-client-connection-ip': 'lichess-timeout-test' }, httpMethod: 'POST', body: JSON.stringify({ action: 'import', provider: 'lichess' }) });
+assert.equal(timeout.statusCode, 503);
+assert.deepEqual(JSON.parse(timeout.body), { ok: false, status: 'retryable', error: 'provider_timeout',
+  state: { provider: 'lichess', username: 'fixtureuser', cursor: { createdAt: 1000, id: 'Game0001' }, completed: false, gamesSeen: 3, gamesAdded: 2, gamesDuplicate: 1, gamesUnverified: 0, updatedAt: null, busy: false } });
 console.log('PASS: chess memory authenticated API DTO, owner binding, linked-provider username binding, origin checks.');

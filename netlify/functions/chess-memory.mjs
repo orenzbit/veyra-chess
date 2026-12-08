@@ -2,15 +2,16 @@ import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseReques
 import { liveSession } from './auth.mjs';
 import { cleanUsername } from './lib/puzzle-sources.mjs';
 import { chessMemoryStatusDto, getChessMemoryStatus, importNextChessComPage } from './lib/chess-memory-import.mjs';
+import { getLichessMemoryStatus, importNextLichessPage, lichessStatusDto } from './lib/chess-memory-lichess.mjs';
 import { getLocalIngestStatus, ingestLocalHistoryPage } from './lib/chess-memory-local.mjs';
 
 const RATE = new Map();
 const NO_STORE = { 'cache-control': 'no-store' };
 const MAX_BODY_BYTES = 2000;
-async function linkedChessComUsername(db, userId) {
-  const chessComColumn = encodeURIComponent('chesscom:data->usernames->>chesscom');
-  const rows = await db(`user_app_state?select=${chessComColumn}&user_id=eq.${encodeURIComponent(userId)}&limit=1`);
-  const username = cleanUsername(rows?.[0]?.chesscom);
+async function linkedProviderUsername(db, userId, provider) {
+  const column = encodeURIComponent(`${provider}:data->usernames->>${provider}`);
+  const rows = await db(`user_app_state?select=${column}&user_id=eq.${encodeURIComponent(userId)}&limit=1`);
+  const username = cleanUsername(rows?.[0]?.[provider]);
   return username || '';
 }
 
@@ -26,7 +27,7 @@ function parseBody(raw) {
   catch { return null; }
 }
 
-export function createHandler({ sessionFor = liveSession, db = supabaseRequest, importPage = importNextChessComPage, readStatus = getChessMemoryStatus, ingestLocalPage = ingestLocalHistoryPage, readLocalStatus = getLocalIngestStatus } = {}) {
+export function createHandler({ sessionFor = liveSession, db = supabaseRequest, importPage = importNextChessComPage, readStatus = getChessMemoryStatus, importLichessPage = importNextLichessPage, readLichessStatus = getLichessMemoryStatus, ingestLocalPage = ingestLocalHistoryPage, readLocalStatus = getLocalIngestStatus } = {}) {
 return async function handler(event) {
   const method = String(event.httpMethod || 'GET').toUpperCase();
   if (!['GET', 'POST'].includes(method)) return json(405, { ok: false, error: 'method_not_allowed' }, NO_STORE);
@@ -43,17 +44,19 @@ return async function handler(event) {
     if (body.action !== 'import' && body.action !== 'ingest-local') return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
   }
   const action = method === 'POST' ? body.action : String(query.action || 'status');
+  const provider = method === 'GET' ? String(query.provider || 'chesscom') : String(body.provider || 'chesscom');
   try {
     if (method === 'GET') {
       if (['saved', 'dna'].includes(String(query.source || ''))) {
         const result = await readLocalStatus(db, session.user_id, query.source);
         return json(200, { ok: true, ...result }, NO_STORE);
       }
-      const username = await linkedChessComUsername(db, session.user_id);
+      if (!['chesscom', 'lichess'].includes(provider)) return json(400, { ok: false, error: 'bad_provider' }, NO_STORE);
+      const username = await linkedProviderUsername(db, session.user_id, provider);
       if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
       const usernameError = linkedUsernameRequestError(query.username, username, Object.hasOwn(query, 'username'));
       if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
-      const result = await readStatus(db, session.user_id, username);
+      const result = provider === 'lichess' ? await readLichessStatus(db, session.user_id, username) : await readStatus(db, session.user_id, username);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
     if (action === 'ingest-local') {
@@ -62,18 +65,30 @@ return async function handler(event) {
       if (result.status === 'busy') return json(202, { ok: true, ...result }, NO_STORE);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
-    const username = await linkedChessComUsername(db, session.user_id);
+    if (!['chesscom', 'lichess'].includes(provider)) return json(400, { ok: false, error: 'bad_provider' }, NO_STORE);
+    const username = await linkedProviderUsername(db, session.user_id, provider);
     if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
     const usernameError = linkedUsernameRequestError(body.username, username, Object.hasOwn(body, 'username'));
     if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
-    const result = await importPage({ db, userId: session.user_id, username });
+    const importer = provider === 'lichess' ? importLichessPage : importPage;
+    const result = await importer({ db, userId: session.user_id, username });
     const { state: _internalState, ...counts } = result;
-    const safeResult = { ...counts, state: chessMemoryStatusDto(result.state) };
+    const safeResult = { ...counts, state: provider === 'lichess' ? lichessStatusDto(result.state) : chessMemoryStatusDto(result.state) };
     if (result.status === 'busy') return json(202, { ok: true, ...safeResult }, NO_STORE);
     return json(200, { ok: true, ...safeResult }, NO_STORE);
   } catch (error) {
     const code = String(error?.code || error?.message || 'memory_unavailable');
-    if (code === 'rate_limited') return json(429, { ok: false, error: code }, NO_STORE);
+    if (code === 'rate_limited' || code === 'provider_rate_limited') return json(429, { ok: false, error: code }, NO_STORE);
+    if (provider === 'lichess' && ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress'].includes(code)) {
+      const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
+      const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
+      return json(409, { ok: false, status: 'incomplete', error: code, state: current.state }, NO_STORE);
+    }
+    if (provider === 'lichess' && code === 'provider_timeout') {
+      const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
+      const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
+      return json(503, { ok: false, status: 'retryable', error: 'provider_timeout', state: current.state }, NO_STORE);
+    }
     return json(503, { ok: false, error: 'memory_unavailable' }, NO_STORE);
   }
 }

@@ -21,8 +21,8 @@ function sourceReference(headers) {
     if (url.hostname === 'www.chess.com' && /^\/game\/(?:live|daily)\/[A-Za-z0-9_-]{1,120}\/?$/.test(url.pathname)) {
       return { source: 'chesscom', url: 'https://www.chess.com' + url.pathname.replace(/\/$/, '') };
     }
-    if (url.hostname === 'lichess.org' && /^\/[A-Za-z0-9]{8,12}\/?$/.test(url.pathname)) {
-      return { source: 'lichess', url: 'https://lichess.org' + url.pathname.replace(/\/$/, '') };
+    if (url.hostname === 'lichess.org' && /^\/(?:[A-Za-z0-9]{8}|[A-Za-z0-9]{12})\/?$/.test(url.pathname)) {
+      return { source: 'lichess', url: 'https://lichess.org/' + url.pathname.slice(1, 9) };
     }
     return null;
   } catch { return null; }
