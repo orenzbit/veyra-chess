@@ -20,6 +20,9 @@ const KEYS = {
   user_chess_memory_aliases: ['user_id','source','source_game_id','identity_key'],
   user_chess_memory_ingest_state: ['user_id','source'],
   user_chess_memory_decisions: ['user_id','identity_key','engine_version','analysis_schema_version','ply_index'],
+  user_chess_memory_plies: ['user_id','identity_key','ply_index'],
+  user_chess_memory_ply_backfill: ['user_id'],
+  user_chess_memory_provider_imports: ['user_id','provider','username'],
 };
 
 const DEFAULTS = {
@@ -36,6 +39,9 @@ const DEFAULTS = {
   user_chess_memory_aliases: () => ({ source_url: null, created_at: new Date().toISOString() }),
   user_chess_memory_ingest_state: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0, games_training_excluded: 0, last_error: null, updated_at: new Date().toISOString() }),
   user_chess_memory_decisions: () => ({ white_chance_before: null, white_chance_after: null, clock_seconds: null, cp_loss: null, created_at: new Date().toISOString() }),
+  user_chess_memory_plies: () => ({ created_at: new Date().toISOString() }),
+  user_chess_memory_ply_backfill: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_unverified: 0, last_error: null, updated_at: new Date().toISOString() }),
+  user_chess_memory_provider_imports: () => ({ cursor: {}, completed: false, revision: 0, lease_id: null, lease_until: null, games_seen: 0, games_added: 0, games_duplicate: 0, games_unverified: 0, last_error: null, updated_at: new Date().toISOString() }),
 };
 
 export class FakeHttpError extends Error {
@@ -102,6 +108,17 @@ export function createFakeSupabase() {
     const method = String(options.method || 'GET').toUpperCase();
     const [rawName, query = ''] = path.replace(/^\//, '').split('?');
     const table = rawName;
+    if (table === 'rpc/get_user_chess_memory_alias_flags') {
+      const { p_user_id: userId, p_identity_keys: identities } = JSON.parse(options.body);
+      const aliases = rows('user_chess_memory_aliases').filter(alias => alias.user_id === userId && identities.includes(alias.identity_key));
+      return [...new Set(aliases.map(alias => alias.identity_key))].map(identityKey => {
+        const matching = aliases.filter(alias => alias.identity_key === identityKey);
+        return { identity_key: identityKey,
+          provider_eligible: matching.some(alias => ['chesscom', 'lichess'].includes(alias.source) && alias.provider_verified === true && alias.training_eligible === true),
+          bot_practice: matching.some(alias => alias.training_exclusion_reason === 'bot_practice'),
+        };
+      });
+    }
     if (table === 'rpc/save_user_game_with_limit') {
       const { p_user_id: userId, p_pgn_hash: pgnHash, p_pgn: pgn, p_meta: meta } = JSON.parse(options.body);
       const existing = rows('user_games').find(row => row.user_id === userId && row.pgn_hash === pgnHash);
@@ -132,8 +149,14 @@ export function createFakeSupabase() {
       let list = rows(table).filter((r) => matches(r, params));
       const order = get('order');
       if (order) {
-        const [col, dir] = order.split('.');
-        list = list.slice().sort((a, b) => (String(a[col]) < String(b[col]) ? -1 : String(a[col]) > String(b[col]) ? 1 : 0) * (dir === 'desc' ? -1 : 1));
+        const columns = order.split(',').map(term => { const [col, dir] = term.split('.'); return { col, dir }; });
+        list = list.slice().sort((a, b) => {
+          for (const { col, dir } of columns) {
+            const compare = String(a[col]) < String(b[col]) ? -1 : String(a[col]) > String(b[col]) ? 1 : 0;
+            if (compare) return compare * (dir === 'desc' ? -1 : 1);
+          }
+          return 0;
+        });
       }
       const off = Number(get('offset')) || 0;
       const lim = get('limit') === undefined ? list.length : Number(get('limit'));

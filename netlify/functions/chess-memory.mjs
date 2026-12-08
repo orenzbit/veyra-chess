@@ -4,6 +4,7 @@ import { cleanUsername } from './lib/puzzle-sources.mjs';
 import { chessMemoryStatusDto, getChessMemoryStatus, importNextChessComPage } from './lib/chess-memory-import.mjs';
 import { getLichessMemoryStatus, importNextLichessPage, lichessStatusDto } from './lib/chess-memory-lichess.mjs';
 import { getLocalIngestStatus, ingestLocalHistoryPage } from './lib/chess-memory-local.mjs';
+import { backfillPlyPage, getMemoryHistoryPage, getPlyBackfillStatus, getTrainingMemoryPage } from './lib/chess-memory-plies.mjs';
 
 const RATE = new Map();
 const NO_STORE = { 'cache-control': 'no-store' };
@@ -41,12 +42,23 @@ return async function handler(event) {
   if (method === 'POST') {
     body = parseBody(event.body || '');
     if (!body) return json(400, { ok: false, error: 'invalid_body' }, NO_STORE);
-    if (body.action !== 'import' && body.action !== 'ingest-local') return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
+    if (!['import', 'ingest-local', 'backfill-plies'].includes(body.action)) return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
   }
   const action = method === 'POST' ? body.action : String(query.action || 'status');
   const provider = method === 'GET' ? String(query.provider || 'chesscom') : String(body.provider || 'chesscom');
   try {
     if (method === 'GET') {
+      if (action === 'memory-history' || action === 'training-memory') {
+        const after = query.after || '';
+        if (typeof after !== 'string' || after.length > 300) return json(400, { ok: false, error: 'bad_memory_cursor' }, NO_STORE);
+        const reader = action === 'training-memory' ? getTrainingMemoryPage : getMemoryHistoryPage;
+        const result = await reader(db, session.user_id, { after, limit: query.limit });
+        return json(200, { ok: true, ...result }, NO_STORE);
+      }
+      if (action === 'ply-backfill-status') {
+        const result = await getPlyBackfillStatus(db, session.user_id);
+        return json(200, { ok: true, ...result }, NO_STORE);
+      }
       if (['saved', 'dna'].includes(String(query.source || ''))) {
         const result = await readLocalStatus(db, session.user_id, query.source);
         return json(200, { ok: true, ...result }, NO_STORE);
@@ -65,6 +77,11 @@ return async function handler(event) {
       if (result.status === 'busy') return json(202, { ok: true, ...result }, NO_STORE);
       return json(200, { ok: true, ...result }, NO_STORE);
     }
+    if (action === 'backfill-plies') {
+      const result = await backfillPlyPage({ db, userId: session.user_id, pageSize: body.pageSize });
+      if (result.status === 'busy') return json(202, { ok: true, ...result }, NO_STORE);
+      return json(200, { ok: true, ...result }, NO_STORE);
+    }
     if (!['chesscom', 'lichess'].includes(provider)) return json(400, { ok: false, error: 'bad_provider' }, NO_STORE);
     const username = await linkedProviderUsername(db, session.user_id, provider);
     if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
@@ -79,6 +96,7 @@ return async function handler(event) {
   } catch (error) {
     const code = String(error?.code || error?.message || 'memory_unavailable');
     if (code === 'rate_limited' || code === 'provider_rate_limited') return json(429, { ok: false, error: code }, NO_STORE);
+    if (code === 'bad_memory_cursor') return json(400, { ok: false, error: code }, NO_STORE);
     if (provider === 'lichess' && ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress'].includes(code)) {
       const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
       const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };

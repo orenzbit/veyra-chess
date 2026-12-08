@@ -99,6 +99,14 @@ assert.equal(bad.decisionsAdded, 0);
 assert.equal(bad.unverified, 1);
 assert.equal(db.rows('user_chess_memory_decisions').filter(row => row.user_id === badOwner).length, 0);
 assert.equal(canonicalizeGame({ provider: 'saved', pgn: 'not a legal game', sourceGameId: 'bad-id', userColor: 'w' }).gameJson.trainingEligible, false, 'illegal PGN is never eligible for training');
+const variantPgn = PGN.replace('[Result "*"]', '[Variant "Chess960"]');
+const variantCanonical = canonicalizeGame({ provider: 'chesscom', pgn: variantPgn, sourceGameId: 'variant-id', userColor: 'w' });
+assert.equal(variantCanonical.gameJson.trainingEligible, false, 'unsupported provider variants cannot enter training');
+assert.equal(variantCanonical.gameJson.plyCount, null, 'unsupported provider variants do not receive standard move facts');
+const variantLocalOwner = 'owner-variant-local';
+db.seed('user_games', [{ id: '00000000-0000-4000-8000-000000000005', user_id: variantLocalOwner, pgn: variantPgn, meta: { source: 'upload' }, created_at: '2026-12-03T00:00:00Z' }]);
+await runPage(db, variantLocalOwner, 'saved');
+assert.equal(db.rows('user_chess_memory_plies').filter(row => row.user_id === variantLocalOwner).length, 0, 'nonstandard local source is retained without failing its import page');
 
 const divergentOwner = 'owner-divergent-link';
 await importNextChessComPage({ db, userId: divergentOwner, username: 'Oren', fetchImpl: providerFetch(), now: NOW });
