@@ -31,40 +31,7 @@ function orderMoves(moves){
     return score(b)-score(a);
   });
 }
-// Same ordering idea without touching move.san (SAN costs a full move generation per move and the
-// enhanced search calls this at every node).
-function orderMovesFast(moves){
-  return moves.sort((a,b)=>{
-    const score=move=>(move.promotion?800:0)+(move.captured?(MOVE_ORDER_VALUE[move.captured]||0):0);
-    return score(b)-score(a);
-  });
-}
 function evaluateBotStyleBonus(before,after,move,bot){const style=bot?.style||'universal';const piece=before.get(move.from);const to=move.to||'';const center=['c4','d4','e4','f4','c5','d5','e5','f5'].includes(to);let bonus=0;if(after.isCheckmate())return 10000;if(after.isCheck())bonus+=style==='attacking'?24:style==='tactical'?18:6;if(move.captured)bonus+=style==='tactical'?20:style==='attacking'?14:style==='positional'?4:8;if(center&&style==='positional')bonus+=12;if(piece&&['n','b'].includes(piece.type)&&style==='positional'&&['1','2','7','8'].includes(move.from[1]))bonus+=8;if(move.san&&move.san.includes('O-O'))bonus+=style==='defensive'?18:style==='positional'?12:4;if(style==='endgame'&&piece?.type==='k'&&center)bonus+=10;return bonus;}
-
-// Data-driven personality for the enhanced search: the same style classes, but the weight of
-// checks and captures comes from the bot's own games instead of a fixed table.
-function evaluateBotStyleBonusData(before,after,move,bot){
-  const style=bot?.style||'universal';
-  const piece=before.get(move.from);
-  const to=move.to||'';
-  const center=['c4','d4','e4','f4','c5','d5','e5','f5'].includes(to);
-  if(after.isCheckmate())return 10000;
-  // Measured habits from the bot's source games (checks/captures per 100 moves). About 4.5 checks
-  // and 20 captures per 100 moves is average, so the taste sits between -0.5 and 1.
-  const metrics=bot?.styleMetrics||{};
-  const checks=Number(metrics.checksPer100Moves);
-  const captures=Number(metrics.capturesPer100Moves);
-  const checkTaste=Number.isFinite(checks)?Math.max(-0.5,Math.min(1,(checks-4.5)/3)):(style==='attacking'?0.7:style==='tactical'?0.4:0);
-  const captureTaste=Number.isFinite(captures)?Math.max(-0.5,Math.min(1,(captures-20)/3)):(style==='tactical'?0.6:style==='positional'?-0.2:0.15);
-  let bonus=0;
-  if(after.isCheck())bonus+=9+13*checkTaste;
-  if(move.captured)bonus+=6+10*captureTaste;
-  if(center&&style==='positional')bonus+=12;
-  if(piece&&['n','b'].includes(piece.type)&&style==='positional'&&['1','2','7','8'].includes(move.from[1]))bonus+=8;
-  if(move.san&&move.san.includes('O-O'))bonus+=style==='defensive'?18:style==='positional'?12:4;
-  if(style==='endgame'&&piece?.type==='k'&&center)bonus+=10;
-  return bonus;
-}
 function evaluateMaterial(c,side){const val={p:100,n:320,b:330,r:500,q:900,k:20000}; const squares=['a8','b8','c8','d8','e8','f8','g8','h8','a7','b7','c7','d7','e7','f7','g7','h7','a6','b6','c6','d6','e6','f6','g6','h6','a5','b5','c5','d5','e5','f5','g5','h5','a4','b4','c4','d4','e4','f4','g4','h4','a3','b3','c3','d3','e3','f3','g3','h3','a2','b2','c2','d2','e2','f2','g2','h2','a1','b1','c1','d1','e1','f1','g1','h1']; let score=0; for(const s of squares){const p=c.get(s); if(!p)continue; score += (p.color===side?1:-1)*(val[p.type]||0);} return score;}
 export function preferredOpeningMove(c,bot,ChessCtor,rng=Math.random){
   return pickBookCandidate(bookCandidates(c,bot,ChessCtor),rng);
@@ -110,6 +77,42 @@ export function bookCandidates(c,bot,ChessCtor){
   return candidates;
 }
 function minimax(c,depth,alpha,beta,maximizingWhite,ChessCtor){if(c.isCheckmate())return c.turn()==='w'?-100000-depth:100000+depth;if(c.isDraw())return 0;if(depth<=0)return evaluateMaterial(c,'w');const moves=orderMoves(c.moves({verbose:true}));if(maximizingWhite){let v=-Infinity;for(const m of moves){const cc=new ChessCtor(c.fen());cc.move(m);v=Math.max(v,minimax(cc,depth-1,alpha,beta,false,ChessCtor));alpha=Math.max(alpha,v);if(beta<=alpha)break;}return v;}let v=Infinity;for(const m of moves){const cc=new ChessCtor(c.fen());cc.move(m);v=Math.min(v,minimax(cc,depth-1,alpha,beta,true,ChessCtor));beta=Math.min(beta,v);if(beta<=alpha)break;}return v;}
+
+
+// Same ordering idea without touching move.san (SAN costs a full move generation per move and the
+// enhanced search calls this at every node).
+function orderMovesFast(moves){
+  return moves.sort((a,b)=>{
+    const score=move=>(move.promotion?800:0)+(move.captured?(MOVE_ORDER_VALUE[move.captured]||0):0);
+    return score(b)-score(a);
+  });
+}
+
+// Data-driven personality for the enhanced search: the same style classes, but the weight of
+// checks and captures comes from the bot's own games instead of a fixed table.
+function evaluateBotStyleBonusData(before,after,move,bot){
+  const style=bot?.style||'universal';
+  const piece=before.get(move.from);
+  const to=move.to||'';
+  const center=['c4','d4','e4','f4','c5','d5','e5','f5'].includes(to);
+  if(after.isCheckmate())return 10000;
+  // Measured habits from the bot's source games (checks/captures per 100 moves). About 4.5 checks
+  // and 20 captures per 100 moves is average, so the taste sits between -0.5 and 1.
+  const metrics=bot?.styleMetrics||{};
+  const checks=Number(metrics.checksPer100Moves);
+  const captures=Number(metrics.capturesPer100Moves);
+  const checkTaste=Number.isFinite(checks)?Math.max(-0.5,Math.min(1,(checks-4.5)/3)):(style==='attacking'?0.7:style==='tactical'?0.4:0);
+  const captureTaste=Number.isFinite(captures)?Math.max(-0.5,Math.min(1,(captures-20)/3)):(style==='tactical'?0.6:style==='positional'?-0.2:0.15);
+  let bonus=0;
+  if(after.isCheck())bonus+=9+13*checkTaste;
+  if(move.captured)bonus+=6+10*captureTaste;
+  if(center&&style==='positional')bonus+=12;
+  if(piece&&['n','b'].includes(piece.type)&&style==='positional'&&['1','2','7','8'].includes(move.from[1]))bonus+=8;
+  if(move.san&&move.san.includes('O-O'))bonus+=style==='defensive'?18:style==='positional'?12:4;
+  if(style==='endgame'&&piece?.type==='k'&&center)bonus+=10;
+  return bonus;
+}
+
 
 // Time-pressure search (bot games with a clock). chooseBotMove above stays the untimed path.
 // Without a deadline it runs the search with no clock but with a node budget: pass 1 (which draws the noise),
@@ -481,6 +484,9 @@ function minimaxEnhanced(c: any, depth: number, alpha: number, beta: number, max
   if (depth <= 1 && c.isDraw()) return 0;
   if (depth <= 0) return evaluatePositionalWhite(c, pstWeight);
   const moves = orderMovesFast(c.moves({ verbose: true }));
+  // Checkmate was ruled out above, so no legal moves here means stalemate (or another draw with no
+  // moves): score it 0 instead of +-Infinity, otherwise the search treats the draw as forced loss/win.
+  if (!moves.length) return 0;
   if (maximizingWhite) {
     let v = -Infinity;
     for (const m of moves) {
