@@ -72,7 +72,7 @@ const gamePath = (userId, after, limit, identityKey = '') => `user_chess_memory_
 function inFilter(values) {
   return `in.${encodeURIComponent(`(${values.map(value => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')})`)}`;
 }
-function summarizeGame(row, moves, engineRows = [], aliasFlags = {}) {
+function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE, projectionReady = false } = {}) {
   const game = row.game_json || {};
   const observations = new Map();
   for (const decision of engineRows) {
@@ -92,38 +92,64 @@ function summarizeGame(row, moves, engineRows = [], aliasFlags = {}) {
     whiteRating: game.whiteRating ?? null, blackRating: game.blackRating ?? null, variant: safeText(game.variant, 48),
     trainingEligible: Boolean(aliasFlags.trainingEligible), botPractice: Boolean(aliasFlags.botPractice), legalPgn: Boolean(game.legalPgn),
     plies: moves.map(move => ({ plyIndex: Number(move.ply_index), fenBefore: move.fen_before,
-      uci: move.played_uci, moverColor: move.mover_color, engineObservations: (observations.get(Number(move.ply_index)) || []).slice(0, 5) })),
-    pliesReady: Number(game.plyCount) === moves.length && moves.length > 0,
+      uci: move.played_uci, moverColor: move.mover_color, engineObservations: observations.get(Number(move.ply_index)) || [] })),
+    pliesReady: projectionReady && Number.isInteger(Number(game.plyCount)) && Number(game.plyCount) > 0 &&
+      moves.length === Math.max(0, Math.min(Number(game.plyCount), plyAfter + plyLimit) - plyAfter) &&
+      moves.every((move, index) => Number(move.ply_index) === plyAfter + index),
+    loadedPlyOffset: plyAfter, totalPlyCount: Number(game.plyCount) || 0,
   };
 }
 
 function pagePlies(game, plyAfter = 0, requestedLimit = PLY_RESPONSE_PAGE) {
   const limit = Math.max(1, Math.min(PLY_RESPONSE_PAGE, Number(requestedLimit) || PLY_RESPONSE_PAGE));
-  const start = Math.max(0, Math.min(game.plies.length, Number(plyAfter) || 0));
-  const end = Math.min(game.plies.length, start + limit);
-  return { ...game, plies: game.plies.slice(start, end), plyOffset: start,
-    pliesComplete: game.pliesReady && end >= game.plies.length,
-    nextPlyOffset: game.pliesReady && end < game.plies.length ? end : null };
+  const start = Math.max(0, Number(plyAfter) || 0);
+  const end = Math.min(game.totalPlyCount, start + limit);
+  return { ...game, plies: game.plies.slice(0, limit), plyOffset: start,
+    pliesComplete: game.pliesReady && end >= game.totalPlyCount,
+    nextPlyOffset: game.pliesReady && end < game.totalPlyCount ? end : null };
 }
 
-async function attachPliesAndDecisions(db, userId, games) {
+async function attachPliesAndDecisions(db, userId, games, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE } = {}) {
   const keys = games.map(game => game.identity_key);
   if (!keys.length) return new Map();
   const filter = inFilter(keys);
+  const startPly = Math.max(0, Number(plyAfter) || 0);
+  const endPly = startPly + Math.max(1, Math.min(PLY_RESPONSE_PAGE, Number(plyLimit) || PLY_RESPONSE_PAGE));
   const readAll = async table => {
     const all = [];
     for (let offset = 0; ; offset += POSTGREST_PAGE) {
       const select = table === 'user_chess_memory_plies'
         ? 'identity_key,ply_index,fen_before,played_uci,mover_color'
         : 'identity_key,engine_version,analysis_schema_version,ply_index,classification,white_chance_before,white_chance_after,clock_seconds,cp_loss';
-      const rows = await db(`${table}?select=${select}&user_id=eq.${enc(userId)}&identity_key=${filter}&order=identity_key.asc,ply_index.asc&limit=${POSTGREST_PAGE}&offset=${offset}`);
+      const rows = await db(`${table}?select=${select}&user_id=eq.${enc(userId)}&identity_key=${filter}&ply_index=gte.${startPly}&ply_index=lt.${endPly}&order=identity_key.asc,ply_index.asc${table === 'user_chess_memory_decisions' ? ',engine_version.asc,analysis_schema_version.asc' : ''}&limit=${POSTGREST_PAGE}&offset=${offset}`);
       const page = Array.isArray(rows) ? rows : [];
       all.push(...page);
-      if (page.length < POSTGREST_PAGE) return all;
       if (all.length > MAX_JOIN_ROWS) throw new Error('memory_read_page_too_large');
+      if (page.length < POSTGREST_PAGE) return all;
     }
   };
   const [plyRows, decisionRows] = await Promise.all([readAll('user_chess_memory_plies'), readAll('user_chess_memory_decisions')]);
+  // Older writes may have complete rows but no ready marker. For those games,
+  // verify the narrow ordered ply index once; a requested page alone cannot
+  // prove that later plies exist.
+  const pendingGames = games.filter(game => game.game_json?.plyFactsStatus !== 'ready');
+  const verifiedLegacyKeys = new Set();
+  if (pendingGames.length) {
+    const pendingKeys = new Set(pendingGames.map(game => game.identity_key));
+    const indexes = [];
+    for (let offset = 0; ; offset += POSTGREST_PAGE) {
+      const rows = await db(`user_chess_memory_plies?select=identity_key,ply_index&user_id=eq.${enc(userId)}&identity_key=${inFilter([...pendingKeys])}&order=identity_key.asc,ply_index.asc&limit=${POSTGREST_PAGE}&offset=${offset}`);
+      const page = Array.isArray(rows) ? rows : [];
+      indexes.push(...page);
+      if (indexes.length > MAX_JOIN_ROWS) throw new Error('memory_read_page_too_large');
+      if (page.length < POSTGREST_PAGE) break;
+    }
+    for (const game of pendingGames) {
+      const rows = indexes.filter(row => row.identity_key === game.identity_key).map(row => Number(row.ply_index));
+      const expected = Number(game.game_json?.plyCount);
+      if (Number.isInteger(expected) && expected > 0 && rows.length === expected && rows.every((index, position) => index === position)) verifiedLegacyKeys.add(game.identity_key);
+    }
+  }
   const pliesByKey = new Map(), decisionsByKey = new Map();
   for (const row of Array.isArray(plyRows) ? plyRows : []) {
     if (!pliesByKey.has(row.identity_key)) pliesByKey.set(row.identity_key, []);
@@ -135,7 +161,7 @@ async function attachPliesAndDecisions(db, userId, games) {
   }
   const flags = await getAliasFlags(db, userId, keys);
   return new Map(games.map(game => [game.identity_key,
-    summarizeGame(game, pliesByKey.get(game.identity_key) || [], decisionsByKey.get(game.identity_key) || [], flags.get(game.identity_key) || {})]));
+    summarizeGame(game, pliesByKey.get(game.identity_key) || [], decisionsByKey.get(game.identity_key) || [], flags.get(game.identity_key) || {}, { plyAfter, plyLimit, projectionReady: game.game_json?.plyFactsStatus === 'ready' || verifiedLegacyKeys.has(game.identity_key) })]));
 }
 
 export async function getMemoryHistoryPage(db, userId, { after = '', identityKey = '', limit = READ_PAGE, plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE } = {}) {
@@ -143,11 +169,12 @@ export async function getMemoryHistoryPage(db, userId, { after = '', identityKey
   if (after && (typeof after !== 'string' || after.length > 300)) throw new Error('bad_memory_cursor');
   if (identityKey && (typeof identityKey !== 'string' || identityKey.length > 300)) throw new Error('bad_memory_cursor');
   const pageLimit = Math.max(1, Math.min(READ_PAGE, Number(limit) || READ_PAGE));
+  const requestedPlyAfter = identityKey ? plyAfter : 0;
   const rows = await db(gamePath(userId, after, pageLimit, identityKey));
   const games = Array.isArray(rows) ? rows : [];
-  const joined = await attachPliesAndDecisions(db, userId, games);
-  return { games: games.map(row => pagePlies(joined.get(row.identity_key), identityKey ? plyAfter : 0, plyLimit)),
-    nextCursor: identityKey || (games.length === pageLimit ? games.at(-1).identity_key : null) };
+  const joined = await attachPliesAndDecisions(db, userId, games, { plyAfter: requestedPlyAfter, plyLimit });
+  return { games: games.map(row => pagePlies(joined.get(row.identity_key), requestedPlyAfter, plyLimit)),
+    nextCursor: identityKey ? null : (games.length === pageLimit ? games.at(-1).identity_key : null) };
 }
 
 async function getAliasFlags(db, userId, identityKeys) {
@@ -171,27 +198,33 @@ export async function getTrainingMemoryPage(db, userId, { after = '', identityKe
   if (after && (typeof after !== 'string' || after.length > 300)) throw new Error('bad_memory_cursor');
   if (identityKey && (typeof identityKey !== 'string' || identityKey.length > 300)) throw new Error('bad_memory_cursor');
   const pageLimit = Math.max(1, Math.min(READ_PAGE, Number(limit) || READ_PAGE));
+  const requestedPlyAfter = identityKey ? plyAfter : 0;
   const candidates = await db(gamePath(userId, after, READ_SCAN_PAGE, identityKey));
   const rows = Array.isArray(candidates) ? candidates : [];
   const eligible = await eligibleIdentityKeys(db, userId, rows.map(row => row.identity_key));
   const trainingGames = rows.filter(row => eligible.has(row.identity_key)).slice(0, pageLimit + 1);
-  const joined = await attachPliesAndDecisions(db, userId, trainingGames);
+  const joined = await attachPliesAndDecisions(db, userId, trainingGames, { plyAfter: requestedPlyAfter, plyLimit });
+  // Eligibility can change between the candidate scan and this joined read.
+  // The latter RPC is authoritative for the response; never upgrade a false
+  // result simply because this game passed the earlier candidate filter.
+  const currentlyEligible = trainingGames.filter(row => joined.get(row.identity_key)?.trainingEligible);
   const selected = [];
   let blocked = false;
-  for (const row of trainingGames) {
+  for (const row of currentlyEligible) {
     const game = joined.get(row.identity_key);
     if (!game?.pliesReady) { blocked = true; break; }
     if (selected.length < pageLimit) selected.push(game);
     else break;
   }
-  const blockedIdentity = blocked ? trainingGames[selected.length]?.identity_key : null;
-  const scannedCursor = rows.at(-1)?.identity_key || after || null;
+  const blockedIdentity = blocked ? currentlyEligible[selected.length]?.identity_key : null;
+  const scannedCursor = trainingGames.at(-1)?.identity_key || after || null;
   let nextCursor;
   if (blockedIdentity) nextCursor = selected.at(-1)?.identityKey || after || null;
-  else if (trainingGames.length > pageLimit) nextCursor = selected.at(-1)?.identityKey || after || null;
-  else nextCursor = rows.length === READ_SCAN_PAGE ? scannedCursor : null;
-  return { games: selected.map(game => pagePlies({ ...game, trainingEligible: true }, identityKey ? plyAfter : 0, plyLimit)),
-    nextCursor: identityKey || nextCursor, needsBackfill: Boolean(blockedIdentity) };
+  else if (currentlyEligible.length > pageLimit) nextCursor = selected.at(-1)?.identityKey || after || null;
+  else if (trainingGames.length === pageLimit + 1) nextCursor = selected.at(-1)?.identityKey || scannedCursor;
+  else nextCursor = rows.length === READ_SCAN_PAGE ? rows.at(-1).identity_key : null;
+  return { games: selected.map(game => pagePlies({ ...game, trainingEligible: true }, requestedPlyAfter, plyLimit)),
+    nextCursor: identityKey ? null : nextCursor, needsBackfill: Boolean(blockedIdentity) };
 }
 
 function stateDto(state, now = Date.now()) {

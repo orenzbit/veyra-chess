@@ -62,7 +62,7 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
 
 ### P3-06 — Integrated Phase 3 acceptance
 
-- **State:** NOT_STARTED.
+- **State:** IN_PROGRESS (bounded ply-read fixes on `codex/p306-read-repair`; full independent acceptance remains pending).
 - **Work / reason:** Confirm import, backfill, retries, metadata, and account isolation compose through the intended authenticated flow.
 - **Files:** Phase 3 API, source adapters, migrations, and documented tests.
 - **Depends on:** P3-01 through P3-05.

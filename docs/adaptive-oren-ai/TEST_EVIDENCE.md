@@ -1,5 +1,9 @@
 # Phase 1 test evidence
 
+## P3-06 bounded read repair
+
+On the isolated development worktree based on `ac2dc12974ecf4d2c999b9537fcdf05911a99117`, `npm run check:chess-memory` passed all five suites (API, local import, outbox, Lichess pager, and ply projection); the focused fixture verifies 1,008 engine observations survive paged reads, deterministic decision ordering, requested-ply query bounds, a late bot-practice veto without skipping the next eligible game, a pending/partial projection not marked ready, and complete historical rows despite a stale pending marker. Existing 1,080-ply pagination, standard/custom replay, legacy backfill, bot exclusion and owner isolation fixtures also passed. `npm run prebuild && npm run check` passed, including TypeScript. This uses the in-memory Supabase test adapter; independent native PostgreSQL/PostgREST and authenticated API review have not run on this candidate. Full P3-06 remains unverified.
+
 Working instructions read from PR 175 at cf80e298ee03f3aa079e7cfe9cf34c4b4fe85f34. Reviewed main 9259c49, PR 173 at 75d4815, PR 174 at 9ba4e60. Test worktrees are separate from the implementation worktree.
 
 At the PR 173 baseline, scripts/check-first-personal-bot-real-games.mjs reads actual PGNs, synthesizes move classifications, replaces fetch with an in-memory fixture and caps play at 100 plies. Passing this test alone does not establish completion of a game or server persistence. The previously reported 176,585-byte payload was a historical observation.

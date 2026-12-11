@@ -1,5 +1,9 @@
 # Phase 1 decisions
 
+## P3-06 bounded read repair, 2026-12-11
+
+The memory projection fetches only the requested ply interval, while PostgREST offsets retrieve every matching engine observation in deterministic primary-key order. Keyed reads continue only through `nextPlyOffset`; `nextCursor` is null so an exact-game read cannot loop on an echoed identity. A pending legacy marker does not imply incomplete data: the reader verifies its narrow ordered ply-index set before declaring the game ready. A page alone cannot imply a complete training example. Training eligibility from the final owner-scoped alias read is authoritative, including a bot-practice alias that arrives after candidate scanning. Native review and full-bot acceptance remain open.
+
 ## Phase 3 Lichess intake, 2026-12-07
 
 The current isolated implementation and verification state are recorded in the [Phase 3 plan](../chess-memory-phase3-plan.md#p3-05--lichess-history-import) and [evidence](../chess-memory-phase3-evidence.md#lichess-history-import-candidate-226a7b3). Lichess memory pagination uses a separate NDJSON adapter and provider-scoped cursor; the existing puzzle fetcher is intentionally untouched. Import-only proof does not authorize model consumption. The remaining P3-06 contract includes durable pre-move FEN/UCI for all eligible legal sources, owner-scoped shared reads, bot-practice exclusion, and a blinded full-bot test gate.

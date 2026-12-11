@@ -71,15 +71,18 @@ function matchOne(row, col, expr) {
   const val = expr.slice(dot + 1);
   const cell = row[col];
   const s = cell === null || cell === undefined ? null : String(cell);
+  const numericCompare = typeof cell === 'number' && Number.isFinite(Number(val));
+  const left = numericCompare ? Number(cell) : s;
+  const right = numericCompare ? Number(val) : val;
   switch (op) {
     case 'eq': return s === val;
     case 'neq': return s !== null && s !== val;
     case 'in': return parseList(val).includes(s);
     case 'is': return val === 'null' ? s === null : String(s) === val;
-    case 'lt': return s !== null && s < val;
-    case 'lte': return s !== null && s <= val;
-    case 'gt': return s !== null && s > val;
-    case 'gte': return s !== null && s >= val;
+    case 'lt': return s !== null && left < right;
+    case 'lte': return s !== null && left <= right;
+    case 'gt': return s !== null && left > right;
+    case 'gte': return s !== null && left >= right;
     default: throw new Error('fake supabase: unsupported operator ' + op);
   }
 }
@@ -152,7 +155,8 @@ export function createFakeSupabase() {
         const columns = order.split(',').map(term => { const [col, dir] = term.split('.'); return { col, dir }; });
         list = list.slice().sort((a, b) => {
           for (const { col, dir } of columns) {
-            const compare = String(a[col]) < String(b[col]) ? -1 : String(a[col]) > String(b[col]) ? 1 : 0;
+            const numeric = typeof a[col] === 'number' && typeof b[col] === 'number';
+            const compare = numeric ? Math.sign(a[col] - b[col]) : String(a[col]) < String(b[col]) ? -1 : String(a[col]) > String(b[col]) ? 1 : 0;
             if (compare) return compare * (dir === 'desc' ? -1 : 1);
           }
           return 0;
