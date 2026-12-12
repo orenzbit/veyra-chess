@@ -46,11 +46,22 @@ function exportsFor(name) {
   return { fetchImpl, originals, occurrences };
 }
 
-function loopbackDb(root, jwt) {
+function loopbackDb(root, jwt, userId) {
   check(/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(root) && jwt, 'disposable_postgrest_required');
   return async (path, options = {}) => {
-    check(/^user_chess_memory_(games|imports|aliases|plies)\?/.test(path) &&
-      ['GET','POST','PATCH'].includes(options.method || 'GET'), 'unexpected_database_operation');
+    const method = options.method || 'GET';
+    if (method === 'POST' && path === 'rpc/repair_user_chess_memory_validation') {
+      check(JSON.parse(options.body).p_user_id === userId, 'unexpected_rpc_owner');
+    } else {
+      check(/^user_chess_memory_(games|imports|aliases|plies)\?/.test(path) &&
+        ['GET','POST','PATCH'].includes(method), 'unexpected_database_operation');
+      if (method === 'POST') {
+        const rows = [JSON.parse(options.body)].flat();
+        check(rows.length && rows.every(row => row.user_id === userId), 'unexpected_insert_owner');
+      } else {
+        check(new URLSearchParams(path.split('?')[1]).get('user_id') === 'eq.' + userId, 'unexpected_query_owner');
+      }
+    }
     const response = await fetch(root + '/' + path, { ...options, redirect: 'error',
       headers: { ...options.headers, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(15000) });
@@ -86,7 +97,7 @@ async function main() {
     VALIDATE_POSTGREST_ROOT: root, VALIDATE_SERVICE_JWT: jwt } = process.env;
   check(optIn === 'empty-local-test-owner' && /^[a-f0-9-]{36}$/i.test(userId) &&
     typeof profile === 'string' && /^[a-z0-9_-]{2,30}$/i.test(profile), 'empty_local_test_owner_required');
-  const username = profile.toLowerCase(), db = loopbackDb(root, jwt);
+  const username = profile.toLowerCase(), db = loopbackDb(root, jwt, userId);
   for (const table of ['games','imports','aliases','plies']) {
     const rows = await db('user_chess_memory_' + table + '?select=user_id&user_id=eq.' + userId + '&limit=1');
     check(Array.isArray(rows) && !rows.length, 'owner_not_empty');
