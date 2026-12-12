@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
-import { sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
+import { memoryDate, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 import { extractPlyFacts, projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
@@ -13,9 +13,9 @@ function validRating(value) {
   const n = Number(value);
   return value !== null && value !== '' && Number.isInteger(n) && n >= 100 && n <= 4000 ? n : null;
 }
-function validDate(value) {
-  const text = String(value || '').replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, '$1-$2-$3');
-  return /^\d{4}-\d\d-\d\d$/.test(text) && Number.isFinite(Date.parse(text + 'T00:00:00Z')) ? text : null;
+function sourceTimestamp(millis) {
+  return Number.isSafeInteger(millis) && millis > 0 && millis <= 8640000000000000
+    ? new Date(millis).toISOString() : null;
 }
 export function canonicalizeGame(game) {
   const pgn = String(game?.pgn || '');
@@ -23,7 +23,7 @@ export function canonicalizeGame(game) {
   const headers = validation.headers || parseHeaders(pgn);
   const white = String(headers.White || '').trim();
   const black = String(headers.Black || '').trim();
-  const date = validDate(headers.UTCDate || headers.Date);
+  const date = memoryDate(headers.UTCDate || headers.Date);
   const rawFingerprint = sha('veyra-memory-raw-v1\n' + normalizedRawPgn(pgn));
   const legal = validation.legal;
   const initialFen = validation.initialFen || '';
@@ -41,7 +41,7 @@ export function canonicalizeGame(game) {
   const whiteRating = validRating(headers.WhiteElo) ?? validRating(game?.whiteRating);
   const blackRating = validRating(headers.BlackElo) ?? validRating(game?.blackRating);
   const endTime = Number(game?.endTime);
-  const playedAt = Number.isFinite(endTime) && endTime > 0 ? new Date(endTime * 1000).toISOString() : null;
+  const playedAt = sourceTimestamp(endTime * 1000);
   if (legal) fingerprint = sha([
     'veyra-memory-legal-v1', initialFen, white.toLowerCase(), black.toLowerCase(), date || '', playedAt || '', moves.join(' '),
   ].join('\n'));
@@ -49,7 +49,7 @@ export function canonicalizeGame(game) {
     ? String(game.providerTimeClass).toLowerCase() : null;
   const gameJson = {
     provider, sourceGameId, sourceUrl: game?.url || null, fingerprint, pgn,
-    playedAt, sourceCreatedAt: Number.isSafeInteger(game?.createdAt) && game.createdAt > 0 ? new Date(game.createdAt).toISOString() : null,
+    date, playedAt, sourceCreatedAt: sourceTimestamp(game?.createdAt),
     sourceSpeed: typeof game?.sourceSpeed === 'string' ? game.sourceSpeed.slice(0, 32) : null,
     sourceClocksCentiseconds: Array.isArray(game?.clocks) && game.clocks.every(value => Number.isInteger(value) && value >= 0 && value <= 8640000) ? game.clocks.slice(0, 6000) : null,
     timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
@@ -138,26 +138,31 @@ async function findGameByIdentity(db, userId, identityKey) {
 }
 // A local upload may precede the authenticated provider import. Keep the
 // verified owner and time data on that alias without rewriting source bytes.
-function providerContext(game, stored) {
+function providerContext(item, stored) {
+  const game = item.gameJson;
   if (!game.trainingEligible || !['chesscom', 'lichess'].includes(game.provider)) return null;
   const context = { playerColor: game.playerColor };
   for (const key of ['date', 'playedAt', 'sourceCreatedAt', 'timeControl', 'timeClass', 'whiteRating', 'blackRating']) {
     if (game[key] != null) context[key] = game[key];
   }
-  if (game.sourceClocksCentiseconds?.length === game.plyCount && !stored?.sourceClocksCentiseconds) {
-    context.sourceClocksCentiseconds = game.sourceClocksCentiseconds;
+  if (game.sourceClocksCentiseconds?.length === game.plyCount) {
+    if (stored?.sourceClocksCentiseconds?.length !== game.plyCount) context.sourceClocksCentiseconds = game.sourceClocksCentiseconds;
+  } else if (stored?.pgn !== game.pgn && item.validation.clockSecondsAfter?.some(value => value !== null)) {
+    // A verified re-export may carry clocks absent from the original upload.
+    context.pgnClocksAfterSeconds = item.validation.clockSecondsAfter;
   }
   return context;
 }
 
-export async function saveVerifiedProviderAlias(db, userId, identityKey, game, stored, { practice, quarantined = false }) {
+export async function saveVerifiedProviderAlias(db, userId, identityKey, item, stored, { practice, quarantined = false }) {
+  const game = item.gameJson;
   const { provider, sourceGameId } = game;
   if (!sourceGameId || !['chesscom', 'lichess'].includes(provider)) return;
   const eligible = game.trainingEligible && !practice && !quarantined;
   const reason = practice ? 'bot_practice' : eligible ? null : !game.legalPgn ? 'illegal_pgn' :
     !game.playerColor ? 'unknown_player' : 'unverified_source';
   const update = { provider_verified: true, training_eligible: eligible, training_exclusion_reason: reason,
-    provider_context: eligible ? providerContext(game, stored) : null };
+    provider_context: eligible ? providerContext(item, stored) : null };
   const inserted = await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
     body: JSON.stringify([{ user_id: userId, source: provider, source_game_id: sourceGameId, identity_key: identityKey,
@@ -184,7 +189,7 @@ async function persistGame(db, userId, item, batchKey) {
     if (item.sourceGameId) {
       const aliases = await findByAlias(db, userId, item.sourceGameId);
       const practice = aliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
-      await saveVerifiedProviderAlias(db, userId, identityKey, item.gameJson, stored.game_json, { practice });
+      await saveVerifiedProviderAlias(db, userId, identityKey, item, stored.game_json, { practice });
     }
     return { added: stored.import_batch_key === batchKey, duplicate: stored.import_batch_key !== batchKey, unverified: !item.legal };
   }

@@ -13,7 +13,7 @@ alter table public.user_chess_memory_aliases
       and provider_context ? 'playerColor'
       and coalesce(provider_context->>'playerColor', '') in ('white','black')
       and (provider_context - array['playerColor','date','playedAt','sourceCreatedAt','timeControl','timeClass',
-        'whiteRating','blackRating','sourceClocksCentiseconds']) = '{}'::jsonb
+        'whiteRating','blackRating','sourceClocksCentiseconds','pgnClocksAfterSeconds']) = '{}'::jsonb
     )
   );
 grant update (provider_context) on table public.user_chess_memory_aliases to service_role;

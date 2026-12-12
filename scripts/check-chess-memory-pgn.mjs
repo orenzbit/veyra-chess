@@ -43,6 +43,20 @@ for (const invalid of [
   assert.equal(extractPlyFacts(invalid), null);
 }
 
+const startWithNoAdjacentPawn = '[SetUp "1"]\n[FEN "4k3/8/8/3p4/8/8/8/4K2R w - d6 0 2"]\n\n2. Rh2 *';
+assert.equal(validateMemoryPgn(startWithNoAdjacentPawn).legal, true, 'a real two-step pawn move need not allow capture');
+for (const invalid of [
+  startWithNoAdjacentPawn.replace('3p4', '8'),
+  startWithNoAdjacentPawn.replace('d6 0 2', 'd6 5 2'),
+  '[SetUp "0"]\n' + customFen,
+  '[White "Wrong"]\n' + standard,
+]) {
+  assert.equal(validateMemoryPgn(invalid).legal, false, 'no phantom target or duplicate identity/position headers');
+  assert.equal(validateMemoryPgn(invalid, { replay: false }).structuralValid, false);
+}
+assert.equal(canonicalizeGame({ pgn: '[UTCDate "2026.02.29"]\n' + standard }).gameJson.date, null);
+assert.equal(canonicalizeGame({ pgn: '[UTCDate "2024.02.29"]\n' + standard }).gameJson.date, '2024-02-29');
+assert.equal(canonicalizeGame({ pgn: standard, endTime: Number.MAX_VALUE }).gameJson.playedAt, null);
 const canonical = canonicalizeGame({ provider: 'saved', sourceGameId: 'fixture', pgn: leadingBlankCustomFen, userColor: 'w' });
 assert.equal(canonical.legal, true);
 assert.equal(canonical.gameJson.pgn, leadingBlankCustomFen, 'the original PGN string is preserved byte-for-byte in the source record');

@@ -8,10 +8,12 @@ function normalizedRaw(pgn) {
   return String(pgn || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
 }
 
-function dateOnly(value) {
+export function memoryDate(value) {
   const raw = String(value || '');
   const date = raw.replace(/^(\d{4})\.(\d{2})\.(\d{2})$/, '$1-$2-$3');
-  return /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date + 'T00:00:00Z')) ? date : null;
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) return null;
+  const instant = Date.parse(date + 'T00:00:00Z');
+  return Number.isFinite(instant) && new Date(instant).toISOString().slice(0, 10) === date ? date : null;
 }
 
 function boardPieceAt(fen, square) {
@@ -68,52 +70,60 @@ function splitHeaderAndBody(source) {
   return { headerLines, body: lines.slice(index).join('\n') };
 }
 
-function stripCommentsAndVariations(body) {
-  let output = '';
-  let brace = false, semicolon = false, variationDepth = 0;
-  for (const char of body) {
-    if (semicolon) {
-      if (char === '\n') { semicolon = false; if (!variationDepth) output += '\n'; }
-      continue;
-    }
-    if (brace) {
-      if (char === '{') return null;
-      if (char === '}') { brace = false; if (!variationDepth) output += ' '; }
-      continue;
-    }
-    if (char === '{') { brace = true; if (!variationDepth) output += ' '; continue; }
-    if (char === '}') return null;
-    if (char === ';') { semicolon = true; continue; }
-    if (char === '(') { if (!variationDepth) output += ' '; variationDepth++; continue; }
-    if (char === ')') {
-      if (variationDepth === 0) return null;
-      variationDepth--;
-      if (!variationDepth) output += ' ';
-      continue;
-    }
-    if (!variationDepth) output += char;
-  }
-  if (brace || variationDepth) return null;
-  return output;
-}
-
+// A clock belongs to the preceding mainline ply. Do not zip a flat list of
+// annotations with moves: a missing clock would shift every subsequent label.
 function mainlineTokens(body) {
-  const clean = stripCommentsAndVariations(body);
-  if (clean === null) return null;
-  const tokens = [];
-  let terminalResult = null;
-  for (let token of clean.replace(/\$\d+/g, ' ').split(/\s+/).filter(Boolean)) {
-    token = token.replace(/^\d+\.{1,3}/, '');
-    if (!token || /^\.+$/.test(token)) continue;
-    if (RESULT_TOKENS.has(token)) {
-      if (terminalResult !== null) return null;
-      terminalResult = token;
-      continue;
+  const tokens = [], clockSecondsAfter = [];
+  let terminalResult = null, variationDepth = 0, start = 0;
+  let clockIndex = -1, seenClock = false;
+  function addMoves(text) {
+    for (let token of text.replace(/\$\d+/g, ' ').split(/\s+/)) {
+      if (!token) continue;
+      if (/^\d+\.|^\.+$/.test(token)) clockIndex = -1;
+      token = token.replace(/^\d+\.{1,3}/, '');
+      if (!token || /^\.+$/.test(token)) continue;
+      if (terminalResult !== null) return false;
+      if (RESULT_TOKENS.has(token)) {
+        terminalResult = token;
+        clockIndex = -1;
+        continue;
+      }
+      tokens.push(token);
+      if (token === 'ep' || token === 'e.p.') continue;
+      if (clockSecondsAfter.length >= MAX_MEMORY_PLIES) return false;
+      clockIndex = clockSecondsAfter.length;
+      seenClock = false;
+      clockSecondsAfter.push(null);
     }
-    if (terminalResult !== null) return null;
-    tokens.push(token);
+    return true;
   }
-  return { tokens, terminalResult };
+  function addClock(comment) {
+    if (clockIndex < 0 || !/\[%clk\b/i.test(comment)) return;
+    const match = /\[%clk\s+(\d{1,5}):([0-5]\d):([0-5]\d(?:\.\d+)?)\s*\]/i.exec(comment);
+    const ambiguous = seenClock || (comment.match(/\[%clk\b/gi) || []).length !== 1;
+    clockSecondsAfter[clockIndex] = !ambiguous && match
+      ? Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]) : null;
+    seenClock = true;
+  }
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (!'{}();'.includes(c)) continue;
+    if (!variationDepth && !addMoves(body.slice(start, i))) return null;
+    if (c === '{' || c === ';') {
+      let end = body.indexOf(c === '{' ? '}' : '\n', i + 1);
+      if (end === -1 && c === '{') return null;
+      if (end === -1) end = body.length;
+      const comment = body.slice(i + 1, end);
+      if (c === '{' && comment.includes('{')) return null;
+      if (!variationDepth) addClock(comment);
+      i = end;
+    } else if (c === '(') variationDepth++;
+    else if (c === ')' && variationDepth) variationDepth--;
+    else return null;
+    start = i + 1;
+  }
+  if (variationDepth || !addMoves(body.slice(start))) return null;
+  return { tokens, terminalResult, clockSecondsAfter };
 }
 
 /** Strict mainline replay for Chess Memory. The caller retains the original PGN bytes. */
@@ -124,6 +134,9 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
     const source = pgn.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
     const { headerLines, body } = splitHeaderAndBody(source);
     const headers = parseHeaders(headerLines.join('\n'));
+    if (Object.keys(headers).length !== headerLines.length) {
+      return { legal: false, structuralValid: false, reason: 'duplicate_or_invalid_header', headers };
+    }
     const setup = String(headers.SetUp || '');
     const fen = String(headers.FEN || '').trim();
     if (setup && setup !== '0' && setup !== '1') return { legal: false, structuralValid: false, reason: 'invalid_setup_header', headers };
@@ -132,8 +145,10 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
 
     const initialFen = setup === '1' ? fen : undefined;
     const replay = new Chess(initialFen);
-    if (!validCastlingFen(replay.fen())) return { legal: false, structuralValid: false, reason: 'invalid_castling_fen', headers };
-    if (!validEnPassantFen(replay.fen())) return { legal: false, structuralValid: false, reason: 'invalid_en_passant_fen', headers };
+    // The rules layer normalizes away an unavailable en-passant square.
+    // Validate the supplied FEN before relying on its normalized form.
+    if (initialFen && !validCastlingFen(initialFen)) return { legal: false, structuralValid: false, reason: 'invalid_castling_fen', headers };
+    if (initialFen && !validEnPassantFen(initialFen)) return { legal: false, structuralValid: false, reason: 'invalid_en_passant_fen', headers };
     const parsed = mainlineTokens(body);
     if (!parsed || !parsed.tokens.length) return { legal: false, structuralValid: false, reason: 'invalid_or_empty_movetext', headers };
     if (parsed.terminalResult && headers.Result && parsed.terminalResult !== headers.Result) {
@@ -144,7 +159,7 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
           (index === 0 || parsed.tokens[index - 1] === 'e.p.' || parsed.tokens[index - 1] === 'ep'))) {
         return { legal: false, structuralValid: false, reason: 'orphan_en_passant_marker', headers };
       }
-      return { legal: null, structuralValid: true, headers, initialFen: replay.fen(), moveCount: parsed.tokens.length };
+      return { legal: null, structuralValid: true, headers, initialFen: replay.fen(), moveCount: parsed.clockSecondsAfter.length, clockSecondsAfter: parsed.clockSecondsAfter };
     }
     let moveCount = 0;
     let lastMoveWasEnPassant = false;
@@ -172,7 +187,7 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
     }
     const moves = replay.history({ verbose: true });
     const terminalResult = parsed.terminalResult || null;
-    return { legal: true, structuralValid: true, headers, initialFen: new Chess(initialFen).fen(), moves, terminalResult };
+    return { legal: true, structuralValid: true, headers, initialFen: new Chess(initialFen).fen(), moves, terminalResult, clockSecondsAfter: parsed.clockSecondsAfter };
   } catch {
     return { legal: false, structuralValid: false, reason: 'invalid_pgn' };
   }
@@ -186,7 +201,8 @@ export function inspectMemoryPgnForRead(gameJson) {
   const structure = validateMemoryPgn(pgn, { replay: false });
   const variant = String(gameJson.variant || structure.headers?.Variant || 'standard').trim().toLowerCase();
   const legal = Boolean(structure.structuralValid);
-  return { legal, standard: legal && variant === 'standard' && String(structure.headers?.Variant || 'standard').trim().toLowerCase() === 'standard' };
+  const date = memoryDate(structure.headers?.UTCDate || structure.headers?.Date);
+  return { legal, date, clockSecondsAfter: structure.clockSecondsAfter, standard: legal && variant === 'standard' && String(structure.headers?.Variant || 'standard').trim().toLowerCase() === 'standard' };
 }
 
 export function isMemoryPgnTrainingValid(gameJson) {
@@ -202,7 +218,7 @@ function signature(pgn) {
     moves: validated.moves.map(move => `${move.from}${move.to}${move.promotion || ''}`),
     white: String(validated.headers.White || '').trim().toLowerCase(),
     black: String(validated.headers.Black || '').trim().toLowerCase(),
-    date: dateOnly(validated.headers.UTCDate || validated.headers.Date),
+    date: memoryDate(validated.headers.UTCDate || validated.headers.Date),
   };
 }
 

@@ -12,7 +12,7 @@ const archive = 'https://api.chess.com/pub/player/player/games/2026/12';
 const source = { chesscom: 'https://www.chess.com/game/live/11223344', lichess: 'https://lichess.org/' + id };
 function game(provider) {
   const pgn = '[White "Rival"]\n[Black "Player"]\n[Site "' + source[provider] + '"]\n[TimeControl "600"]\n[Result "*"]\n\n1. e4 e5 *';
-  return { pgn, confirmed: pgn.replace('[Result', '[WhiteElo "1580"]\n[BlackElo "1510"]\n[Result').replace('e4 e5', 'e4 {note} e5') };
+  return { pgn, confirmed: pgn.replace('[Result', '[WhiteElo "1580"]\n[BlackElo "1510"]\n[Result').replace('e4 e5', 'e4 {[%clk 0:09:58.7]} e5') };
 }
 async function fromProvider(db, provider) {
   const { confirmed: pgn } = game(provider);
@@ -64,6 +64,8 @@ for (const provider of ['chesscom', 'lichess']) {
     assert.equal(training.playerColor, 'black');
     assert.equal(training.verifiedProvider, provider);
     assert.equal(training.timeClass, 'rapid');
+    assert.deepEqual(training.plies.map(move => move.clockSecondsAfter), provider === 'lichess' ? [599.5, 590] : [598.7, null]);
+    assert.equal(training.plies[0].clockSource, provider === 'lichess' ? 'provider' : 'pgn');
     assert.equal(training.whiteRating, 1580);
     assert.equal(training.blackRating, 1510);
     assert.equal(training[provider === 'chesscom' ? 'playedAt' : 'sourceCreatedAt'], new Date(played * 1000).toISOString());

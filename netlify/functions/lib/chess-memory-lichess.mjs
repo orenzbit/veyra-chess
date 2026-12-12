@@ -214,7 +214,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
     await projectImportedPlies(db, userId, key, item, stored.game_json);
     const quarantined = stored.game_json.provenanceWarning === 'provider_source_content_mismatch';
     const practice = await hasBotExclusion(db, userId, key);
-    await saveVerifiedProviderAlias(db, userId, key, item.gameJson, stored.game_json, { practice, quarantined });
+    await saveVerifiedProviderAlias(db, userId, key, item, stored.game_json, { practice, quarantined });
     const added = stored.import_batch_key === batchKey;
     return { added, duplicate: !added, unverified: itemUnverified(item, stored.game_json) };
   }

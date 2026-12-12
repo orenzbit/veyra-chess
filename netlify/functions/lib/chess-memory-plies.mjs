@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { inspectMemoryPgnForRead, isMemoryPgnTrainingValid, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
+import { inspectMemoryPgnForRead, isMemoryPgnTrainingValid, memoryDate, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const MAX_GAME_PLIES = 10000;
@@ -91,6 +91,20 @@ const gamePath = (userId, after, limit, identityKey = '') => `user_chess_memory_
 function inFilter(values) {
   return `in.${encodeURIComponent(`(${values.map(value => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')})`)}`;
 }
+function clockAt(game, status, index) {
+  const count = game.plyCount;
+  const cs = game.sourceClocksCentiseconds;
+  if (Array.isArray(cs) && cs.length === count && Number.isInteger(cs[index]) && cs[index] >= 0 && cs[index] <= 8640000) {
+    return { clockSecondsAfter: cs[index] / 100, clockSource: 'provider' };
+  }
+  for (const readings of [game.pgnClocksAfterSeconds, status.clockSecondsAfter]) {
+    if (Array.isArray(readings) && readings.length === count && Number.isFinite(readings[index]) && readings[index] >= 0) {
+      return { clockSecondsAfter: readings[index], clockSource: 'pgn' };
+    }
+  }
+  return { clockSecondsAfter: null, clockSource: null };
+}
+
 function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE, projectionReady = false, memoryStatus = { legal: false, standard: false } } = {}) {
   const original = row.game_json || {};
   const context = aliasFlags.providerContext;
@@ -111,14 +125,15 @@ function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter 
   }
   return {
     identityKey: row.identity_key, provider: row.provider, sourceGameId: row.source_game_id || game.sourceGameId || null,
-    fingerprint: row.fingerprint, date: safeText(game.date, 16), playedAt: safeText(game.playedAt, 40),
+    fingerprint: row.fingerprint, date: memoryDate(game.date) ?? memoryStatus.date ?? null, playedAt: safeText(game.playedAt, 40),
     sourceCreatedAt: safeText(game.sourceCreatedAt, 40), verifiedProvider: aliasFlags.providerSource || null,
     timeClass: safeText(game.timeClass, 24), timeControl: safeText(game.timeControl, 64), result: safeText(game.result, 8),
     white: safeText(game.white, 100), black: safeText(game.black, 100), playerColor: safeText(game.playerColor, 8),
     whiteRating: game.whiteRating ?? null, blackRating: game.blackRating ?? null, variant: safeText(game.variant, 48),
     trainingEligible: Boolean(aliasFlags.trainingEligible && projectionAllowed), botPractice: Boolean(aliasFlags.botPractice), legalPgn: Boolean(memoryStatus.legal),
     plies: visibleMoves.map(move => ({ plyIndex: Number(move.ply_index), fenBefore: move.fen_before,
-      uci: move.played_uci, moverColor: move.mover_color, engineObservations: observations.get(Number(move.ply_index)) || [] })),
+      uci: move.played_uci, moverColor: move.mover_color, ...clockAt(game, memoryStatus, Number(move.ply_index)),
+      engineObservations: observations.get(Number(move.ply_index)) || [] })),
     pliesReady: projectionAllowed && projectionReady && Number.isInteger(Number(game.plyCount)) && Number(game.plyCount) > 0 &&
       visibleMoves.length === Math.max(0, Math.min(Number(game.plyCount), plyAfter + plyLimit) - plyAfter) &&
       visibleMoves.every((move, index) => Number(move.ply_index) === plyAfter + index),
