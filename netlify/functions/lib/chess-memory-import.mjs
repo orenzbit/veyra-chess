@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
+import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
+import { fetchChessComMemoryPage } from './chess-memory-chesscom.mjs';
 import { memoryDate, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 import { extractPlyFacts, projectImportedPlies } from './chess-memory-plies.mjs';
 
@@ -52,7 +53,7 @@ export function canonicalizeGame(game) {
     date, playedAt, sourceCreatedAt: sourceTimestamp(game?.createdAt),
     sourceSpeed: typeof game?.sourceSpeed === 'string' ? game.sourceSpeed.slice(0, 32) : null,
     sourceClocksCentiseconds: Array.isArray(game?.clocks) && game.clocks.every(value => Number.isInteger(value) && value >= 0 && value <= 8640000) ? game.clocks.slice(0, 6000) : null,
-    timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
+    timeClass, timeControl: headers.TimeControl || game?.timeControl || null, playerColor: userColor, result,
     white, black, whiteRating, blackRating,
     plyCount: legal && standardVariant ? moves.length : null,
     plyFactsStatus: !legal ? 'invalid' : standardVariant ? 'pending' : 'unsupported_variant',
@@ -191,7 +192,8 @@ async function persistGame(db, userId, item, batchKey) {
       const practice = aliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
       await saveVerifiedProviderAlias(db, userId, identityKey, item, stored.game_json, { practice });
     }
-    return { added: stored.import_batch_key === batchKey, duplicate: stored.import_batch_key !== batchKey, unverified: !item.legal };
+    return { added: stored.import_batch_key === batchKey, duplicate: stored.import_batch_key !== batchKey,
+      unverified: !item.legal || !item.plyFacts || !item.gameJson.trainingEligible };
   }
   let sourceConflict = false;
   if (item.sourceGameId) {
@@ -245,7 +247,8 @@ export async function importNextChessComPage({ db, userId, username, fetchImpl =
   const claimed = claim.state;
   let added = 0, duplicates = 0, unverified = 0;
   try {
-    const page = await fetchChessComPage(clean, claimed.cursor || {}, Math.max(1, Math.min(MAX_PAGE_GAMES, pageSize)), fetchImpl);
+    const page = await fetchChessComMemoryPage({ username: clean, cursor: claimed.cursor || {},
+      limit: Math.max(1, Math.min(MAX_PAGE_GAMES, pageSize)), fetchImpl });
     const cursor = claimed.cursor || {};
     const cursorKey = JSON.stringify(Object.fromEntries(Object.entries(cursor).sort(([a], [b]) => a.localeCompare(b))));
     const batchKey = sha('veyra-chess-memory-import-v1\n' + normalizedUsername + '\n' + cursorKey);
@@ -276,7 +279,8 @@ export async function importNextChessComPage({ db, userId, username, fetchImpl =
     if (afterCheckpoint) await afterCheckpoint({ phase: 'after-checkpoint', state: saved[0], page });
     return { status: page.exhausted ? 'complete' : 'more', state: saved[0], added, duplicates, unverified, pageGames: page.games.length };
   } catch (error) {
-    await releaseImport(db, userId, normalizedUsername, claim.leaseId, Number(claimed.revision), error?.message, now);
+    const reason = /^(?:provider_[a-z_]+|rate_limited|network|not_found)$/.test(error?.code) ? error.code : 'import_failed';
+    await releaseImport(db, userId, normalizedUsername, claim.leaseId, Number(claimed.revision), reason, now);
     throw error;
   }
 }

@@ -46,6 +46,7 @@ return async function handler(event) {
   }
   const action = method === 'POST' ? body.action : String(query.action || 'status');
   const provider = method === 'GET' ? String(query.provider || 'chesscom') : String(body.provider || 'chesscom');
+  let importUsername;
   try {
     if (method === 'GET') {
       if (action === 'memory-history' || action === 'training-memory') {
@@ -95,6 +96,7 @@ return async function handler(event) {
     const usernameError = linkedUsernameRequestError(body.username, username, Object.hasOwn(body, 'username'));
     if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
     const importer = provider === 'lichess' ? importLichessPage : importPage;
+    importUsername = username;
     const result = await importer({ db, userId: session.user_id, username });
     const { state: _internalState, ...counts } = result;
     const safeResult = { ...counts, state: provider === 'lichess' ? lichessStatusDto(result.state) : chessMemoryStatusDto(result.state) };
@@ -104,15 +106,17 @@ return async function handler(event) {
     const code = String(error?.code || error?.message || 'memory_unavailable');
     if (code === 'rate_limited' || code === 'provider_rate_limited') return json(429, { ok: false, error: code }, NO_STORE);
     if (code === 'bad_memory_cursor') return json(400, { ok: false, error: code }, NO_STORE);
-    if (provider === 'lichess' && ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress'].includes(code)) {
-      const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
-      const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
-      return json(409, { ok: false, status: 'incomplete', error: code, state: current.state }, NO_STORE);
-    }
-    if (provider === 'lichess' && code === 'provider_timeout') {
-      const linked = await linkedProviderUsername(db, session.user_id, 'lichess');
-      const current = linked ? await readLichessStatus(db, session.user_id, linked) : { state: null };
-      return json(503, { ok: false, status: 'retryable', error: 'provider_timeout', state: current.state }, NO_STORE);
+    const incomplete = provider === 'lichess' ? ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress'] :
+      ['provider_invalid_archives', 'provider_invalid_month', 'provider_invalid_game', 'provider_invalid_json',
+        'provider_identity_conflict', 'provider_cursor_missing', 'provider_response_too_large'];
+    if (importUsername && (incomplete.includes(code) || code === 'provider_timeout')) {
+      const timeout = code === 'provider_timeout';
+      const read = provider === 'lichess' ? readLichessStatus : readStatus;
+      let state = null;
+      try {
+        state = (await read(db, session.user_id, importUsername)).state;
+      } catch { /* Preserve the original provider error if the status read also fails. */ }
+      return json(timeout ? 503 : 409, { ok: false, status: timeout ? 'retryable' : 'incomplete', error: code, state }, NO_STORE);
     }
     return json(503, { ok: false, error: 'memory_unavailable' }, NO_STORE);
   }
