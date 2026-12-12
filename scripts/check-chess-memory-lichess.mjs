@@ -32,6 +32,12 @@ const tied = [
   makeRow('Yy000004', baseTime), makeRow('cC000005', baseTime - 1), makeRow('Xx000006', baseTime - 2),
   makeRow('dD000007', baseTime - 3),
 ];
+for (const override of [{ pgn: tied[0].pgn.replace('1. e4 e5', '1. d4 d5') },
+  { createdAt: baseTime }, { variant: 'chess960' }]) {
+  const duplicate = fixture([tied[0], { ...tied[0], ...override }], true);
+  await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', cursor: {}, limit: 1, fetchImpl: duplicate.fetchImpl }),
+    { code: 'provider_identity_conflict' });
+}
 for (const inclusiveUntil of [false, true]) {
   const provider = fixture(tied, inclusiveUntil);
   let cursor = {};

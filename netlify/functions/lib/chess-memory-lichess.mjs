@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { canonicalizeGame, saveVerifiedProviderAlias } from './chess-memory-import.mjs';
+import { canonicalizeGame, matchVerifiedProviderGame, saveVerifiedProviderAlias } from './chess-memory-import.mjs';
+import { continuedCursor, providerCursor, refreshFields } from './chess-memory-refresh.mjs';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { sameRecordedGame } from './chess-memory-pgn.mjs';
 import { projectImportedPlies } from './chess-memory-plies.mjs';
@@ -96,7 +97,15 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
       throw error;
     }
     rows = parseNdjson(await boundedText(response, maxBytes));
-    if (rows.some(row => !validProviderRow(row))) throw providerError('provider_invalid_game');
+    const byId = new Map();
+    for (const row of rows) {
+      if (!validProviderRow(row)) throw providerError('provider_invalid_game');
+      const prior = byId.get(row.id);
+      if (prior && (prior.pgn !== row.pgn || prior.createdAt !== row.createdAt || prior.variant !== row.variant)) {
+        throw providerError('provider_identity_conflict', 409);
+      }
+      byId.set(row.id, row);
+    }
     const orderedProbe = rows.slice().sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
     const filteredProbe = orderedProbe.filter(row => olderThanCursor(row, cursor));
     const boundary = filteredProbe[pageLimit - 1];
@@ -108,7 +117,6 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
     if (requestMax >= PROVIDER_MAX) throw providerError('timestamp_tie_overflow', 409);
     requestMax = Math.min(PROVIDER_MAX, requestMax * 2);
   }
-  if (rows.some(row => !validProviderRow(row))) throw providerError('provider_invalid_game');
   const ordered = rows.slice().sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   const filtered = ordered.filter(row => olderThanCursor(row, cursor));
   const games = filtered.slice(0, pageLimit);
@@ -172,7 +180,7 @@ async function gameByIdentity(db, userId, identityKey) {
 }
 async function aliasesFor(db, userId, sourceId) {
   const gameId = sourceId.split('/').at(-1);
-  const rows = await db(`user_chess_memory_aliases?select=identity_key,source_game_id&user_id=eq.${enc(userId)}&source=eq.lichess&source_game_id=like.${enc(`https://lichess.org/${gameId}*`)}&limit=20`);
+  const rows = await db(`user_chess_memory_aliases?select=identity_key,source_game_id,provider_verified&user_id=eq.${enc(userId)}&source=eq.lichess&source_game_id=like.${enc(`https://lichess.org/${gameId}*`)}&order=provider_verified.desc&limit=20`);
   return Array.isArray(rows) ? rows : [];
 }
 async function hasBotExclusion(db, userId, identityKey) {
@@ -219,7 +227,10 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
     return { added, duplicate: !added, unverified: itemUnverified(item, stored.game_json) };
   }
   let identityKey = item.identityKey;
-  for (const alias of await aliasesFor(db, userId, sourceId)) {
+  const aliases = await aliasesFor(db, userId, sourceId);
+  const verified = await matchVerifiedProviderGame(db, userId, item, aliases);
+  if (verified) return confirm(verified);
+  for (const alias of aliases) {
     const existing = await gameByIdentity(db, userId, alias.identity_key);
     if (existing?.game_json?.pgn && sameRecordedGame(row.pgn, existing.game_json.pgn)) {
       return confirm(existing);
@@ -254,7 +265,8 @@ export async function getLichessImportState(db, userId, username) {
 }
 export function lichessStatusDto(state, now = Date.now()) {
   if (!state) return null;
-  return { provider: 'lichess', username: state.username, cursor: state.cursor || {}, completed: Boolean(state.completed),
+  return { provider: 'lichess', username: state.username, cursor: providerCursor(state.cursor), completed: Boolean(state.completed),
+    ...refreshFields(state, 'lichess'),
     gamesSeen: Number(state.games_seen || 0), gamesAdded: Number(state.games_added || 0), gamesDuplicate: Number(state.games_duplicate || 0),
     gamesUnverified: Number(state.games_unverified || 0), updatedAt: state.updated_at || null,
     busy: Boolean(state.lease_until && Date.parse(state.lease_until) > now) };
@@ -274,7 +286,7 @@ export async function importNextLichessPage({ db, userId, username, fetchImpl = 
   const claimed = claimResult.state;
   let added = 0, duplicates = 0, unverified = 0;
   try {
-    const page = await fetchLichessMemoryPage({ username: clean, cursor: claimed.cursor || {}, limit: pageSize, fetchImpl });
+    const page = await fetchLichessMemoryPage({ username: clean, cursor: providerCursor(claimed.cursor), limit: pageSize, fetchImpl });
     const batchKey = sha(`veyra-chess-memory-lichess-v1\n${normalized}\n${JSON.stringify(claimed.cursor || {})}`);
     const seen = new Set();
     for (const game of page.games) {
@@ -286,7 +298,7 @@ export async function importNextLichessPage({ db, userId, username, fetchImpl = 
       if (result.unverified) unverified++;
     }
     if (afterCheckpoint) await afterCheckpoint({ phase: 'before-checkpoint', state: claimed, page });
-    const updated = { cursor: page.cursor, completed: Boolean(page.exhausted), games_seen: Number(claimed.games_seen || 0) + page.games.length,
+    const updated = { cursor: continuedCursor(claimed.cursor, page.cursor), completed: Boolean(page.exhausted), games_seen: Number(claimed.games_seen || 0) + page.games.length,
       games_added: Number(claimed.games_added || 0) + added, games_duplicate: Number(claimed.games_duplicate || 0) + duplicates,
       games_unverified: Number(claimed.games_unverified || 0) + unverified, lease_id: null, lease_until: null,
       revision: Number(claimed.revision) + 1, updated_at: now.toISOString(), last_error: null };
@@ -297,7 +309,8 @@ export async function importNextLichessPage({ db, userId, username, fetchImpl = 
     if (afterCheckpoint) await afterCheckpoint({ phase: 'after-checkpoint', state: saved[0], page });
     return { status: page.exhausted ? 'complete' : 'more', state: saved[0], added, duplicates, unverified, pageGames: page.games.length };
   } catch (error) {
-    await release(db, userId, normalized, claimResult.leaseId, Number(claimed.revision), error?.message, now);
+    const reason = /^(?:provider_[a-z_]+|timestamp_tie_overflow|cursor_no_progress)$/.test(error?.code) ? error.code : 'import_failed';
+    await release(db, userId, normalized, claimResult.leaseId, Number(claimed.revision), reason, now);
     throw error;
   }
 }

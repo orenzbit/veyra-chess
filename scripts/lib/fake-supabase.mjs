@@ -131,12 +131,16 @@ export function createFakeSupabase() {
     }
     if (table === 'rpc/get_user_chess_memory_alias_flags') {
       const { p_user_id: userId, p_identity_keys: identities, p_with_context: context } = JSON.parse(options.body);
-      const aliases = rows('user_chess_memory_aliases').filter(alias => alias.user_id === userId && identities.includes(alias.identity_key));
+      const ownerAliases = rows('user_chess_memory_aliases').filter(alias => alias.user_id === userId);
+      const aliases = ownerAliases.filter(alias => identities.includes(alias.identity_key));
       return [...new Set(aliases.map(alias => alias.identity_key))].map(identityKey => {
         const matching = aliases.filter(alias => alias.identity_key === identityKey);
         const eligible = matching.filter(alias => ['chesscom', 'lichess'].includes(alias.source) && alias.provider_verified === true && alias.training_eligible === true);
         const contexts = eligible.filter(alias => alias.provider_context).sort((a,b) => a.source.localeCompare(b.source) || a.source_game_id.localeCompare(b.source_game_id));
-        const consistent = !context || new Set(contexts.map(row => row.provider_context.playerColor)).size <= 1;
+        const ambiguous = eligible.some(alias => alias.source_game_id && ownerAliases.some(other => other.provider_verified === true &&
+          other.training_eligible === true && other.source === alias.source && other.source_game_id === alias.source_game_id &&
+          other.identity_key !== alias.identity_key));
+        const consistent = !ambiguous && new Set(contexts.map(row => row.provider_context.playerColor)).size <= 1;
         return { identity_key: identityKey,
           provider_eligible: eligible.length > 0 && consistent,
           ...(context && consistent ? { provider_context: contexts[0]?.provider_context, provider_source: contexts[0]?.source } : {}),
@@ -186,6 +190,11 @@ export function createFakeSupabase() {
       }
       const off = Number(get('offset')) || 0;
       const lim = get('limit') === undefined ? list.length : Number(get('limit'));
+      // Mirror the linked profile projection used by /api/chess-memory.
+      const profile = /^(chesscom|lichess):data->usernames->>\1$/.exec(get('select') || '')?.[1];
+      if (table === 'user_app_state' && profile) {
+        return list.slice(off, off + lim).map(row => ({ [profile]: row.data?.usernames?.[profile] ?? null }));
+      }
       return structuredClone(list.slice(off, off + lim));
     }
     if (method === 'POST') {

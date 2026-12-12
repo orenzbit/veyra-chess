@@ -75,6 +75,17 @@ for (const provider of ['chesscom', 'lichess']) {
     assert.equal((await getTrainingMemoryPage(db, 'other-owner')).games.length, 0);
     const { playerColor, timeClass, timeControl, playedAt, sourceCreatedAt, plies } = training;
     results.push({ playerColor, timeClass, timeControl, playedAt, sourceCreatedAt, plies });
+    const conflict = { user_id: owner, identity_key: 'another-page', source: provider, source_game_id: source[provider],
+      provider_verified: true, training_eligible: true, provider_context: { playerColor: 'black' } };
+    db.seed('user_chess_memory_aliases', [{ ...conflict, user_id: 'other-owner' }, { ...conflict, provider_verified: false }]);
+    const exact = { identityKey: training.identityKey };
+    assert.equal((await getTrainingMemoryPage(db, owner, exact)).games.length, 1);
+    const duplicate = db.rows('user_chess_memory_aliases').find(alias => alias.identity_key === 'another-page' && alias.user_id === owner);
+    duplicate.provider_verified = true;
+    assert.equal((await getTrainingMemoryPage(db, owner, exact)).games.length, 0, 'second provider grant outside requested page');
+    assert.equal((await getMemoryHistoryPage(db, owner, exact)).games[0].verifiedProvider, null);
+    duplicate.training_eligible = false;
+    assert.equal((await getTrainingMemoryPage(db, owner, exact)).games.length, 1);
     db.seed('user_chess_memory_aliases', [{ user_id: owner, identity_key: training.identityKey, source: provider, source_game_id: 'wrong-side',
       provider_verified: true, training_eligible: true, provider_context: { playerColor: 'white' } }]);
     assert.equal((await getTrainingMemoryPage(db, owner)).games.length, 0, 'disagreement between verified identities blocks training');

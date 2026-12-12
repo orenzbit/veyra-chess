@@ -1,5 +1,6 @@
 import { clientIp, json, rateLimit, sameOrigin, strictSameOrigin, supabaseRequest } from './_lib.mjs';
 import { liveSession } from './auth.mjs';
+import { startMemoryRefresh } from './lib/chess-memory-refresh.mjs';
 import { cleanUsername } from './lib/puzzle-sources.mjs';
 import { chessMemoryStatusDto, getChessMemoryStatus, importNextChessComPage } from './lib/chess-memory-import.mjs';
 import { getLichessMemoryStatus, importNextLichessPage, lichessStatusDto } from './lib/chess-memory-lichess.mjs';
@@ -42,7 +43,7 @@ return async function handler(event) {
   if (method === 'POST') {
     body = parseBody(event.body || '');
     if (!body) return json(400, { ok: false, error: 'invalid_body' }, NO_STORE);
-    if (!['import', 'ingest-local', 'backfill-plies'].includes(body.action)) return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
+    if (!['import', 'refresh', 'ingest-local', 'backfill-plies'].includes(body.action)) return json(400, { ok: false, error: 'bad_action' }, NO_STORE);
   }
   const action = method === 'POST' ? body.action : String(query.action || 'status');
   const provider = method === 'GET' ? String(query.provider || 'chesscom') : String(body.provider || 'chesscom');
@@ -95,6 +96,11 @@ return async function handler(event) {
     if (!username) return json(409, { ok: false, error: 'provider_account_not_linked' }, NO_STORE);
     const usernameError = linkedUsernameRequestError(body.username, username, Object.hasOwn(body, 'username'));
     if (usernameError) return json(usernameError === 'bad_username' ? 400 : 409, { ok: false, error: usernameError }, NO_STORE);
+    if (action === 'refresh') {
+      const row = await startMemoryRefresh({ db, userId: session.user_id, provider, username, refreshKey: body.refreshKey });
+      const state = provider === 'lichess' ? lichessStatusDto(row) : chessMemoryStatusDto(row);
+      return json(state.busy ? 202 : 200, { ok: true, status: state.completed ? 'complete' : state.busy ? 'busy' : 'more', state }, NO_STORE);
+    }
     const importer = provider === 'lichess' ? importLichessPage : importPage;
     importUsername = username;
     const result = await importer({ db, userId: session.user_id, username });
@@ -106,7 +112,10 @@ return async function handler(event) {
     const code = String(error?.code || error?.message || 'memory_unavailable');
     if (code === 'rate_limited' || code === 'provider_rate_limited') return json(429, { ok: false, error: code }, NO_STORE);
     if (code === 'bad_memory_cursor') return json(400, { ok: false, error: code }, NO_STORE);
-    const incomplete = provider === 'lichess' ? ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress'] :
+    if (code === 'bad_refresh_key' || code === 'refresh_conflict') {
+      return json(code === 'bad_refresh_key' ? 400 : 409, { ok: false, error: code }, NO_STORE);
+    }
+    const incomplete = provider === 'lichess' ? ['timestamp_tie_overflow', 'provider_invalid_game', 'cursor_no_progress', 'provider_identity_conflict'] :
       ['provider_invalid_archives', 'provider_invalid_month', 'provider_invalid_game', 'provider_invalid_json',
         'provider_identity_conflict', 'provider_cursor_missing', 'provider_response_too_large'];
     if (importUsername && (incomplete.includes(code) || code === 'provider_timeout')) {

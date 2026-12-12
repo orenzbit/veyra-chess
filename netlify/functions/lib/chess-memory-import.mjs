@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { fetchChessComMemoryPage } from './chess-memory-chesscom.mjs';
+import { continuedCursor, providerCursor, refreshFields } from './chess-memory-refresh.mjs';
 import { memoryDate, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 import { extractPlyFacts, projectImportedPlies } from './chess-memory-plies.mjs';
 
@@ -137,6 +138,26 @@ async function findGameByIdentity(db, userId, identityKey) {
   const rows = await db(`user_chess_memory_games?select=identity_key,source_game_id,import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
   return Array.isArray(rows) ? rows[0] || null : null;
 }
+
+// An unverified local link may be wrong. Once a provider has confirmed the
+// identity, however, a different mainline must not create a second grant.
+export async function matchVerifiedProviderGame(db, userId, item, aliases) {
+  const keys = new Set(aliases.filter(alias => alias.provider_verified === true).map(alias => alias.identity_key));
+  if (!keys.size) return null;
+  if (keys.size === 1) {
+    const stored = await findGameByIdentity(db, userId, keys.values().next().value);
+    if (stored && sameRecordedGame(item.gameJson.pgn, stored.game_json?.pgn)) return stored;
+  }
+  const { provider, sourceGameId } = item.gameJson;
+  // Preserve practice vetoes and immutable game bytes. An exact source
+  // replay can restore a suspended grant, never a conflicting second row.
+  const path = `user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.${enc(provider)}&source_game_id=eq.${enc(sourceGameId)}`;
+  await db(path + '&provider_verified=eq.true&training_eligible=eq.true&or=(training_exclusion_reason.is.null,training_exclusion_reason.neq.bot_practice)', {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ training_eligible: false, training_exclusion_reason: 'unverified_source', provider_context: null }),
+  });
+  throw Object.assign(new Error('provider_identity_conflict'), { code: 'provider_identity_conflict' });
+}
 // A local upload may precede the authenticated provider import. Keep the
 // verified owner and time data on that alias without rewriting source bytes.
 function providerContext(item, stored) {
@@ -198,6 +219,8 @@ async function persistGame(db, userId, item, batchKey) {
   let sourceConflict = false;
   if (item.sourceGameId) {
     const aliases = await findByAlias(db, userId, item.sourceGameId);
+    const verified = await matchVerifiedProviderGame(db, userId, item, aliases);
+    if (verified) return confirm(verified);
     for (const alias of aliases) {
       const existing = await findGameByIdentity(db, userId, alias.identity_key);
       if (sameRecordedGame(item.gameJson.pgn, existing?.game_json?.pgn)) {
@@ -247,7 +270,7 @@ export async function importNextChessComPage({ db, userId, username, fetchImpl =
   const claimed = claim.state;
   let added = 0, duplicates = 0, unverified = 0;
   try {
-    const page = await fetchChessComMemoryPage({ username: clean, cursor: claimed.cursor || {},
+    const page = await fetchChessComMemoryPage({ username: clean, cursor: providerCursor(claimed.cursor),
       limit: Math.max(1, Math.min(MAX_PAGE_GAMES, pageSize)), fetchImpl });
     const cursor = claimed.cursor || {};
     const cursorKey = JSON.stringify(Object.fromEntries(Object.entries(cursor).sort(([a], [b]) => a.localeCompare(b))));
@@ -265,7 +288,7 @@ export async function importNextChessComPage({ db, userId, username, fetchImpl =
     }
     if (afterCheckpoint) await afterCheckpoint({ phase: 'before-checkpoint', state: claimed, page });
     const updated = {
-      cursor: page.cursor, completed: Boolean(page.exhausted),
+      cursor: continuedCursor(claimed.cursor, page.cursor), completed: Boolean(page.exhausted),
       games_seen: Number(claimed.games_seen || 0) + page.games.length,
       games_added: Number(claimed.games_added || 0) + added,
       games_duplicate: Number(claimed.games_duplicate || 0) + duplicates,
@@ -294,7 +317,8 @@ export async function getChessMemoryStatus(db, userId, username) {
 export function chessMemoryStatusDto(state, now = Date.now()) {
   if (!state) return null;
   return {
-    username: state.username, cursor: state.cursor || {}, completed: Boolean(state.completed),
+    username: state.username, cursor: providerCursor(state.cursor), completed: Boolean(state.completed),
+    ...refreshFields(state, 'chesscom'),
     gamesSeen: Number(state.games_seen || 0), gamesAdded: Number(state.games_added || 0),
     gamesDuplicate: Number(state.games_duplicate || 0), gamesUnverified: Number(state.games_unverified || 0),
     updatedAt: state.updated_at || null, busy: Boolean(state.lease_until && Date.parse(state.lease_until) > now),
