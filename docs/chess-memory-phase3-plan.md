@@ -1,6 +1,6 @@
 # Chess Memory Phase 3 plan and status
 
-Last reviewed: 2026-12-12. Development branch `codex/p306-read-repair` in PR #193 is stacked on PR #191. Latest clock and provider-context candidate `079a8bb07dc9cd08a9be0d6644fe502e509d5943`.
+Last reviewed: 2026-12-13 (Israel). Development branch `codex/p306-read-repair` in PR #193 is stacked on PR #191. Frozen provider integrity candidate `1df71351d0b534b2fc2942bbc51253a758ae3a5b`.
 
 ## Original acceptance and scope
 
@@ -13,7 +13,8 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
 ### P3-01 — Bounded Chess.com history import
 
 - **State:** IMPLEMENTED; recorded-source behavior verified locally. Live provider coverage remains blocked by the outbound proxy.
-- **P3-01b, TEST_FAILED.** A malformed archive index, missing month payload, missing PGN and invalid month each completed an empty import permanently on `079a8bb`. Validate only the memory provider response before committing its cursor. Keep the shared puzzle pager and existing stored games intact. Acceptance requires explicit failures, no partial checkpoint advance, owner-only retry, a valid empty history, shared fetch deadline, unchanged legal/illegal PGN handling, and native restart evidence. A live account reconciliation is a separate gate.
+- **P3-01b, VERIFIED locally.** The four malformed-response failures on `079a8bb` are covered by a memory-only adapter, focused checks and five fresh native retry runs on `1df7135`. Live account reconciliation remains separate.
+- **P3-01c, TEST_FAILED.** A completed import cannot discover new data. Depend on P3-01b. Add a conditional re-scan to the authenticated memory API and provider checkpoint helpers only. Keep the prior import's idempotent completion, counters and private archive. Never restart partial work. Test stale or foreign tokens, two clients, lost acknowledgements, completed empty and nonempty scans, repeat scan, owner changes, both providers and fresh PostgreSQL. No shared puzzle changes, model changes or automatic scheduling.
 - **Work / reason:** Import private Chess.com archive pages with stable tied-timestamp pagination, checkpoints, retry, and owner isolation.
 - **Files:** `netlify/functions/lib/chess-memory-import.mjs`, `netlify/functions/chess-memory.mjs`, `supabase/migrations/20261204100000_chess_memory_core.sql`, `docs/chess-memory-phase3-evidence.md`.
 - **Depends on:** PR #174 (`0044d1b`); stacked draft PR #177.
@@ -78,6 +79,7 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
      - **P3-06c-1, VERIFIED locally.** The original saved-first failure was repaired in `e16cd56`. Test both arrival orders for Chess.com and Lichess, bot and conflicting-color vetoes, private grants and alias retry in `scripts/check-chess-memory-context.{mjs,sql}`. Confirmed by fresh loopback API and restart checks. Source games remain unchanged.
      - **P3-06c-2, IN_PROGRESS.** Reconcile the checked-in PGN cohort with a frozen code checkout and a fresh database. Recount provider identities, legal and unverified records, positions, owner decisions and raw control buckets by independent replay and read-only SQL. Missing official provider classes stay unknown. No weights, training or evaluation in this task.
      - **P3-06c-3, VERIFIED locally.** Owner reads aligned with centisecond and partial/ambiguous PGN clock fixtures and all mainline clocks in the controlled exports on `079a8bb`. See `scripts/check-chess-memory-clocks.mjs` and `scripts/check-chess-memory-native-corpus.mjs`. The DNA parser and puzzles are unchanged.
+     - **P3-06c-4, VERIFIED locally.** The read-only SQL inventory and independent PGN replay agree on whole games and raw duration groups. The old fixture used the start clock in the simulated finish field. With explicit UTC EndDate/EndTime there are no timestamp mismatches. Keep official provider classification, model splits and training separate. See [evidence](adaptive-oren-ai/TEST_EVIDENCE.md#controlled-source-reconciliation).
   4. **P4 — Blinded controls and model quality.** Freeze model/version and held-out whole-game/position controls before tuning. Define one supported weakness task, baseline, sample size, uncertainty, and ceiling; measure the 1.5× target on this bounded metric and measure preserved strengths separately. Do not express this as an Elo multiplier. Resolve official weights availability and license compatibility before incorporating them.
   5. **P5 — Layers and arena/promotion.** Add only evidenced layers; run ablations, pinned-version games for both colors to terminal outcomes, strength/style gates, and failed-promotion rollback.
   6. **P6 — Monthly automation.** Prove server-side execution without user login, idempotent recovery, missed-cycle handling, and a week-offline simulation; preserve active model on failed candidate.

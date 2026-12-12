@@ -1,5 +1,18 @@
 # Adaptive Oren AI implementation status
 
+## Controlled source reconciliation, 2026-12-13 (Israel)
+
+Main worktree for [draft #193](https://github.com/orenzbit/veyra-chess/pull/193) follows [#191](https://github.com/orenzbit/veyra-chess/pull/191). The six original items remain four verified locally (P3-02 to P3-05), with P3-01 and P3-06 open. Subtasks below do not change that denominator. No independent approval of this revision, live history reconciliation, model training, production migration, merge or deployment.
+
+| ID | State | Test or remaining requirement |
+|---|---|---|
+| P3-01b | VERIFIED | On `1df7135`, malformed responses no longer commit a false empty history. Five native retry databases and five runs of the ten memory checks passed. Verified rules and side exclusions. |
+| P3-01c | TEST_FAILED | Reproduction on `1df7135` with a completed empty account then one new game. Repeated import performed zero reads and still returned complete. Implement explicit authenticated re-scan without resetting an active lease or losing games. |
+| P3-01-live | BLOCKED | Published cloud policy permits package registries only. Public archive coverage is unverified after the latest repository files (October 2026). |
+| P3-06b | VERIFIED | `1df7135` passed 15 fresh local runs and a separate provider fault suite. See [evidence](TEST_EVIDENCE.md#controlled-source-reconciliation). |
+| P3-06c-4 | VERIFIED | Read-only inventory and independent PGN replay agree on all six rows, including totals. 1,920 games have owner decisions. Prior simulated timestamps used starts. Corrected end fields agree for every stored game. |
+| P3-06 | IN_PROGRESS | Verify the final candidate after refresh, record complete evidence, and keep unresolved official time classes and independent review visible. No new subagents authorized. |
+
 ## P3 provider context and source checks, 2026-12-12
 
 Four of six original Phase 3 items have local verification. This count excludes both P3-01 and P3-06. See the [acceptance plan](../chess-memory-phase3-plan.md).
