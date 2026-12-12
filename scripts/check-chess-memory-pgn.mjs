@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { canonicalizeGame } from '../netlify/functions/lib/chess-memory-import.mjs';
+import { sameRecordedGame, validateMemoryPgn } from '../netlify/functions/lib/chess-memory-pgn.mjs';
+import { extractPlyFacts } from '../netlify/functions/lib/chess-memory-plies.mjs';
+import { ingestSavedGameRecord } from '../netlify/functions/lib/chess-memory-local.mjs';
+import { createFakeSupabase } from './lib/fake-supabase.mjs';
+
+const standard = '[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 *';
+const commentsAndVariations = '[White "A"]\n[Black "B"]\n[Result "*"]\n\n1.e4{note} (1. d4 (1. Nf3) d5) {fake 0-1} 1...e5$1 2.Nf3 Nc6 *';
+const customFen = '[SetUp "1"]\n[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n[Result "*"]\n\n1. a8=Q+ Kf7 *';
+const leadingBlankCustomFen = `\n${customFen}`;
+const missingFen = '[SetUp "1"]\n[Result "*"]\n\n1. e4 e5 *';
+const movesAfterResult = '[Result "1-0"]\n\n1. e4 1-0 e5';
+const mismatchedResult = '[Result "0-1"]\n\n1. e4 1-0';
+const malformedVariation = '[Result "*"]\n\n1. e4 (1. d4 d5 *';
+const malformedComment = '[Result "*"]\n\n1. e4 {unfinished e5 *';
+const phantomEnPassant = '[SetUp "1"]\n[FEN "4k3/8/8/4P3/8/8/8/4K3 w - d6 0 2"]\n[Result "*"]\n\n2. exd6 *';
+const legalEnPassant = '[SetUp "1"]\n[FEN "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2"]\n[Result "*"]\n\n2. exd6 *';
+
+assert.equal(validateMemoryPgn(standard).legal, true);
+assert.equal(validateMemoryPgn(commentsAndVariations).legal, true, 'inline comments, NAGs, and nested variations do not alter mainline parsing');
+assert.equal(extractPlyFacts(commentsAndVariations).length, 4, 'only mainline moves become training facts');
+assert.equal(validateMemoryPgn(leadingBlankCustomFen).legal, true, 'leading blank before custom-FEN headers is tolerated for parsing');
+assert.equal(extractPlyFacts(leadingBlankCustomFen)[0].played_uci, 'a7a8q');
+assert.equal(validateMemoryPgn(missingFen).legal, false, 'SetUp=1 without FEN is invalid');
+assert.equal(validateMemoryPgn(movesAfterResult).legal, false, 'mainline moves after a result marker are invalid');
+assert.equal(validateMemoryPgn(mismatchedResult).legal, false, 'header and movetext results must agree');
+assert.equal(validateMemoryPgn(malformedVariation).legal, false, 'unclosed variation is rejected');
+assert.equal(validateMemoryPgn(malformedComment).legal, false, 'unclosed comment is rejected');
+assert.equal(validateMemoryPgn(phantomEnPassant).legal, false, 'FEN en-passant target requires the just-moved pawn');
+assert.equal(validateMemoryPgn(legalEnPassant).legal, true, 'legal en-passant position remains supported');
+assert.equal(extractPlyFacts(legalEnPassant)[0].played_uci, 'e5d6');
+
+const canonical = canonicalizeGame({ provider: 'saved', sourceGameId: 'fixture', pgn: leadingBlankCustomFen, userColor: 'w' });
+assert.equal(canonical.legal, true);
+assert.equal(canonical.gameJson.pgn, leadingBlankCustomFen, 'the original PGN string is preserved byte-for-byte in the source record');
+assert.equal(canonical.gameJson.plyCount, 2);
+assert.equal(sameRecordedGame(leadingBlankCustomFen, customFen), true, 'parser normalization does not duplicate equivalent source games');
+assert.equal(sameRecordedGame(missingFen, standard), false, 'invalid PGNs never compare equal to legal games');
+assert.equal(sameRecordedGame(missingFen, missingFen), true, 'exact malformed source retries still converge idempotently');
+
+const owner = 'memory-pgn-normal-entry';
+const db = createFakeSupabase();
+const savedRaw = `\n${missingFen}`;
+const ingest = await ingestSavedGameRecord({ db, userId: owner, row: { id: 'invalid-source', pgn: savedRaw, meta: { source: 'upload' } } });
+const stored = db.rows('user_chess_memory_games').find(row => row.user_id === owner);
+assert.equal(ingest.unverified, true, 'normal saved-game ingestion marks malformed PGN unverified');
+assert.equal(stored.game_json.pgn, savedRaw, 'normal ingestion preserves malformed source bytes for repair');
+assert.equal(stored.game_json.legalPgn, false);
+assert.equal(db.rows('user_chess_memory_plies').filter(row => row.user_id === owner).length, 0);
+
+console.log('PASS: strict memory PGN structure, comments/variations, custom FEN, result ordering, and en-passant validation.');

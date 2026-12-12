@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
-import { sameRecordedGame } from './chess-memory-pgn.mjs';
+import { sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
+import { extractPlyFacts, persistGamePlyFacts } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
 const RESULT_RE = /^(?:1-0|0-1|1\/2-1\/2|\*)$/;
@@ -19,31 +19,25 @@ function validDate(value) {
 }
 export function canonicalizeGame(game) {
   const pgn = String(game?.pgn || '');
-  const headers = game?.headers && typeof game.headers === 'object' ? game.headers : parseHeaders(pgn);
+  const validation = validateMemoryPgn(pgn);
+  const headers = validation.headers || parseHeaders(pgn);
   const white = String(headers.White || '').trim();
   const black = String(headers.Black || '').trim();
   const date = validDate(headers.UTCDate || headers.Date);
   const rawFingerprint = sha('veyra-memory-raw-v1\n' + normalizedRawPgn(pgn));
-  let legal = false;
-  let initialFen = '';
-  let moves = [];
+  const legal = validation.legal;
+  const initialFen = validation.initialFen || '';
+  const moves = legal ? validation.moves.map(move => move.san) : [];
   let fingerprint = rawFingerprint;
-  try {
-    const setupFen = String(headers.SetUp || '') === '1' ? String(headers.FEN || '') : '';
-    const initial = setupFen ? new Chess(setupFen) : new Chess();
-    initialFen = initial.fen();
-    const replay = new Chess();
-    replay.loadPgn(pgn);
-    moves = replay.history();
-    if (!moves.length) throw new Error('empty game');
-    legal = true;
-  } catch {}
   const sourceGameId = typeof game?.sourceGameId === 'string' && game.sourceGameId.trim()
     ? game.sourceGameId.trim().slice(0, 300) : null;
   const result = RESULT_RE.test(String(headers.Result || '')) ? String(headers.Result) : null;
   const userColor = game?.userColor === 'w' ? 'white' : game?.userColor === 'b' ? 'black' : null;
   const provider = ['chesscom', 'lichess', 'saved', 'dna'].includes(String(game?.provider || '').toLowerCase())
     ? String(game.provider).toLowerCase() : 'chesscom';
+  const variant = String(game?.variant || headers.Variant || 'Standard');
+  const standardVariant = variant.trim().toLowerCase() === 'standard' && String(headers.Variant || 'standard').trim().toLowerCase() === 'standard';
+  const plyFacts = legal && standardVariant ? extractPlyFacts(pgn, { variant, validation }) : null;
   const whiteRating = validRating(headers.WhiteElo);
   const blackRating = validRating(headers.BlackElo);
   const endTime = Number(game?.endTime);
@@ -60,10 +54,12 @@ export function canonicalizeGame(game) {
     sourceClocksCentiseconds: Array.isArray(game?.clocks) && game.clocks.every(value => Number.isInteger(value) && value >= 0 && value <= 8640000) ? game.clocks.slice(0, 6000) : null,
     timeClass, timeControl: headers.TimeControl || null, playerColor: userColor, result,
     white, black, whiteRating, blackRating,
-    trainingEligible: ['chesscom', 'lichess'].includes(provider) && legal && game?.trainingExcluded !== true && userColor !== null,
+    plyCount: legal && standardVariant ? moves.length : null,
+    plyFactsStatus: !legal ? 'invalid' : standardVariant ? 'pending' : 'unsupported_variant',
+    trainingEligible: ['chesscom', 'lichess'].includes(provider) && legal && standardVariant && game?.trainingExcluded !== true && userColor !== null,
     userRating: userColor === 'white' ? whiteRating : userColor === 'black' ? blackRating : null,
     opponentRating: userColor === 'white' ? blackRating : userColor === 'black' ? whiteRating : null,
-    variant: String(game?.variant || headers.Variant || 'Standard'),
+    variant,
     legalPgn: legal,
   };
   // A re-export without its provider ID is a duplicate only when a finish timestamp
@@ -72,7 +68,7 @@ export function canonicalizeGame(game) {
   const identityKey = sourceGameId
     ? provider + ':' + sha(sourceGameId)
     : (strongFallbackMatch ? 'pgn:' + fingerprint : 'raw:' + rawFingerprint);
-  return { identityKey, sourceGameId, fingerprint, gameJson, rawFingerprint, strongFallbackMatch, legal };
+  return { identityKey, sourceGameId, fingerprint, gameJson, rawFingerprint, strongFallbackMatch, legal, validation, plyFacts };
 }
 
 function rowIdentity(url, userId, username) {
@@ -171,6 +167,7 @@ async function persistGame(db, userId, game, batchKey) {
       const existing = await findGameByIdentity(db, userId, alias.identity_key);
       if (sameRecordedGame(item.gameJson.pgn, existing?.game_json?.pgn)) {
         await saveChesscomAlias(db, userId, { ...item, identityKey: alias.identity_key });
+        if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, alias.identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
         return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
       }
     }
@@ -179,6 +176,7 @@ async function persistGame(db, userId, game, batchKey) {
     if (existing) {
       if (sameRecordedGame(item.gameJson.pgn, existing.game_json?.pgn)) {
         await saveChesscomAlias(db, userId, { ...item, identityKey: existing.identity_key });
+        if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, existing.identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
         return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
       }
       sourceConflict = true;
@@ -186,7 +184,10 @@ async function persistGame(db, userId, game, batchKey) {
   }
   if (!item.sourceGameId && item.strongFallbackMatch) {
     const matches = await findByFingerprint(db, userId, item.fingerprint);
-    if (matches.length === 1 && !matches[0].source_game_id) return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
+    if (matches.length === 1 && !matches[0].source_game_id) {
+      if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, matches[0].identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
+      return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
+    }
     if (matches.length > 1) item.identityKey = 'ambiguous:' + item.rawFingerprint;
   }
   if (sourceConflict) {
@@ -203,6 +204,7 @@ async function persistGame(db, userId, game, batchKey) {
   const stored = Array.isArray(rows) && rows[0] || await findGameByIdentity(db, userId, item.identityKey);
   const added = Array.isArray(rows) && rows.length > 0 || stored?.import_batch_key === batchKey;
   await saveChesscomAlias(db, userId, item);
+  if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, item.identityKey, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
   return { added, duplicate: !added, unverified: !item.legal };
 }
 

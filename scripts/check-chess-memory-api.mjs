@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHandler } from '../netlify/functions/chess-memory.mjs';
+import { createFakeSupabase } from './lib/fake-supabase.mjs';
 
 const calls = [];
 const ownerBoundDb = async (path) => {
@@ -70,6 +71,20 @@ assert.equal(JSON.parse(localPost.body).decisionsAdded, 4);
 const localGet = await handler({ ...base, httpMethod: 'GET', queryStringParameters: { source: 'saved', userId: 'attacker-uuid' } });
 assert.equal(localGet.statusCode, 200);
 assert.deepEqual(calls.at(-1), ['local-status', 'owner-uuid', 'saved']);
+const memoryQueries = [];
+const memoryDb = createFakeSupabase();
+const memoryReader = createHandler({ sessionFor: async () => ({ user_id: 'owner-uuid' }), db: async (path, options) => { memoryQueries.push({ path: String(path), body: options?.body || null }); return memoryDb(path, options); } });
+const memoryBase = { ...base, headers: { ...base.headers, 'x-nf-client-connection-ip': 'memory-paging-test' } };
+const historyRead = await memoryReader({ ...memoryBase, httpMethod: 'GET', queryStringParameters: { action: 'memory-history', identityKey: 'owner-game', plyAfter: '100', plyLimit: '100', userId: 'attacker-uuid' } });
+assert.equal(historyRead.statusCode, 200);
+const ownerBoundQuery = query => query.path.includes('user_id=eq.owner-uuid') || query.body && JSON.parse(query.body).user_id === 'owner-uuid';
+assert.ok(memoryQueries.length > 0 && memoryQueries.every(ownerBoundQuery), 'history paging binds every DB read to the authenticated owner');
+assert.equal(JSON.parse(historyRead.body).games.length, 0);
+const badPlyCursor = await memoryReader({ ...memoryBase, httpMethod: 'GET', queryStringParameters: { action: 'memory-history', plyAfter: '-1' } });
+assert.equal(badPlyCursor.statusCode, 400, 'negative per-game cursor is rejected');
+const backfillPost = await memoryReader({ ...memoryBase, httpMethod: 'POST', body: JSON.stringify({ action: 'backfill-plies', userId: 'attacker-uuid' }) });
+assert.equal(backfillPost.statusCode, 200);
+assert.ok(memoryQueries.every(ownerBoundQuery), 'backfill ignores a caller-supplied owner id');
 const forbidden = await handler({ ...base, httpMethod: 'POST', headers: {}, body: JSON.stringify({ action: 'import', username: 'Oren' }) });
 assert.equal(forbidden.statusCode, 403);
 const unlinkedHandler = createHandler({
