@@ -1,5 +1,12 @@
 # Phase 1 decisions
 
+## P3-06 repair and provenance, 2026-12-12
+
+- Publish validation fields only after checking every normalized row against a legal replay of the archived bytes. A service-role-only, security-invoker RPC matches the owner, game identity and expected JSON, then updates validation fields only. The composite key and count/range check exclude missing and extra rows. Concurrent edits fail closed. Identical successful retries converge without revisiting a completed account-wide cursor.
+- Keep the source PGN, separate training grant, and bot-practice veto intact. A correction of the replay status cannot establish provider identity. The parser now requires the correct king and rook on every claimed castling flank and a zero halfmove clock for en passant.
+- A saved-first game may lack provider facts. Keep provider-confirmed context with its private source alias after matching the complete move sequence. Do not infer a provider speed from raw PGN time control. Treat a different provider account or conflicting color as an explicit training risk.
+- Acceptance reruns in this iteration are by the primary developer using prior review fixtures. No new agent or independent human approval is implied.
+
 ## P3-06 gates and evidence boundary, 2026-12-12
 
 - Track P3-06 as `IN_PROGRESS` on candidate `ba1e9c475bd5b82730ad8f2c42b10eaf8a99903a`; supersede the earlier `NOT_STARTED` checkpoint without rewriting its history.

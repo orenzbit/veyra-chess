@@ -1,5 +1,15 @@
 # Phase 1 test evidence
 
+## P3-06 reimport repair, 2026-12-12
+
+Code candidate [fdcd4fc](https://github.com/orenzbit/veyra-chess/commit/fdcd4fc9515b7769011b5c427b3cf9947cd5ab19). Baselines rechecked on GitHub were main `9259c49`, #173 `bfc9f76`, #174 `0044d1b`, #175 `cf80e29` and #191 `8a0cda2`. None were merged.
+
+- Reimport reproduced on the old path with 2 normalized plies and 0 visible. A local fake-DB replay now has 2 stored, 2 visible and 1 training game. The tracked JS test covers short and mismatched read-back, lost acknowledgement, concurrent edits, bot exclusion, duplicate writers and owner isolation.
+- `npm run build`, `npm run check`, `npm run check:account-sync`, and `npm run check:sync-isolation` passed. `npm run check:chess-memory` passed 5/5 runs of seven component scripts. The isolated SQL check is `scripts/check-chess-memory-repair.sql`. Run only against a disposable local database after applying the ordered chess-memory migrations. It creates scratch identities inside a transaction that rolls back.
+- Exact frozen checkout, loopback PostgreSQL/PostgREST/GoTrue. Each of five rounds used three fresh databases. Native interrupted-write/lease retry passed 5/5, expanded regressions passed 33/33 each in 5/5 runs, and the authenticated application suite passed 5/5 with two accounts, sign-in again, 1,004 plies, six observations at one ply, backfill/lease recovery, browser-role restrictions and bot exclusion. Synthetic provider HTTP and auth identities were used. Counts are repeated runs, not distinct tests.
+- The original stale-row setup had a 10-character valid PGN, below the schema minimum of 11. The local harness adds a matching Result tag to that fixture. No schema check or expected assertion was removed. This was a test setup failure distinct from the product failures. Evidence is aggregated only. Source PGNs, tokens, owner IDs, raw requests and service logs must stay private.
+- An additional two-order probe on this candidate found a functional gap. Saved-first had one eligible record with no playerColor, timeClass or playedAt. Provider-first retained all three. That probe is outside the earlier successful suites.
+
 ## P3-06 candidate `ba1e9c4`, 2026-12-12
 
 Candidate SHA: `ba1e9c475bd5b82730ad8f2c42b10eaf8a99903a` (PR #193 stacked on #191). Code Guardian [run 48886272750](https://github.com/orenzbit/veyra-chess/actions/runs/48886272750) passed. The following five commands passed on the candidate: `npm run build`, `npm run check`, `npm run check:chess-memory`, `npm run check:sync-isolation`, and `npm run check:account-sync` (5 passed, 0 failed).

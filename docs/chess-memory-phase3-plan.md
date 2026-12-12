@@ -1,6 +1,6 @@
 # Chess Memory Phase 3 plan and status
 
-Last reviewed: 2026-12-12. Current development branch: `codex/p306-read-repair`, candidate `ba1e9c475bd5b82730ad8f2c42b10eaf8a99903a`, PR #193 stacked on PR #191.
+Last reviewed: 2026-12-12. Current development branch: `codex/p306-read-repair`, repair candidate `fdcd4fc9515b7769011b5c427b3cf9947cd5ab19`, PR #193 stacked on PR #191.
 
 ## Original acceptance and scope
 
@@ -62,17 +62,21 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
 
 ### P3-06 — Integrated Phase 3 acceptance
 
-- **State:** IN_PROGRESS on candidate `ba1e9c4`; independent ply audit and authenticated API recheck remain pending.
+- **State:** IN_PROGRESS. The first repair candidate `fdcd4fc` passed native reruns. A two-order metadata probe failed on saved-first provider confirmation.
 - **Work / reason:** Confirm import, backfill, retries, metadata, and account isolation compose through the intended authenticated flow.
 - **Files:** Phase 3 API, source adapters, migrations, and documented tests.
 - **Depends on:** P3-01 through P3-05.
 - **Do not change:** Engine behavior, puzzle selection, production setup, or deployment without the required approval.
-- **Risk:** Live Chess.com and official weights requests returned proxy HTTP 403. Provider behavior and weights licensing are unresolved. Unavailable or illegal source PGNs must remain visibly unverified and excluded from training.
-- **Evidence now:** Candidate `ba1e9c4` passed five named CI/local commands and Code Guardian run `48886272750`; five corrected fresh PostgreSQL 17.9/PostgREST retry proofs passed (zero product assertion failures); a controlled 102-page corpus import reconciled 2,028 seen = 1,959 added + 69 duplicates, with 1,928 legal and 31 unverified. See [candidate evidence](adaptive-oren-ai/TEST_EVIDENCE.md#p3-06-candidate-ba1e9c4). These are not independent ply/API review or live provider evidence.
+- **Risk:** Live Chess.com and official weights requests returned proxy HTTP 403. Provider behavior and the availability of verified checkpoint bytes remain unresolved. A separate upstream license clarification is recorded in PR #178. Unavailable or illegal source PGNs must remain visibly unverified and excluded from training.
+- **Repair evidence:** [Candidate fdcd4fc](adaptive-oren-ai/TEST_EVIDENCE.md#p3-06-reimport-repair-2026-12-12) passed [Code Guardian](https://github.com/orenzbit/veyra-chess/actions/runs/49006402711), 15 fresh local database runs and the focused JS checks. The hosted project verification job was not listed.
+- **Earlier evidence:** Candidate `ba1e9c4` passed five named CI/local commands and Code Guardian run `48886272750`; five corrected fresh PostgreSQL 17.9/PostgREST retry proofs passed (zero product assertion failures); a controlled 102-page corpus import reconciled 2,028 seen = 1,959 added + 69 duplicates, with 1,928 legal and 31 unverified. See [candidate evidence](adaptive-oren-ai/TEST_EVIDENCE.md#p3-06-candidate-ba1e9c4). These are not independent ply/API review or live provider evidence.
 - **Execution gates, in order:**
   1. **P3-06a — Independent projection audit.** Audit code and native fixtures on exact `ba1e9c4`, including paging beyond PostgREST's row cap, deterministic ordering, incomplete/missing rows, and late bot-practice exclusion. Exit only on recorded independent findings and resolved defects.
   2. **P3-06b — Authenticated API recheck.** Exercise exact candidate against isolated Auth/PostgREST, account switching, mismatch rejection before provider work, retry, and source reconciliation. Record counts and sanitized evidence; no production writes.
   3. **P3-06c — Eligible data freeze.** Select legally verified user games; prioritize Rapid, report Rapid/Blitz/Bullet separately, exclude bot-practice and unverified records, and document split by whole games before fitting or evaluation.
+     - **P3-06c-1, TEST_FAILED.** Match the owner, class and timestamp on saved-first and provider-first imports. Keep original records unchanged. Modify only private source aliases, their two provider writers, owner reads, migrations and tests. Require two-order Chess.com and Lichess comparisons, bot and conflicting-owner vetoes, fresh DB roles, relogin, and an interrupted retry. Depends on verified projection read-back.
+     - **P3-06c-2, IN_PROGRESS.** Reconcile the checked-in PGN cohort with a frozen code checkout and a fresh database. Recount provider identities, legal and unverified records, positions, owner decisions and raw control buckets by independent replay and read-only SQL. Missing official provider classes stay unknown. No weights, training or evaluation in this task.
+     - **P3-06c-3, NOT_STARTED.** Verify that available, correctly aligned clocks are present in owner reads, including saved-first aliases and partial/ambiguous PGN comments. Avoid treating elapsed time or an engine measurement as a source clock. Depends on P3-06c-1. No changes to the DNA parser or puzzles.
   4. **P4 — Blinded controls and model quality.** Freeze model/version and held-out whole-game/position controls before tuning. Define one supported weakness task, baseline, sample size, uncertainty, and ceiling; measure the 1.5× target on this bounded metric and measure preserved strengths separately. Do not express this as an Elo multiplier. Resolve official weights availability and license compatibility before incorporating them.
   5. **P5 — Layers and arena/promotion.** Add only evidenced layers; run ablations, pinned-version games for both colors to terminal outcomes, strength/style gates, and failed-promotion rollback.
   6. **P6 — Monthly automation.** Prove server-side execution without user login, idempotent recovery, missed-cycle handling, and a week-offline simulation; preserve active model on failed candidate.

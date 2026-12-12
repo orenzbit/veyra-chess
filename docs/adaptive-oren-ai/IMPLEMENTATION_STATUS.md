@@ -1,6 +1,18 @@
 # Adaptive Oren AI implementation status
 
-## Current checkpoint, 2026-12-12 — P3-06 candidate `ba1e9c4`
+## P3-06 reimport repair, 2026-12-12
+
+[Draft PR 193](https://github.com/orenzbit/veyra-chess/pull/193) follows [PR 191](https://github.com/orenzbit/veyra-chess/pull/191). Four of the six original Phase 3 items have local verification, P3-02 through P3-05. P3-01 has controlled import evidence only. P3-06 is still IN_PROGRESS. These are equally counted work items, not a measure of model accuracy or total development.
+
+| ID | State | Work and evidence |
+|---|---|---|
+| P3-06a | IN_PROGRESS | Earlier independent fixtures found false acceptance of impossible castling rights and inconsistent en passant clocks, plus a valid reimport hidden by stale metadata. The fixes passed local reruns on `fdcd4fc`. No new independent agent review was requested for this iteration. |
+| P3-06b | VERIFIED | Local application/API checks on `fdcd4fc` used a fresh native database for each of 15 runs. Synthetic authentication, source fixtures and a loopback gateway only. See [test evidence](TEST_EVIDENCE.md#p3-06-reimport-repair-2026-12-12). |
+| P3-06c | TEST_FAILED | A saved-first record could gain a provider training grant while the owner color, speed and game finish time remained unknown. Reproduce both arrival orders, preserve the original record and verified context, and retest across accounts and bot exclusions. A stable corpus replay and a whole-game cohort inventory are pending. |
+| P3-01-live | BLOCKED | Outbound requests returned HTTP 403. The user chose local testing. Real-time provider response behavior and completeness of current history remain unverified. |
+| P4 | NOT_STARTED | No identity vector fitted. A research spike and source/license review do not constitute model validation. |
+
+## Earlier checkpoint, 2026-12-12 — P3-06 candidate `ba1e9c4`
 
 The current branch is `codex/p306-read-repair` at `ba1e9c475bd5b82730ad8f2c42b10eaf8a99903a`. PR #193 is stacked on PR #191. Code Guardian run [48886272750](https://github.com/orenzbit/veyra-chess/actions/runs/48886272750) passed. The candidate passed `npm run build`, `npm run check`, `npm run check:chess-memory`, `npm run check:sync-isolation`, and `npm run check:account-sync` (5 commands; see [evidence](TEST_EVIDENCE.md#p3-06-candidate-ba1e9c4)).
 
