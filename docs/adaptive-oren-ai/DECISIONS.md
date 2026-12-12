@@ -1,5 +1,14 @@
 # Phase 1 decisions
 
+## P3-06 gates and evidence boundary, 2026-12-12
+
+- Track P3-06 as `IN_PROGRESS` on candidate `ba1e9c475bd5b82730ad8f2c42b10eaf8a99903a`; supersede the earlier `NOT_STARTED` checkpoint without rewriting its history.
+- The five fresh native DB retry proofs and 102-page PGN-corpus import support retry/data-integrity claims only. They do not substitute for the independent ply audit, exact-candidate authenticated API recheck, or live provider test.
+- Keep records that cannot be legally verified explicitly ineligible. Resolve Rapid first and keep Rapid, Blitz, and Bullet cohorts separate before training or challenge claims.
+- Before model consumption, require blinded held-out controls and a predefined, bounded weakness task with a baseline, sample size, uncertainty, and meaningful ceiling. Evaluate the 1.5× challenge target on that task; do not translate it to Elo. Measure preservation of supported strengths separately and require rollback evidence before promotion.
+- Live Chess.com and official weights requests were blocked by proxy HTTP 403. Do not infer endpoint success, weights availability, or license compatibility. Resolve source/license review before adopting weights.
+- Later stage gates remain model/layer ablations, arena/version pinning and failed-promotion recovery, monthly server-side job/offline recovery, public-bot/privacy/archive checks, and integrated acceptance. No engine, puzzle, production, or deployment change is implied by this documentation update.
+
 ## P3-06 bounded read repair, 2026-12-11
 
 The memory projection fetches only the requested ply interval, while PostgREST offsets retrieve every matching engine observation in deterministic primary-key order. Keyed reads continue only through `nextPlyOffset`; `nextCursor` is null so an exact-game read cannot loop on an echoed identity. A pending legacy marker does not imply incomplete data: the reader verifies its narrow ordered ply-index set before declaring the game ready. A page alone cannot imply a complete training example. Training eligibility from the final owner-scoped alias read is authoritative, including a bot-practice alias that arrives after candidate scanning. Native review and full-bot acceptance remain open.
