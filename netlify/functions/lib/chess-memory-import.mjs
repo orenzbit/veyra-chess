@@ -38,8 +38,8 @@ export function canonicalizeGame(game) {
   const variant = String(game?.variant || headers.Variant || 'Standard');
   const standardVariant = variant.trim().toLowerCase() === 'standard' && String(headers.Variant || 'standard').trim().toLowerCase() === 'standard';
   const plyFacts = legal && standardVariant ? extractPlyFacts(pgn, { variant, validation }) : null;
-  const whiteRating = validRating(headers.WhiteElo);
-  const blackRating = validRating(headers.BlackElo);
+  const whiteRating = validRating(headers.WhiteElo) ?? validRating(game?.whiteRating);
+  const blackRating = validRating(headers.BlackElo) ?? validRating(game?.blackRating);
   const endTime = Number(game?.endTime);
   const playedAt = Number.isFinite(endTime) && endTime > 0 ? new Date(endTime * 1000).toISOString() : null;
   if (legal) fingerprint = sha([
@@ -136,23 +136,42 @@ async function findGameByIdentity(db, userId, identityKey) {
   const rows = await db(`user_chess_memory_games?select=identity_key,source_game_id,import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
   return Array.isArray(rows) ? rows[0] || null : null;
 }
-async function saveChesscomAlias(db, userId, item) {
-  if (!item.sourceGameId) return;
-  const existingAliases = await findByAlias(db, userId, item.sourceGameId);
-  const hasBotExclusion = existingAliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
-  const eligible = item.gameJson.trainingEligible && !hasBotExclusion;
-  const exclusion = hasBotExclusion ? 'bot_practice' : (eligible ? null : (!item.legal ? 'illegal_pgn' : !item.gameJson.playerColor ? 'unknown_player' : 'unverified_source'));
-  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
-    method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: userId, source: 'chesscom', source_game_id: item.sourceGameId, identity_key: item.identityKey, source_url: item.gameJson.sourceUrl || null, provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion }]),
-  });
-  const update = { provider_verified: true, training_eligible: eligible, training_exclusion_reason: exclusion };
-  for (const filter of ['training_exclusion_reason=is.null', 'training_exclusion_reason=neq.bot_practice']) {
-    await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.chesscom&source_game_id=eq.${enc(item.sourceGameId)}&identity_key=eq.${enc(item.identityKey)}&${filter}`, {
-      method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(update),
-    });
+// A local upload may precede the authenticated provider import. Keep the
+// verified owner and time data on that alias without rewriting source bytes.
+function providerContext(game, stored) {
+  if (!game.trainingEligible || !['chesscom', 'lichess'].includes(game.provider)) return null;
+  const context = { playerColor: game.playerColor };
+  for (const key of ['date', 'playedAt', 'sourceCreatedAt', 'timeControl', 'timeClass', 'whiteRating', 'blackRating']) {
+    if (game[key] != null) context[key] = game[key];
   }
+  if (game.sourceClocksCentiseconds?.length === game.plyCount && !stored?.sourceClocksCentiseconds) {
+    context.sourceClocksCentiseconds = game.sourceClocksCentiseconds;
+  }
+  return context;
 }
+
+export async function saveVerifiedProviderAlias(db, userId, identityKey, game, stored, { practice, quarantined = false }) {
+  const { provider, sourceGameId } = game;
+  if (!sourceGameId || !['chesscom', 'lichess'].includes(provider)) return;
+  const eligible = game.trainingEligible && !practice && !quarantined;
+  const reason = practice ? 'bot_practice' : eligible ? null : !game.legalPgn ? 'illegal_pgn' :
+    !game.playerColor ? 'unknown_player' : 'unverified_source';
+  const update = { provider_verified: true, training_eligible: eligible, training_exclusion_reason: reason,
+    provider_context: eligible ? providerContext(game, stored) : null };
+  const inserted = await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
+    method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify([{ user_id: userId, source: provider, source_game_id: sourceGameId, identity_key: identityKey,
+      source_url: game.sourceUrl || null, ...update }]),
+  });
+  if (Array.isArray(inserted) && inserted.length) return;
+  // A practice exclusion arriving after the initial read must win over a
+  // provider confirmation. A known exclusion can only be reaffirmed.
+  const guard = practice ? '' : '&or=(training_exclusion_reason.is.null,training_exclusion_reason.neq.bot_practice)';
+  await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.${provider}&source_game_id=eq.${enc(sourceGameId)}&identity_key=eq.${enc(identityKey)}${guard}`, {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(update),
+  });
+}
+
 async function findByFingerprint(db, userId, fingerprint) {
   const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id,game_json&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
   return Array.isArray(rows) ? rows : [];
@@ -162,7 +181,11 @@ async function persistGame(db, userId, item, batchKey) {
   async function confirm(stored) {
     const identityKey = stored.identity_key;
     await projectImportedPlies(db, userId, identityKey, item, stored.game_json);
-    await saveChesscomAlias(db, userId, { ...item, identityKey });
+    if (item.sourceGameId) {
+      const aliases = await findByAlias(db, userId, item.sourceGameId);
+      const practice = aliases.some(alias => alias.training_exclusion_reason === 'bot_practice');
+      await saveVerifiedProviderAlias(db, userId, identityKey, item.gameJson, stored.game_json, { practice });
+    }
     return { added: stored.import_batch_key === batchKey, duplicate: stored.import_batch_key !== batchKey, unverified: !item.legal };
   }
   let sourceConflict = false;

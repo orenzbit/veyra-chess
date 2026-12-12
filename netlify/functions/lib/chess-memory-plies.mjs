@@ -92,7 +92,11 @@ function inFilter(values) {
   return `in.${encodeURIComponent(`(${values.map(value => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')})`)}`;
 }
 function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE, projectionReady = false, memoryStatus = { legal: false, standard: false } } = {}) {
-  const game = row.game_json || {};
+  const original = row.game_json || {};
+  const context = aliasFlags.providerContext;
+  // Trust only the whitelisted facts returned by the private alias join.
+  // Preserve the archived payload and expose the effective fields in the DTO.
+  const game = context ? { ...original, ...context } : original;
   const projectionAllowed = memoryStatus.legal && memoryStatus.standard;
   const visibleMoves = projectionAllowed ? moves : [];
   const observations = new Map();
@@ -108,6 +112,7 @@ function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter 
   return {
     identityKey: row.identity_key, provider: row.provider, sourceGameId: row.source_game_id || game.sourceGameId || null,
     fingerprint: row.fingerprint, date: safeText(game.date, 16), playedAt: safeText(game.playedAt, 40),
+    sourceCreatedAt: safeText(game.sourceCreatedAt, 40), verifiedProvider: aliasFlags.providerSource || null,
     timeClass: safeText(game.timeClass, 24), timeControl: safeText(game.timeControl, 64), result: safeText(game.result, 8),
     white: safeText(game.white, 100), black: safeText(game.black, 100), playerColor: safeText(game.playerColor, 8),
     whiteRating: game.whiteRating ?? null, blackRating: game.blackRating ?? null, variant: safeText(game.variant, 48),
@@ -185,7 +190,7 @@ async function attachPliesAndDecisions(db, userId, games, { plyAfter = 0, plyLim
     if (!decisionsByKey.has(row.identity_key)) decisionsByKey.set(row.identity_key, []);
     decisionsByKey.get(row.identity_key).push(row);
   }
-  const flags = await getAliasFlags(db, userId, keys);
+  const flags = await getAliasFlags(db, userId, keys, true);
   return new Map(games.map(game => [game.identity_key,
     summarizeGame(game, pliesByKey.get(game.identity_key) || [], decisionsByKey.get(game.identity_key) || [], flags.get(game.identity_key) || {}, {
       plyAfter, plyLimit, memoryStatus: readStatus.get(game.identity_key),
@@ -206,15 +211,17 @@ export async function getMemoryHistoryPage(db, userId, { after = '', identityKey
     nextCursor: identityKey ? null : (games.length === pageLimit ? games.at(-1).identity_key : null) };
 }
 
-async function getAliasFlags(db, userId, identityKeys) {
+async function getAliasFlags(db, userId, identityKeys, withContext = false) {
   if (!identityKeys.length) return new Map();
   const rows = await db('rpc/get_user_chess_memory_alias_flags', {
     method: 'POST', headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ p_user_id: userId, p_identity_keys: identityKeys }),
+    body: JSON.stringify({ p_user_id: userId, p_identity_keys: identityKeys, ...(withContext ? { p_with_context: true } : {}) }),
   });
   return new Map((Array.isArray(rows) ? rows : []).map(row => [row.identity_key, {
     trainingEligible: row.provider_eligible === true && row.bot_practice !== true,
     botPractice: row.bot_practice === true,
+    providerContext: row.provider_context || null,
+    providerSource: row.provider_source || null,
   }]));
 }
 async function eligibleIdentityKeys(db, userId, identityKeys) {

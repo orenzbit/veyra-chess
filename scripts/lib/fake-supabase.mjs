@@ -79,6 +79,9 @@ function matchOne(row, col, expr) {
     case 'eq': return s === val;
     case 'neq': return s !== null && s !== val;
     case 'in': return parseList(val).includes(s);
+    case 'like':
+      if (!/^[^*%_]+\*$/.test(val)) throw new Error('fake supabase: only a literal prefix is supported');
+      return s !== null && s.startsWith(val.slice(0, -1));
     case 'is': return val === 'null' ? s === null : String(s) === val;
     case 'lt': return s !== null && left < right;
     case 'lte': return s !== null && left <= right;
@@ -127,12 +130,16 @@ export function createFakeSupabase() {
       return true;
     }
     if (table === 'rpc/get_user_chess_memory_alias_flags') {
-      const { p_user_id: userId, p_identity_keys: identities } = JSON.parse(options.body);
+      const { p_user_id: userId, p_identity_keys: identities, p_with_context: context } = JSON.parse(options.body);
       const aliases = rows('user_chess_memory_aliases').filter(alias => alias.user_id === userId && identities.includes(alias.identity_key));
       return [...new Set(aliases.map(alias => alias.identity_key))].map(identityKey => {
         const matching = aliases.filter(alias => alias.identity_key === identityKey);
+        const eligible = matching.filter(alias => ['chesscom', 'lichess'].includes(alias.source) && alias.provider_verified === true && alias.training_eligible === true);
+        const contexts = eligible.filter(alias => alias.provider_context).sort((a,b) => a.source.localeCompare(b.source) || a.source_game_id.localeCompare(b.source_game_id));
+        const consistent = !context || new Set(contexts.map(row => row.provider_context.playerColor)).size <= 1;
         return { identity_key: identityKey,
-          provider_eligible: matching.some(alias => ['chesscom', 'lichess'].includes(alias.source) && alias.provider_verified === true && alias.training_eligible === true),
+          provider_eligible: eligible.length > 0 && consistent,
+          ...(context && consistent ? { provider_context: contexts[0]?.provider_context, provider_source: contexts[0]?.source } : {}),
           bot_practice: matching.some(alias => alias.training_exclusion_reason === 'bot_practice'),
         };
       });

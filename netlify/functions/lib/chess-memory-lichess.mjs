@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { canonicalizeGame } from './chess-memory-import.mjs';
+import { canonicalizeGame, saveVerifiedProviderAlias } from './chess-memory-import.mjs';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { sameRecordedGame } from './chess-memory-pgn.mjs';
 import { projectImportedPlies } from './chess-memory-plies.mjs';
@@ -179,17 +179,6 @@ async function hasBotExclusion(db, userId, identityKey) {
   const rows = await db(`user_chess_memory_aliases?select=training_exclusion_reason&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&training_exclusion_reason=eq.bot_practice&limit=1`);
   return Array.isArray(rows) && rows.length > 0;
 }
-async function saveAlias(db, userId, sourceId, identityKey, url, eligible) {
-  await db('user_chess_memory_aliases?on_conflict=user_id,source,source_game_id,identity_key', {
-    method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-    body: JSON.stringify([{ user_id: userId, source: 'lichess', source_game_id: sourceId, identity_key: identityKey, source_url: url, provider_verified: true, training_eligible: eligible, training_exclusion_reason: eligible ? null : 'unverified_source' }]),
-  });
-  const reason = eligible ? null : 'unverified_source';
-  await db(`user_chess_memory_aliases?user_id=eq.${enc(userId)}&source=eq.lichess&source_game_id=eq.${enc(sourceId)}&identity_key=eq.${enc(identityKey)}`, {
-    method: 'PATCH', headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ provider_verified: true, training_eligible: Boolean(eligible), training_exclusion_reason: reason }),
-  });
-}
 async function insertMemoryGame(db, userId, item, identityKey, sourceId, batchKey) {
   return db('user_chess_memory_games?on_conflict=user_id,identity_key', {
     method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
@@ -218,27 +207,28 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
   const excluded = variant.toLowerCase() !== 'standard';
   const item = canonicalizeGame({ provider: 'lichess', sourceGameId: sourceId, url: sourceId, pgn: row.pgn,
     userColor: color, createdAt: row.createdAt, providerTimeClass: gameTimeClass(row.speed), sourceSpeed: row.speed,
-    clocks: row.clocks,
+    clocks: row.clocks, whiteRating: row.players?.white?.rating, blackRating: row.players?.black?.rating,
     variant, trainingExcluded: excluded });
+  async function confirm(stored) {
+    const key = stored.identity_key;
+    await projectImportedPlies(db, userId, key, item, stored.game_json);
+    const quarantined = stored.game_json.provenanceWarning === 'provider_source_content_mismatch';
+    const practice = await hasBotExclusion(db, userId, key);
+    await saveVerifiedProviderAlias(db, userId, key, item.gameJson, stored.game_json, { practice, quarantined });
+    const added = stored.import_batch_key === batchKey;
+    return { added, duplicate: !added, unverified: itemUnverified(item, stored.game_json) };
+  }
   let identityKey = item.identityKey;
   for (const alias of await aliasesFor(db, userId, sourceId)) {
     const existing = await gameByIdentity(db, userId, alias.identity_key);
     if (existing?.game_json?.pgn && sameRecordedGame(row.pgn, existing.game_json.pgn)) {
-      const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
-      const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, alias.identity_key));
-      await projectImportedPlies(db, userId, alias.identity_key, item, existing.game_json);
-      await saveAlias(db, userId, sourceId, alias.identity_key, sourceId, eligible);
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
+      return confirm(existing);
     }
   }
   const existing = await gameByIdentity(db, userId, identityKey);
   if (existing) {
     if (sameRecordedGame(row.pgn, existing.game_json?.pgn)) {
-      const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
-      const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, identityKey));
-      await projectImportedPlies(db, userId, identityKey, item, existing.game_json);
-      await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-      return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
+      return confirm(existing);
     }
     identityKey = `conflict:${sha(`lichess\n${sourceId}\n${sha(row.pgn)}`)}`;
     item.gameJson.trainingEligible = false;
@@ -254,11 +244,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
     stored = Array.isArray(rows) && rows[0] || await gameByIdentity(db, userId, identityKey);
     if (!sameRecordedGame(row.pgn, stored?.game_json?.pgn)) throw new Error('provider_content_not_confirmed');
   }
-  const added = Boolean(Array.isArray(rows) && rows.length) || stored?.import_batch_key === batchKey;
-  const eligible = item.gameJson.trainingEligible && !(await hasBotExclusion(db, userId, identityKey));
-  await projectImportedPlies(db, userId, identityKey, item, stored.game_json);
-  await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-  return { added, duplicate: !added, unverified: itemUnverified(item) };
+  return confirm(stored);
 }
 
 export async function getLichessImportState(db, userId, username) {
