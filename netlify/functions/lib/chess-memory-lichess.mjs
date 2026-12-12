@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { canonicalizeGame } from './chess-memory-import.mjs';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { sameRecordedGame } from './chess-memory-pgn.mjs';
-import { persistGamePlyFacts } from './chess-memory-plies.mjs';
+import { projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
 const MAX_PAGE = 100;
@@ -226,8 +226,8 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
     if (existing?.game_json?.pgn && sameRecordedGame(row.pgn, existing.game_json.pgn)) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, alias.identity_key));
+      await projectImportedPlies(db, userId, alias.identity_key, item, existing.game_json);
       await saveAlias(db, userId, sourceId, alias.identity_key, sourceId, eligible);
-      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, alias.identity_key, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
       return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
   }
@@ -236,8 +236,8 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
     if (sameRecordedGame(row.pgn, existing.game_json?.pgn)) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, identityKey));
+      await projectImportedPlies(db, userId, identityKey, item, existing.game_json);
       await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
       return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
     identityKey = `conflict:${sha(`lichess\n${sourceId}\n${sha(row.pgn)}`)}`;
@@ -256,8 +256,8 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
   }
   const added = Boolean(Array.isArray(rows) && rows.length) || stored?.import_batch_key === batchKey;
   const eligible = item.gameJson.trainingEligible && !(await hasBotExclusion(db, userId, identityKey));
+  await projectImportedPlies(db, userId, identityKey, item, stored.game_json);
   await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-  if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
   return { added, duplicate: !added, unverified: itemUnverified(item) };
 }
 

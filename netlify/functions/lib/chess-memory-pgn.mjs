@@ -33,6 +33,7 @@ function boardPieceAt(fen, square) {
 function validEnPassantFen(fen) {
   const fields = String(fen || '').trim().split(/\s+/);
   if (fields.length !== 6 || fields[3] === '-') return fields.length === 6;
+  if (fields[4] !== '0') return false;
   const [targetFile, targetRank] = fields[3];
   const whiteToMove = fields[1] === 'w';
   const expectedTargetRank = whiteToMove ? '6' : '3';
@@ -43,6 +44,14 @@ function validEnPassantFen(fen) {
     boardPieceAt(fen, fields[3]) === null &&
     boardPieceAt(fen, `${targetFile}${capturedRank}`) === capturedPawn &&
     boardPieceAt(fen, `${targetFile}${vacatedRank}`) === null;
+}
+
+function validCastlingFen(fen) {
+  const fields = String(fen || '').trim().split(/\s+/);
+  if (fields.length !== 6 || fields[2] === '-') return fields.length === 6;
+  const required = { K: [['e1', 'K'], ['h1', 'R']], Q: [['e1', 'K'], ['a1', 'R']],
+    k: [['e8', 'k'], ['h8', 'r']], q: [['e8', 'k'], ['a8', 'r']] };
+  return [...fields[2]].every(right => required[right]?.every(([square, piece]) => boardPieceAt(fen, square) === piece));
 }
 
 function splitHeaderAndBody(source) {
@@ -123,6 +132,7 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
 
     const initialFen = setup === '1' ? fen : undefined;
     const replay = new Chess(initialFen);
+    if (!validCastlingFen(replay.fen())) return { legal: false, structuralValid: false, reason: 'invalid_castling_fen', headers };
     if (!validEnPassantFen(replay.fen())) return { legal: false, structuralValid: false, reason: 'invalid_en_passant_fen', headers };
     const parsed = mainlineTokens(body);
     if (!parsed || !parsed.tokens.length) return { legal: false, structuralValid: false, reason: 'invalid_or_empty_movetext', headers };
@@ -148,6 +158,7 @@ export function validateMemoryPgn(pgn, { replay: shouldReplay = true } = {}) {
       if (!move) return { legal: false, structuralValid: false, reason: 'illegal_movetext', headers };
       lastMoveWasEnPassant = move.isEnPassant();
       const before = move.before;
+      if (!validCastlingFen(before)) return { legal: false, structuralValid: false, reason: 'invalid_castling_fen', headers };
       if (!validEnPassantFen(before)) return { legal: false, structuralValid: false, reason: 'invalid_en_passant_fen', headers };
       if (move.isEnPassant()) {
         const fields = before.split(/\s+/);

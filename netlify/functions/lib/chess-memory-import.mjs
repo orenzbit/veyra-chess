@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { fetchChessComPage, cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
-import { extractPlyFacts, persistGamePlyFacts } from './chess-memory-plies.mjs';
+import { extractPlyFacts, projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
 const RESULT_RE = /^(?:1-0|0-1|1\/2-1\/2|\*)$/;
@@ -154,30 +154,31 @@ async function saveChesscomAlias(db, userId, item) {
   }
 }
 async function findByFingerprint(db, userId, fingerprint) {
-  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
+  const rows = await db(`user_chess_memory_games?select=identity_key,import_batch_key,source_game_id,game_json&user_id=eq.${enc(userId)}&fingerprint=eq.${enc(fingerprint)}&limit=3`);
   return Array.isArray(rows) ? rows : [];
 }
 
-async function persistGame(db, userId, game, batchKey) {
-  const item = canonicalizeGame(game);
+async function persistGame(db, userId, item, batchKey) {
+  async function confirm(stored) {
+    const identityKey = stored.identity_key;
+    await projectImportedPlies(db, userId, identityKey, item, stored.game_json);
+    await saveChesscomAlias(db, userId, { ...item, identityKey });
+    return { added: stored.import_batch_key === batchKey, duplicate: stored.import_batch_key !== batchKey, unverified: !item.legal };
+  }
   let sourceConflict = false;
   if (item.sourceGameId) {
     const aliases = await findByAlias(db, userId, item.sourceGameId);
     for (const alias of aliases) {
       const existing = await findGameByIdentity(db, userId, alias.identity_key);
       if (sameRecordedGame(item.gameJson.pgn, existing?.game_json?.pgn)) {
-        await saveChesscomAlias(db, userId, { ...item, identityKey: alias.identity_key });
-        if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, alias.identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
-        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+        return confirm(existing);
       }
     }
     sourceConflict = aliases.length > 0;
     const existing = await findBySourceId(db, userId, item.sourceGameId);
     if (existing) {
       if (sameRecordedGame(item.gameJson.pgn, existing.game_json?.pgn)) {
-        await saveChesscomAlias(db, userId, { ...item, identityKey: existing.identity_key });
-        if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, existing.identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
-        return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: !item.legal };
+        return confirm(existing);
       }
       sourceConflict = true;
     }
@@ -185,8 +186,7 @@ async function persistGame(db, userId, game, batchKey) {
   if (!item.sourceGameId && item.strongFallbackMatch) {
     const matches = await findByFingerprint(db, userId, item.fingerprint);
     if (matches.length === 1 && !matches[0].source_game_id) {
-      if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, matches[0].identity_key, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
-      return { added: matches[0].import_batch_key === batchKey, duplicate: matches[0].import_batch_key !== batchKey, unverified: false };
+      return confirm(matches[0]);
     }
     if (matches.length > 1) item.identityKey = 'ambiguous:' + item.rawFingerprint;
   }
@@ -202,10 +202,8 @@ async function persistGame(db, userId, game, batchKey) {
     }]),
   });
   const stored = Array.isArray(rows) && rows[0] || await findGameByIdentity(db, userId, item.identityKey);
-  const added = Array.isArray(rows) && rows.length > 0 || stored?.import_batch_key === batchKey;
-  await saveChesscomAlias(db, userId, item);
-  if (item.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, item.identityKey, item.gameJson.pgn, { variant: item.gameJson.variant, validatedFacts: item.plyFacts });
-  return { added, duplicate: !added, unverified: !item.legal };
+  if (!stored) throw new Error('memory_source_not_confirmed');
+  return confirm(stored);
 }
 
 export async function importNextChessComPage({ db, userId, username, fetchImpl = fetch, now = new Date(), pageSize = MAX_PAGE_GAMES, afterCheckpoint = null }) {
@@ -225,10 +223,11 @@ export async function importNextChessComPage({ db, userId, username, fetchImpl =
     const batchKey = sha('veyra-chess-memory-import-v1\n' + normalizedUsername + '\n' + cursorKey);
     const seenPageIdentities = new Set();
     for (const game of page.games) {
-      const identity = canonicalizeGame(game).identityKey;
+      const item = canonicalizeGame(game);
+      const identity = item.identityKey;
       if (seenPageIdentities.has(identity)) { duplicates++; continue; }
       seenPageIdentities.add(identity);
-      const result = await persistGame(db, userId, game, batchKey);
+      const result = await persistGame(db, userId, item, batchKey);
       if (result.added) added++;
       if (result.duplicate) duplicates++;
       if (result.unverified) unverified++;

@@ -3,7 +3,7 @@ import { ANALYSIS_SCHEMA_VERSION, ENGINE_VERSION } from '../chess-dna.mjs';
 import { parseHeaders, resolveUserColor, cleanUsername } from './puzzle-sources.mjs';
 import { canonicalizeGame } from './chess-memory-import.mjs';
 import { sameRecordedGame } from './chess-memory-pgn.mjs';
-import { persistGamePlyFacts } from './chess-memory-plies.mjs';
+import { projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
 const MAX_SAVED_PAGE = 5;
@@ -184,6 +184,7 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
     else if (candidate) linkContentMismatch = true;
   }
   let added = false;
+  let stored;
   if (!identityKey) {
     if (linkContentMismatch) {
       game.gameJson.trainingEligible = false;
@@ -208,15 +209,18 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
         persisted = Array.isArray(inserted) && inserted[0] || await memoryGame(db, userId, identityKey);
       }
     }
+    stored = persisted?.game_json;
     added = Array.isArray(inserted) && inserted.length > 0 || persisted?.import_batch_key === batchKey;
   } else {
-    const rows = await db(`user_chess_memory_games?select=import_batch_key&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
+    const rows = await db(`user_chess_memory_games?select=import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
+    stored = rows?.[0]?.game_json;
     added = Array.isArray(rows) && rows[0]?.import_batch_key === batchKey;
   }
   const isBotPractice = source === 'saved' && String(row.meta?.source || '').toLowerCase() === 'bot';
   const localReason = isBotPractice ? 'bot_practice' : (!game.legal ? 'illegal_pgn' : !userColor ? 'unknown_player' : 'unverified_source');
   await addAlias(db, userId, source, sourceId, identityKey, link?.url || null, { exclusionReason: localReason });
   if (link && !linkContentMismatch) await addAlias(db, userId, link.source, link.url, identityKey, link.url, { exclusionReason: isBotPractice ? 'bot_practice' : localReason });
+  await projectImportedPlies(db, userId, identityKey, game, stored);
   let decisionCount = 0;
   let hasValidatedDecisions = false;
   if (source === 'dna' && game.gameJson.plyCount !== null) {
@@ -233,7 +237,6 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
       }
     }
   }
-  if (game.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, identityKey, pgn, { variant: game.gameJson.variant, validatedFacts: game.plyFacts });
   const trainingExcluded = isBotPractice;
   return { identityKey, added, duplicate: !added, unverified: !game.legal || linkContentMismatch || (source === 'dna' && !hasValidatedDecisions), trainingExcluded, decisions: decisionCount };
 }

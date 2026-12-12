@@ -2,6 +2,7 @@
 // Supports: GET (eq, in, is.null, lt, lte, gt, gte, or=(...), order, limit, offset), POST (+on_conflict,
 // Prefer resolution/return), PATCH, DELETE, the unique keys of the puzzle tables and the one-active-job index.
 import crypto from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 
 const KEYS = {
   user_puzzles: ['user_id', 'puzzle_id'],
@@ -111,6 +112,20 @@ export function createFakeSupabase() {
     const method = String(options.method || 'GET').toUpperCase();
     const [rawName, query = ''] = path.replace(/^\//, '').split('?');
     const table = rawName;
+    if (table === 'rpc/repair_user_chess_memory_validation') {
+      const { p_user_id: owner, p_identity_key: key, p_expected: expected, p_status: status, p_ply_count: count } = JSON.parse(options.body);
+      const scoped = row => row.user_id === owner && row.identity_key === key;
+      const game = rows('user_chess_memory_games').find(scoped);
+      if (!game || !isDeepStrictEqual(game.game_json, expected) || !['ready', 'invalid', 'unsupported_variant'].includes(status)) return false;
+      if (status === 'ready') {
+        const indices = rows('user_chess_memory_plies').filter(scoped).map(row => row.ply_index).sort((a, b) => a - b);
+        if (!Number.isInteger(count) || count < 1 || count > 10000 || indices.length !== count ||
+            indices.some((value, index) => value !== index) || String(expected.variant ?? 'standard').trim().toLowerCase() !== 'standard') return false;
+      } else if (count !== null) return false;
+      game.game_json = { ...game.game_json, legalPgn: status !== 'invalid', plyCount: count, plyFactsStatus: status,
+        memoryPgnValidation: { version: 1, legal: status !== 'invalid' } };
+      return true;
+    }
     if (table === 'rpc/get_user_chess_memory_alias_flags') {
       const { p_user_id: userId, p_identity_keys: identities } = JSON.parse(options.body);
       const aliases = rows('user_chess_memory_aliases').filter(alias => alias.user_id === userId && identities.includes(alias.identity_key));

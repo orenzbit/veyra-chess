@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { inspectMemoryPgnForRead, isMemoryPgnTrainingValid, validateMemoryPgn } from './chess-memory-pgn.mjs';
+import { inspectMemoryPgnForRead, isMemoryPgnTrainingValid, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const MAX_GAME_PLIES = 10000;
@@ -53,6 +53,38 @@ export async function persistGamePlyFacts(db, userId, identityKey, pgn, { varian
     }
   }
   return facts.length;
+}
+
+// Only the server can certify a projection. Avoid a full-row PATCH or a PGN in
+// a URL, and do not advance the import cursor on a conflicting concurrent edit.
+async function commitValidation(db, userId, identityKey, current, status, count = null) {
+  const legal = status !== 'invalid';
+  const matches = row => row?.legalPgn === legal && row.plyCount === count && row.plyFactsStatus === status &&
+    row.memoryPgnValidation?.version === 1 && row.memoryPgnValidation.legal === legal;
+  if (matches(current)) return;
+  const updated = await db('rpc/repair_user_chess_memory_validation', {
+    method: 'POST', body: JSON.stringify({ p_user_id: userId, p_identity_key: identityKey,
+      p_expected: current, p_status: status, p_ply_count: count }),
+  });
+  if (updated === true) return;
+  const rows = await db(`user_chess_memory_games?select=game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
+  const latest = rows?.[0]?.game_json;
+  if (!matches(latest) || latest.pgn !== current.pgn || latest.variant !== current.variant) {
+    throw new Error('memory_validation_conflict');
+  }
+}
+
+// A provider may re-export the same game with different annotations. Always
+// certify the actual archived bytes, never a claimed URL or another variant.
+export async function projectImportedPlies(db, userId, identityKey, item, stored) {
+  if (typeof stored?.pgn !== 'string') throw new Error('memory_source_not_confirmed');
+  const exact = stored.pgn === item.gameJson.pgn;
+  if (!exact && !sameRecordedGame(stored.pgn, item.gameJson.pgn)) throw new Error('memory_source_mismatch');
+  if (!item.plyFacts || String(stored.variant || 'standard').trim().toLowerCase() !== 'standard') return;
+  const facts = exact ? item.plyFacts : extractPlyFacts(stored.pgn, { variant: stored.variant });
+  if (!facts) return;
+  const count = await persistGamePlyFacts(db, userId, identityKey, stored.pgn, { validatedFacts: facts });
+  await commitValidation(db, userId, identityKey, stored, 'ready', count);
 }
 
 const gamePath = (userId, after, limit, identityKey = '') => `user_chess_memory_games?select=identity_key,provider,source_game_id,fingerprint,game_json&user_id=eq.${enc(userId)}${identityKey ? `&identity_key=eq.${enc(identityKey)}` : after ? `&identity_key=gt.${enc(after)}` : ''}&order=identity_key.asc&limit=${limit}`;
@@ -290,18 +322,11 @@ export async function backfillPlyPage({ db, userId, pageSize = BACKFILL_PAGE, no
       const facts = validation.legal && standardVariant ? extractPlyFacts(pgn, { variant, validation }) : null;
       if (!facts) {
         unverified++;
-        const current = game.game_json || {};
-        const next = { ...current, legalPgn: Boolean(unsupportedVariant), plyFactsStatus: unsupportedVariant ? 'unsupported_variant' : 'invalid', plyCount: null };
-        if (current.legalPgn !== next.legalPgn || current.plyFactsStatus !== next.plyFactsStatus || current.plyCount !== null) await db(`user_chess_memory_games?user_id=eq.${enc(userId)}&identity_key=eq.${enc(game.identity_key)}`, {
-          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ game_json: next }),
-        });
+        await commitValidation(db, userId, game.identity_key, game.game_json, unsupportedVariant ? 'unsupported_variant' : 'invalid');
         continue;
       }
       await persistGamePlyFacts(db, userId, game.identity_key, pgn, { variant, validatedFacts: facts });
-      const current = game.game_json || {};
-      if (!Number.isInteger(current.plyCount) || current.legalPgn !== true) await db(`user_chess_memory_games?user_id=eq.${enc(userId)}&identity_key=eq.${enc(game.identity_key)}`, {
-        method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ game_json: { ...current, legalPgn: true, plyCount: facts.length, plyFactsStatus: 'ready' } }),
-      });
+      await commitValidation(db, userId, game.identity_key, game.game_json, 'ready', facts.length);
     }
     if (afterCheckpoint) await afterCheckpoint({ phase: 'before-checkpoint', games, state: claim.state });
     const lastIdentityKey = games.at(-1)?.identity_key || cursor;

@@ -31,6 +31,18 @@ assert.equal(validateMemoryPgn(phantomEnPassant).legal, false, 'FEN en-passant t
 assert.equal(validateMemoryPgn(legalEnPassant).legal, true, 'legal en-passant position remains supported');
 assert.equal(extractPlyFacts(legalEnPassant)[0].played_uci, 'e5d6');
 
+const castles = '[SetUp "1"]\n[FEN "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"]\n\n1. O-O O-O-O *';
+assert.deepEqual(extractPlyFacts(castles).map(fact => fact.played_uci), ['e1g1', 'e8c8']);
+for (const invalid of [
+  castles.replace('R3K2R', 'R3K3'), castles.replace('R3K2R', 'R3K2r'),
+  castles.replace('r3k2r', '4k2r'), castles.replace('r3k2r', 'r2k3r'),
+  legalEnPassant.replace('d6 0 2', 'd6 1 2'),
+]) {
+  assert.equal(validateMemoryPgn(invalid).legal, false, 'impossible castling or pawn history');
+  assert.equal(validateMemoryPgn(invalid, { replay: false }).structuralValid, false, 'reject invalid starts on legacy reads too');
+  assert.equal(extractPlyFacts(invalid), null);
+}
+
 const canonical = canonicalizeGame({ provider: 'saved', sourceGameId: 'fixture', pgn: leadingBlankCustomFen, userColor: 'w' });
 assert.equal(canonical.legal, true);
 assert.equal(canonical.gameJson.pgn, leadingBlankCustomFen, 'the original PGN string is preserved byte-for-byte in the source record');
