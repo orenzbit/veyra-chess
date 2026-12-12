@@ -1,6 +1,6 @@
 # Chess Memory Phase 3 plan and status
 
-Last reviewed: 2026-12-12. Current development branch: `codex/p306-read-repair`, repair candidate `fdcd4fc9515b7769011b5c427b3cf9947cd5ab19`, PR #193 stacked on PR #191.
+Last reviewed: 2026-12-12. Development branch `codex/p306-read-repair` in PR #193 is stacked on PR #191. Latest clock and provider-context candidate `079a8bb07dc9cd08a9be0d6644fe502e509d5943`.
 
 ## Original acceptance and scope
 
@@ -13,6 +13,7 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
 ### P3-01 — Bounded Chess.com history import
 
 - **State:** IMPLEMENTED; recorded-source behavior verified locally. Live provider coverage remains blocked by the outbound proxy.
+- **P3-01b, TEST_FAILED.** A malformed archive index, missing month payload, missing PGN and invalid month each completed an empty import permanently on `079a8bb`. Validate only the memory provider response before committing its cursor. Keep the shared puzzle pager and existing stored games intact. Acceptance requires explicit failures, no partial checkpoint advance, owner-only retry, a valid empty history, shared fetch deadline, unchanged legal/illegal PGN handling, and native restart evidence. A live account reconciliation is a separate gate.
 - **Work / reason:** Import private Chess.com archive pages with stable tied-timestamp pagination, checkpoints, retry, and owner isolation.
 - **Files:** `netlify/functions/lib/chess-memory-import.mjs`, `netlify/functions/chess-memory.mjs`, `supabase/migrations/20261204100000_chess_memory_core.sql`, `docs/chess-memory-phase3-evidence.md`.
 - **Depends on:** PR #174 (`0044d1b`); stacked draft PR #177.
@@ -62,7 +63,7 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
 
 ### P3-06 — Integrated Phase 3 acceptance
 
-- **State:** IN_PROGRESS. The first repair candidate `fdcd4fc` passed native reruns. A two-order metadata probe failed on saved-first provider confirmation.
+- **State:** IN_PROGRESS. Provider context and clock changes passed local focused tests. Corpus, provider integrity and final review are tracked separately.
 - **Work / reason:** Confirm import, backfill, retries, metadata, and account isolation compose through the intended authenticated flow.
 - **Files:** Phase 3 API, source adapters, migrations, and documented tests.
 - **Depends on:** P3-01 through P3-05.
@@ -74,9 +75,9 @@ PR #189 adds incremental projection after the existing normal `/api/sync` saved-
   1. **P3-06a — Independent projection audit.** Audit code and native fixtures on exact `ba1e9c4`, including paging beyond PostgREST's row cap, deterministic ordering, incomplete/missing rows, and late bot-practice exclusion. Exit only on recorded independent findings and resolved defects.
   2. **P3-06b — Authenticated API recheck.** Exercise exact candidate against isolated Auth/PostgREST, account switching, mismatch rejection before provider work, retry, and source reconciliation. Record counts and sanitized evidence; no production writes.
   3. **P3-06c — Eligible data freeze.** Select legally verified user games; prioritize Rapid, report Rapid/Blitz/Bullet separately, exclude bot-practice and unverified records, and document split by whole games before fitting or evaluation.
-     - **P3-06c-1, TEST_FAILED.** Match the owner, class and timestamp on saved-first and provider-first imports. Keep original records unchanged. Modify only private source aliases, their two provider writers, owner reads, migrations and tests. Require two-order Chess.com and Lichess comparisons, bot and conflicting-owner vetoes, fresh DB roles, relogin, and an interrupted retry. Depends on verified projection read-back.
+     - **P3-06c-1, VERIFIED locally.** The original saved-first failure was repaired in `e16cd56`. Test both arrival orders for Chess.com and Lichess, bot and conflicting-color vetoes, private grants and alias retry in `scripts/check-chess-memory-context.{mjs,sql}`. Confirmed by fresh loopback API and restart checks. Source games remain unchanged.
      - **P3-06c-2, IN_PROGRESS.** Reconcile the checked-in PGN cohort with a frozen code checkout and a fresh database. Recount provider identities, legal and unverified records, positions, owner decisions and raw control buckets by independent replay and read-only SQL. Missing official provider classes stay unknown. No weights, training or evaluation in this task.
-     - **P3-06c-3, NOT_STARTED.** Verify that available, correctly aligned clocks are present in owner reads, including saved-first aliases and partial/ambiguous PGN comments. Avoid treating elapsed time or an engine measurement as a source clock. Depends on P3-06c-1. No changes to the DNA parser or puzzles.
+     - **P3-06c-3, VERIFIED locally.** Owner reads aligned with centisecond and partial/ambiguous PGN clock fixtures and all mainline clocks in the controlled exports on `079a8bb`. See `scripts/check-chess-memory-clocks.mjs` and `scripts/check-chess-memory-native-corpus.mjs`. The DNA parser and puzzles are unchanged.
   4. **P4 — Blinded controls and model quality.** Freeze model/version and held-out whole-game/position controls before tuning. Define one supported weakness task, baseline, sample size, uncertainty, and ceiling; measure the 1.5× target on this bounded metric and measure preserved strengths separately. Do not express this as an Elo multiplier. Resolve official weights availability and license compatibility before incorporating them.
   5. **P5 — Layers and arena/promotion.** Add only evidenced layers; run ablations, pinned-version games for both colors to terminal outcomes, strength/style gates, and failed-promotion rollback.
   6. **P6 — Monthly automation.** Prove server-side execution without user login, idempotent recovery, missed-cycle handling, and a week-offline simulation; preserve active model on failed candidate.

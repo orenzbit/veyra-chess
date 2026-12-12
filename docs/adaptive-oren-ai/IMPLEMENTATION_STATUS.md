@@ -1,5 +1,18 @@
 # Adaptive Oren AI implementation status
 
+## P3 provider context and source checks, 2026-12-12
+
+Four of six original Phase 3 items have local verification. This count excludes both P3-01 and P3-06. See the [acceptance plan](../chess-memory-phase3-plan.md).
+
+| ID | State | Scope and evidence |
+|---|---|---|
+| P3-01b | TEST_FAILED | Four malformed Chess.com responses completed with zero games and no subsequent fetch. Add a memory-only contract check and test checkpoint recovery. |
+| P3-01-live | BLOCKED | The local environment has no approved provider access. No live history completeness claim. |
+| P3-06c-1 | VERIFIED | Provider context arrived in both source orders on `e16cd56`. The private alias resolves confirmed color, class, ratings and dates. See [tests](TEST_EVIDENCE.md#p3-provider-context-and-source-checks-2026-12-12). |
+| P3-06c-2 | IN_PROGRESS | Independent legal replay and read-only SQL reconciliation of a new isolated import on frozen `079a8bb`. |
+| P3-06c-3 | VERIFIED | Focused clock fixtures and the loopback history/training read of 103,361 plies from real exports passed on `079a8bb`. No clock mismatches and 3,129 unknown clocks. |
+| P3-06 | IN_PROGRESS | End-to-end review, full source evidence and whole-game cohort inventory remain open. No model fitting or promotion. |
+
 ## P3-06 reimport repair, 2026-12-12
 
 [Draft PR 193](https://github.com/orenzbit/veyra-chess/pull/193) follows [PR 191](https://github.com/orenzbit/veyra-chess/pull/191). Four of the six original Phase 3 items have local verification, P3-02 through P3-05. P3-01 has controlled import evidence only. P3-06 is still IN_PROGRESS. These are equally counted work items, not a measure of model accuracy or total development.

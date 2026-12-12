@@ -1,5 +1,11 @@
 # Phase 1 decisions
 
+## P3 provider context and source checks, 2026-12-12
+
+- Store provider-only facts on the verified, private alias after matching the source. Do not overwrite the uploaded game. Conflicting colors veto training. A raw time control cannot establish a provider's official class.
+- A PGN clock is the time remaining **after** a move. Keep it separate from engine evaluations, move quality and elapsed time. Preserve zero and fractions. Keep unaligned, conflicting or unavailable observations null. Do not infer a day from the import date.
+- Fail closed when a malformed provider response would skip an archive or game. A well-formed empty archive is a valid result. A present but unplayable PGN is still a source record and stays ineligible. This check belongs to memory alone because the puzzle importer has a separate contract.
+
 ## P3-06 repair and provenance, 2026-12-12
 
 - Publish validation fields only after checking every normalized row against a legal replay of the archived bytes. A service-role-only, security-invoker RPC matches the owner, game identity and expected JSON, then updates validation fields only. The composite key and count/range check exclude missing and extra rows. Concurrent edits fail closed. Identical successful retries converge without revisiting a completed account-wide cursor.
