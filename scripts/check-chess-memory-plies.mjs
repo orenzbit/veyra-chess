@@ -85,7 +85,7 @@ assert.equal((await getTrainingMemoryPage(many, owner)).games.length, 0, 'bot-pr
 // A requested ply page keeps every engine observation for its plies, even
 // past the old five-observation display cap, and does not read other plies.
 const observationsDb = createFakeSupabase();
-observationsDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'observations', provider: 'saved', fingerprint: 'f'.repeat(64), game_json: { plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } }]);
+observationsDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'observations', provider: 'saved', fingerprint: 'f'.repeat(64), game_json: { pgn: standard, plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } }]);
 observationsDb.seed('user_chess_memory_plies', [0, 1].map(ply_index => ({ user_id: owner, identity_key: 'observations', ply_index, fen_before: 'fen-' + ply_index, played_uci: 'e2e4', mover_color: ply_index % 2 ? 'b' : 'w' })));
 observationsDb.seed('user_chess_memory_decisions', Array.from({ length: 7 }, (_, index) => ({ user_id: owner, identity_key: 'observations', engine_version: 'engine-' + index, analysis_schema_version: 1, ply_index: 0, classification: 'best' })));
 const observationPage = await getMemoryHistoryPage(observationsDb, owner, { identityKey: 'observations', plyAfter: 0, plyLimit: 1 });
@@ -102,7 +102,7 @@ assert.equal(bulkObservationPage.games[0].plies[0].engineObservations.length, 10
 // An exclusion arriving between the candidate scan and final projection must
 // not be overwritten to eligible in the response.
 const raceDb = createFakeSupabase();
-raceDb.seed('user_chess_memory_games', ['a-race', 'b-race', 'c-race'].map(identity_key => ({ user_id: owner, identity_key, provider: 'saved', fingerprint: identity_key.repeat(4), game_json: { plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } })));
+raceDb.seed('user_chess_memory_games', ['a-race', 'b-race', 'c-race'].map(identity_key => ({ user_id: owner, identity_key, provider: 'saved', fingerprint: identity_key.repeat(4), game_json: { pgn: standard, plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } })));
 raceDb.seed('user_chess_memory_aliases', ['a-race', 'b-race', 'c-race'].map(identity_key => ({ user_id: owner, identity_key, source: 'lichess', source_game_id: identity_key, provider_verified: true, training_eligible: true })));
 raceDb.seed('user_chess_memory_plies', ['a-race', 'b-race', 'c-race'].flatMap(identity_key => [0, 1].map(ply_index => ({ user_id: owner, identity_key, ply_index, fen_before: 'fen-' + ply_index, played_uci: 'e2e4', mover_color: ply_index % 2 ? 'b' : 'w' }))));
 let eligibilityReads = 0;
@@ -117,15 +117,35 @@ assert.deepEqual(racePage.games.map(game => game.identityKey), ['b-race'], 'late
 assert.equal(racePage.nextCursor, 'b-race');
 assert.deepEqual((await getTrainingMemoryPage(raceDb, owner, { after: racePage.nextCursor })).games.map(game => game.identityKey), ['c-race'], 'the next eligible game remains reachable after the late veto');
 const partialDb = createFakeSupabase();
-partialDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'partial', provider: 'saved', fingerprint: 'p'.repeat(64), game_json: { plyCount: 2, legalPgn: true, plyFactsStatus: 'pending' } }]);
+partialDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'partial', provider: 'saved', fingerprint: 'p'.repeat(64), game_json: { pgn: standard, plyCount: 2, legalPgn: true, plyFactsStatus: 'pending' } }]);
 partialDb.seed('user_chess_memory_aliases', [{ user_id: owner, identity_key: 'partial', source: 'lichess', source_game_id: 'partial-source', provider_verified: true, training_eligible: true }]);
 partialDb.seed('user_chess_memory_plies', [{ user_id: owner, identity_key: 'partial', ply_index: 0, fen_before: 'fen-0', played_uci: 'e2e4', mover_color: 'w' }]);
 const partialPage = await getMemoryHistoryPage(partialDb, owner, { plyLimit: 1 });
 assert.equal(partialPage.games[0].pliesReady, false, 'a full-looking first page from an incomplete projection is not marked ready');
 assert.equal((await getTrainingMemoryPage(partialDb, owner, { plyLimit: 1 })).games.length, 0, 'an incomplete projection stays out of training');
 const historicalDb = createFakeSupabase();
-historicalDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'historical-complete', provider: 'saved', fingerprint: 'h'.repeat(64), game_json: { plyCount: 2, legalPgn: true, plyFactsStatus: 'pending' } }]);
+historicalDb.seed('user_chess_memory_games', [{ user_id: owner, identity_key: 'historical-complete', provider: 'saved', fingerprint: 'h'.repeat(64), game_json: { pgn: standard, plyCount: 2, legalPgn: true, plyFactsStatus: 'pending' } }]);
 historicalDb.seed('user_chess_memory_aliases', [{ user_id: owner, identity_key: 'historical-complete', source: 'lichess', source_game_id: 'historical-source', provider_verified: true, training_eligible: true }]);
 historicalDb.seed('user_chess_memory_plies', [0, 1].map(ply_index => ({ user_id: owner, identity_key: 'historical-complete', ply_index, fen_before: 'fen-' + ply_index, played_uci: 'e2e4', mover_color: ply_index % 2 ? 'b' : 'w' })));
 assert.equal((await getTrainingMemoryPage(historicalDb, owner, { plyLimit: 1 })).games[0].pliesReady, true, 'complete historical rows remain eligible when their status marker is stale');
+
+// Legacy rows that passed the previous PGN parser but are structurally invalid
+// must not expose stale derived plies or block the following valid training row.
+const malformedLegacyPgn = '[White "A"]\n[Black "B"]\n[SetUp "1"]\n[Result "*"]\n\n1. e4 e5 *';
+const quarantineDb = createFakeSupabase();
+quarantineDb.seed('user_chess_memory_games', [
+  { user_id: owner, identity_key: 'a-invalid-legacy', provider: 'saved', fingerprint: 'i'.repeat(64), game_json: { pgn: malformedLegacyPgn, plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } },
+  { user_id: owner, identity_key: 'b-valid-legacy', provider: 'saved', fingerprint: 'v'.repeat(64), game_json: { pgn: standard, plyCount: 2, legalPgn: true, plyFactsStatus: 'ready' } },
+]);
+quarantineDb.seed('user_chess_memory_aliases', ['a-invalid-legacy', 'b-valid-legacy'].map(identity_key => ({ user_id: owner, identity_key, source: 'chesscom', source_game_id: identity_key, provider_verified: true, training_eligible: true })));
+const validLegacyFacts = extractPlyFacts(standard);
+quarantineDb.seed('user_chess_memory_plies', ['a-invalid-legacy', 'b-valid-legacy'].flatMap(identity_key => validLegacyFacts.map(fact => ({ user_id: owner, identity_key, ...fact }))));
+const quarantinedDto = (await getMemoryHistoryPage(quarantineDb, owner, { identityKey: 'a-invalid-legacy' })).games[0];
+assert.equal(quarantinedDto.legalPgn, false, 'malformed legacy row is presented as unverified');
+assert.equal(quarantinedDto.trainingEligible, false, 'stale eligible aliases cannot make malformed legacy PGN trainable');
+assert.equal(quarantinedDto.plies.length, 0, 'stale legacy plies are hidden without deleting source or derived data');
+const quarantinePage = await getTrainingMemoryPage(quarantineDb, owner);
+assert.deepEqual(quarantinePage.games.map(game => game.identityKey), ['b-valid-legacy'], 'invalid legacy row does not block a following valid training row');
+assert.equal(quarantinePage.needsBackfill, false, 'malformed legacy PGN is excluded before the backfill gate');
+assert.equal(quarantineDb.rows('user_chess_memory_games').find(row => row.identity_key === 'a-invalid-legacy').game_json.pgn, malformedLegacyPgn, 'quarantine leaves the original PGN intact');
 console.log('PASS: exact standard/black-to-move facts, variant exclusion, legacy backfill status, owner isolation, and >1000-row history/training reads.');

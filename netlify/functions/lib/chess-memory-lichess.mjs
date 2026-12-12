@@ -227,7 +227,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, alias.identity_key));
       await saveAlias(db, userId, sourceId, alias.identity_key, sourceId, eligible);
-      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, alias.identity_key, item.gameJson.pgn, { variant });
+      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, alias.identity_key, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
       return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
   }
@@ -237,7 +237,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
       const quarantined = existing.game_json.provenanceWarning === 'provider_source_content_mismatch';
       const eligible = item.gameJson.trainingEligible && !quarantined && !(await hasBotExclusion(db, userId, identityKey));
       await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant });
+      if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
       return { added: existing.import_batch_key === batchKey, duplicate: existing.import_batch_key !== batchKey, unverified: itemUnverified(item, existing.game_json) };
     }
     identityKey = `conflict:${sha(`lichess\n${sourceId}\n${sha(row.pgn)}`)}`;
@@ -257,7 +257,7 @@ async function persistLichessGame(db, userId, username, row, batchKey) {
   const added = Boolean(Array.isArray(rows) && rows.length) || stored?.import_batch_key === batchKey;
   const eligible = item.gameJson.trainingEligible && !(await hasBotExclusion(db, userId, identityKey));
   await saveAlias(db, userId, sourceId, identityKey, sourceId, eligible);
-  if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant });
+  if (item.gameJson.plyCount !== null && !excluded) await persistGamePlyFacts(db, userId, identityKey, item.gameJson.pgn, { variant, validatedFacts: item.plyFacts });
   return { added, duplicate: !added, unverified: itemUnverified(item) };
 }
 

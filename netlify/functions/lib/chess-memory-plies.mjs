@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
-import { Chess } from '../../../rules-src/chess-compat.mjs';
-import { parseHeaders } from './puzzle-sources.mjs';
+import { inspectMemoryPgnForRead, isMemoryPgnTrainingValid, validateMemoryPgn } from './chess-memory-pgn.mjs';
 
 const enc = encodeURIComponent;
 const MAX_GAME_PLIES = 10000;
@@ -13,40 +12,28 @@ const POSTGREST_PAGE = 1000;
 const MAX_JOIN_ROWS = 250000;
 function safeText(value, maxLength) { return typeof value === 'string' ? value.slice(0, maxLength) : null; }
 
-export function extractPlyFacts(pgn, { variant = 'standard' } = {}) {
+export function extractPlyFacts(pgn, { variant = 'standard', validation = null } = {}) {
   // The replay implementation below models standard chess only. A PGN that
   // happens to parse under those rules is not proof that a variant game did.
   if (String(variant || 'standard').trim().toLowerCase() !== 'standard') return null;
   if (typeof pgn !== 'string' || !pgn.trim()) return null;
-  try {
-    const headers = parseHeaders(pgn);
-    if (String(headers.Variant || 'standard').trim().toLowerCase() !== 'standard') return null;
-    const initialFen = String(headers.SetUp || '') === '1' && headers.FEN ? String(headers.FEN) : undefined;
-    const replay = new Chess(initialFen);
-    replay.loadPgn(pgn);
-    const moves = replay.history({ verbose: true });
-    if (!moves.length || moves.length > MAX_GAME_PLIES) return null;
-    const facts = [];
-    for (let index = 0; index < moves.length; index++) {
-      const move = moves[index];
-      const uci = String(move.lan || `${move.from}${move.to}${move.promotion || ''}`).toLowerCase();
-      const fen = String(move.before || '');
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) || !fen || fen.length > 200 || !['w', 'b'].includes(move.color)) return null;
-      facts.push({ ply_index: index, fen_before: fen, played_uci: uci, mover_color: move.color });
-    }
-    return facts;
-  } catch { return null; }
+  const parsed = validation || validateMemoryPgn(pgn);
+  if (!parsed.legal || parsed.moves.length > MAX_GAME_PLIES ||
+      String(parsed.headers?.Variant || 'standard').trim().toLowerCase() !== 'standard') return null;
+  const facts = [];
+  for (let index = 0; index < parsed.moves.length; index++) {
+    const move = parsed.moves[index];
+    const uci = String(move.lan || `${move.from}${move.to}${move.promotion || ''}`).toLowerCase();
+    const fen = String(move.before || '');
+    if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci) || !fen || fen.length > 200 || !['w', 'b'].includes(move.color)) return null;
+    facts.push({ ply_index: index, fen_before: fen, played_uci: uci, mover_color: move.color });
+  }
+  return facts.length ? facts : null;
 }
 
-export function supportsStandardPlyFacts(pgn, variant = 'standard') {
-  if (String(variant || 'standard').trim().toLowerCase() !== 'standard') return false;
-  try { return String(parseHeaders(pgn).Variant || 'standard').trim().toLowerCase() === 'standard'; }
-  catch { return false; }
-}
-
-export async function persistGamePlyFacts(db, userId, identityKey, pgn, { variant = 'standard' } = {}) {
+export async function persistGamePlyFacts(db, userId, identityKey, pgn, { variant = 'standard', validatedFacts = null } = {}) {
   if (!userId || !identityKey) throw new Error('memory_game_required');
-  const facts = extractPlyFacts(pgn, { variant });
+  const facts = validatedFacts || extractPlyFacts(pgn, { variant });
   if (!facts) throw new Error('legal_ply_replay_failed');
   for (let offset = 0; offset < facts.length; offset += 250) {
     const chunk = facts.slice(offset, offset + 250).map(row => ({ user_id: userId, identity_key: identityKey, ...row }));
@@ -72,8 +59,10 @@ const gamePath = (userId, after, limit, identityKey = '') => `user_chess_memory_
 function inFilter(values) {
   return `in.${encodeURIComponent(`(${values.map(value => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(',')})`)}`;
 }
-function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE, projectionReady = false } = {}) {
+function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE, projectionReady = false, memoryStatus = { legal: false, standard: false } } = {}) {
   const game = row.game_json || {};
+  const projectionAllowed = memoryStatus.legal && memoryStatus.standard;
+  const visibleMoves = projectionAllowed ? moves : [];
   const observations = new Map();
   for (const decision of engineRows) {
     const key = Number(decision.ply_index);
@@ -90,13 +79,13 @@ function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter 
     timeClass: safeText(game.timeClass, 24), timeControl: safeText(game.timeControl, 64), result: safeText(game.result, 8),
     white: safeText(game.white, 100), black: safeText(game.black, 100), playerColor: safeText(game.playerColor, 8),
     whiteRating: game.whiteRating ?? null, blackRating: game.blackRating ?? null, variant: safeText(game.variant, 48),
-    trainingEligible: Boolean(aliasFlags.trainingEligible), botPractice: Boolean(aliasFlags.botPractice), legalPgn: Boolean(game.legalPgn),
-    plies: moves.map(move => ({ plyIndex: Number(move.ply_index), fenBefore: move.fen_before,
+    trainingEligible: Boolean(aliasFlags.trainingEligible && projectionAllowed), botPractice: Boolean(aliasFlags.botPractice), legalPgn: Boolean(memoryStatus.legal),
+    plies: visibleMoves.map(move => ({ plyIndex: Number(move.ply_index), fenBefore: move.fen_before,
       uci: move.played_uci, moverColor: move.mover_color, engineObservations: observations.get(Number(move.ply_index)) || [] })),
-    pliesReady: projectionReady && Number.isInteger(Number(game.plyCount)) && Number(game.plyCount) > 0 &&
-      moves.length === Math.max(0, Math.min(Number(game.plyCount), plyAfter + plyLimit) - plyAfter) &&
-      moves.every((move, index) => Number(move.ply_index) === plyAfter + index),
-    loadedPlyOffset: plyAfter, totalPlyCount: Number(game.plyCount) || 0,
+    pliesReady: projectionAllowed && projectionReady && Number.isInteger(Number(game.plyCount)) && Number(game.plyCount) > 0 &&
+      visibleMoves.length === Math.max(0, Math.min(Number(game.plyCount), plyAfter + plyLimit) - plyAfter) &&
+      visibleMoves.every((move, index) => Number(move.ply_index) === plyAfter + index),
+    loadedPlyOffset: projectionAllowed ? plyAfter : 0, totalPlyCount: projectionAllowed ? Number(game.plyCount) || 0 : 0,
   };
 }
 
@@ -110,8 +99,13 @@ function pagePlies(game, plyAfter = 0, requestedLimit = PLY_RESPONSE_PAGE) {
 }
 
 async function attachPliesAndDecisions(db, userId, games, { plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE } = {}) {
-  const keys = games.map(game => game.identity_key);
-  if (!keys.length) return new Map();
+  const readStatus = new Map(games.map(game => [game.identity_key, inspectMemoryPgnForRead(game.game_json || {})]));
+  const safeGames = games.filter(game => {
+    const status = readStatus.get(game.identity_key);
+    return status.legal && status.standard;
+  });
+  const keys = safeGames.map(game => game.identity_key);
+  if (!keys.length) return new Map(games.map(game => [game.identity_key, summarizeGame(game, [], [], {}, { plyAfter, plyLimit, memoryStatus: readStatus.get(game.identity_key) })]));
   const filter = inFilter(keys);
   const startPly = Math.max(0, Number(plyAfter) || 0);
   const endPly = startPly + Math.max(1, Math.min(PLY_RESPONSE_PAGE, Number(plyLimit) || PLY_RESPONSE_PAGE));
@@ -132,7 +126,7 @@ async function attachPliesAndDecisions(db, userId, games, { plyAfter = 0, plyLim
   // Older writes may have complete rows but no ready marker. For those games,
   // verify the narrow ordered ply index once; a requested page alone cannot
   // prove that later plies exist.
-  const pendingGames = games.filter(game => game.game_json?.plyFactsStatus !== 'ready');
+  const pendingGames = safeGames.filter(game => game.game_json?.plyFactsStatus !== 'ready');
   const verifiedLegacyKeys = new Set();
   if (pendingGames.length) {
     const pendingKeys = new Set(pendingGames.map(game => game.identity_key));
@@ -161,7 +155,10 @@ async function attachPliesAndDecisions(db, userId, games, { plyAfter = 0, plyLim
   }
   const flags = await getAliasFlags(db, userId, keys);
   return new Map(games.map(game => [game.identity_key,
-    summarizeGame(game, pliesByKey.get(game.identity_key) || [], decisionsByKey.get(game.identity_key) || [], flags.get(game.identity_key) || {}, { plyAfter, plyLimit, projectionReady: game.game_json?.plyFactsStatus === 'ready' || verifiedLegacyKeys.has(game.identity_key) })]));
+    summarizeGame(game, pliesByKey.get(game.identity_key) || [], decisionsByKey.get(game.identity_key) || [], flags.get(game.identity_key) || {}, {
+      plyAfter, plyLimit, memoryStatus: readStatus.get(game.identity_key),
+      projectionReady: game.game_json?.plyFactsStatus === 'ready' || verifiedLegacyKeys.has(game.identity_key),
+    })]));
 }
 
 export async function getMemoryHistoryPage(db, userId, { after = '', identityKey = '', limit = READ_PAGE, plyAfter = 0, plyLimit = PLY_RESPONSE_PAGE } = {}) {
@@ -201,8 +198,9 @@ export async function getTrainingMemoryPage(db, userId, { after = '', identityKe
   const requestedPlyAfter = identityKey ? plyAfter : 0;
   const candidates = await db(gamePath(userId, after, READ_SCAN_PAGE, identityKey));
   const rows = Array.isArray(candidates) ? candidates : [];
-  const eligible = await eligibleIdentityKeys(db, userId, rows.map(row => row.identity_key));
-  const trainingGames = rows.filter(row => eligible.has(row.identity_key)).slice(0, pageLimit + 1);
+  const structurallyEligible = rows.filter(row => isMemoryPgnTrainingValid(row.game_json || {}));
+  const eligible = await eligibleIdentityKeys(db, userId, structurallyEligible.map(row => row.identity_key));
+  const trainingGames = structurallyEligible.filter(row => eligible.has(row.identity_key)).slice(0, pageLimit + 1);
   const joined = await attachPliesAndDecisions(db, userId, trainingGames, { plyAfter: requestedPlyAfter, plyLimit });
   // Eligibility can change between the candidate scan and this joined read.
   // The latter RPC is authoritative for the response; never upgrade a false
@@ -285,18 +283,21 @@ export async function backfillPlyPage({ db, userId, pageSize = BACKFILL_PAGE, no
     for (const game of games) {
       const pgn = typeof game.game_json?.pgn === 'string' ? game.game_json.pgn : '';
       const variant = String(game.game_json?.variant || 'standard');
-      const supportedVariant = supportsStandardPlyFacts(pgn, variant);
-      const facts = supportedVariant ? extractPlyFacts(pgn, { variant }) : null;
+      const validation = validateMemoryPgn(pgn);
+      const standardVariant = variant.trim().toLowerCase() === 'standard' &&
+        String(validation.headers?.Variant || 'standard').trim().toLowerCase() === 'standard';
+      const unsupportedVariant = validation.legal && !standardVariant;
+      const facts = validation.legal && standardVariant ? extractPlyFacts(pgn, { variant, validation }) : null;
       if (!facts) {
         unverified++;
         const current = game.game_json || {};
-        const unsupportedVariant = !supportedVariant;
-        if ((unsupportedVariant ? current.plyFactsStatus !== 'unsupported_variant' : current.legalPgn !== false) || current.plyCount !== null) await db(`user_chess_memory_games?user_id=eq.${enc(userId)}&identity_key=eq.${enc(game.identity_key)}`, {
-          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ game_json: { ...current, ...(unsupportedVariant ? { plyFactsStatus: 'unsupported_variant' } : { legalPgn: false }), plyCount: null } }),
+        const next = { ...current, legalPgn: Boolean(unsupportedVariant), plyFactsStatus: unsupportedVariant ? 'unsupported_variant' : 'invalid', plyCount: null };
+        if (current.legalPgn !== next.legalPgn || current.plyFactsStatus !== next.plyFactsStatus || current.plyCount !== null) await db(`user_chess_memory_games?user_id=eq.${enc(userId)}&identity_key=eq.${enc(game.identity_key)}`, {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ game_json: next }),
         });
         continue;
       }
-      await persistGamePlyFacts(db, userId, game.identity_key, pgn, { variant });
+      await persistGamePlyFacts(db, userId, game.identity_key, pgn, { variant, validatedFacts: facts });
       const current = game.game_json || {};
       if (!Number.isInteger(current.plyCount) || current.legalPgn !== true) await db(`user_chess_memory_games?user_id=eq.${enc(userId)}&identity_key=eq.${enc(game.identity_key)}`, {
         method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ game_json: { ...current, legalPgn: true, plyCount: facts.length, plyFactsStatus: 'ready' } }),

@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { Chess } from '../../../rules-src/chess-compat.mjs';
 import { ANALYSIS_SCHEMA_VERSION, ENGINE_VERSION } from '../chess-dna.mjs';
 import { parseHeaders, resolveUserColor, cleanUsername } from './puzzle-sources.mjs';
 import { canonicalizeGame } from './chess-memory-import.mjs';
@@ -116,9 +115,7 @@ async function addAlias(db, userId, source, sourceId, identityKey, sourceUrl = n
 function legalDecisionRows(game, analysis, engineVersion, analysisSchemaVersion) {
   if (!game.legal || !Array.isArray(analysis?.moves) || !analysis.moves.length || analysis.moves.length > MAX_DNA_PLIES) return [];
   try {
-    const replay = new Chess();
-    replay.loadPgn(game.gameJson.pgn);
-    const legalMoves = replay.history({ verbose: true });
+    const legalMoves = game.validation?.moves || [];
     if (legalMoves.length !== analysis.moves.length) return [];
     const out = [];
     for (let index = 0; index < analysis.moves.length; index++) {
@@ -236,7 +233,7 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
       }
     }
   }
-  if (game.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, identityKey, pgn, { variant: game.gameJson.variant });
+  if (game.gameJson.plyCount !== null) await persistGamePlyFacts(db, userId, identityKey, pgn, { variant: game.gameJson.variant, validatedFacts: game.plyFacts });
   const trainingExcluded = isBotPractice;
   return { identityKey, added, duplicate: !added, unverified: !game.legal || linkContentMismatch || (source === 'dna' && !hasValidatedDecisions), trainingExcluded, decisions: decisionCount };
 }
