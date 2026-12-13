@@ -75,6 +75,14 @@ jobs:
             artifacts/ui-theme/
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload recorded Veyra user journeys
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyra-user-journey-recordings
+          path: artifacts/user-journey/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Verify generated rules bundle
         run: node scripts/build-rules.mjs --check
       - name: Check deterministic bot tactical accuracy
