@@ -12,7 +12,7 @@ export interface MoveClassStyle {
 }
 
 export const MOVE_CLASS_STYLE: Record<MoveClassKey, MoveClassStyle> = {
-  brilliant: { color: '#1baca6', he: 'מבריק', en: 'Brilliant' },
+  brilliant: { color: '#26b99b', he: 'בריליאנט', en: 'Brilliant' },
   great: { color: '#5b8baf', he: 'מצוין', en: 'Great' },
   best: { color: '#81b64c', he: 'הטוב ביותר', en: 'Best' },
   excellent: { color: '#95b776', he: 'מעולה', en: 'Excellent' },
@@ -36,7 +36,7 @@ const EXCLAIM = `<path d="M0 5.5V13.8" ${STROKE} stroke-width="2.8"/><circle cx=
 const glyph = (shape: string, x: number, scale: number) => `<g transform="translate(${x} 12) scale(${scale}) translate(0 -12)">${shape}</g>`;
 
 const ICONS: Record<MoveClassKey, string> = {
-  brilliant: `<polygon points="13.2 2 5 13.6 11 13.6 10 22 19 10.4 13 10.4" fill="${W}" stroke="${W}" stroke-width="0.8" stroke-linejoin="miter"/>`,
+  brilliant: `<path fill="white" d="M6 3h5l-.5 13h-4Zm7 0h5l-.5 13h-4ZM6.5 18h4v4h-4Zm7 0h4v4h-4Z"/><path fill="#fff" d="M12 0l.8 2.2L15 3l-2.2.8L12 6l-.8-2.2L9 3l2.2-.8ZM2 15l.8 2.2L5 18l-2.2.8L2 21l-.8-2.2L-1 18l2.2-.8Z"/>`,
   great: `<path d="M2.2 12.8l3.2 3.6 6-8.2M12 12.8l3.2 3.6 6-8.2" ${STROKE} stroke-width="2.4"/>`,
   best: `<path d="M5 12.5l4.5 4.8 9.5-10.6" ${STROKE} stroke-width="3"/>`,
   excellent: `<path d="M5 12.5l4.5 4.8 9.5-10.6" ${STROKE} stroke-width="3"/>`,
