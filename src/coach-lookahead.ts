@@ -48,13 +48,13 @@ function threatened(b: Map<string, any>, attackerSq: string) {
   }).sort((x, y) => VALUE[b.get(y).type] - VALUE[b.get(x).type]);
 }
 
-export type Caption = { san: string; who: 'me' | 'opp'; keys: string[]; text: string };
+export type Caption = { san: string; who: 'me' | 'opp' | Color; keys: string[]; text: string };
 
 // The caption for one step of a line. `me` is the player whose review this is: "אתה" for his moves, "היריב" for the other side's.
-export function captionStep(Chess: ChessCtor, step: CoachStep, prev: CoachStep | null, me: Color): Caption {
-  const who: 'me' | 'opp' = step.color === me ? 'me' : 'opp';
-  const subj = who === 'me' ? 'אתה' : 'היריב';
-  const yours = (c: Color) => (c === me ? ' שלך' : ' של היריב');
+export function captionStep(Chess: ChessCtor, step: CoachStep, prev: CoachStep | null, me: Color | undefined): Caption {
+  const who: Caption['who'] = !me ? step.color : step.color === me ? 'me' : 'opp';
+  const subj = !me ? (step.color === 'w' ? 'לבן' : 'שחור') : who === 'me' ? 'אתה' : 'היריב';
+  const yours = (c: Color) => !me ? (c === 'w' ? ' של הלבן' : ' של השחור') : (c === me ? ' שלך' : ' של היריב');
   const B0 = S.readBoard(step.fenBefore, Chess); const B1 = S.readBoard(step.fenAfter, Chess);
   const moved = B1.get(step.to); const piece = B0.get(step.from);
   const after = new Chess(step.fenAfter);
@@ -107,7 +107,7 @@ export type LookaheadLine = CoachExplanation & { captions: Caption[] };
 
 // A line ready for the board: its steps and a caption for each. `reasons` stays empty: a line shown for what
 // follows a mistake is not "why this move is best".
-export function lookaheadLine(Chess: ChessCtor, fen: string, uci: string[], me: Color, max = LOOKAHEAD_PLIES): LookaheadLine | null {
+export function lookaheadLine(Chess: ChessCtor, fen: string, uci: string[], me: Color | undefined, max = LOOKAHEAD_PLIES): LookaheadLine | null {
   const steps = lineSteps(Chess, fen, uci, max);
   if (!steps.length) return null;
   const captions = steps.map((s, i) => captionStep(Chess, s, i ? steps[i - 1] : null, me));

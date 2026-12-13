@@ -15,7 +15,9 @@ export function reviewResult(board:any,archive:any,names:string[],manual?:Side){
  else if(h.Result==='1-0'||h.Result==='0-1')winner=h.Result==='1-0'?'white':'black';
  else if(recorded&&['win','loss'].includes(archive.result))winner=archive.result==='win'?recorded:recorded==='white'?'black':'white';
  else draw=archive?.result==='draw';
+ const claim=!mate&&!winner&&!draw&&(board.isThreefoldRepetition()?'חזרה משולשת':board.isDrawByFiftyMoves()?'כלל 50 המסעים':'');
+ if(claim)draw=true;
  const kind=draw?'draw':winner?(side?(side===winner?'win':'loss'):'neutral'):null;
- const title=draw?'תיקו':kind==='win'?'ניצחת':kind==='loss'?'הפסדת':winner==='white'?'לבן ניצח':winner?'שחור ניצח':'';
- return {side,kind,mate,drawBoard,title:title+(mate?' במט':board.isStalemate()?' בפאט':'')};
+ const title=claim?'ניתן לדרוש תיקו ('+claim+')':draw?'תיקו':kind==='win'?'ניצחת':kind==='loss'?'הפסדת':winner==='white'?'לבן ניצח':winner?'שחור ניצח':'';
+ return {side,kind,mate,claim,drawBoard:drawBoard||!!claim,title:title+(mate?' במט':board.isStalemate()?' בפאט':'')};
 }

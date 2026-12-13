@@ -18,13 +18,13 @@ export function reviewClocks(pgn:string,history:any[],seconds:(s:string)=>number
    attached=!!history[ply+1]&&san===clean(history[ply+1].san);
    if(attached)ply++;
  }
- return clocks;
+ return {times:clocks,customStart:/^\s*\[(?:FEN\s+"[^"]+"|SetUp\s+"1")\s*\]/im.test(pgn)};
 }
-export function clockNote(clocks:string[],i:number,headers:any,mine:boolean|undefined,seconds:(s:string)=>number|null){
+export function clockNote(clocks:string[],i:number,headers:any,mine:boolean|undefined,seconds:(s:string)=>number|null,customStart=false){
  const left=seconds(clocks[i]);
  if(left==null)return '';
  const tc=/^(\d+)(?:\+(\d+))?$/.exec(headers.TimeControl||'');
- const prev=i>=2?seconds(clocks[i-2]):tc&&!headers.FEN?Number(tc[1]):null;
+ const prev=i>=2?seconds(clocks[i-2]):tc&&!customStart&&!headers.FEN?Number(tc[1]):null;
  const used=tc&&prev!=null?prev+Number(tc[2]||0)-left:null;
  const who=mine===undefined?'לשחקן':mine?'לך':'ליריב';
  const tip=mine&&left>0&&left<=10?' בלחץ זמן כדאי לבדוק קודם שחים ואיומים מיידיים.':'';
