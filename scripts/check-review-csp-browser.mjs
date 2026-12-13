@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:4189';
 const headers = await readFile('dist/_headers', 'utf8');
-const policy = headers.split('\n').find(line => line.startsWith('Content-Security-Policy:'))?.slice('Content-Security-Policy:'.length).trim();
+const policy = headers.split('\\n').find(line => line.startsWith('Content-Security-Policy:'))?.slice('Content-Security-Policy:'.length).trim();
 assert.ok(policy, 'built Netlify CSP exists');
 const server = spawn(process.execPath, ['scripts/local-preview.mjs', '--port', '4189'], { stdio: 'ignore' });
 let browser;
@@ -51,12 +51,15 @@ try {
   await page.getByRole('button', { name: 'טען משחק', exact: true }).click();
   await page.getByRole('button', { name: 'נתח משחק', exact: true }).click();
   await page.getByText('הניתוח הסתיים.', { exact: true }).waitFor({ timeout: 180000 });
-  assert.match(await page.locator('.metric-ring b').innerText(), /^\d+(\.\d+)?$/, 'Accuracy is populated');
+  // This fixture has no player headers. Select the reviewed side instead of assuming one.
+  await page.locator('.coach-card select').selectOption('white');
+  await page.waitForFunction(() => /^\\d+(\\.\\d+)?$/.test(document.querySelector('.metric-ring b')?.textContent?.trim() || ''));
+  assert.match(await page.locator('.metric-ring b').innerText(), /^\\d+(\\.\\d+)?$/, 'Accuracy is populated after selecting the player's color');
   for (let ply = 1; ply <= 6; ply++) {
     if (ply > 1) await page.getByRole('button', { name: '→', exact: true }).click();
     await page.locator('.coach-header small').filter({ hasText: `מהלך ${ply} מתוך` }).waitFor();
     assert.ok((await page.locator('.coach-header .coach-classification-icon').count()) > 0, 'move classification displayed');
-    assert.match(await page.locator('.eval-panel > span').innerText(), /^\d+(\.\d+)?%$/, 'evaluation displayed');
+    assert.match(await page.locator('.eval-panel > span').innerText(), /^\\d+(\\.\\d+)?%$/, 'evaluation displayed');
   }
   assert.deepEqual(errors, []);
   console.log('PASS: production CSP boots WASM; review completes, Accuracy and per-move evaluation/classification display');
