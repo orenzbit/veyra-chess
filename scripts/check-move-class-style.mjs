@@ -6,7 +6,7 @@ globalThis.React = { createElement: (type, props, ...children) => ({ type, props
 const { MOVE_CLASS_STYLE, MOVE_CLASS_KEYS, moveClassStyle, moveClassLabel, moveClassIconSvg, moveClassBadge, moveClassBadgeHtml } = await import("../src/move-class-style.ts");
 
 const EXPECTED = {
-  brilliant: ["#1baca6", "מבריק", "Brilliant"],
+  brilliant: ["#26b99b", "בריליאנט", "Brilliant"],
   great: ["#5b8baf", "מצוין", "Great"],
   best: ["#81b64c", "הטוב ביותר", "Best"],
   excellent: ["#95b776", "מעולה", "Excellent"],
