@@ -1,3 +1,4 @@
+import {reviewResult} from './review-result.js';
 import {ReviewArrowLegend,reviewMarks} from './review-controls.js';
 import {Owl} from './owl.js';
 import { launchCoursePractice, saveCourseGamePosition } from './course-practice-game.js';
@@ -211,7 +212,7 @@ function BotGame({bot,botIndex,sideChoice,minutes,start,level,plusAnalysis=null,
   const playerWon=(playerSide==='white'&&/^לבן ניצח/.test(result||''))||(playerSide==='black'&&/^שחור ניצח/.test(result||''));
   // The game counts the moment it ends: unlock + save happen here, not only if the player opens the review.
   const [finishInfo,setFinishInfo]=useState({}); const finishedRef=useRef(false);
-  useEffect(()=>{ if(!result||finishedRef.current)return; finishedRef.current=true; const g=gameRef.current; const endEv=detectGameEndEvent(result,playerWon,g.history().length); const endRes=selectDialogueBubble(bot,endEv,dialogueTrackerRef.current,dialogueMutedRef.current); dialogueTrackerRef.current=endRes.tracker; if(endRes.bubble)setBubble(endRes.bubble); const score=/^לבן ניצח/.test(result)?'1-0':/^שחור ניצח/.test(result)?'0-1':'1/2-1/2'; const me='אני'; const resigned=/בהתפטרות/.test(result); if(microMission&&!missionDoneRef.current&&isMicroMissionCompleted(microMission,{won:playerWon,cleanMoves:missionCleanMoves,resigned})){missionDoneRef.current=true;setMissionDone(true);onMicroMissionComplete?.(microMission.stepId);} setFinishInfo(onGameFinished?.({won:playerWon,result,botIndex,pgn:g.pgn(),moves:g.history().length,meta:{white:playerSide==='white'?me:bot.name,black:playerSide==='black'?me:bot.name,result:score,source:'bot'}})||{}); telemetry('bot_game_finished',{botIndex,won:playerWon,result}); },[result]);
+  useEffect(()=>{ if(!result||finishedRef.current)return; finishedRef.current=true; const g=gameRef.current; const endEv=detectGameEndEvent(result,playerWon,g.history().length); const endRes=selectDialogueBubble(bot,endEv,dialogueTrackerRef.current,dialogueMutedRef.current); dialogueTrackerRef.current=endRes.tracker; if(endRes.bubble)setBubble(endRes.bubble); const score=/^לבן ניצח/.test(result)?'1-0':/^שחור ניצח/.test(result)?'0-1':'1/2-1/2'; const me='אני'; g.header('White',playerSide==='white'?me:bot.name,'Black',playerSide==='black'?me:bot.name,'Result',score); const resigned=/בהתפטרות/.test(result); if(microMission&&!missionDoneRef.current&&isMicroMissionCompleted(microMission,{won:playerWon,cleanMoves:missionCleanMoves,resigned})){missionDoneRef.current=true;setMissionDone(true);onMicroMissionComplete?.(microMission.stepId);} setFinishInfo(onGameFinished?.({won:playerWon,result,botIndex,pgn:g.pgn(),moves:g.history().length,meta:{white:playerSide==='white'?me:bot.name,black:playerSide==='black'?me:bot.name,result:score,source:'bot'}})||{}); telemetry('bot_game_finished',{botIndex,won:playerWon,result}); },[result]);
   function finishText(){onReview(game.pgn());}
   function resign(){if(!window.confirm('בטוח שאתה רוצה לפרוש? המשחק ייגמר בהפסד.'))return; setResult(playerSide==='white'?'שחור ניצח בהתפטרות':'לבן ניצח בהתפטרות');}
   function offerDraw(){setResult('תיקו');}
@@ -705,13 +706,14 @@ function App(){
  const [savedGames,setSavedGames]=useState([]);
  const [summaryOpen,setSummaryOpen]=useState(false);
  const [explainMode,setExplainMode]=useState('normal');
- const [coachEnabled,setCoachEnabled]=useState(false); const [coachState,setCoach]=useState(null as null|{playing?:boolean;ply:number;step:number;loading:boolean;error:string;ex:any;exReply?:any;diag?:Diagnosis|null;good?:GoodDiagnosis|null;line?:'best'|'reply';ms?:number});
+ const [coachEnabled,setCoachEnabled]=useState(false); const [coachState,setCoach]=useState(null as null|{continuation?:boolean;playing?:boolean;ply:number;step:number;loading:boolean;error:string;ex:any;exReply?:any;diag?:Diagnosis|null;good?:GoodDiagnosis|null;line?:'best'|'reply';ms?:number});
  const [coachSummary,setCoachSummary]=useState(null as null|SummaryState); const coachSummaryRun=useRef(0);
  useEffect(()=>{coachSummaryRun.current++; setCoachSummary(null);},[analysis,history]);
  // The good moves of the player's side (✓ / ! / !!), found once per analysed game; the move list can show only them.
  const coachCache=useRef(new Map()); const goodScanRun=useRef(0);
  const [goodScan,setGoodScan]=useState(null as null|{loading:boolean;done:number;total:number;items:Record<number,GoodDiagnosis>});
  const [moveFilter,setMoveFilter]=useState('all');
+ const [perspective,setPerspective]=useState(null);
  const [hiddenMarks,setHiddenMarks]=useState([] as string[]);
  const coach=coachState?.ply===selected?coachState:null;
  const coachActive=coach?(coach.line==='reply'&&coach.exReply?coach.exReply:coach.ex):null;
@@ -830,7 +832,7 @@ function App(){
          const copy=new Chess(currentGame.fen()); const mv=copy.move({from:ev.squareFrom,to:ev.squareTo,promotion:ev.promotion||undefined});
          if(!mv) return false;
          const nextHistory=copy.history({verbose:true});
-         setGame(copy); setHistory(nextHistory); setSelected(nextHistory.length-1); setAnalysis(null); setStatus('מהלך בוצע.');
+         setActiveArchiveGame(null); setGame(copy); setHistory(nextHistory); setSelected(nextHistory.length-1); setAnalysis(null); setStatus('מהלך בוצע.');
          setTimeout(()=>drawOverlays(copy,nextHistory.length-1),20); return true;
        }catch{return false;}
      }
@@ -878,6 +880,18 @@ function App(){
  async function askEngine(req): Promise<any>{
    const worker=await getEngineWorker(); const id='coach-'+Math.random().toString(36).slice(2);
    return new Promise((resolve,reject)=>{ const handler=(e)=>{ if(e.data?.id!==id)return; worker.removeEventListener('message',handler); clearTimeout(timer); e.data.error?reject(new Error(e.data.error)):resolve(e.data.result); }; const timer=setTimeout(()=>{worker.removeEventListener('message',handler);reject(new Error('timeout'));},15000); worker.addEventListener('message',handler); worker.postMessage({id,...req}); });
+ }
+ // Separate engine exploration from the archived game. Only the current request can commit.
+ async function calculateAhead(fen:string){
+   const request={ply:selected,continuation:true,step:0,loading:true,error:'',ex:null};
+   setExplainMode('normal'); setCoach(request);
+   try{
+     const pv=await engineLine(Chess,fen,askEngine);
+     const moves=await extendLine(Chess,fen,pv,askEngine,LOOKAHEAD_PLIES);
+     const ex=lookaheadLine(Chess,fen,moves,new Chess(fen).turn());
+     if(!ex)throw Error('empty line');
+     setCoach(c=>c===request?{...request,loading:false,ex,playing:true}:c);
+   }catch{setCoach(c=>c===request?{...request,loading:false,error:'לא התקבל המשך חוקי מהמנוע. נסה שוב.'}:c);}
  }
  async function openCoach(){
    setExplainMode('normal');
@@ -1237,7 +1251,7 @@ function App(){
    if(!g?.pgn){setStatus('למשחק הזה אין PGN זמין.');setArchiveError('המשחק שנבחר לא מכיל PGN תקין.');return;}
    const loaded=loadPgnText(g.pgn);
    if(!loaded){setArchiveError('לא הצלחתי לטעון את המשחק שנבחר ללוח. נסה שוב או בחר משחק אחר.');return;}
-   setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColor||'white'}:null);
+   setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColor,result:g.result}:null);
    setPage('review');
  }
  async function adminLogin(){const r=await postJson('/api/admin-auth',{password:adminPassword});if(r.ok&&r.data?.authenticated){setIsAdmin(true);setAdminEmail(r.data.email||'');setAdminPassword('');setStatus('נכנסת כאדמין.');setPage('admin');return;}setStatus(r.data?.error==='admin_auth_not_configured'?'Admin עדיין לא מחובר לשרת. צריך להגדיר את משתני ה-Admin ב-Netlify.':'סיסמת Admin שגויה.');}
@@ -1253,8 +1267,14 @@ function App(){
 
  const currentMove=history[selected];
  const currentA=analysis?.moves?.[selected];
- const mateOwner=currentMove?.san?.endsWith('#') && activeArchiveGame?.playerColor;
- const owlKind=mateOwner ? (currentMove.color===mateOwner[0]?'win':'loss') : currentA?.classification;
+ const finalPosition=currentMove&&selected===history.length-1;
+ const outcome=finalPosition?reviewResult(game,activeArchiveGame,[username,lichessUsername,'אני','You'],perspective?.history===history?perspective.side:undefined):null;
+ const owlKind=outcome?.kind||currentA?.classification;
+ const visibleFen=coachActive?coachBoardView(coachActive,coach.step,coachArrowOpts()).fen:
+   currentMove?(explainMode==='best'&&currentA?.bestUci?currentMove.before:currentMove.after)||positionAfterPly(history,selected).fen():game.fen();
+ const isEnd=currentMove&&new Chess(visibleFen).isGameOver();
+ const calcLabel=isEnd?'חשב לפני הסיום':coachActive?'המשך מכאן':'חשב המשך';
+ const calcFen=isEnd?(coachActive?coachActive.steps[coach.step-1]?.fenBefore:currentMove.before):visibleFen;
  const replyMate=currentA && history[selected+1]?.san?.endsWith('#') ? history[selected+1].san : null;
  const coachCopy=currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.';
  const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang()); const scoreCp=((currentA?.whiteChanceAfter??50)-50)/10; const scoreText=(Math.abs(scoreCp)<0.05?'0.00':`${scoreCp>0?'+':''}${scoreCp.toFixed(2)}`);
@@ -1678,28 +1698,34 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
            h('div',{className:'coach-header'},
              h(Owl,{kind:owlKind,loading:coach?.loading,explaining:!!coach&&!coach.error,lang:getLang(),open:!coach&&coachEnabled&&currentA?.bestUci?openCoach:null}),
              currentA && moveClassBadge(currentClass,{size:32,lang:getLang(),className:'coach-classification-icon'}),
-             h('div',null,h('b',null,currentA?currentClassLabel:'Coach'),h('small',null,currentA?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
-             h('div',{className:'score-pill'},scoreText)
+             h('div',null,h('b',null,outcome?.title||(currentA?currentClassLabel:'Coach')),h('small',null,currentMove?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
+             h('div',{className:'score-pill'},outcome?.mate?'מט':outcome?.kind==='draw'?'½–½':scoreText)
            ),
+           outcome?.kind&&h('div',{className:'review-outcome','data-result':outcome.kind,role:'status'},
+             h('strong',null,outcome.title),currentA&&h('span',null,currentClassLabel),
+             !activeArchiveGame?.playerColor&&outcome.kind!=='draw'&&h('label',null,'שיחקתי ב',
+               h('select',{value:outcome.side||'',onChange:e=>setPerspective({history,side:e.target.value})},
+                 h('option',{value:''},'בחירת צבע'),h('option',{value:'white'},'לבן'),h('option',{value:'black'},'שחור')))),
            currentA?.sacrifice&&h('div',{className:'coach-sacrifice'},sacrificeBadge(currentA,getLang())),
            h('p',{className:'coach-copy'},hebrewWithMoves(replyMate ? (getLang()==='he' ? `המהלך מאפשר מט מיידי עם ${replyMate}. ${coachCopy}` : `This allows checkmate with ${replyMate}. ${coachCopy}`) : coachCopy)),
            h('div',{className:'eval-panel'},h('div',{className:'eval-bar-v'},h('div',{className:'eval-fill-v',style:{height:`${currentWhiteChance}%`}})),h('span',null,`${currentWhiteChance.toFixed(1)}%`)),
-           h(FenBox,{fen:(selected>=0&&history.length?positionAfterPly(history,selected):game).fen()}),
+           h(FenBox,{fen:visibleFen}),
            h('div',{className:'coach-buttons'},
              h('button',{onClick:()=>{if(coachActive){switchLine('best');return;}setExplainMode('best');setStatus(currentA?`המהלך הטוב ביותר: ${currentA.bestUci||'לא זמין'}`:'טען מהלך קודם.')}},'הסבר מהלך הכי טוב'),
              h('button',{onClick:()=>{setCoach(null);setExplainMode('threat');setStatus(currentA?.afterBestUci?'אדום מסמן שח או לכידה בתגובת המנוע.':'אין תגובת מנוע זמינה למסע הזה.')}},'הסבר איום'),
+             currentMove&&calcFen&&h('button',{className:'coach-ahead',disabled:!!coach?.loading,onClick:()=>calculateAhead(calcFen)},coach?.loading?'מחשב…':calcLabel),
              coachEnabled&&currentA?.bestUci&&h('button',{className:'coach-why',onClick:openCoach,'data-coach-why':'1'},getLang()==='he'?'הסבר':'Explain'),
              coachEnabled&&analysis?.moves?.length&&h('button',{className:'coach-summary-btn',onClick:openCoachSummary,'data-coach-summary-open':'1'},'סיכום המאמן')
            ),
            coach&&h(CoachExplainPanel,{ex:coachActive,step:coach.step,loading:coach.loading,error:coach.error,
-             title:coach.line==='reply'&&coach.exReply?['מה קורה אחרי ',h('bdi',{dir:'ltr',key:'r'},coach.exReply.bestSan)]:coach.good?['מה עשית טוב ב-',h('bdi',{dir:'ltr',key:'g'},coach.good.moveLabel)]:undefined,
+             title:coach.continuation?'המשך אפשרי לפי המנוע':coach.line==='reply'&&coach.exReply?['מה קורה אחרי ',h('bdi',{dir:'ltr',key:'r'},coach.exReply.bestSan)]:coach.good?['מה עשית טוב ב-',h('bdi',{dir:'ltr',key:'g'},coach.good.moveLabel)]:undefined,
              captions:coachActive?.captions,lineLabel:coach.line==='reply'&&coach.exReply?'המשך אפשרי אחרי המסע שלך':coach.diag?'המשך אפשרי אחרי המסע המומלץ':'המשך אפשרי לפי המנוע',
              mistake:coach.diag?h(CoachMistake,{diag:coach.diag,line:coach.line||'best',hasReply:!!coach.exReply,onLine:switchLine}):coach.good?h(CoachGood,{diag:coach.good}):null,
              onStep:seek,onClose:()=>setCoach(null)}),
            coach&&!coach.loading&&coach.ms!=null&&h('small',{className:'muted coach-lookahead-ms','data-coach-ms':coach.ms},`חושב ב-${(coach.ms/1000).toFixed(1)} שניות`),
            coachSummary&&h(CoachSummary,{state:coachSummary,onPick:(ply)=>setSelected(ply),onClose:()=>setCoachSummary(null)}),
            h('div',{className:'coach-buttons'},
-             h('button',{onClick:()=>{setExplainMode('normal');setSelected(Math.min(history.length-1,selected+1))}},'הבנתי ✓'),
+             h('button',{onClick:()=>{setCoach(null);setExplainMode('normal');setSelected(Math.min(history.length-1,selected+1))}},'הבנתי ✓'),
              h('button',{onClick:()=>setStatus('בחר הסבר מהלך הכי טוב או הסבר איום כדי להעמיק.')},'לא הבנתי')
            ),
            analysis?.moves?.[selected]?.classification && h('div',{className:'classification-note'},`${getLang()==='en'?'Classification':'סיווג'}: ${currentClassLabel}`),

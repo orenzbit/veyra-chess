@@ -3,7 +3,7 @@ export function mood(kind:string,loading:boolean,explaining:boolean){
  if(explaining)return 'guide';
  if(kind==='brilliant')return 'proud';
  if(kind==='best')return 'nod';
- return ['blunder','mistake','miss','inaccuracy','book','forced','excellent','great','win','loss','good'].includes(kind)?kind:'calm';
+ return ['blunder','mistake','miss','inaccuracy','book','forced','excellent','great','win','loss','good','draw','neutral'].includes(kind)?kind:'calm';
 }
 const both=(part:string)=>part+'<g transform="translate(120 0) scale(-1 1)">'+part+'</g>';
 const props=`<g class="prop">

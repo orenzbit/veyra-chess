@@ -1482,3 +1482,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .review-play .review-toggle{background:#f29132;color:#181207;font-weight:bold;min-width:74px}
 .review-play button:disabled{opacity:.45}
 .arrow-layer[data-hidden~=best] [data-role=best],.arrow-layer[data-hidden~=played] [data-role=played],.arrow-layer[data-hidden~=threat] [data-role=threat]{display:none}
+.review-outcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:10px;font-size:14px}
+.review-outcome select{margin-inline-start:6px;color:inherit;background:var(--canvas);border:1px solid var(--hairline);border-radius:8px;padding:5px}
+.review-outcome[data-result=win] strong{color:#25c477}
+.veyra-owl[data-mood=draw] .wing{transform:translate(8px,0) rotate(32deg)}
+.veyra-owl[data-mood=neutral] .brow{transform:rotate(-15deg)}
+.coach-card button.coach-ahead{border-color:#f29132}
