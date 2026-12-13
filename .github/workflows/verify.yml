@@ -63,6 +63,11 @@ jobs:
         run: node scripts/check-dna-statistics-browser.mjs
       - name: Verify game review in a real browser matches the Node review benchmark
         run: node scripts/check-browser-review.mjs
+      - name: Verify recorded Veyra browser journeys
+        run: |
+          test -s artifacts/user-journey/01-board-smoke.webm
+          test -s artifacts/user-journey/02-dna-statistics.webm
+          test -n "$(find artifacts/user-journey -maxdepth 1 -type f -name '03-game-review-*.webm' -size +0c -print -quit)"
       - name: Upload chessboard screenshots and browser report
         if: always()
         uses: actions/upload-artifact@v4
