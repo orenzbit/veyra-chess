@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, copyFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const port = 4173;
 const baseUrl = 'http://127.0.0.1:' + port;
+const VIDEO_DIR = 'artifacts/user-journey';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   stdio: 'ignore',
   env: { ...process.env, NODE_ENV: 'test' },
 });
 let browser;
+let context;
 let page;
+let video;
 try {
   let ready = false;
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -23,8 +26,11 @@ try {
   }
   assert.ok(ready, 'Vite preview server should start');
   await mkdir('artifacts/chess-board', { recursive: true });
+  await mkdir(VIDEO_DIR, { recursive: true });
   browser = await chromium.launch({ headless: true });
-  page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+  context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, recordVideo: { dir: VIDEO_DIR } });
+  page = await context.newPage();
+  video = page.video();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') console.log('BROWSER_CONSOLE_ERROR=' + message.text()); });
@@ -73,6 +79,7 @@ try {
     moveSelectionUpdates: true,
     uncaughtPageErrors: pageErrors,
     screenshots: ['artifacts/chess-board/01-board-loaded.png', 'artifacts/chess-board/02-board-after-move-selection.png'],
+    video: VIDEO_DIR + '/01-board-smoke.webm',
   };
   await (await import('node:fs/promises')).writeFile('artifacts/chess-board/report.json', JSON.stringify(report, null, 2) + '\n');
   console.log('PASS: browser board smoke test: ' + JSON.stringify(report));
@@ -87,6 +94,8 @@ try {
   } catch {}
   throw error;
 } finally {
+  if (context) await context.close();
+  if (video) await copyFile(await video.path(), VIDEO_DIR + '/01-board-smoke.webm');
   if (browser) await browser.close();
   server.kill('SIGTERM');
 }
