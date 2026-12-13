@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { mkdir, copyFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const port = 4176;
 const baseUrl = `http://127.0.0.1:${port}`;
+const VIDEO_DIR = 'artifacts/user-journey';
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'inherit' });
 let browser;
+let context;
+let page;
+let video;
 const report = {
   schemaVersion: 2,
   engineVersion: 'browser-fixture',
@@ -24,8 +29,11 @@ try {
     await delay(250);
   }
   assert.ok(ready, 'preview server must start');
+  await mkdir(VIDEO_DIR, { recursive: true });
   browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, recordVideo: { dir: VIDEO_DIR } });
+  page = await context.newPage();
+  video = page.video();
   const errors = [];
   const dnaRequests = [];
   const pending = [];
@@ -102,6 +110,8 @@ try {
   assert.deepEqual(errors, []);
   console.log('PASS: statistics browser saved/empty/loading/error/retry states, late responses, miss count and 390px layout.');
 } finally {
+  if (context) await context.close();
+  if (video) await copyFile(await video.path(), VIDEO_DIR + '/02-dna-statistics.webm');
   if (browser) await browser.close();
   server.kill();
 }
