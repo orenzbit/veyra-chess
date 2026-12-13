@@ -54,7 +54,7 @@ try {
   // This fixture has no player headers. Select the reviewed side instead of assuming one.
   await page.locator('.coach-card select').selectOption('white');
   await page.waitForFunction(() => /^\d+(\.\d+)?$/.test(document.querySelector('.metric-ring b')?.textContent?.trim() || ''));
-  assert.match(await page.locator('.metric-ring b').innerText(), /^\d+(\.\d+)?$/, 'Accuracy is populated after selecting the player's color');
+  assert.match(await page.locator('.metric-ring b').innerText(), /^\d+(\.\d+)?$/, "Accuracy is populated after selecting the player's color");
   for (let ply = 1; ply <= 6; ply++) {
     if (ply > 1) await page.getByRole('button', { name: '→', exact: true }).click();
     await page.locator('.coach-header small').filter({ hasText: `מהלך ${ply} מתוך` }).waitFor();
