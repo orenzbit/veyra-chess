@@ -47,7 +47,26 @@ function principalVariation(fen,plies){
   const r=engine.searchRoot(best.move,Math.max(n,best.depth||1),n);
   return r.complete?{pv:r.pv.map(toUci),score:r.score,depth:r.depth}:{pv:[toUci(best.move)],score:best.score,depth:best.depth};
 }
-self.onmessage=async(e)=>{const {id,fen,afterFen,mover,cachedBefore,cachedAfter,alternatives}=e.data||{}; if(!engine){postMessage({id,error:'Engine not ready'});return;} if(e.data&&e.data.type==='pv'){try{postMessage({id,result:principalVariation(fen,e.data.plies)});}catch(err){postMessage({id,error:String(err)});}return;} try{
+// Screen legal roots cheaply, then give each candidate a separate search budget.
+function variations(fen,moves){
+  engine.beginAnalysis(fen,{nodeLimit:100000,quiesce:true});
+  const sign=fen.split(' ')[1]==='w'?1:-1;
+  const rank=(a,b)=>sign*(b.score-a.score);
+  const candidates=moves.map(u=>({u,...engine.searchRoot(fromUci(u),2,2)})).filter(r=>r.complete).sort(rank).slice(0,3);
+  return candidates.map(first=>{
+    engine.beginAnalysis(fen,{nodeLimit:500000,quiesce:true});
+    let best=first;
+    for(let d=3;d<=12;d++){
+      const r=engine.searchRoot(fromUci(first.u),d,d);
+      if(!r.complete)break;
+      best=r;
+    }
+    return {pv:best.pv.map(toUci),score:best.score,depth:best.depth};
+  }).sort(rank);
+}
+self.onmessage=async(e)=>{const {id,fen,afterFen,mover,cachedBefore,cachedAfter,alternatives}=e.data||{}; if(!engine){postMessage({id,error:'Engine not ready'});return;} if(e.data.type==='variations'){
+  try{postMessage({id,result:variations(fen,alternatives)});}catch(err){postMessage({id,error:String(err)});}return;
+} if(e.data&&e.data.type==='pv'){try{postMessage({id,result:principalVariation(fen,e.data.plies)});}catch(err){postMessage({id,error:String(err)});}return;} try{
   // cachedBefore is this exact position's search from the previous move's after-search (same FEN and limits), so it is reused instead of searched again.
   const best=(cachedBefore&&cachedBefore.fen===fen&&Number.isFinite(cachedBefore.score))?{score:cachedBefore.score,depth:cachedBefore.depth,cachedUci:cachedBefore.bestUci}:engine.search(fen,{maxDepth:16,nodeLimit:250000,timeMs:0,quiesce:true});
   if(!afterFen) throw new Error('Missing legal after-position');
