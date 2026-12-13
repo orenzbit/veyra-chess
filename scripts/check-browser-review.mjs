@@ -4,7 +4,7 @@
 //
 // Requires a production build in dist/ (npm run build) and Playwright with Chromium installed.
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
@@ -12,6 +12,7 @@ import { runBenchmark } from './review-benchmark.mjs';
 
 const SUMMARY_ROWS = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'forced', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 const OUT_DIR = 'artifacts/review-browser';
+const VIDEO_DIR = 'artifacts/user-journey';
 const port = 4174;
 const baseUrl = 'http://127.0.0.1:' + port;
 
@@ -23,7 +24,9 @@ const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'previe
   env: { ...process.env, NODE_ENV: 'test' },
 });
 let browser;
+let context;
 let page;
+const videos = [];
 const report = { passed: false, games: [] };
 try {
   let ready = false;
@@ -35,11 +38,14 @@ try {
   }
   assert.ok(ready, 'Vite preview server should start');
   await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(VIDEO_DIR, { recursive: true });
   browser = await chromium.launch({ headless: true });
+  context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, recordVideo: { dir: VIDEO_DIR } });
 
   for (const game of games) {
     const want = expected.games.find(g => g.id === game.id);
-    page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    page = await context.newPage();
+    videos.push({ video: page.video(), fileName: '03-game-review-' + game.id.replace(/[^a-z0-9_-]/gi, '-') + '.webm' });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     await page.addInitScript(() => localStorage.setItem('tabia_onboarding_seen', '1'));
@@ -112,6 +118,11 @@ try {
 } finally {
   await mkdir(OUT_DIR, { recursive: true }).catch(() => {});
   await writeFile(OUT_DIR + '/report.json', JSON.stringify(report, null, 2) + '\n').catch(() => {});
+  if (context) await context.close();
+  for (const item of videos) {
+    const source = await item.video.path();
+    await copyFile(source, VIDEO_DIR + '/' + item.fileName);
+  }
   if (browser) await browser.close();
   server.kill('SIGTERM');
 }
