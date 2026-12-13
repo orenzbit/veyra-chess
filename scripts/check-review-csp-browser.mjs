@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:4189';
 const headers = await readFile('dist/_headers', 'utf8');
-const policy = headers.split('\\n').find(line => line.startsWith('Content-Security-Policy:'))?.slice('Content-Security-Policy:'.length).trim();
+const policy = headers.split('\n').find(line => line.startsWith('Content-Security-Policy:'))?.slice('Content-Security-Policy:'.length).trim();
 assert.ok(policy, 'built Netlify CSP exists');
 const server = spawn(process.execPath, ['scripts/local-preview.mjs', '--port', '4189'], { stdio: 'ignore' });
 let browser;
