@@ -17,7 +17,8 @@ const reviewStart = mainSource.indexOf("h('aside',{className:'coach-card'}");
 const reviewEnd = mainSource.indexOf("className:'classification-note'", reviewStart);
 assert.ok(reviewStart > 0 && reviewEnd > reviewStart, "review coach panel found");
 const reviewPanel = mainSource.slice(reviewStart, reviewEnd);
-assert.ok(reviewPanel.includes("h(FenBox,{fen:(selected>=0&&history.length?positionAfterPly(history,selected):game).fen()})"), "FenBox is in the review coach panel and uses the board's position source");
+assert.ok(reviewPanel.includes("h(FenBox,{fen:visibleFen})"), "FenBox follows the displayed position");
+assert.ok(mainSource.includes("const visibleFen=coachActive?coachBoardView(coachActive,coach.step,coachArrowOpts()).fen:") && mainSource.includes("currentMove?(explainMode==='best'&&currentA?.bestUci?currentMove.before:currentMove.after)||positionAfterPly(history,selected).fen():game.fen()"), "review, best move and engine lines use their own board positions");
 assert.ok(reviewPanel.indexOf("eval-panel") < reviewPanel.indexOf("h(FenBox"), "FenBox sits under the eval bar");
 assert.ok(mainSource.includes("const view=selected>=0&&history.length ? positionAfterPly(history,selected) : game;"), "board still uses the same position source as the FEN");
 
