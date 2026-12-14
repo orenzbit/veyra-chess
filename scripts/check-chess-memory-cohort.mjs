@@ -3,6 +3,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { Chess } from '../rules-src/chess-compat.mjs';
+import { memoryPhase } from '../netlify/functions/lib/chess-memory-plies.mjs';
+import { auditPartitions } from './lib/chess-memory-partitions.mjs';
 
 function expect(value, message) { if (!value) throw new Error(message); }
 
@@ -27,6 +29,7 @@ function inventory(profile) {
   expect(typeof profile === 'string' && /^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(profile), 'profile_required');
   const prefix = profile.toLowerCase() + '-';
   const headers = new Map(), byBand = new Map();
+  const partitionRows = process.env.VALIDATE_MEMORY_PARTITIONS === '1' ? [] : null;
   let occurrences = 0;
   for (const file of readdirSync('.', { withFileTypes: true })) {
     if (!file.isFile() || !file.name.toLowerCase().startsWith(prefix) ||
@@ -60,7 +63,12 @@ function inventory(profile) {
         moves = replay.history({ verbose: true });
       } catch { /* Invalid records count toward the archive only. */ }
     }
-    const decisions = moves.filter(m => m.color === (white ? 'w' : 'b')).length;
+    const own = moves.filter(m => m.color === (white ? 'w' : 'b'));
+    const decisions = own.length;
+    if (partitionRows) partitionRows.push({
+      id: h.Link, start: started, end: ended, verified: moves.length > 0, botPractice: false,
+      timeClass: null, positions: own.map(m => ({ fenBefore: m.before, phase: memoryPhase(m.before) })),
+    });
     for (const key of ['all', bucket(h.TimeControl)]) {
       if (!byBand.has(key)) byBand.set(key, {
         nominal_band: key, games: 0, eligible_games: 0, practice_games: 0, official_class_known: 0,
@@ -76,7 +84,8 @@ function inventory(profile) {
       if (h.UTCDate !== h.EndDate) group.crosses_midnight++;
     }
   }
-  return { occurrences, inventory: [...byBand.values()].map(({ days, ...row }) => ({ ...row, start_days: days.size })) };
+  return { occurrences, inventory: [...byBand.values()].map(({ days, ...row }) => ({ ...row, start_days: days.size })),
+    ...(partitionRows ? { partitions: auditPartitions(partitionRows) } : {}) };
 }
 
 try {

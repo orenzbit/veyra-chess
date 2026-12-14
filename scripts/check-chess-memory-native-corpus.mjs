@@ -2,8 +2,18 @@
 // This test requires plain mainlines. PGNs with variations must use the
 // dedicated synthetic tests so the clock reference stays independent.
 import { getMemoryHistoryPage, getTrainingMemoryPage } from '../netlify/functions/lib/chess-memory-plies.mjs';
+import { parseHeaders } from '../netlify/functions/lib/puzzle-sources.mjs';
+import { auditPartitions } from './lib/chess-memory-partitions.mjs';
 
 function expect(ok, code) { if (!ok) throw new Error(code); }
+
+function sourceStart(pgn) {
+  const h = parseHeaders(pgn);
+  if (!['UTC', 'GMT'].includes(h.Timezone)) return null;
+  const stamp = h.UTCDate?.replaceAll('.', '-') + 'T' + h.UTCTime + 'Z';
+  const ms = Date.parse(stamp);
+  return Number.isFinite(ms) && new Date(ms).toISOString() === stamp.replace('Z', '.000Z') ? ms : null;
+}
 
 // Independent reference using piece counts, not the service classifier.
 function expectedPhase(fen) {
@@ -49,6 +59,7 @@ async function main() {
   const counts = { games: 0, eligible: 0, unverified: 0, plies: 0, ownerPlies: 0, withClock: 0,
     ownerWithClock: 0, withoutClock: 0, dateKnown: 0, officialClassKnown: 0, sourceClockMismatches: 0,
     phases: { opening: 0, middlegame: 0, endgame: 0 }, ownerPhases: { opening: 0, middlegame: 0, endgame: 0 } };
+  const partitionRows = process.env.VALIDATE_MEMORY_PARTITIONS === '1' ? [] : null;
   let cursor = '';
   for (let page = 0; page < 1000; page++) {
     const rows = await db('user_chess_memory_games?select=identity_key,game_json&provider=eq.chesscom&user_id=eq.' +
@@ -59,6 +70,7 @@ async function main() {
       cursor = key;
       counts.games++;
       const allowed = source.legalPgn && source.plyCount > 0;
+      const record = partitionRows ? { id: key, verified: false, positions: [] } : null;
       const clocks = allowed ? referenceClocks(source.pgn) : [];
       if (allowed) expect(clocks.length === source.plyCount, 'source_alignment_failed');
       let offset = 0;
@@ -81,6 +93,8 @@ async function main() {
         const side = game.playerColor === 'white' ? 'w' : game.playerColor === 'black' ? 'b' : null;
         expect(side && game.playerColor === source.playerColor, 'owner_color_mismatch');
         if (!offset) {
+          if (record) Object.assign(record, { start: sourceStart(source.pgn), end: Date.parse(game.playedAt),
+            verified: game.trainingEligible, botPractice: game.botPractice, timeClass: game.timeClass });
           counts.eligible++;
           if (game.date) counts.dateKnown++;
           if (game.timeClass) counts.officialClassKnown++;
@@ -97,6 +111,7 @@ async function main() {
           if (expected === null) counts.withoutClock++;
           else counts.withClock++;
           if (move.moverColor === side) {
+            if (record) record.positions.push({ fenBefore: move.fenBefore, phase: move.phase });
             counts.ownerPhases[move.phase]++;
             counts.ownerPlies++;
             if (expected !== null) counts.ownerWithClock++;
@@ -106,14 +121,16 @@ async function main() {
         expect(game.nextPlyOffset === offset && offset > 0, 'bad_ply_cursor');
       }
       expect(offset === clocks.length, 'truncated_plies');
+      if (record) partitionRows.push(record);
     }
     if (rows.length < 100) break;
     expect(page < 999, 'game_page_limit');
   }
   expect(counts.games > 0 && counts.eligible > 0 && counts.games === counts.eligible + counts.unverified,
     'incomplete_corpus');
-  console.log(JSON.stringify(counts));
   expect(!counts.sourceClockMismatches, 'clock_comparison_failed');
+  if (partitionRows) counts.partitions = auditPartitions(partitionRows);
+  console.log(JSON.stringify(counts));
 }
 
 main().catch(error => {
