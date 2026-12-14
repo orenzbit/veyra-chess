@@ -22,7 +22,7 @@ export async function checkChessComRetry(db, owner) {
     fetchImpl: async input => {
       if (input === root + 'archives') return Response.json({ archives: [archive] });
       assert.equal(input, archive);
-      return Response.json(payload);
+      return payload instanceof Response ? payload : Response.json(payload);
     }, ...options,
   });
   assert.equal(await status(), null, 'requires a fresh provider checkpoint');
@@ -33,7 +33,10 @@ export async function checkChessComRetry(db, owner) {
   assert.equal(cursor.beforeIdentity, games[1].url);
   // Fail after a real saved page. Never report the damaged month as complete.
   for (const [body, code] of [[{}, 'provider_invalid_month'], [{ games: [] }, 'provider_cursor_missing'],
-    [{ games: [...games, { uuid: 'no_pgn' }] }, 'provider_invalid_game']]) {
+    [{ games: [...games, { uuid: 'no_pgn' }] }, 'provider_invalid_game'],
+    [Response.json({ games }, { headers: { 'content-range': 'bytes 0-100/2000' } }), 'provider_invalid_json'],
+    [{ games: [{ ...games[2], white: { username: 'not_owner' } }, ...games] }, 'provider_identity_conflict'],
+    [{ games: [...games, { ...games[3], time_control: '30' }] }, 'provider_identity_conflict']]) {
     await assert.rejects(page(body), { code });
     const failed = await status();
     assert.deepEqual(failed.cursor, cursor);

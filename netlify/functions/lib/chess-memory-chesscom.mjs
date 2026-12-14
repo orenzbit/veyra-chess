@@ -51,6 +51,15 @@ function archiveIndex(data, prefix, cursor) {
   return { archives: [...months].map(month => prefix + month) };
 }
 
+// A repeated identity must not let the last entry overwrite a conflicting
+// player assignment, rating or clock before attachSourceFacts can check it.
+function sameProviderRecord(a, b) {
+  return a.pgn === b.pgn && a.end_time === b.end_time && a.rules === b.rules &&
+    a.time_class === b.time_class && a.time_control === b.time_control &&
+    ['white', 'black'].every(side => a[side]?.username === b[side]?.username &&
+      a[side]?.rating === b[side]?.rating);
+}
+
 function validateMonth(data, month, cursor, records) {
   if (!Array.isArray(data?.games)) fail('provider_invalid_month');
   let found = cursor.beforeMonth !== month || !cursor.beforeIdentity;
@@ -68,8 +77,7 @@ function validateMonth(data, month, cursor, records) {
     const identity = source || 'pgn:' + createHash('sha256').update(row.pgn.replace(/\r\n?/g, '\n').trim()).digest('hex').slice(0, 16);
     if (identity === cursor.beforeIdentity && end === cursor.beforeEndTime) found = true;
     const prior = records.get('chesscom:' + identity);
-    if (prior && (prior.pgn !== row.pgn || prior.end_time !== row.end_time ||
-        prior.rules !== row.rules || prior.time_class !== row.time_class)) fail('provider_identity_conflict');
+    if (prior && !sameProviderRecord(prior, row)) fail('provider_identity_conflict');
     records.set('chesscom:' + identity, row);
   }
   if (!found) fail('provider_cursor_missing');
@@ -109,7 +117,10 @@ export async function fetchChessComMemoryPage({ username, cursor = {}, limit, fe
     const response = await fetchImpl(url, { ...options, signal, redirect: 'error' });
     if (!response.ok) return response;
     return { ok: true, status: response.status, json: async () => {
-      if (response.status !== 200) fail('provider_invalid_json');
+      if (response.status !== 200 || response.headers?.has?.('content-range')) {
+        await response.body?.cancel?.();
+        fail('provider_invalid_json');
+      }
       let data;
       try {
         data = await readJson(response, budget);
