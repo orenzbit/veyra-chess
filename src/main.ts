@@ -1312,11 +1312,11 @@ function App(){
   }
   useEffect(()=>{setDailyReview(null);dailyReviewRunRef.current='';},[authUser?.id]);
   useEffect(()=>{
-    if(authStage!=='app'||!authUser?.id)return;
+    if(authStage!=='app'||!authUser?.id||page!=='home')return;
     const currentUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
     if(!currentUsername)return;
     void runDailyReview();
-  },[authStage,authUser?.id,archiveProvider]);
+  },[authStage,authUser?.id,archiveProvider,page,username,lichessUsername]);
 
  async function dnaFingerprint(pgnText){
    if(!window.crypto?.subtle)throw new Error('הדפדפן לא תומך בחישוב טביעת אצבע מאובטחת ל-PGN.');
@@ -1532,7 +1532,9 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  if(!authReady) return h('div',{className:'app-shell auth-shell'},h('main',{className:'content auth-page'},h('section',{className:'auth-card center'},h('h1',null,getLang()==='en'?'Loading Veyra...':'טוען את Veyra...'))));
  if(authOffline==='none') return h(OfflineRequiredPage,{LangButton:GlobalLanguageButton});
  if(!authConfigured) return h(SetupRequiredPage);
- const home=()=>h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview,dailyReviewConfigured:Boolean(username.trim()||lichessUsername.trim()),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
+ const activeArchiveUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
+ const activeDailyReview=dailyReview?.provider===archiveProvider&&dailyReview?.username===activeArchiveUsername.toLowerCase()?dailyReview:null;
+ const home=()=>h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
  if(authStage==='reset'||authStage==='forgot'){const token=authStage==='reset'?(new URLSearchParams(location.search).get('reset')||''):'';return h(PasswordResetPage,{token,onDone:()=>{if(token){try{history.replaceState(null,'',location.pathname);}catch{}}setAuthStage('auth');setAuthMode('login');}});}
  if(authStage==='welcome') return home();
  if(authStage==='auth') return h(AuthPage,{mode:authMode,onModeChange:setAuthMode,onAuthed:(u)=>{authGenRef.current++;offlineModeRef.current=false;setAuthOffline('');saveOfflineSession(u);setAuthUser(u);setAuthStage('app');setPage('home');},onVerify:(e)=>{setVerifyEmail(e);setAuthStage('verify');},onForgot:()=>setAuthStage('forgot')});
