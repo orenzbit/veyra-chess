@@ -7,7 +7,7 @@ import {
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed += 1; console.log(`ok - ${name}`); }
-  catch (error) { console.error(`FAIL - ${name}\\n  ${error.message}`); process.exitCode = 1; }
+  catch (error) { console.error(`FAIL - ${name}\n  ${error.message}`); process.exitCode = 1; }
 }
 
 test('yesterday follows the local calendar, including month and year boundaries', () => {
