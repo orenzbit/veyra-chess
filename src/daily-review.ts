@@ -16,7 +16,7 @@ export function yesterdayLocalDate(now: Date = new Date()): string {
  * Date-only PGNs are intentionally excluded because UTC date can differ from the player's local day.
  */
 export function selectYesterdayGames(games: any[], yesterday: string): any[] {
-  if (!Array.isArray(games) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(yesterday || ''))) return [];
+  if (!Array.isArray(games) || !/^\d{4}-\d{2}-\d{2}$/.test(String(yesterday || ''))) return [];
   return games.filter(game => {
     if (!game || game.source === 'demo' || typeof game.pgn !== 'string' || !game.pgn.trim()) return false;
     const timestamp = Date.parse(String(game.playedAt || ''));
