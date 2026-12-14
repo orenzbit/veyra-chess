@@ -257,3 +257,25 @@ export function explainBestMove(Chess: ChessCtor, fen: string, pvUci: string[], 
   const board = reasons.filter(r => !r.key.startsWith('line_')).slice(0, 3);
   return { fen, bestSan: best.san, mover: me, reasons: [...board, ...line].slice(0, 4), steps };
 }
+
+// Compare two branches from the same position. Never replay the opponent's
+// actual game move as an engine response to a different position.
+export function moveComparison(Chess: ChessCtor, fen: string, played: string, row: {
+  bestUci?: string; afterBestUci?: string; whiteChanceBefore?: number; whiteChanceAfter?: number;
+}) {
+  if (!row?.bestUci) return null;
+  const [actual, reply] = lineSteps(Chess, fen, [played, row.afterBestUci || '']);
+  const best = explainBestMove(Chess, fen, [row.bestUci]);
+  if (!actual || !best) return null;
+  const same = played === row.bestUci;
+  const counter = reply && explainBestMove(Chess, actual.fenAfter, [reply.uci]);
+  const side = (n: number) => Math.round((actual.color === 'w' ? n : 100 - n) * 10) / 10;
+  const chances = [row.whiteChanceBefore, row.whiteChanceAfter].every(n => Number.isFinite(n) && n >= 0 && n <= 100)
+    ? [side(row.whiteChanceBefore), side(row.whiteChanceAfter)] : null;
+  const alternativeReply = !same && reply ? lineSteps(Chess, best.steps[0].fenAfter, [reply.uci])[0] : undefined;
+  const avoidsReply = !same && !!reply && !alternativeReply;
+  const escapes = alternativeReply && reply.san.endsWith('#') && !alternativeReply.san.endsWith('#')
+    ? new Chess(alternativeReply.fenAfter).moves().slice(0, 3) : [];
+  const facts = (ex: CoachExplanation) => ex?.reasons.filter(r => r.key !== 'quiet').map(r => r.text) || [];
+  return { actual, reply, best: best.steps[0], same, chances, avoidsReply, alternativeReply, escapes, reasons: facts(best), counter: facts(counter) };
+}

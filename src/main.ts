@@ -1,3 +1,5 @@
+import { DailyPanel } from './daily-panel.js';
+import { MoveDetails } from './move-details.js';
 import { launchCoursePractice, saveCourseGamePosition } from './course-practice-game.js';
 import { chooseOrenPlusMove } from './oren-plus.js';
 import { chooseBotMoveAsync as chooseBotMove, cancelBotMove, botMoveOnPage } from './bot-worker-client.js';
@@ -30,9 +32,9 @@ import { attachQuizBoardKeyboard } from './opening-board-input.js';
 import { createOpeningStreakClient, type OpeningStreakUpdate } from './opening-streak.js';
 import { DailyStreakPage } from './daily-streak-page.js';
 import { AnalyzeYourselfPage } from './analyze-yourself-page.js';
-import { LearnPage } from './learn-page.js';
+import { LearnPage, InstantPractice } from './learn-page.js';
 import { normalizeLearnProgress, localDateKey } from './learn-progress.js';
-import { addMistakes, mistakesFromGame, normalizeMistakeReview } from './mistake-review.js';
+import { instantDrills, addMistakes, mistakesFromGame, normalizeMistakeReview } from './mistake-review.js';
 import { HomePage, type HomeBoardFactory, type HomeDestination } from './home-page.js';
 import { OfflineRequiredPage, saveOfflineSession, readOfflineSession, clearOfflineSession, isNetworkFailure, showOfflineBanner, offlineLogoutText } from './offline-session.js';
 import { FenBox } from './fen-box.js';
@@ -1235,6 +1237,10 @@ function App(){
  function recordBotWin(botIndex){if(!Number.isInteger(botIndex)||botIndex<0||botIndex>botUnlockedIndex)return;const next=Math.max(botUnlockedIndex,Math.min(bots.length-1,botIndex+1));if(next>botUnlockedIndex){setBotUnlockedIndex(next);setBotUnlockedIndexState(next);syncBotProgress(next);setStatus(`נפתח הבוט הבא: ${bots[next]?.name||'הבוט הבא'} 🎉`);return bots[next]?.name||'הבוט הבא';}return null;}
  function toggleAdaptive(v){setAdaptiveOptIn(v);setAdaptiveOptInState(v);setStatus(v?'שיפור המערכת הופעל. נשמרים סיגנלים מצטברים בלבד.':'שיפור המערכת כבוי.');}
 
+ const [practicing,setPracticing]=useState(false);
+ const drills=React.useMemo(()=>analyzing?[]:instantDrills(Chess,history,analysis,playerSide,localDateKey()),
+   [analysis,history,playerSide,analyzing]);
+ useEffect(()=>setPracticing(false),[analysis,history,playerSide,page]);
  const currentMove=history[selected];
  const currentA=analysis?.moves?.[selected];
  const coachCopy=currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.';
@@ -1427,6 +1433,16 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
          h('div',{className:'archive-status','aria-live':'polite'},archiveLoading?'מתחבר לשירות ומביא משחקים…':archiveError?archiveError:archiveWarning?archiveWarning:archiveGames.length?'נטענו '+archiveGames.length+' משחקים מ-'+(archiveLoadedProvider==='lichess'?'Lichess':'Chess.com')+'.':'המשחקים ייטענו רק אחרי שתכניס שם משתמש.'),
          archiveError&&h('button',{className:'archive-retry-button',onClick:fetchArchive,disabled:archiveLoading},'נסה שוב')
        ),
+       !archiveLoading && !analyzing && archiveGames.length>0 && h(DailyPanel,{
+         key:authUser?.id||'guest',games:archiveGames,Chess,analyzePosition,en:getLang()==='en',
+         onOpen:({game:g,moves,summary,ply})=>{
+           const {hist,c}=makeBoardState(g.pgn);
+           setPgn(g.pgn);setMoveClocks(extractClockTags(g.pgn));setGame(c);setHistory(hist);
+           setActiveArchiveGame({id:g.id,playerColor:g.playerColor});setPlayerSide(g.playerColor);
+           setAnalysis({history:hist,moves,summary});setSelected(ply);setSummaryOpen(false);
+           setStatus('הניתוח היומי מוכן.');setPage('review');
+         }
+       }),
        h(DailyMicroLoopCard,{
          state:microLoop,
          onStartRewind:()=>{const cands=extractBlunderRewindCandidates(evolutionState?.learnedGames?.length?evolutionState.learnedGames:archiveGames,Chess,1);const target=evolutionState?.personalBot?.active||publicOrenBot?.activeSnapshot||orenBaselineProfile||bots[0];if(cands[0]&&target){launchCustomBotGame(target,{start:cands[0].start,level:2},cands[0].playerSide,true,'archive',{stepId:'blunder-rewind',titleHe:'חזרה לשגיאה (Blunder Rewind)',goalHe:cands[0].goalHe,targetCleanMoves:3,requiresWin:false});}else setPage('bots');},
@@ -1658,6 +1674,8 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
            h('p',{className:'coach-copy'},hebrewWithMoves(coachCopy)),
            h('div',{className:'eval-panel'},h('div',{className:'eval-bar-v'},h('div',{className:'eval-fill-v',style:{height:`${currentWhiteChance}%`}})),h('span',null,`${currentWhiteChance.toFixed(1)}%`)),
            h(FenBox,{fen:(selected>=0&&history.length?positionAfterPly(history,selected):game).fen()}),
+           currentMove && currentA?.bestUci && h(MoveDetails,{key:selected,fen:currentMove.before||positionAfterPly(history,selected-1).fen(),played:currentMove.from+currentMove.to+(currentMove.promotion||''),result:currentA}),
+           drills.length>0 && h('button',{className:'primary',onClick:()=>setPracticing(true)},(getLang()==='en'?'Practice my mistakes':'תרגול הטעויות שלי')+' ('+drills.length+')'),
            h('div',{className:'coach-buttons'},
              h('button',{onClick:()=>{setExplainMode('best');setStatus(currentA?`המהלך הטוב ביותר: ${currentA.bestUci||'לא זמין'}`:'טען מהלך קודם.')}},'הסבר מהלך הכי טוב'),
              h('button',{onClick:()=>{setExplainMode('threat');setStatus(currentA?.afterBestUci?'החץ מציג תגובה אפשרית לפי המנוע.':'אין תגובת מנוע זמינה למסע הזה.')}},'הסבר איום'),
@@ -1716,6 +1734,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
        ,h('section',{className:'panel legal-links'},h('div',{className:'support-strip'},h('b',null,'תמיכה: '),h('a',{href:'mailto:'+SUPPORT_EMAIL},SUPPORT_EMAIL)),h('span',{className:'muted'},'Preview policies'),h('div',{className:'row'},h('a',{href:'/legal/terms.html',target:'_blank'},'תנאי שימוש'),h('a',{href:'/legal/privacy.html',target:'_blank'},'פרטיות'),h('a',{href:'/legal/cookies.html',target:'_blank'},'Cookies'),h('a',{href:'/legal/refunds.html',target:'_blank'},'ביטולים והחזרים'),h('a',{href:'/legal/accessibility.html',target:'_blank'},'נגישות'),h('a',{href:'/credits.html',target:'_blank'},'Credits'),h('a',{href:'/download.html',target:'_blank'},'Windows'),h('a',{href:'mailto:'+SUPPORT_EMAIL},SUPPORT_EMAIL)))
      )
    )
+   ,practicing && drills.length>0 && h(InstantPractice,{items:drills,onClose:()=>setPracticing(false)})
    ,summaryOpen && h(SummaryModal,{data:summaryData(),playerSide,onClose:()=>setSummaryOpen(false),onSelectCategory:(key)=>{const idx=(analysis?.moves||[]).findIndex(m=>m.classification===key); if(idx>=0){setSelected(idx);setSummaryOpen(false);}}})
  );
 }
