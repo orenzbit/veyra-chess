@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 container="veyra-migration-test-$$"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
-docker run --rm -d --name "$container" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
+docker run --rm -d --network none --name "$container" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
 ready=false
 for _ in {1..60}; do
   if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then ready=true; break; fi
@@ -66,4 +66,18 @@ psql_local -d fresh < scripts/fixtures/supabase/verify-evolution-learning-archiv
 psql_local -d fresh -1 < supabase/puzzle-dna-report-queue.sql >/dev/null
 psql_local -d fresh < scripts/fixtures/supabase/verify-puzzle-report-queue.sql >/dev/null
 psql_local -d fresh < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null
+# Run the memory chain on both the repaired schema and a fresh install.
+# These migrations own their transactions. The SQL probes roll back fixtures.
+memory_migrations=(supabase/migrations/[0-9]*_chess_memory_*.sql)
+for database in postgres fresh; do
+  for pass in 1 2; do
+    for memory_migration in "${memory_migrations[@]}"; do
+      psql_local -d "$database" < "$memory_migration" >/dev/null
+    done
+    for probe in grants repair context; do
+      psql_local -d "$database" < "scripts/check-chess-memory-$probe.sql" >/dev/null
+    done
+    echo "PASS private chess memory on $database, pass $pass"
+  done
+done
 echo 'PASS: Postgres 17 migration, server writes/generated IDs, browser denial, uniqueness, reapply/data preservation and schema snapshot'
