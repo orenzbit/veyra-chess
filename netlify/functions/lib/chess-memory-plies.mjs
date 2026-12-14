@@ -12,6 +12,37 @@ const POSTGREST_PAGE = 1000;
 const MAX_JOIN_ROWS = 250000;
 function safeText(value, maxLength) { return typeof value === 'string' ? value.slice(0, maxLength) : null; }
 
+// memory-material-v1 is an annotation of the position before a move. A custom
+// black start or a promotion can change the phase independently of plyIndex.
+const PHASE_POINTS = { n: 3, b: 3, r: 5, q: 9 };
+export function memoryPhase(fen) {
+  if (typeof fen !== 'string' || fen.length > 200) return null;
+  const fields = fen.split(' ');
+  if (fields.length !== 6) return null;
+  const [position, turn, rights, ep, halfmove, fullmove] = fields;
+  if (!/^[wb]$/.test(turn) || !rights || !/^(?:-|K?Q?k?q?)$/.test(rights) ||
+      !/^(?:-|[a-h][36])$/.test(ep) || !/^\d+$/.test(halfmove) ||
+      !/^[1-9]\d*$/.test(fullmove) || !Number.isSafeInteger(Number(fullmove))) return null;
+  const ranks = position.split('/');
+  if (ranks.length !== 8 || /[1-8]{2}/.test(position)) return null;
+  let points = 0, whiteKings = 0, blackKings = 0;
+  for (const rank of ranks) {
+    let squares = 0;
+    for (const piece of rank) {
+      if (piece >= '1' && piece <= '8') { squares += Number(piece); continue; }
+      if (!/[pnbrqk]/i.test(piece)) return null;
+      if (piece === 'K') whiteKings++;
+      if (piece === 'k') blackKings++;
+      points += PHASE_POINTS[piece.toLowerCase()] || 0;
+      squares++;
+    }
+    if (squares !== 8) return null;
+  }
+  if (whiteKings !== 1 || blackKings !== 1) return null;
+  if (points <= 16) return 'endgame';
+  return Number(fullmove) <= 12 ? 'opening' : 'middlegame';
+}
+
 export function extractPlyFacts(pgn, { variant = 'standard', validation = null } = {}) {
   // The replay implementation below models standard chess only. A PGN that
   // happens to parse under those rules is not proof that a variant game did.
@@ -131,7 +162,9 @@ function summarizeGame(row, moves, engineRows = [], aliasFlags = {}, { plyAfter 
     white: safeText(game.white, 100), black: safeText(game.black, 100), playerColor: safeText(game.playerColor, 8),
     whiteRating: game.whiteRating ?? null, blackRating: game.blackRating ?? null, variant: safeText(game.variant, 48),
     trainingEligible: Boolean(aliasFlags.trainingEligible && projectionAllowed), botPractice: Boolean(aliasFlags.botPractice), legalPgn: Boolean(memoryStatus.legal),
+    phaseRule: 'memory-material-v1',
     plies: visibleMoves.map(move => ({ plyIndex: Number(move.ply_index), fenBefore: move.fen_before,
+      phase: memoryPhase(move.fen_before),
       uci: move.played_uci, moverColor: move.mover_color, ...clockAt(game, memoryStatus, Number(move.ply_index)),
       engineObservations: observations.get(Number(move.ply_index)) || [] })),
     pliesReady: projectionAllowed && projectionReady && Number.isInteger(Number(game.plyCount)) && Number(game.plyCount) > 0 &&

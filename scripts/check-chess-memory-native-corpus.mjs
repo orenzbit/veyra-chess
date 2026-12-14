@@ -5,6 +5,14 @@ import { getMemoryHistoryPage, getTrainingMemoryPage } from '../netlify/function
 
 function expect(ok, code) { if (!ok) throw new Error(code); }
 
+// Independent reference using piece counts, not the service classifier.
+function expectedPhase(fen) {
+  const [board, , , , , number] = fen.split(' ');
+  const weight = pattern => (board.match(pattern) || []).length;
+  const material = 9 * weight(/q/gi) + 5 * weight(/r/gi) + 3 * weight(/[nb]/gi);
+  return material < 17 ? 'endgame' : Number(number) >= 13 ? 'middlegame' : 'opening';
+}
+
 function referenceClocks(pgn) {
   const text = pgn.replace(/^\[[^\n]*\]\s*$/gm, '');
   const clocks = [];
@@ -39,7 +47,8 @@ async function main() {
     return response.json();
   };
   const counts = { games: 0, eligible: 0, unverified: 0, plies: 0, ownerPlies: 0, withClock: 0,
-    ownerWithClock: 0, withoutClock: 0, dateKnown: 0, officialClassKnown: 0, sourceClockMismatches: 0 };
+    ownerWithClock: 0, withoutClock: 0, dateKnown: 0, officialClassKnown: 0, sourceClockMismatches: 0,
+    phases: { opening: 0, middlegame: 0, endgame: 0 }, ownerPhases: { opening: 0, middlegame: 0, endgame: 0 } };
   let cursor = '';
   for (let page = 0; page < 1000; page++) {
     const rows = await db('user_chess_memory_games?select=identity_key,game_json&provider=eq.chesscom&user_id=eq.' +
@@ -68,6 +77,7 @@ async function main() {
         expect(game.pliesReady && !game.botPractice && game.trainingEligible && game.verifiedProvider === 'chesscom',
           'incomplete_or_wrong_source');
         expect(JSON.stringify(training.games[0]) === JSON.stringify(game), 'history_training_mismatch');
+        expect(game.phaseRule === 'memory-material-v1', 'unexpected_phase_rule');
         const side = game.playerColor === 'white' ? 'w' : game.playerColor === 'black' ? 'b' : null;
         expect(side && game.playerColor === source.playerColor, 'owner_color_mismatch');
         if (!offset) {
@@ -77,6 +87,8 @@ async function main() {
         }
         for (const move of game.plies) {
           expect(move.plyIndex === offset, 'ply_gap');
+          expect(move.phase === expectedPhase(move.fenBefore), 'phase_mismatch');
+          counts.phases[move.phase]++;
           const expected = clocks[offset++];
           if (move.clockSecondsAfter !== expected || move.clockSource !== (expected === null ? null : 'pgn')) {
             counts.sourceClockMismatches++;
@@ -85,6 +97,7 @@ async function main() {
           if (expected === null) counts.withoutClock++;
           else counts.withClock++;
           if (move.moverColor === side) {
+            counts.ownerPhases[move.phase]++;
             counts.ownerPlies++;
             if (expected !== null) counts.ownerWithClock++;
           }

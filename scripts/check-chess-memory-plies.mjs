@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createFakeSupabase } from './lib/fake-supabase.mjs';
-import { backfillPlyPage, extractPlyFacts, getMemoryHistoryPage, getTrainingMemoryPage } from '../netlify/functions/lib/chess-memory-plies.mjs';
+import { checkPhaseReads } from './lib/chess-memory-phase-proof.mjs';
+import { backfillPlyPage, extractPlyFacts, getMemoryHistoryPage, getTrainingMemoryPage, memoryPhase } from '../netlify/functions/lib/chess-memory-plies.mjs';
 
 const standard = `[Event "Ply facts"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1. e4 e5 *`;
 const blackToMove = `[Event "Black to move"]\n[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/8/4K3 b - - 0 1"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n1... Ke7 *`;
@@ -16,6 +17,14 @@ assert.equal(extractPlyFacts(standard.replace('[Result "*"]', '[Variant "Chess96
 assert.equal(extractPlyFacts('not a legal PGN'), null);
 
 const owner = 'ply-owner';
+assert.equal(memoryPhase('r3k2n/8/8/8/8/8/8/R3K2N b - - 0 1'), 'endgame', '16 points');
+assert.equal(memoryPhase('r3k2n/8/8/8/8/8/8/Q3K3 b - - 0 12'), 'opening', '17 points');
+assert.equal(memoryPhase('r3k2n/8/8/8/8/8/8/Q3K3 w - - 0 13'), 'middlegame');
+for (const bad of [null, '', 'not a FEN', '4k3/8/8/8/8/8/8/8 b - - 0 1',
+  '4k3/8/8/9/8/8/8/4K3 b - - 0 1', '4k3/8/8/8/8/8/8/4K3 w - - 0 0',
+  '4k3/8/8/8/8/8/8/4K3 b - - 0', '4k3/8/8/8/8/8/8/4K3 x - - 0 1',
+  '4k3/8/8/8/8/8/8/4K3 w - - 0 1.5']) assert.equal(memoryPhase(bad), null);
+await checkPhaseReads(createFakeSupabase(), 'phase-owner');
 const db = createFakeSupabase();
 db.seed('user_chess_memory_games', [
   { user_id: owner, identity_key: 'legacy-valid', provider: 'saved', fingerprint: 'a'.repeat(64), game_json: { pgn: standard } },
