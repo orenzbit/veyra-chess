@@ -1,4 +1,5 @@
 export const DAILY_REVIEW_MAX_GAMES = 8;
+export const DAILY_REVIEW_MIN_GAME_MOVES = 9;
 
 /** Local calendar date, deliberately not UTC: "yesterday" follows the player's device timezone. */
 export function localDateKey(date: Date): string {
@@ -22,6 +23,19 @@ export function selectYesterdayGames(games: any[], yesterday: string): any[] {
     const timestamp = Date.parse(String(game.playedAt || ''));
     return Number.isFinite(timestamp) && localDateKey(new Date(timestamp)) === yesterday;
   }).sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt));
+}
+
+/**
+ * Very short games do not provide enough decisions for a stable comparison.
+ * Games with an unknown player side are separated rather than guessed.
+ */
+export function classifyDailyCandidates(games: any[]) {
+  const list = Array.isArray(games) ? games : [];
+  const unknownSide = list.filter(game => game.playerColorKnown === false || !['white', 'black'].includes(game.playerColor));
+  const knownSide = list.filter(game => game.playerColorKnown !== false && ['white', 'black'].includes(game.playerColor));
+  const tooShort = knownSide.filter(game => !Number.isFinite(Number(game.moveCount)) || Number(game.moveCount) < DAILY_REVIEW_MIN_GAME_MOVES);
+  const eligible = knownSide.filter(game => Number.isFinite(Number(game.moveCount)) && Number(game.moveCount) >= DAILY_REVIEW_MIN_GAME_MOVES);
+  return { eligible, unknownSide, tooShort };
 }
 
 /**
