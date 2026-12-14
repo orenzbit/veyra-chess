@@ -1207,7 +1207,7 @@ function App(){
     }
     if(dailyReviewRunRef.current)return null;
     dailyReviewRunRef.current=key;
-    const base={version:1,key,owner,provider,username:currentUsername.toLowerCase(),date:yesterday,createdAt:new Date().toISOString()};
+    const base={version:1,key,owner,provider,username:currentUsername.toLowerCase(),date:yesterday,createdAt:new Date().toISOString(),maxGames:DAILY_REVIEW_MAX_GAMES};
     setDailyReview({...base,status:'running',games:[],progress:{done:0,total:0,game:'',move:0,totalMoves:0}});
     try{
       let loadedGames=Array.isArray(options.games)?options.games:null;
