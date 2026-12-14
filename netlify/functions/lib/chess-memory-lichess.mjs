@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { canonicalizeGame, matchVerifiedProviderGame, saveVerifiedProviderAlias } from './chess-memory-import.mjs';
 import { continuedCursor, providerCursor, refreshFields } from './chess-memory-refresh.mjs';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
@@ -21,6 +22,15 @@ function providerError(code, status = 503) {
 
 async function boundedText(response, maxBytes) {
   if (!response.ok) throw providerError(response.status === 429 ? 'provider_rate_limited' : 'provider_unavailable', response.status === 429 ? 429 : 503);
+  // 204/206 are "ok" to fetch, but neither is proof of a complete page.
+  if (response.status !== 200 || response.headers?.has?.('content-range')) {
+    await response.body?.cancel?.();
+    throw providerError('provider_invalid_ndjson');
+  }
+  if (Number(response.headers?.get?.('content-length')) > maxBytes) {
+    await response.body?.cancel?.();
+    throw providerError('provider_response_too_large');
+  }
   if (!response.body?.getReader) {
     const text = await response.text();
     if (Buffer.byteLength(text, 'utf8') > maxBytes) throw providerError('provider_response_too_large');
@@ -41,7 +51,8 @@ async function boundedText(response, maxBytes) {
       chunks.push(Buffer.from(value));
     }
   } finally { reader.releaseLock?.(); }
-  return Buffer.concat(chunks, size).toString('utf8');
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size)); }
+  catch { throw providerError('provider_invalid_ndjson'); }
 }
 
 function parseNdjson(text) {
@@ -65,7 +76,13 @@ function parseNdjson(text) {
 function validProviderRow(row) {
   return typeof row?.id === 'string' && /^[A-Za-z0-9]{8}$/.test(row.id) &&
     Number.isSafeInteger(row.createdAt) && row.createdAt > 0 && row.createdAt <= 8640000000000000 &&
-    typeof row.pgn === 'string' && row.pgn.length > 10;
+    typeof row.pgn === 'string' && row.pgn.trim().length > 10 && !row.pgn.includes('\0');
+}
+function sameProviderRecord(a, b) {
+  return a.pgn === b.pgn && a.createdAt === b.createdAt && a.variant === b.variant && a.speed === b.speed &&
+    isDeepStrictEqual(a.clocks, b.clocks) && ['white', 'black'].every(side =>
+      a.players?.[side]?.user?.id === b.players?.[side]?.user?.id &&
+      a.players?.[side]?.rating === b.players?.[side]?.rating);
 }
 function olderThanCursor(row, cursor) {
   if (!cursor || !Number.isSafeInteger(cursor.createdAt) || typeof cursor.id !== 'string') return true;
@@ -78,6 +95,7 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
   const pageLimit = Math.max(1, Math.min(MAX_PAGE, Number.isFinite(Number(limit)) ? Math.floor(Number(limit)) : MAX_PAGE));
   const url = new URL(`https://lichess.org/api/games/user/${encodeURIComponent(clean)}`);
   url.searchParams.set('pgnInJson', 'true');
+  url.searchParams.set('clocks', 'true');
   url.searchParams.set('sort', 'dateDesc');
   // Lichess documents createdAt as the by-user time key, but does not promise
   // inclusive/exclusive boundary behavior. Re-fetch one millisecond of overlap.
@@ -85,23 +103,27 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
   const deadline = Date.now() + Math.max(1, Math.min(12000, Number(timeoutMs) || 12000));
   let requestMax = Math.min(PROVIDER_MAX, pageLimit + 1);
   let rows;
+  let remainingBytes = Math.max(1, Math.min(MAX_BYTES, Number(maxBytes) || MAX_BYTES));
+  const byId = new Map();
   while (true) {
     url.searchParams.set('max', String(requestMax));
     const remaining = deadline - Date.now();
     if (remaining <= 0) throw providerError('provider_timeout');
-    let response;
+    const signal = AbortSignal.timeout(Math.ceil(remaining));
     try {
-      response = await fetchImpl(url, { headers: { accept: 'application/x-ndjson' }, signal: AbortSignal.timeout(remaining) });
+      const response = await fetchImpl(url, { headers: { accept: 'application/x-ndjson' }, signal, redirect: 'error' });
+      const text = await boundedText(response, remainingBytes);
+      remainingBytes -= Buffer.byteLength(text, 'utf8');
+      rows = parseNdjson(text);
+      if (signal.aborted || Date.now() >= deadline) throw providerError('provider_timeout');
     } catch (error) {
-      if (Date.now() >= deadline || error?.name === 'TimeoutError' || error?.name === 'AbortError') throw providerError('provider_timeout');
+      if (signal.aborted || Date.now() >= deadline || error?.name === 'TimeoutError' || error?.name === 'AbortError') throw providerError('provider_timeout');
       throw error;
     }
-    rows = parseNdjson(await boundedText(response, maxBytes));
-    const byId = new Map();
     for (const row of rows) {
       if (!validProviderRow(row)) throw providerError('provider_invalid_game');
       const prior = byId.get(row.id);
-      if (prior && (prior.pgn !== row.pgn || prior.createdAt !== row.createdAt || prior.variant !== row.variant)) {
+      if (prior && !sameProviderRecord(prior, row)) {
         throw providerError('provider_identity_conflict', 409);
       }
       byId.set(row.id, row);
@@ -117,6 +139,9 @@ export async function fetchLichessMemoryPage({ username, cursor = {}, limit = MA
     if (requestMax >= PROVIDER_MAX) throw providerError('timestamp_tie_overflow', 409);
     requestMax = Math.min(PROVIDER_MAX, requestMax * 2);
   }
+  // A wider query can reorder tied games. It cannot silently lose a game
+  // from an earlier response while advancing the durable cursor.
+  if (new Set(rows.map(row => row.id)).size !== byId.size) throw providerError('provider_identity_conflict', 409);
   const ordered = rows.slice().sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   const filtered = ordered.filter(row => olderThanCursor(row, cursor));
   const games = filtered.slice(0, pageLimit);
@@ -195,18 +220,26 @@ async function insertMemoryGame(db, userId, item, identityKey, sourceId, batchKe
 }
 function gameTimeClass(speed) {
   const map = { bullet: 'bullet', ultrabullet: 'bullet', blitz: 'blitz', rapid: 'rapid', classical: 'classical', correspondence: 'daily' };
-  return map[String(speed || '').toLowerCase()] || null;
+  const key = typeof speed === 'string' ? speed.toLowerCase() : '';
+  return Object.hasOwn(map, key) ? map[key] : null;
 }
 function playerColor(row, username) {
   const wanted = username.toLowerCase();
   const whiteId = row.players?.white?.user?.id;
   const blackId = row.players?.black?.user?.id;
+  // Never assign an opponent's decisions to the owner on contradictory proof.
+  const headers = parseHeaders(row.pgn);
+  for (const [name, id] of [[headers.White, whiteId], [headers.Black, blackId]]) {
+    if (name && typeof id === 'string' && name.trim().toLowerCase() !== id.toLowerCase()) return null;
+  }
   const white = typeof whiteId === 'string' && whiteId.toLowerCase() === wanted;
   const black = typeof blackId === 'string' && blackId.toLowerCase() === wanted;
+  if ((!white && headers.White?.trim().toLowerCase() === wanted) ||
+      (!black && headers.Black?.trim().toLowerCase() === wanted)) return null;
   return white === black ? null : white ? 'w' : 'b';
 }
 function itemUnverified(item, canonicalGame = item.gameJson) {
-  return !item.legal || canonicalGame?.provenanceWarning === 'provider_source_content_mismatch';
+  return !item.gameJson.trainingEligible || !item.plyFacts || canonicalGame?.provenanceWarning === 'provider_source_content_mismatch';
 }
 async function persistLichessGame(db, userId, username, row, batchKey) {
   const sourceId = row.sourceGameId;

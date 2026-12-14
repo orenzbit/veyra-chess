@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { fetchLichessMemoryPage } from '../netlify/functions/lib/chess-memory-lichess.mjs';
 import { canonicalizeGame } from '../netlify/functions/lib/chess-memory-import.mjs';
+import { createFakeSupabase } from './lib/fake-supabase.mjs';
+import { checkLichessRetry } from './lib/chess-memory-lichess-retry.mjs';
 
 const baseTime = Date.UTC(2026, 9, 5, 12, 0, 0, 123);
 const makeRow = (id, createdAt, username = 'fixtureuser') => {
@@ -92,6 +94,30 @@ assert.equal(canonical.gameJson.trainingEligible, true);
 
 let slowCalls = 0;
 const slowRows = [makeRow('aA000001', baseTime + 1), makeRow('Zz000002', baseTime), makeRow('bB000003', baseTime)];
+const ndjson = rows => rows.map(row => JSON.stringify(row) + '\n').join('');
+await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', limit: 2, maxBytes: Buffer.byteLength(ndjson(slowRows)) + 1,
+  fetchImpl: async () => new Response(ndjson(slowRows)) }), { code: 'provider_response_too_large' });
+for (const nextRows of [
+  [slowRows[0], { ...slowRows[1], speed: 'bullet' }, slowRows[2]],
+  [slowRows[0], slowRows[2]],
+]) {
+  let calls = 0;
+  await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', limit: 2, fetchImpl: async () =>
+    new Response(ndjson(++calls === 1 ? slowRows : nextRows)) }), { code: 'provider_identity_conflict' });
+  assert.equal(calls, 2);
+}
+const empty = await fetchLichessMemoryPage({ username: 'fixtureuser', fetchImpl: async () => new Response('') });
+assert.equal(empty.exhausted, true);
+assert.deepEqual(empty.games, []);
+for (const [headers, code] of [
+  [{ 'content-range': 'bytes 0-9/20' }, 'provider_invalid_ndjson'],
+  [{ 'content-length': '4096' }, 'provider_response_too_large'],
+]) {
+  await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', maxBytes: 2048,
+    fetchImpl: async () => new Response(ndjson([slowRows[0]]), { headers }) }), { code });
+}
+await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', maxBytes: 64,
+  fetchImpl: async () => new Response(ndjson([slowRows[0]])) }), { code: 'provider_response_too_large' });
 await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', limit: 2, timeoutMs: 35, fetchImpl: async (_input, options) => {
   slowCalls++;
   if (slowCalls === 1) return new Response(slowRows.map(row => JSON.stringify(row)).join('\n') + '\n');
@@ -101,4 +127,5 @@ await assert.rejects(fetchLichessMemoryPage({ username: 'fixtureuser', limit: 2,
   });
 } }), error => error.code === 'provider_timeout');
 assert.equal(slowCalls, 2, 'adaptive tie lookahead shares one bounded provider deadline');
+await checkLichessRetry(createFakeSupabase(), 'fixture-owner');
 console.log('PASS: Lichess pager tuple ties, inclusive/exclusive boundaries, 100-row tie boundary, saturated cohort, source provenance, and shared adaptive-request deadline.');
