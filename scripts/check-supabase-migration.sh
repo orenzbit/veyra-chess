@@ -31,12 +31,18 @@ insert into public.bot_overrides(slug,payload) values ('preserve','{"keep":true}
 SQL
 migration=supabase/migrations/20261116214055_restore_feature_tables_and_server_grants.sql
 evo_migration=supabase/migrations/20261201183006_evolution_state_and_public_oren_bot.sql
+archive_migration=supabase/migrations/20261202193000_evolution_learning_archive.sql
 psql_local -1 < "$migration" >/dev/null
 psql_local -1 < "$evo_migration" >/dev/null
+psql_local -1 < "$archive_migration" >/dev/null
+psql_local < scripts/fixtures/supabase/verify-evolution-learning-archive.sql >/dev/null
+psql_local -1 < supabase/puzzle-dna-report-queue.sql >/dev/null
+psql_local < scripts/fixtures/supabase/verify-puzzle-report-queue.sql >/dev/null
 psql_local < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null
 # Reapplying after populated tables must preserve data and tolerate existing objects.
 psql_local -1 < "$migration" >/dev/null
 psql_local -1 < "$evo_migration" >/dev/null
+psql_local -1 < "$archive_migration" >/dev/null
 psql_local >/dev/null <<'SQL'
 do $$ begin
   if (select payload from public.bot_overrides where slug='preserve') <> '{"keep":true}'::jsonb then raise exception 'existing data changed'; end if;
@@ -55,5 +61,9 @@ SQL
 psql_local -d fresh < public/data/supabase-schema.sql >/dev/null
 psql_local -d fresh -1 < "$migration" >/dev/null
 psql_local -d fresh -1 < "$evo_migration" >/dev/null
+psql_local -d fresh -1 < "$archive_migration" >/dev/null
+psql_local -d fresh < scripts/fixtures/supabase/verify-evolution-learning-archive.sql >/dev/null
+psql_local -d fresh -1 < supabase/puzzle-dna-report-queue.sql >/dev/null
+psql_local -d fresh < scripts/fixtures/supabase/verify-puzzle-report-queue.sql >/dev/null
 psql_local -d fresh < scripts/fixtures/supabase/verify-feature-tables.sql >/dev/null
 echo 'PASS: Postgres 17 migration, server writes/generated IDs, browser denial, uniqueness, reapply/data preservation and schema snapshot'

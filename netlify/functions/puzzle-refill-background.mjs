@@ -6,6 +6,7 @@ import { puzzlesEnabledFor } from './lib/puzzle-config.mjs';
 import { loadEngine } from './lib/engine-node.mjs';
 import { runJob } from './lib/puzzle-jobs.mjs';
 import { store } from './lib/puzzle-store.mjs';
+import { atDailyCap } from './lib/puzzle-report-queue.mjs';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,6 +16,7 @@ export function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const getEngine = deps.loadEngine || loadEngine;
   const run = deps.runJob || runJob;
+  const now = deps.now || Date.now;
   return async function handler(event) {
     if (event.httpMethod !== 'POST' || !sameOrigin(event) || !strictSameOrigin(event)) return json(403, { ok: false, error: 'forbidden' });
     const user = await session(event);
@@ -26,8 +28,17 @@ export function createHandler(deps = {}) {
     // Cheap checks first: loading the engine costs real time, so only do it for a job this user can actually run now.
     let job = null;
     try { job = await store.getJob(db, String(user.user_id), jobId); } catch { return json(503, { ok: false, error: 'sync_unavailable' }); }
-    const live = job && ['queued', 'running'].includes(job.status) && (!job.lease_until || Date.parse(job.lease_until) < Date.now());
+    const nowMs = now();
+    const live = job && ['queued', 'running'].includes(job.status) && (!job.lease_until || Date.parse(job.lease_until) < nowMs);
     if (!live) return json(200, { ok: true, outcome: 'not_runnable' });
+    try {
+      if (atDailyCap(await store.getState(db, String(user.user_id)), nowMs)) {
+        // Persist the pause so the client and recovery worker do not keep launching this job today.
+        // The conditional update cannot overwrite a worker that claimed the job after our read.
+        const paused = await store.pauseAtDailyCap(db, String(user.user_id), jobId, job.updated_at, new Date(nowMs).toISOString());
+        return json(200, { ok: true, outcome: paused ? 'daily_cap' : 'not_runnable' });
+      }
+    } catch {return json(503,{ok:false,error:'sync_unavailable'});}
     const engine = await getEngine();
     const result = await run({ db, engine, userId: String(user.user_id), jobId });
     return json(200, { ok: true, outcome: result.outcome });
