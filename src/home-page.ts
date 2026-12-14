@@ -34,9 +34,10 @@ function SampleBoard({ position, createBoard, label }: { position: string; creat
     failed && h('p', { role: 'alert' }, getLang() === 'he' ? 'לא ניתן להציג את לוח הדוגמה.' : 'The sample board could not be displayed.'));
 }
 
-export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, LangButton }: {
+export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, LangButton, dailyReview, dailyReviewConfigured, onRunDailyReview, onOpenDailyReview }: {
   signedIn: boolean; onSignIn: () => void; onNavigate: (page: HomeDestination) => void;
   createBoard: HomeBoardFactory; Brand: typeof React.Component; LangButton: typeof React.Component;
+  dailyReview?: any; dailyReviewConfigured?: boolean; onRunDailyReview?: () => void; onOpenDailyReview?: (game: any) => void;
 }) {
   const [language, setLanguage] = useState(getLang());
   const [choice, setChoice] = useState<'played' | 'alternative'>('played');
@@ -68,6 +69,8 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
   }, [reduced]);
   const link = (page: HomeDestination, he: string, en: string, className = 'ch-button ch-ghost') =>
     h('button', { className, onClick: () => open(page), 'data-home-destination': page }, text(he, en));
+  const dailyProgress = dailyReview?.progress || {};
+  const dailyProgressPct = dailyProgress.total ? Math.max(0, Math.min(100, Math.round((Number(dailyProgress.done || 0) / Number(dailyProgress.total)) * 100))) : 0;
   return h('div', { className: 'cinematic-home', dir: language === 'he' ? 'rtl' : 'ltr', 'data-reduced': String(reduced) },
     h('a', { className: 'ch-skip', href: '#home-content' }, text('דלג לתוכן', 'Skip to content')),
     h('aside', { className: 'ch-sidebar', 'aria-label': text('ניווט ראשי', 'Main navigation') },
@@ -98,6 +101,68 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
             h('div', { className: 'ch-hero-board', ref: heroBoard }, h(SampleBoard, { position: POSITIONS.played, createBoard, label: 'Italian Game' })),
             h('span', { className: 'ch-art-note' }, text('אותו לוח. נקודת מבט חדשה.', 'The same board. A new perspective.'))),
           h('a', { className: 'ch-scroll-cue', href: '#home-why' }, text('גוללים כדי לראות מעבר לציון', 'Scroll beyond the score'), ' ↓')),
+        signedIn && h('section', { className: 'ch-section ch-daily-review', 'data-daily-review': true, 'aria-live': 'polite' },
+          h('div', { className: 'ch-daily-heading' },
+            h('div', { className: 'ch-eyebrow' }, 'DAILY MASTER REVIEW'),
+            h('h2', null, text('משחקי האתמול שלך', 'Your games from yesterday')),
+            h('p', { className: 'ch-intro' }, text('Veyra בוחרת את המשחקים האיכותיים ביותר שלך, מנתחת אותם ומחזירה אותך ללוח עם הציונים והמהלכים החשובים.', 'Veyra selects your strongest games, analyses them and brings you back to the board with scores and key moments.'))
+          ),
+          dailyReview?.status === 'running' && h('div', { className: 'ch-daily-progress' },
+            h('p', null, dailyReview.progress?.total
+              ? text(`מנתחים משחק ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} מתוך ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}`,
+                  `Analysing game ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} of ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}`)
+              : text('טוענים את המשחקים מאתמול…', 'Loading yesterday’s games…')),
+            h('div', { className: 'ch-daily-progress-track' }, h('span', { style: { width: dailyProgressPct + '%' } }))
+          ),
+          dailyReview?.status === 'complete' && h('p', { className: 'ch-daily-status' },
+            text(`הניתוח הושלם. נבחרו ${dailyReview.games?.length || 0} משחקים מתוך ${dailyReview.totalYesterday || 0} ששיחקת אתמול.`,
+                 `Analysis complete. Selected ${dailyReview.games?.length || 0} games from ${dailyReview.totalYesterday || 0} played yesterday.`)),
+          dailyReview?.status === 'partial' && h('p', { className: 'ch-daily-status is-warning' },
+            text(`הניתוח חלקי: ${dailyReview.analyzedCount || 0} מתוך ${dailyReview.totalCandidates || 0} משחקים נותחו. הציונים מבוססים רק על משחקים שהניתוח שלהם הושלם.`,
+                 `Partial analysis: ${dailyReview.analyzedCount || 0} of ${dailyReview.totalCandidates || 0} games were analysed. Scores use only completed analyses.`)),
+          dailyReview?.status === 'empty' && h('div', { className: 'ch-daily-empty' },
+            text('לא מצאנו משחקים מאתמול בהיסטוריה שנטענה.', 'No games from yesterday were found in the loaded history.')),
+          dailyReview?.status === 'identity-unavailable' && h('div', { className: 'ch-daily-empty' },
+            text('נמצאו משחקים, אבל לא הצלחנו לזהות בוודאות איזה צד שיחקת. לא נציג ציונים לא מאומתים.', 'Games were found, but we could not reliably identify your side. Unverified scores are not shown.')),
+          dailyReview?.status === 'error' && h('div', { className: 'ch-daily-empty', role: 'alert' },
+            text('הניתוח לא הושלם: ' + (dailyReview.error || 'שגיאה לא ידועה'), 'Analysis did not complete: ' + (dailyReview.error || 'Unknown error'))),
+          dailyReview?.games?.length > 0 && h('div', { className: 'ch-daily-grid' },
+            dailyReview.games.map((game: any, index: number) => {
+              const result = game.result === 'win' ? text('ניצחון', 'Win') : game.result === 'loss' ? text('הפסד', 'Loss') : game.result === 'draw' ? text('תיקו', 'Draw') : text('לא ידוע', 'Unknown');
+              const resultClass = game.result === 'win' ? 'win' : game.result === 'loss' ? 'loss' : 'draw';
+              const rating = game.rating != null && Number.isFinite(Number(game.rating)) ? String(game.rating) : '—';
+              const accuracy = Number.isFinite(Number(game.accuracy)) ? Number(game.accuracy).toFixed(1) + '%' : '—';
+              const moments = Array.isArray(game.decisiveMoments) ? game.decisiveMoments.length : 0;
+              return h('article', { key: game.id, className: 'ch-daily-game' },
+                h('div', { className: 'ch-daily-game-top' },
+                  h('span', { className: 'ch-daily-rank' }, String(index + 1).padStart(2, '0')),
+                  h('span', { className: 'ch-daily-result ' + resultClass }, result)),
+                h('h3', null, game.opponent || text('יריב לא ידוע', 'Unknown opponent')),
+                h('p', { className: 'ch-daily-opening' }, game.opening || text('פתיחה לא זוהתה', 'Opening not identified')),
+                h('div', { className: 'ch-daily-metrics' },
+                  h('div', null, h('strong', null, accuracy), h('span', null, 'Accuracy')),
+                  h('div', null, h('strong', null, rating), h('span', null, text('הערכת Veyra', 'Veyra estimate'))),
+                  h('div', null, h('strong', null, String(game.moveCount || 0)), h('span', null, text('מהלכים', 'moves')))),
+                h('p', { className: 'ch-daily-note' }, text(`${moments} רגעים מכריעים · ${game.seriousErrors || 0} נקודות שגיאה משוקללות`,
+                  `${moments} decisive moments · ${game.seriousErrors || 0} weighted error points`)),
+                h('button', { className: 'ch-button ch-ghost', onClick: () => onOpenDailyReview?.(game), disabled: !onOpenDailyReview },
+                  text('פתח לוח וניתוח', 'Open board & review'))
+              );
+            })
+          ),
+          !dailyReviewConfigured && h('div', { className: 'ch-daily-empty' },
+            text('כדי להתחיל, חבר את שם המשתמש שלך ב־Chess.com או ב־Lichess דרך ארכיון המשחקים.', 'To get started, connect your Chess.com or Lichess username in the game archive.')),
+          dailyReviewConfigured && !dailyReview && h('div', { className: 'ch-daily-empty' },
+            text('הבדיקה היומית תתחיל אוטומטית לאחר טעינת החשבון.', 'The daily check will start automatically after your account loads.')),
+          dailyReview?.storageWarning && h('p', { className: 'ch-daily-status is-warning' },
+            text('התוצאות זמינות כעת, אך הדפדפן לא הצליח לשמור אותן למועד מאוחר יותר.', 'Results are available now, but the browser could not save them for later.')),
+          h('div', { className: 'ch-daily-actions' },
+            h('button', { className: 'ch-button ch-accent', onClick: () => dailyReviewConfigured ? onRunDailyReview?.() : open('archive'), disabled: dailyReview?.status === 'running' },
+              text(dailyReviewConfigured ? 'נתח מחדש את משחקי אתמול' : 'חיבור חשבון משחקים', dailyReviewConfigured ? 'Re-analyse yesterday’s games' : 'Connect a chess account')),
+            h('button', { className: 'ch-button ch-ghost', onClick: () => open('archive') }, text('לארכיון המשחקים', 'Open game archive'))
+          ),
+          h('p', { className: 'ch-note' }, text('הבחירה מבוססת על ה־Accuracy של הצד שלך, עם שובר שוויון לפי טעויות חמורות למהלך. ניצחון או הפסד לא מעניקים בונוס. הערכת Veyra היא מדד פנימי, לא דירוג FIDE.', 'Selection uses your side’s engine Accuracy, with serious errors per move as a tie-breaker. Wins and losses do not earn a bonus. Veyra’s estimate is an internal metric, not a FIDE rating.'))
+        ),
         h('section', { className: 'ch-section', id: 'home-why' },
           h('div', { className: 'ch-eyebrow' }, 'BEYOND THE SCORE'),
           h('h2', null, text('המשחק נגמר.', 'The game ends.'), h('br'), text('החקירה רק מתחילה.', 'The exploration begins.')),
