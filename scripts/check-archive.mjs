@@ -16,7 +16,7 @@ for (const token of [
   "if(page==='archive')",
   "function fetchArchive()",
   "function importGame(g)",
-  "setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent}:null)",
+  "setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent,url:g.url,date:g.date}:null)",
   "function ProductBrand",
   "'OREN AND CLAUDE'",
   "postJson('/api/admin-access',{id,decision:'reject'})",

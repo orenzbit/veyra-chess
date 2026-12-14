@@ -1,4 +1,4 @@
-import {reviewClocks,clockNote} from './review-clock.js';
+import {reviewClocks,replayClock,recoverClocks,timeHint} from './review-clock.js';
 import {reviewResult} from './review-result.js';
 import {ReviewArrowLegend,reviewMarks} from './review-controls.js';
 import {Owl} from './owl.js';
@@ -9,7 +9,7 @@ import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
 import { startPuzzlesAfterDna, dnaPuzzleStatus } from './dna-puzzles.js';
 import { getLang, setLang, toggleLang, installDomTranslator, TERMS_VERSION, PRIVACY_VERSION, EFFECTIVE_DATE } from './i18n.js';
 import { fetchArchiveGames, DEMO_ARCHIVE_GAME, saveArchiveCache, loadArchiveCache } from './game-archive.js';
-import { analyzeGameMoves, ReviewAnalysisError, computeReviewSummary } from './review-metrics.js';
+import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary } from './review-metrics.js';
 import { sacrificeBadge } from './sacrifice-badge.js';
 import { mergeAccountState } from './account-sync.js';
 import { buildDnaReport, DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
@@ -721,9 +721,36 @@ function App(){
  const coachActive=coach?(coach.line==='reply'&&coach.exReply?coach.exReply:coach.ex):null;
  useEffect(()=>{getJson('/api/coach-flags').then(r=>setCoachEnabled(r.ok&&r.data?.explain===true)).catch(()=>{});},[]);
  useEffect(()=>{setCoach(null);},[selected,history,page,identity.side]);
+ const [book,setBook]=useState(null);
+ useEffect(()=>{
+   if(page==='review'&&!book)fetch('/data/openings.json').then(r=>r.json()).then(rows=>setBook(new Set(rows.map(x=>x.m.trim())))).catch(()=>setBook(new Set()));
+ },[page,book]);
+ const lineCache=useRef(new Map());
+ const [lineData,setLineData]=useState(null);
+ useEffect(()=>{lineCache.current.clear();},[history]);
+ useEffect(()=>{
+   if(!coachActive)return;
+   const steps=coachActive.steps;
+   const key=steps[0].fenBefore+' '+steps.map(s=>s.uci).join(' ');
+   let live=true;
+   let pending=lineCache.current.get(key);
+   if(!pending){
+     const board=new Chess(steps[0].fenBefore);
+     for(const s of steps)board.move({from:s.from,to:s.to,promotion:s.uci[4]});
+     pending=analyzeGameMoves(board.history({verbose:true}),{Chess,analyzePosition,openingLines:book||new Set(),
+       onMoveAnalyzed:(index,total,row)=>{if(live)setLineData(old=>({line:coachActive,rows:[...(index?old?.rows||[]:[]),row]}));}});
+     if(lineCache.current.size>=12)lineCache.current.delete(lineCache.current.keys().next().value);
+     lineCache.current.set(key,pending);
+   }
+   pending.then(rows=>{if(live)setLineData({line:coachActive,rows});},()=>{
+     if(lineCache.current.get(key)===pending)lineCache.current.delete(key);
+     if(live)setLineData({line:coachActive,error:true});
+   });
+   return ()=>{live=false;};
+ },[coachActive,book]);
  const totalSteps=coachActive?.steps.length||0;
  const seek=(step:number)=>setCoach(c=>c?{...c,step:Math.max(0,Math.min(totalSteps,step)),playing:false}:c);
- const switchLine=(line)=>setCoach(c=>c?{...c,line,step:0,playing:false}:c);
+ const switchLine=(line)=>setCoach(c=>c?{...c,line,step:1,playing:false}:c);
  useEffect(()=>{
    if(!coach?.playing||!coachActive||coach.step>=totalSteps)return;
    const timer=setTimeout(()=>setCoach(c=>c===coach?{...c,step:c.step+1,playing:c.step+1<totalSteps}:c),2000);
@@ -907,14 +934,14 @@ function App(){
      setCoach(c=>c===request?{...request,loading:false,variants,ex:variants[0].ex}:c);
    }catch{setCoach(c=>c===request?{...request,loading:false,error:'חישוב החלופות לא הושלם'}:c);}
  }
- async function openCoach(){
-   setExplainMode('normal');
-   const ply=selected; const mv=history[ply]; if(!mv) return;
+ const prepared=useRef(new Map());
+ useEffect(()=>{prepared.current.clear();},[history,analysis,identity.side]);
+ function prepareExplanation(){
+   const ply=selected,mv=history[ply],me=reviewSide();
+   const cache=prepared.current;
+   if(cache.has(ply))return cache.get(ply);
    const fen=mv.before||(ply>0?positionAfterPly(history,ply-1):new Chess()).fen();
-   const me=reviewSide();
-   const request={ply,step:0,loading:true,error:'',ex:null,exReply:null,diag:null,good:null,line:'best' as const};
-   setCoach(request);
-   try{ const t0=performance.now();
+   const task=(async()=>{
      const pv=await engineLine(Chess,fen,askEngine);
      // Several moves ahead: the engine's line continued to LOOKAHEAD_PLIES half-moves, with a caption for each move.
      const longPv=await extendLine(Chess,fen,pv,askEngine,LOOKAHEAD_PLIES);
@@ -922,8 +949,8 @@ function App(){
      let ex:any=exBase&&look?{...exBase,captions:look.captions}:exBase;
      // On a mistake, the coach's words (coach-words.ts) and the line after the move he played; on a strong move, what he did well (coach-good.ts).
      let diag=null, exReply=null, good=null;
-     try{ const d=await coachDiagnose(ply,pv); if(d){ diag=d.diag; const after=await extendLine(Chess,d.afterFen,d.replyLine,askEngine,LOOKAHEAD_PLIES-1); exReply=lookaheadLine(Chess,fen,[d.playedUci,...after],me); } }catch{}
-     if(!diag){ try{ const g=await coachGood(ply); if(g){ good=g.good; if(g.playedUci!==pv[0]){ const after=await extendLine(Chess,g.afterFen,g.replyLine,askEngine,LOOKAHEAD_PLIES-1); exReply=lookaheadLine(Chess,fen,[g.playedUci,...after],me); } } }catch{} }
+     if(me===mv.color)try{ const d=await coachDiagnose(ply,pv); if(d){ diag=d.diag; const after=await extendLine(Chess,d.afterFen,d.replyLine,askEngine,LOOKAHEAD_PLIES-1); exReply=lookaheadLine(Chess,fen,[d.playedUci,...after],me); } }catch{}
+     if(!diag&&me===mv.color){ try{ const g=await coachGood(ply); if(g){ good=g.good; if(g.playedUci!==pv[0]){ const after=await extendLine(Chess,g.afterFen,g.replyLine,askEngine,LOOKAHEAD_PLIES-1); exReply=lookaheadLine(Chess,fen,[g.playedUci,...after],me); } } }catch{} }
      const played=mv.from+mv.to+(mv.promotion||'');
      if(!exReply&&ex&&played!==ex.steps[0]?.uci){
        const afterFen=mv.after||positionAfterPly(history,ply).fen();
@@ -931,32 +958,46 @@ function App(){
        const after=await extendLine(Chess,afterFen,reply?[reply]:[],askEngine,LOOKAHEAD_PLIES-1).catch(()=>[]);
        exReply=lookaheadLine(Chess,fen,[played,...after],me);
      }
-     const ms=Math.round(performance.now()-t0);
-     setCoach(c=>c===request?{ply,step:0,playing:!!ex,loading:false,error:ex?'':'למנוע אין מהלך בעמדה הזו.',ex,exReply,diag,good,line:exReply?'reply':'best',ms}:c); }
-   catch{ setCoach(c=>c===request?{ply,step:0,loading:false,error:'המנוע לא הצליח לחשב את השורה. נסה שוב.',ex:null}:c); }
+     if(!ex)throw Error('No line');
+     return {ply,step:1,playing:false,loading:false,error:'',ex,exReply,diag,good,line:exReply?'reply':'best'};
+   })();
+   if(cache.size>=8)cache.delete(cache.keys().next().value);
+   cache.set(ply,task);
+   task.catch(()=>{if(cache.get(ply)===task)cache.delete(ply);});
+   return task;
+ }
+ async function openCoach(){
+   if(!history[selected])return;
+   const request={ply:selected,step:0,loading:true,error:'',ex:null};
+   const start=performance.now();
+   setExplainMode('normal');setCoach(request);
+   try{
+     const ready=await prepareExplanation();
+     setCoach(c=>c===request?{...ready,ms:Math.round(performance.now()-start)}:c);
+   }catch{setCoach(c=>c===request?{...request,loading:false,error:'המנוע לא הצליח לחשב את השורה. נסה שוב.'}:c);}
  }
  // The diagnosis of one of the player's mistakes: the engine's best line before it and the opponent's best line after it.
  async function coachDiagnose(ply,bestPv=null){
    const mv=history[ply]; const a=analysis?.moves?.[ply]; if(!mv||!a||!MISTAKE_CLASSES.includes(a.classification)) return null;
-   const key='m'+ply; if(coachCache.current.has(key)) return coachCache.current.get(key);
+   const cache=coachCache.current,key='m'+ply; if(cache.has(key))return cache.get(key);
    const fen=mv.before||(ply>0?positionAfterPly(history,ply-1):new Chess()).fen();
    const after=new Chess(fen); try{ if(!after.move({from:mv.from,to:mv.to,promotion:mv.promotion||undefined})) return null; }catch{ return null; }
    const bestLine=bestPv||await engineLine(Chess,fen,askEngine);
    const replyLine=(after.isCheckmate()||!after.moves().length)?[]:await engineLine(Chess,after.fen(),askEngine);
    const me=fen.split(' ')[1]; const wb=a.whiteChanceBest??a.whiteChanceBefore??50, wa=a.whiteChanceAfter??50;
    const diag=diagnoseMistake(Chess,{fenBefore:fen,played:{from:mv.from,to:mv.to,promotion:mv.promotion||null},ply,classification:a.classification,moverChanceBest:me==='w'?wb:100-wb,moverChanceAfter:me==='w'?wa:100-wa,bestScore:a.bestScore,afterScore:a.afterScore,bestLine,replyLine});
-   const r=diag?{diag,replyLine,afterFen:after.fen(),playedUci:mv.from+mv.to+(mv.promotion||'')}:null; coachCache.current.set(key,r); return r;
+   const r=diag?{diag,replyLine,afterFen:after.fen(),playedUci:mv.from+mv.to+(mv.promotion||'')}:null; cache.set(key,r); return r;
  }
  // What the player did well on one strong move (coach-good.ts): the opponent's best line after it is the evidence.
  async function coachGood(ply){
    const mv=history[ply]; const a=analysis?.moves?.[ply]; if(!mv||!a||!GOOD_CLASSES.includes(a.classification)) return null;
-   const key='g'+ply; if(coachCache.current.has(key)) return coachCache.current.get(key);
+   const cache=coachCache.current,key='g'+ply; if(cache.has(key))return cache.get(key);
    const fen=mv.before||(ply>0?positionAfterPly(history,ply-1):new Chess()).fen();
    const after=new Chess(fen); try{ if(!after.move({from:mv.from,to:mv.to,promotion:mv.promotion||undefined})) return null; }catch{ return null; }
    const replyLine=(after.isCheckmate()||!after.moves().length)?[]:await engineLine(Chess,after.fen(),askEngine);
    const me=fen.split(' ')[1]; const wb=a.whiteChanceBest??a.whiteChanceBefore??50, wa=a.whiteChanceAfter??50; const prev=history[ply-1];
    const good=diagnoseGood(Chess,{fenBefore:fen,played:{from:mv.from,to:mv.to,promotion:mv.promotion||null},ply,classification:a.classification,moverChanceBest:me==='w'?wb:100-wb,moverChanceAfter:me==='w'?wa:100-wa,afterScore:a.afterScore,moverSecondBestChance:a.moverSecondBestChance??null,sacrificed:a.sacrifice?.material??null,replyLine,previous:prev?{to:prev.to,captured:prev.captured||null}:null});
-   const r=good?{good,replyLine,afterFen:after.fen(),playedUci:mv.from+mv.to+(mv.promotion||'')}:null; coachCache.current.set(key,r); return r;
+   const r=good?{good,replyLine,afterFen:after.fen(),playedUci:mv.from+mv.to+(mv.promotion||'')}:null; cache.set(key,r); return r;
  }
  // The player's side in this review, and his moves the engine rated strong enough to look at for the good-move words.
  function reviewSide(){ return identity.side==='white'?'w':identity.side==='black'?'b':undefined; }
@@ -1098,19 +1139,20 @@ function App(){
    const worker=await getEngineWorker();
    return new Promise((resolve,reject)=>{ const id=Math.random().toString(36).slice(2); let done=false; const finish=(fn,value)=>{if(done)return;done=true;worker.removeEventListener('message',handler);clearTimeout(timer);fn(value);}; const handler=(e)=>{ if(e.data?.id!==id)return; if(e.data.error)finish(reject,new Error(e.data.error)); else finish(resolve,e.data.result); }; const timer=setTimeout(()=>finish(reject,new Error('analysis timeout')),9000); worker.addEventListener('message',handler); worker.postMessage({id,fen,afterFen,mover:{from:mover.from,to:mover.to,promotion:mover.promotion||null},cachedBefore,alternatives}); });
  }
- let workerPromise=null;
+ const workerRef=useRef(null);
+ useEffect(()=>()=>{workerRef.current?.then(w=>w.terminate(),()=>{});workerRef.current=null;},[]);
  function getEngineWorker(){
-   if(workerPromise)return workerPromise;
-   workerPromise=new Promise((resolve,reject)=>{
+   if(workerRef.current)return workerRef.current;
+   workerRef.current=new Promise((resolve,reject)=>{
      const w=new Worker('/engine-worker.js');let settled=false;
      const cleanup=()=>{w.removeEventListener('message',onReady);w.removeEventListener('error',onError);clearTimeout(bootTimer);};
-     const fail=error=>{if(settled)return;settled=true;cleanup();w.terminate();workerPromise=null;reject(error);};
+     const fail=error=>{if(settled)return;settled=true;cleanup();w.terminate();workerRef.current=null;reject(error);};
      const onReady=e=>{if(e.data==='ready'){if(settled)return;settled=true;cleanup();resolve(w);}else if(e.data?.type==='boot-error')fail(new Error(e.data.error||'Engine boot failed'));};
      const onError=()=>fail(new Error('Engine worker failed during initialization.'));
      const bootTimer=setTimeout(()=>fail(new Error('Engine initialization timed out. Try again.')),10000);
      w.addEventListener('message',onReady);w.addEventListener('error',onError);
    });
-   return workerPromise;
+   return workerRef.current;
  }
 
 
@@ -1265,7 +1307,7 @@ function App(){
    if(!g?.pgn){setStatus('למשחק הזה אין PGN זמין.');setArchiveError('המשחק שנבחר לא מכיל PGN תקין.');return;}
    const loaded=loadPgnText(g.pgn);
    if(!loaded){setArchiveError('לא הצלחתי לטעון את המשחק שנבחר ללוח. נסה שוב או בחר משחק אחר.');return;}
-   setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent}:null);
+   setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent,url:g.url,date:g.date}:null);
    setPage('review');
  }
  async function adminLogin(){const r=await postJson('/api/admin-auth',{password:adminPassword});if(r.ok&&r.data?.authenticated){setIsAdmin(true);setAdminEmail(r.data.email||'');setAdminPassword('');setStatus('נכנסת כאדמין.');setPage('admin');return;}setStatus(r.data?.error==='admin_auth_not_configured'?'Admin עדיין לא מחובר לשרת. צריך להגדיר את משתני ה-Admin ב-Netlify.':'סיסמת Admin שגויה.');}
@@ -1296,14 +1338,41 @@ function App(){
      }).catch(()=>{});
    return ()=>ctrl.abort();
  },[profile]);
- const opponentRow=opponent&&opponent!=='?'&&h('div',{className:'review-opponent'},
-   profile&&avatar?.profile===profile
-     ?h('img',{src:avatar.url,width:34,height:34,alt:'',referrerPolicy:'no-referrer',onError:()=>setAvatar(null)})
-     :h('span',{'aria-hidden':true},identity.side==='white'?'♚':'♔'),
-   h('bdi',{translate:'no',dir:'auto'},opponent),
-   h('small',null,identity.side==='white'?'יריב · שחור':'יריב · לבן'));
- const timing=currentMove&&!coach&&explainMode!=='best'?clockNote(moveClocks,selected,headers,identity.side?currentMove.color===identity.side[0]:undefined,dnaClockSeconds,customStart):'';
- const owlKind=outcome?.kind||currentA?.classification;
+ const canExplain=currentMove&&(currentA?currentA.classification!=='book':book&&!isBookPrefix(history,selected,book));
+ const activeStep=coachActive?.steps[coach.step-1];
+ const lineState=coachActive&&lineData?.line===coachActive?lineData:null;
+ const evaluated=lineState?.rows?.[coach.step-1];
+ const lineScore=!activeStep?'…':activeStep.san.includes('#')?'מט':lineState?.error?'לא זמין':!evaluated?'מנתח…':Math.abs(evaluated.afterScore)>=90000?'מט כפוי':(evaluated.afterScore/100).toFixed(2);
+ const playerRow=(color:string)=>{
+   if(!currentMove)return null;
+   const mine=identity.side===color,other=identity.side&&!mine;
+   const label=color==='white'?'לבן':'שחור';
+   const name=other&&opponent||headers[color==='white'?'White':'Black'];
+   const time=replayClock(moveClocks,history,selected,color[0],headers.TimeControl,customStart);
+   const left=dnaClockSeconds(time);
+   return h('div',{className:'clock-row'+(other?' review-opponent':''),'data-side':color},
+     other&&profile&&avatar?.profile===profile?h('img',{src:avatar.url,width:34,height:34,alt:'',referrerPolicy:'no-referrer',onError:()=>setAvatar(null)}):h('span',{'aria-hidden':true},color==='white'?'♔':'♚'),
+     h('bdi',{translate:'no'},name&&name!=='?'?name:label),
+     h('small',null,mine?'אני':other?'יריב':label),
+     h('time',{dir:'ltr','aria-label':label+' '+(time||'אין נתוני שעון'),'data-low':left!=null&&left<=10,'data-active':!coachActive&&currentMove.color!==color[0]},time?time.replace(/^0:(?=\d+:)/,'').replace(/^(\d):/,'0$1:'):'--:--'));
+ };
+ const timing=!coach&&identity.side&&identity.side[0]===currentMove?.color&&!outcome?.kind&&explainMode!=='best'
+   ?timeHint(moveClocks,selected,headers.TimeControl,customStart,currentA?.classification,dnaClockSeconds):'';
+ useEffect(()=>{
+   if(page!=='review'||!canExplain||coach||analyzing)return;
+   const timer=setTimeout(()=>{if(!document.hidden)prepareExplanation().catch(()=>{});},300);
+   return ()=>clearTimeout(timer);
+ },[page,selected,history,analysis,canExplain,identity.side,coach,analyzing]);
+ useEffect(()=>{
+   if(page!=='review'||!history.length)return;
+   const ctrl=new AbortController();
+   const timeout=setTimeout(()=>ctrl.abort(),10000);
+   recoverClocks(activeArchiveGame,headers,history,moveClocks,makeBoardState,dnaClockSeconds,ctrl.signal)
+     .then(times=>{if(times&&!ctrl.signal.aborted)setMoveClocks(old=>old.times===moveClocks?{...old,times}:old);})
+     .catch(()=>{}).finally(()=>clearTimeout(timeout));
+   return ()=>{clearTimeout(timeout);ctrl.abort();};
+ },[page,history,activeArchiveGame]);
+ const owlKind=coachActive?evaluated?.classification:outcome?.kind||currentA?.classification;
  const visibleFen=coachActive?coachBoardView(coachActive,coach.step,coachArrowOpts()).fen:
    currentMove?(explainMode==='best'&&currentA?.bestUci?currentMove.before:currentMove.after)||positionAfterPly(history,selected).fen():game.fen();
  const isEnd=currentMove&&((!coachActive&&explainMode!=='best'&&outcome?.drawBoard)||new Chess(visibleFen).isGameOver());
@@ -1312,7 +1381,7 @@ function App(){
  const replyMate=currentA && history[selected+1]?.san?.endsWith('#') ? history[selected+1].san : null;
  const coachCopy=currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.';
  const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang()); const scoreCp=((currentA?.whiteChanceAfter??50)-50)/10; const scoreText=(Math.abs(scoreCp)<0.05?'0.00':`${scoreCp>0?'+':''}${scoreCp.toFixed(2)}`);
- const currentWhiteChance=currentA?.whiteChanceAfter ?? 50;
+ const currentWhiteChance=(coachActive?evaluated:currentA)?.whiteChanceAfter ?? 50;
  const moments=decisiveEnabled&&analysis?.moves?decisiveMoments(Chess,history,analysis.moves):null; const decisiveSet=new Set((moments||[]).map(m=>m.index));
 
 function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},whiteAcc:0,blackAcc:0,whiteRating:800,blackRating:800}; }
@@ -1704,24 +1773,21 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
        ),
        h('section',{className:'board-and-coach'},
          h('div',{className:'board-col'},
-           identity.side===playerSide&&opponentRow,
+           playerRow(playerSide==='white'?'black':'white'),
            h('div',{className:'board-wrap'},
              h('div',{ref:boardRef,className:'board'}),
              h('svg',{ref:overlayRef,className:'arrow-layer','data-hidden':hiddenMarks.join(' ')}),
              h('div',{className:'badge-layer'})
            ),
-           identity.side!==playerSide&&opponentRow,
+           playerRow(playerSide),
            h(ReviewArrowLegend,{hidden:hiddenMarks,toggle:k=>setHiddenMarks(items=>items.includes(k)?items.filter(x=>x!==k):[...items,k])}),
            coachActive&&h('div',{className:'review-play',dir:'rtl'},
              h('button',{onClick:()=>seek(0)},'להתחלה'),
-             h('button',{onClick:()=>seek(coach.step-1),disabled:!coach.step},'הקודם'),
              h('button',{className:'review-toggle',onClick:()=>setCoach(c=>c?{...c,step:c.step>=totalSteps?0:c.step,playing:!c.playing}:c)},coach.playing?'השהה':coach.step===totalSteps?'נגן שוב':'נגן'),
-             h('button',{onClick:()=>seek(coach.step+1),disabled:coach.step>=totalSteps},'הבא'),
              h('bdi',null,coach.step+'/'+totalSteps),
-             coach.exReply&&h('button',{className:'review-switch',onClick:()=>switchLine(coach.line==='reply'?'best':'reply')},coach.line==='reply'?'לקו המומלץ':'לקו ששוחק'),
              h('button',{onClick:()=>setCoach(null)},'סגור')),
            h('div',{className:'move-strip'},history.length
-             ? history.slice(Math.max(0,selected-4),selected+5).map((m,i)=>{const mk=timelineMark(analysis?.moves?.[Math.max(0,selected-4)+i]?.classification); return h('button',{key:m.from+m.to+i,onClick:()=>setSelected(Math.max(0,selected-4)+i),...(mk?{title:`${m.san} — ${mk.labelHe} / ${mk.labelEn}`,'aria-label':`${m.san} — ${mk.labelHe} / ${mk.labelEn}`,'data-mark':mk.tone}:{})},m.san,mk&&h('span',moveClassBadgeProps(mk.tone,{size:18,lang:getLang(),className:'strip-mark strip-mark-'+mk.tone,decorative:true})));})
+             ? history.slice(Math.max(0,selected-4),selected+5).map((m,i)=>{const mk=timelineMark(analysis?.moves?.[Math.max(0,selected-4)+i]?.classification); return h('button',{key:m.from+m.to+i,'aria-current':Math.max(0,selected-4)+i===selected?'step':undefined,onClick:()=>setSelected(Math.max(0,selected-4)+i),...(mk?{title:`${m.san} — ${mk.labelHe} / ${mk.labelEn}`,'aria-label':`${m.san} — ${mk.labelHe} / ${mk.labelEn}`,'data-mark':mk.tone}:{})},m.san,mk&&h('span',moveClassBadgeProps(mk.tone,{size:18,lang:getLang(),className:'strip-mark strip-mark-'+mk.tone,decorative:true})));})
              : h('span',{className:'muted'},'טען משחק כדי להתחיל')
            ),
            h('div',{className:'board-actions'},
@@ -1732,46 +1798,54 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
          ),
          h('aside',{className:'coach-card'},
            h('div',{className:'coach-header'},
-             h(Owl,{kind:owlKind,loading:coach?.loading,explaining:!!coach&&!coach.error,lang:getLang(),open:!coach&&coachEnabled&&currentA?.bestUci?openCoach:null}),
-             currentA && moveClassBadge(currentClass,{size:32,lang:getLang(),className:'coach-classification-icon'}),
-             h('div',null,h('b',null,outcome?.title||(currentA?currentClassLabel:'Coach')),h('small',null,currentMove?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
-             h('div',{className:'score-pill'},outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':scoreText)
+             h(Owl,{kind:owlKind,loading:coach?.loading,explaining:!!coach&&!coach.error,lang:getLang(),open:!coach&&canExplain?openCoach:null}),
+             (coachActive?evaluated:currentA) && moveClassBadge(coachActive?evaluated.classification:currentClass,{size:32,lang:getLang(),className:'coach-classification-icon'}),
+             h('div',null,h('b',null,coachActive?(activeStep?.san||'עמדת מוצא')+(evaluated?' · '+moveClassLabel(evaluated.classification,getLang()):''):outcome?.title||(currentA?currentClassLabel:'Coach')),h('small',null,coachActive?`הסבר · ${coach.step}/${totalSteps}`:currentMove?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
+             h('div',{className:'score-pill'},coachActive?lineScore:outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':currentA?scoreText:'…')
            ),
-           currentMove&&h('div',{className:outcome?.kind?'review-outcome':'review-players','data-result':outcome?.kind,role:'status'},
+           !coachActive&&currentMove&&h('div',{className:outcome?.kind?'review-outcome':'review-players','data-result':outcome?.kind,role:'status'},
              identity.side&&h('span',null,identity.side==='white'?'אני בלבן':'אני בשחור',currentMove.color===identity.side[0]?' · המסע שלי':' · מסע היריב'),
              outcome?.kind&&h('strong',null,outcome.title),outcome?.kind&&currentA&&h('span',null,currentClassLabel),
              !activeArchiveGame?.playerColor&&h('label',null,'שיחקתי ב',
                h('select',{value:identity.side||'',onChange:e=>setPerspective({history,side:e.target.value})},
                  h('option',{value:''},'בחירת צבע'),h('option',{value:'white'},'לבן'),h('option',{value:'black'},'שחור')))),
-           currentA?.sacrifice&&h('div',{className:'coach-sacrifice'},sacrificeBadge(currentA,getLang())),
-           h('p',{className:'coach-copy'},hebrewWithMoves(replyMate ? (getLang()==='he' ? `המהלך מאפשר מט מיידי עם ${replyMate}. ${coachCopy}` : `This allows checkmate with ${replyMate}. ${coachCopy}`) : coachCopy)),
+           !coachActive&&currentA?.sacrifice&&h('div',{className:'coach-sacrifice'},sacrificeBadge(currentA,getLang())),
+           h('p',{className:'coach-copy'},coachActive?(activeStep?.san.includes('#')?'מט. אין מסע חוקי שמציל את המלך.':coachActive.captions?.[coach.step-1]?.text||'עמדת מוצא'):hebrewWithMoves(replyMate ? (getLang()==='he' ? `המהלך מאפשר מט מיידי עם ${replyMate}. ${coachCopy}` : `This allows checkmate with ${replyMate}. ${coachCopy}`) : coachCopy)),
+           !coachActive?h('div',{className:'review-primary'},
+             canExplain&&h('button',{className:'coach-why',onClick:openCoach,disabled:!!coach?.loading,'data-coach-why':'1'},coach?.loading?'מחשב…':'הסבר'),
+             currentA?.bestUci&&h('button',{onClick:()=>setExplainMode(explainMode==='best'?'normal':'best')},explainMode==='best'?'חזרה':'הטוב ביותר'),
+             h('button',{disabled:selected>=history.length-1,onClick:()=>setSelected(selected+1)},'הבא')):
+           h('div',null,
+             coach.exReply&&h('div',{className:'review-primary'},
+               h('button',{'aria-pressed':coach.line==='reply',onClick:()=>switchLine('reply')},'המסע ששוחק'),
+               h('button',{'aria-pressed':coach.line==='best',onClick:()=>switchLine('best')},'המסע המומלץ')),
+             h('div',{className:'review-primary'},
+               h('button',{onClick:()=>seek(coach.step-1),disabled:!coach.step},'הקודם'),
+               h('button',{onClick:()=>seek(coach.step+1),disabled:coach.step>=totalSteps},'הבא'),
+               h('button',{onClick:()=>setCoach(null)},'הבנתי ✓'))),
+           coachActive&&h('div',{className:'review-path',dir:'ltr'},coachActive.steps.map((s,i)=>
+             h('button',{key:i,'aria-current':coach.step===i+1?'step':undefined,onClick:()=>seek(i+1)},s.san))),
            timing&&h('p',{className:'coach-timing'},timing),
-           h('div',{className:'eval-panel'},h('div',{className:'eval-bar-v'},h('div',{className:'eval-fill-v',style:{height:`${currentWhiteChance}%`}})),h('span',null,`${currentWhiteChance.toFixed(1)}%`)),
-           h(FenBox,{fen:visibleFen}),
-           h('div',{className:'coach-buttons'},
-             h('button',{onClick:()=>{if(coachActive){switchLine('best');return;}setExplainMode('best');setStatus(currentA?`המהלך הטוב ביותר: ${currentA.bestUci||'לא זמין'}`:'טען מהלך קודם.')}},'הסבר מהלך הכי טוב'),
+           (coachActive?evaluated:currentA)&&h('div',{className:'eval-panel'},h('div',{className:'eval-bar-v'},h('div',{className:'eval-fill-v',style:{height:`${currentWhiteChance}%`}})),h('span',null,`${currentWhiteChance.toFixed(1)}%`)),
+           h('details',{className:'position-data'},h('summary',null,'FEN'),h(FenBox,{fen:visibleFen})),
+           h('details',{className:'review-tools'},h('summary',null,'כלי ניתוח'),h('div',{className:'coach-buttons'},
              h('button',{onClick:()=>{setCoach(null);setExplainMode('threat');setStatus(currentA?.afterBestUci?'אדום מסמן שח או לכידה בתגובת המנוע.':'אין תגובת מנוע זמינה למסע הזה.')}},'הסבר איום'),
              currentMove&&calcFen&&h('button',{className:'coach-ahead',disabled:!!coach?.loading,onClick:()=>calculateAhead(calcFen)},coach?.loading?'מחשב…':calcLabel),
-             coachEnabled&&currentA?.bestUci&&h('button',{className:'coach-why',onClick:openCoach,'data-coach-why':'1'},getLang()==='he'?'הסבר':'Explain'),
              coachEnabled&&analysis?.moves?.length&&h('button',{className:'coach-summary-btn',onClick:openCoachSummary,'data-coach-summary-open':'1'},'סיכום המאמן')
-           ),
+           )),
            coach&&h('div',{className:'review-variants'},
              h('button',{onClick:()=>setCoach(null)},'חזרה למסע המקורי'),
              coachActive&&!coach.variants&&h('button',{onClick:()=>explore(coachActive.steps[0].fenBefore)},'חשב וריאנטים לעומק'),
              coach.variants?.map(v=>h('button',{key:v.ex.bestSan,'aria-pressed':coach.ex===v.ex,onClick:()=>setCoach({...coach,ex:v.ex,step:1,playing:false})},v.ex.bestSan,' · עומק ',v.depth))),
-           coach&&h(CoachExplainPanel,{ex:coachActive,step:coach.step,loading:coach.loading,error:coach.error,
+           coach&&h('details',{className:'explanation-details',open:!coachActive},h('summary',null,coachActive?'פירוט המסעים וההסבר':coach.loading?'מחשב המשך…':'הסבר'),h(CoachExplainPanel,{ex:coachActive,step:coach.step,loading:coach.loading,error:coach.error,
              title:coach.continuation?'המשך אפשרי לפי המנוע':coach.line==='reply'&&coach.exReply?['מה קורה אחרי ',h('bdi',{dir:'ltr',key:'r'},coach.exReply.bestSan)]:coach.good?['מה עשית טוב ב-',h('bdi',{dir:'ltr',key:'g'},coach.good.moveLabel)]:undefined,
-             captions:coachActive?.captions,lineLabel:coach.line==='reply'&&coach.exReply?'המשך אפשרי אחרי המסע שלך':coach.diag?'המשך אפשרי אחרי המסע המומלץ':'המשך אפשרי לפי המנוע',
+             captions:coachActive?.captions,lineLabel:coach.line==='reply'&&coach.exReply?'המשך אפשרי אחרי המסע ששוחק':coach.diag?'המשך אפשרי אחרי המסע המומלץ':'המשך אפשרי לפי המנוע',
              mistake:coach.diag?h(CoachMistake,{diag:coach.diag,line:coach.line||'best',hasReply:!!coach.exReply,onLine:switchLine}):coach.good?h(CoachGood,{diag:coach.good}):null,
-             onStep:seek,onClose:()=>setCoach(null)}),
-           coach&&!coach.loading&&coach.ms!=null&&h('small',{className:'muted coach-lookahead-ms','data-coach-ms':coach.ms},`חושב ב-${(coach.ms/1000).toFixed(1)} שניות`),
+             onStep:seek,onClose:()=>setCoach(null)})),
+
            coachSummary&&h(CoachSummary,{state:coachSummary,onPick:(ply)=>setSelected(ply),onClose:()=>setCoachSummary(null)}),
-           h('div',{className:'coach-buttons'},
-             h('button',{onClick:()=>{setCoach(null);setExplainMode('normal');setSelected(Math.min(history.length-1,selected+1))}},'הבנתי ✓'),
-             h('button',{onClick:()=>setStatus('בחר הסבר מהלך הכי טוב או הסבר איום כדי להעמיק.')},'לא הבנתי')
-           ),
-           analysis?.moves?.[selected]?.classification && h('div',{className:'classification-note'},`${getLang()==='en'?'Classification':'סיווג'}: ${currentClassLabel}`),
-           h(OpeningTrapCard,{history,selected})
+           !coachActive&&analysis?.moves?.[selected]?.classification && h('div',{className:'classification-note'},`${getLang()==='en'?'Classification':'סיווג'}: ${currentClassLabel}`),
+           !coachActive&&h(OpeningTrapCard,{history,selected})
          )
        ),
        h('section',{className:'import-grid'},

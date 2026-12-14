@@ -44,3 +44,36 @@ assert.doesNotMatch(note(0,customStart),/זמן חשיבה/);
 assert.match(note(0,false),/590 שניות/);
 assert.match(note(2,customStart),/כ־2 שניות/);
 console.log('PASS 10 perspective, draw and clock regression checks');
+import {recoverClocks,timeHint,replayClock} from '../src/review-clock.ts';
+const read=pgn=>{const c=new Chess();c.loadPgn(pgn);return {c,hist:c.history({verbose:true})}};
+const tag='[White "Light"]\n[Black "Dark"]\n[Date "2026.11.01"]\n[Link "https://www.chess.com/game/live/123"]\n\n';
+const {c:original,hist}=read(tag+'1. e4 e5 2. Nf3 *');
+const missing=['0:09:59','',''],abort=new AbortController();
+const repair=()=>recoverClocks(null,original.getHeaders(),hist,missing,read,seconds,abort.signal);
+const savedFetch=globalThis.fetch;
+try{
+ let record={url:'https://www.chess.com/game/live/123',pgn:tag+'1. e4 {[%clk 0:09:57]} e5 {[%clk 0:09:56]} 2. Nf3 {[%clk 0:09:58]} *'};
+ globalThis.fetch=async url=>{
+   assert.equal(url,'https://api.chess.com/pub/player/light/games/2026/11');
+   return {ok:true,json:async()=>({games:[record]})};
+ };
+ const restored=await repair();
+ assert.deepEqual(restored,['0:09:59','0:09:56','0:09:58']);
+ assert.equal(replayClock(missing,hist,2,'w','600',false),'');
+ assert.equal(replayClock(restored,hist,2,'b','600',false),'0:09:56');
+ assert.match(timeHint(restored,2,'600',false,'mistake',seconds),/שיחקת מהר/);
+ assert.equal(timeHint(restored,2,'600+5',false,'mistake',seconds),'');
+ assert.equal(timeHint(restored,2,'600',false,'best',seconds),'');
+ assert.equal(timeHint(restored,0,'600',true,'mistake',seconds),'');
+ assert.match(timeHint(['1:20','','0:40'],2,'600',false,'good',seconds),/חלק גדול/);
+ record.pgn=record.pgn.replace('Nf3','Nc3');
+ assert.equal(await repair(),null);
+ record.pgn=record.pgn.replace('Nc3','Nf3').replace('Light','Someone');
+ assert.equal(await repair(),null);
+ record.pgn=record.pgn.replace('Someone','Light');
+ record.url+='4';
+ assert.equal(await repair(),null);
+ record.url=record.url.slice(0,-1);abort.abort();
+ assert.equal(await repair(),null);
+}finally{globalThis.fetch=savedFetch;}
+console.log('PASS clock recovery, player identity, missing samples, increment, time hints and abort');
