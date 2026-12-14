@@ -122,7 +122,7 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
                  `Partial analysis: ${dailyReview.analyzedCount || 0} of ${dailyReview.totalCandidates || 0} games were analysed. Scores use only completed analyses.`)),
           dailyReview?.warning && h('p', { className: 'ch-daily-status is-warning' }, dailyReview.warning),
           dailyReview?.truncated && h('p', { className: 'ch-daily-status is-warning' },
-            text(`נבדקו רק ${DAILY_REVIEW_MAX_GAMES} מתוך ${dailyReview.totalCandidates || 0} משחקים כדי להגביל את זמן הניתוח.`,
+            text(`נבדקו רק ${dailyReview.maxGames || 8} מתוך ${dailyReview.totalCandidates || 0} משחקים כדי להגביל את זמן הניתוח.`,
                  `Only ${DAILY_REVIEW_MAX_GAMES} of ${dailyReview.totalCandidates || 0} games were analysed to limit processing time.`)),
           dailyReview?.skippedUnknownSide > 0 && h('p', { className: 'ch-daily-status is-warning' },
             text(`${dailyReview.skippedUnknownSide} משחקים לא נכללו כי לא זוהה בהם הצד שלך בוודאות.`,
