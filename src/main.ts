@@ -45,7 +45,7 @@ import { timelineMark } from './timeline-marks.js';
 import { decisiveMoments } from './decisive-moments.js';
 import { DecisiveMomentsPanel } from './decisive-moments-panel.js';
 import { weeklyReport, localToday } from './weekly-report.js';
-import { DAILY_REVIEW_MAX_GAMES, yesterdayLocalDate, selectYesterdayGames, rankDailyGames } from './daily-review.js';
+import { DAILY_REVIEW_MAX_GAMES, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, rankDailyGames } from './daily-review.js';
 import { WeeklyReportCard } from './weekly-report-card.js';
 import { explainBestMove, engineLine, reviewMoveExplanation, type CoachExplanation } from './coach-explain.js';
 import { CoachExplainPanel, coachBoardView } from './coach-explain-panel.js';
@@ -1225,10 +1225,10 @@ function App(){
       }
       if(dailyReviewRunRef.current!==key)return null;
       const yesterdayGames=selectYesterdayGames(loadedGames,yesterday);
-      const unknownSide=yesterdayGames.filter(g=>g.playerColorKnown===false||!['white','black'].includes(g.playerColor));
-      const candidates=yesterdayGames.filter(g=>g.playerColorKnown!==false&&['white','black'].includes(g.playerColor));
+      const {eligible:candidates,unknownSide,tooShort:shortGames}=classifyDailyCandidates(yesterdayGames);
       if(!candidates.length){
-        const emptyReport={...base,status:yesterdayGames.length?'identity-unavailable':'empty',games:[],totalYesterday:yesterdayGames.length,totalCandidates:0,analyzedCount:0,failedCount:0,skippedUnknownSide:unknownSide.length,truncated:false,warning:sourceWarning,progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
+        const emptyStatus=unknownSide.length?'identity-unavailable':shortGames.length?'no-eligible-games':'empty';
+        const emptyReport={...base,status:emptyStatus,games:[],totalYesterday:yesterdayGames.length,totalCandidates:0,analyzedCount:0,failedCount:0,skippedUnknownSide:unknownSide.length,skippedShortGames:shortGames.length,truncated:false,warning:sourceWarning,progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
         persistDailyReviewRecord(emptyReport);setDailyReview(emptyReport);return emptyReport;
       }
       const truncated=candidates.length>DAILY_REVIEW_MAX_GAMES;
@@ -1278,11 +1278,11 @@ function App(){
       if(dailyReviewRunRef.current!==key)return null;
       const ranked=rankDailyGames(analysed);
       const selectedGames=ranked.slice(0,3);
-      const partial=truncated||failures.length>0||unknownSide.length>0||Boolean(sourceWarning);
+      const partial=truncated||failures.length>0||unknownSide.length>0||shortGames.length>0||Boolean(sourceWarning);
       const report:any={
         ...base,status:analysed.length===0?(failures.length?'error':'identity-unavailable'):partial?'partial':'complete',
         games:selectedGames,totalYesterday:yesterdayGames.length,totalCandidates:candidates.length,analyzedCount:analysed.length,
-        failedCount:failures.length,skippedUnknownSide:unknownSide.length,truncated,warning:sourceWarning,failures,
+        failedCount:failures.length,skippedUnknownSide:unknownSide.length,skippedShortGames:shortGames.length,truncated,warning:sourceWarning,failures,
         progress:{done:limited.length,total:limited.length,game:'',move:0,totalMoves:0},complete:!partial&&analysed.length>0
       };
       persistDailyReviewRecord(report);
@@ -1296,7 +1296,7 @@ function App(){
       return report;
     }catch(error:any){
       if(dailyReviewRunRef.current!==key)return null;
-      const report:any={...base,status:'error',games:[],totalYesterday:0,totalCandidates:0,analyzedCount:0,failedCount:1,warning:'',error:String(error?.message||error||'daily review failed').slice(0,240),progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
+      const report:any={...base,status:'error',games:[],totalYesterday:0,totalCandidates:0,analyzedCount:0,failedCount:1,skippedUnknownSide:0,skippedShortGames:0,warning:'',error:String(error?.message||error||'daily review failed').slice(0,240),progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
       persistDailyReviewRecord(report);setDailyReview(report);return report;
     }finally{
       if(dailyReviewRunRef.current===key)dailyReviewRunRef.current='';
