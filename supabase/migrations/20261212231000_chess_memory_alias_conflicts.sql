@@ -24,7 +24,9 @@ as $$
     select a.identity_key,
       bool_or(a.eligible) and not bool_or(a.eligible and a.ambiguous)
         and count(distinct a.provider_context->>'playerColor') filter (where a.eligible) <= 1 as eligible,
-      bool_or(a.training_exclusion_reason = 'bot_practice') as practice
+      -- Verified provider aliases normally have a NULL exclusion reason.
+      -- Always return a boolean so SQL and the private JS projections agree.
+      bool_or(a.training_exclusion_reason is not distinct from 'bot_practice') as practice
     from aliases a group by a.identity_key
   )
   select f.identity_key, f.eligible, f.practice, ctx.provider_context, ctx.source

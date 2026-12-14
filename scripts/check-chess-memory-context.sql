@@ -30,6 +30,9 @@ begin
   select * into strict facts from public.get_user_chess_memory_alias_flags(owner_id,array['context'],true);
   if facts.provider_context is distinct from expected or facts.provider_eligible is not true
     or facts.provider_source is distinct from 'chesscom' then raise exception 'incorrect owner context'; end if;
+  if facts.bot_practice is not false then raise exception 'missing explicit non-practice flag'; end if;
+  select * into strict facts from public.get_user_chess_memory_alias_flags(owner_id,array['context']);
+  if facts.bot_practice is not false then raise exception 'missing explicit candidate non-practice flag'; end if;
   -- A legacy double grant must be visible even outside the requested page.
   -- An unverified saved link and the same provider ID on another account
   -- must not be able to disable an owner's valid source.
@@ -83,6 +86,8 @@ begin
   values (owner_id,'context','saved','bot','bot_practice');
   select * into strict facts from public.get_user_chess_memory_alias_flags(owner_id,array['context'],true);
   if facts.bot_practice is not true then raise exception 'bot practice veto missing'; end if;
+  select * into strict facts from public.get_user_chess_memory_alias_flags(owner_id,array['context']);
+  if facts.bot_practice is not true then raise exception 'candidate bot practice veto missing'; end if;
   if (select game_json from public.user_chess_memory_games where user_id=owner_id and identity_key='context') is distinct from snapshot then
     raise exception 'canonical source changed'; end if;
 end;
