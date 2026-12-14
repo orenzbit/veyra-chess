@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  DAILY_REVIEW_MAX_GAMES, localDateKey, yesterdayLocalDate, selectYesterdayGames, rankDailyGames,
+  DAILY_REVIEW_MAX_GAMES, DAILY_REVIEW_MIN_GAME_MOVES, localDateKey, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, rankDailyGames,
 } from '../src/daily-review.ts';
 
 let passed = 0;
@@ -51,6 +51,18 @@ test('ties use serious-error rate, then longer games; inputs are not mutated', (
   const before = games.map(g => g.id);
   assert.deepEqual(rankDailyGames(games).map(g => g.id), ['longer', 'fewer-errors', 'more-errors']);
   assert.deepEqual(games.map(g => g.id), before);
+});
+
+test('short games and unknown player sides are excluded rather than assigned a score', () => {
+  const grouped = classifyDailyCandidates([
+    { id: 'eligible', playerColor: 'white', playerColorKnown: true, moveCount: 9 },
+    { id: 'too-short', playerColor: 'black', playerColorKnown: true, moveCount: 8 },
+    { id: 'unknown-side', playerColor: 'black', playerColorKnown: false, moveCount: 40 },
+  ]);
+  assert.deepEqual(grouped.eligible.map(g => g.id), ['eligible']);
+  assert.deepEqual(grouped.tooShort.map(g => g.id), ['too-short']);
+  assert.deepEqual(grouped.unknownSide.map(g => g.id), ['unknown-side']);
+  assert.equal(DAILY_REVIEW_MIN_GAME_MOVES, 9);
 });
 
 test('analysis workload is explicitly bounded', () => {
