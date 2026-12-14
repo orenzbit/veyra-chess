@@ -1216,12 +1216,14 @@ function App(){
         const fetched=await fetchArchiveGames(provider,currentUsername,100);
         loadedGames=fetched.games||[];
         sourceWarning=fetched.warning||'';
+        if(dailyReviewRunRef.current!==key)return null;
         setArchiveGames(loadedGames);
         saveArchiveCache(owner,provider,currentUsername,loadedGames);
         setArchiveLoadedProvider(provider);
         setArchiveWarning(sourceWarning);
         if(loadedGames.length)setArchiveSource({provider,username:currentUsername});
       }
+      if(dailyReviewRunRef.current!==key)return null;
       const yesterdayGames=selectYesterdayGames(loadedGames,yesterday);
       const unknownSide=yesterdayGames.filter(g=>g.playerColorKnown===false||!['white','black'].includes(g.playerColor));
       const candidates=yesterdayGames.filter(g=>g.playerColorKnown!==false&&['white','black'].includes(g.playerColor));
@@ -1293,6 +1295,7 @@ function App(){
       }
       return report;
     }catch(error:any){
+      if(dailyReviewRunRef.current!==key)return null;
       const report:any={...base,status:'error',games:[],totalYesterday:0,totalCandidates:0,analyzedCount:0,failedCount:1,warning:'',error:String(error?.message||error||'daily review failed').slice(0,240),progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
       persistDailyReviewRecord(report);setDailyReview(report);return report;
     }finally{
@@ -1314,6 +1317,8 @@ function App(){
   useEffect(()=>{
     if(authStage!=='app'||!authUser?.id||page!=='home')return;
     const currentUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
+    if(!currentUsername&&archiveProvider==='chesscom'&&lichessUsername.trim()){setArchiveProvider('lichess');return;}
+    if(!currentUsername&&archiveProvider==='lichess'&&username.trim()){setArchiveProvider('chesscom');return;}
     if(!currentUsername)return;
     void runDailyReview();
   },[authStage,authUser?.id,archiveProvider,page,username,lichessUsername]);
