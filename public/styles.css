@@ -1503,3 +1503,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .review-primary button[aria-pressed=true],.review-primary button:last-child:not([aria-pressed]){background:#91c760;color:#14210c}
 .review-primary button:disabled{opacity:.45}
 .review-tools summary{cursor:pointer;padding:10px 0}
+.review-path{display:flex;gap:5px;flex-wrap:wrap;margin-block:12px}
+.review-path button{font:600 14px monospace;border-radius:6px;padding:6px 8px}
+.review-path [aria-current=step],.move-strip button[aria-current=step]{background:#b9dd92;color:#16220e;outline:1px solid #71b457}
+.board-and-coach .coach-copy{padding:12px 15px;background:var(--surface-tile-1);border-radius:14px 4px 14px 14px;min-height:3.2em;margin-block:10px}
+.board-and-coach .eval-panel{margin:10px 0;padding:8px 12px}
+.board-and-coach .eval-bar-v{height:62px}
+.position-data summary,.explanation-details summary{cursor:pointer;padding-block:9px;color:var(--body-muted)}
+.clock-row bdi{min-width:0}
+.clock-row time,.clock-row small{flex:none}
