@@ -30,3 +30,11 @@ export function clockNote(clocks:string[],i:number,headers:any,mine:boolean|unde
  const tip=mine&&left>0&&left<=10?' בלחץ זמן כדאי לבדוק קודם שחים ואיומים מיידיים.':'';
  return 'אחרי המסע נשארו '+who+' '+clocks[i]+'.'+(used!=null&&used>=0?' זמן חשיבה משוער כ־'+Number(used.toFixed(2))+' שניות.':'')+tip;
 }
+
+// A clock belongs to its player. Missing samples stay unknown until the next recorded reading.
+export function replayClock(times:string[],history:any[],at:number,side:string,tc:string,custom:boolean){
+ for(let i=at;i>=0;i--)if(history[i]?.color===side)return times[i]||'';
+ if(custom||!/^\d+(?:\+\d+)?$/.test(tc))return '';
+ const n=Number(tc.split('+')[0]);
+ return n>0&&Number.isSafeInteger(n)?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'';
+}

@@ -117,10 +117,12 @@ await test('COACH_EXPLAIN_ENABLED is off by default and on only for "true"', asy
   assert.equal((await flag({ COACH_EXPLAIN_ENABLED: 'true' }, 'POST'))[0], 405);
 });
 
-await test('game review wires the "why?" button behind the flag, next to the best-move button', () => {
+await test('game review wires the "why?" button for non-book moves and keeps summary gated', () => {
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /getJson\('\/api\/coach-flags'\)/);
-  assert.match(main, /coachEnabled&&currentA\?\.bestUci&&h\('button',\{className:'coach-why'/);
+  assert.match(main, /canExplain&&h\('button',\{className:'coach-why'/);
+  assert.ok(main.includes("currentA.classification!=='book'") && main.includes("!isBookPrefix(history,selected,book)"));
+  assert.ok(main.includes("coachEnabled&&analysis?.moves?.length&&h('button',{className:'coach-summary-btn'"));
   assert.match(main, /h\(CoachExplainPanel,/);
   assert.match(readFileSync('scripts/local-preview.mjs', 'utf8'), /name === 'coach-flags'/);
 });
