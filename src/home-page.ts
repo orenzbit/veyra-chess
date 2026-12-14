@@ -70,7 +70,7 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
   const link = (page: HomeDestination, he: string, en: string, className = 'ch-button ch-ghost') =>
     h('button', { className, onClick: () => open(page), 'data-home-destination': page }, text(he, en));
   const dailyProgress = dailyReview?.progress || {};
-  const dailyProgressPct = dailyProgress.total ? Math.max(0, Math.min(100, Math.round((Number(dailyProgress.done || 0) / Number(dailyProgress.total)) * 100))) : 0;
+  const dailyProgressPct = dailyProgress.total ? Math.max(0, Math.min(100, Math.round(((Number(dailyProgress.done || 0) + (Number(dailyProgress.totalMoves) > 0 ? Number(dailyProgress.move || 0) / Number(dailyProgress.totalMoves) : 0)) / Number(dailyProgress.total)) * 100))) : 0;
   return h('div', { className: 'cinematic-home', dir: language === 'he' ? 'rtl' : 'ltr', 'data-reduced': String(reduced) },
     h('a', { className: 'ch-skip', href: '#home-content' }, text('דלג לתוכן', 'Skip to content')),
     h('aside', { className: 'ch-sidebar', 'aria-label': text('ניווט ראשי', 'Main navigation') },
@@ -109,8 +109,8 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
           ),
           dailyReview?.status === 'running' && h('div', { className: 'ch-daily-progress' },
             h('p', null, dailyReview.progress?.total
-              ? text(`מנתחים משחק ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} מתוך ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}`,
-                  `Analysing game ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} of ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}`)
+              ? text(`מנתחים משחק ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} מתוך ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}${dailyReview.progress.totalMoves ? ' · מסע ' + dailyReview.progress.move + '/' + dailyReview.progress.totalMoves : ''}`,
+                  `Analysing game ${Math.min(dailyReview.progress.done + 1, dailyReview.progress.total)} of ${dailyReview.progress.total}${dailyReview.progress.game ? ' · ' + dailyReview.progress.game : ''}${dailyReview.progress.totalMoves ? ' · move ' + dailyReview.progress.move + '/' + dailyReview.progress.totalMoves : ''}`)
               : text('טוענים את המשחקים מאתמול…', 'Loading yesterday’s games…')),
             h('div', { className: 'ch-daily-progress-track' }, h('span', { style: { width: dailyProgressPct + '%' } }))
           ),
@@ -131,7 +131,7 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
             text(`${dailyReview.failedCount} ניתוחים לא הושלמו ולא קיבלו ציון.`,
                  `${dailyReview.failedCount} analyses did not complete and received no score.`)),
           dailyReview?.status === 'empty' && h('div', { className: 'ch-daily-empty' },
-            text('לא מצאנו משחקים מאתמול בהיסטוריה שנטענה.', 'No games from yesterday were found in the loaded history.')),
+            text('לא נמצאו משחקים מאתמול עם חותמת זמן אמינה בהיסטוריה שנטענה.', 'No games with a reliable timestamp from yesterday were found in the loaded history.')),
           dailyReview?.status === 'identity-unavailable' && h('div', { className: 'ch-daily-empty' },
             text('נמצאו משחקים, אבל לא הצלחנו לזהות בוודאות איזה צד שיחקת. לא נציג ציונים לא מאומתים.', 'Games were found, but we could not reliably identify your side. Unverified scores are not shown.')),
           dailyReview?.status === 'error' && h('div', { className: 'ch-daily-empty', role: 'alert' },
