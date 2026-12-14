@@ -16,7 +16,7 @@ for (const token of [
   "if(page==='archive')",
   "function fetchArchive()",
   "function importGame(g)",
-  "setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColor||'white'}:null)",
+  "setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent,url:g.url,date:g.date}:null)",
   "function ProductBrand",
   "'OREN AND CLAUDE'",
   "postJson('/api/admin-access',{id,decision:'reject'})",
@@ -37,3 +37,5 @@ assert.ok(adminAccess.includes("if (decision === 'reject')"), 'Server does not s
 assert.ok(readme.includes('עדכון ארכיון המשחקים והמיתוג'), 'README archive explanation missing');
 assert.ok(readme.includes('בדיקת הפרויקט — 14.10.2026'), 'README audit section missing');
 console.log('PASS: archive wiring, Chess.com/Lichess adapters, demo PGN, brand lockup, README coverage and admin rejection API contract.');
+
+await import('./check-review-result.mjs');

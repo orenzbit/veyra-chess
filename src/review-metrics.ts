@@ -209,7 +209,7 @@ export interface AnalyzeGameOptions {
   openingLines: Set<string>;
   /** Runs before each move is analyzed; throw to stop (e.g. the DNA owner check). */
   beforeMove?: (index: number) => void;
-  onMoveAnalyzed?: (index: number, total: number) => void;
+  onMoveAnalyzed?: (index: number, total: number, result: any) => void;
 }
 
 export class ReviewAnalysisError extends Error {
@@ -366,7 +366,7 @@ const sacrifice = soundSacrifice(classification, sacrificedMaterial);
     });
     results.push({ ...r, playedUci, classification, ...(classification === "book" ? { explanation: bookExplanation() } : {}), whiteChanceBefore: r.whiteChanceBest, whiteChanceAfter, index: i, ...(sacrifice ? { sacrifice } : {}), ...(cpLoss === null ? {} : { cpLoss }) });
     replay.move({ from: mover.from, to: mover.to, promotion: mover.promotion || undefined });
-    onMoveAnalyzed?.(i, history.length);
+    onMoveAnalyzed?.(i, history.length, results[i]);
   }
   return results;
 }
