@@ -6,7 +6,9 @@ trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 docker run --rm -d --network none --name "$container" -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17 >/dev/null
 ready=false
 for _ in {1..60}; do
-  if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then ready=true; break; fi
+  # The image first launches a temporary Unix-socket-only server for initdb.
+  # Wait for the final server inside the isolated container before using psql.
+  if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then ready=true; break; fi
   sleep 1
 done
 $ready || { echo 'Postgres did not start'; exit 1; }
