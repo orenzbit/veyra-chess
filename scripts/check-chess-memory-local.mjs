@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createFakeSupabase } from './lib/fake-supabase.mjs';
+import { checkLocalIdentity } from './lib/chess-memory-local-identity.mjs';
 import { ENGINE_VERSION, ANALYSIS_SCHEMA_VERSION } from '../netlify/functions/chess-dna.mjs';
 import { canonicalizeGame, getChessMemoryStatus, importNextChessComPage } from '../netlify/functions/lib/chess-memory-import.mjs';
 import { ingestLocalHistoryPage, getLocalIngestStatus } from '../netlify/functions/lib/chess-memory-local.mjs';
@@ -167,4 +168,5 @@ assert.equal(malformedStatus.gamesAdded, 2);
 assert.equal(malformedStatus.gamesDuplicate, 0);
 assert.equal(malformedStatus.gamesUnverified, 1);
 
-console.log('PASS: saved/DNA ingestion, checkpoint idempotence, bot-training exclusion, source-order aliases, per-ply alignment and owner isolation.');
+await checkLocalIdentity(createFakeSupabase(), 'local-identity-owner');
+console.log('PASS: saved/DNA ingestion, checkpoint idempotence, bot-training exclusion, linked and unlinked aliases, concurrent imports, per-ply alignment and owner isolation.');

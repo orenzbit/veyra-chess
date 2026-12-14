@@ -2,16 +2,16 @@ import crypto from 'node:crypto';
 import { ANALYSIS_SCHEMA_VERSION, ENGINE_VERSION } from '../chess-dna.mjs';
 import { parseHeaders, resolveUserColor, cleanUsername } from './puzzle-sources.mjs';
 import { canonicalizeGame } from './chess-memory-import.mjs';
-import { sameRecordedGame } from './chess-memory-pgn.mjs';
+import { normalizedRaw, sameRecordedGame } from './chess-memory-pgn.mjs';
 import { projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
 const MAX_SAVED_PAGE = 5;
 const MAX_DNA_PAGE = 1;
 const MAX_DNA_PLIES = 3000;
+const MAX_LEGACY_MATCHES = 500;
 const SOURCE_SET = new Set(['saved', 'dna']);
 const sha = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
-const normalizedPgn = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 
 function sourceReference(headers) {
   const value = String(headers.Link || headers.Site || '');
@@ -142,6 +142,23 @@ function legalDecisionRows(game, analysis, engineVersion, analysisSchemaVersion)
   } catch { return []; }
 }
 
+// Legacy local keys used a saved row ID or a DNA fingerprint. Reuse them
+// only on an exact export match, preserving each source alias and its data.
+async function legacyLocalKey(db, userId, game) {
+  const text = normalizedRaw(game.gameJson.pgn);
+  const path = `user_chess_memory_games?select=identity_key,game_json&user_id=eq.${enc(userId)}` +
+    `&fingerprint=eq.${enc(game.fingerprint)}&provider=in.(saved,dna)` +
+    '&or=(identity_key.like.saved:*,identity_key.like.dna:*)&order=identity_key.asc&limit=5';
+  for (let offset = 0; offset <= MAX_LEGACY_MATCHES; offset += 5) {
+    const rows = await db(path + '&offset=' + offset);
+    if (!Array.isArray(rows)) throw new Error('memory_local_lookup_failed');
+    const match = rows.find(row => normalizedRaw(row.game_json?.pgn) === text);
+    if (match) return match.identity_key;
+    if (rows.length < 5) return null;
+  }
+  throw new Error('memory_local_lookup_incomplete');
+}
+
 async function persistItem(db, userId, source, row, batchKey, usernames) {
   const pgn = source === 'dna' ? String(row.game_json?.pgn || '') : (typeof row.pgn === 'string' ? row.pgn : '');
   if (!pgn.trim()) return { excluded: true, unverified: true };
@@ -163,12 +180,7 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
     if (sameRecordedGame(pgn, existing?.game_json?.pgn)) { identityKey = alias.identity_key; break; }
     linkContentMismatch = true;
   }
-  if (!identityKey && source === 'saved') {
-    const candidates = await db(`user_chess_memory_games?select=identity_key,game_json&user_id=eq.${enc(userId)}&provider=eq.saved&fingerprint=eq.${enc(game.fingerprint)}&order=created_at.asc&limit=5`);
-    for (const candidate of Array.isArray(candidates) ? candidates : []) {
-      if (normalizedPgn(candidate.game_json?.pgn) === normalizedPgn(pgn)) { identityKey = candidate.identity_key; break; }
-    }
-  }
+  if (!identityKey && !link) identityKey = await legacyLocalKey(db, userId, game);
   if (!identityKey && link) {
     const linkCandidates = await existingProviderSource(db, userId, link.source, link.url);
     for (const candidateKey of linkCandidates) {
@@ -190,7 +202,10 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
       game.gameJson.trainingEligible = false;
       game.gameJson.provenanceWarning = 'provider_link_content_mismatch';
     }
-    identityKey = linkedIdentityKey && !linkContentMismatch ? linkedIdentityKey : game.identityKey;
+    // Independent local workers can arrive simultaneously. Without a reliable
+    // provider link, use the whole export, including round and clock facts.
+    const localKey = link ? game.identityKey : 'local:' + game.rawFingerprint;
+    identityKey = linkedIdentityKey && !linkContentMismatch ? linkedIdentityKey : localKey;
     let inserted = await db('user_chess_memory_games?on_conflict=user_id,identity_key', {
       method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
       body: JSON.stringify([{ user_id: userId, identity_key: identityKey, provider: source, source_game_id: sourceId, import_batch_key: batchKey, fingerprint: game.fingerprint, game_json: game.gameJson }]),
@@ -215,6 +230,9 @@ async function persistItem(db, userId, source, row, batchKey, usernames) {
     const rows = await db(`user_chess_memory_games?select=import_batch_key,game_json&user_id=eq.${enc(userId)}&identity_key=eq.${enc(identityKey)}&limit=1`);
     stored = rows?.[0]?.game_json;
     added = Array.isArray(rows) && rows[0]?.import_batch_key === batchKey;
+  }
+  if (!stored?.pgn || (stored.pgn !== pgn && !sameRecordedGame(pgn, stored.pgn))) {
+    throw new Error('memory_local_source_conflict');
   }
   const isBotPractice = source === 'saved' && String(row.meta?.source || '').toLowerCase() === 'bot';
   const localReason = isBotPractice ? 'bot_practice' : (!game.legal ? 'illegal_pgn' : !userColor ? 'unknown_player' : 'unverified_source');

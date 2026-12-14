@@ -4,7 +4,7 @@ import { parseHeaders } from './puzzle-sources.mjs';
 const RESULT_TOKENS = new Set(['1-0', '0-1', '1/2-1/2', '*']);
 const MAX_MEMORY_PLIES = 10000;
 
-function normalizedRaw(pgn) {
+export function normalizedRaw(pgn) {
   return String(pgn || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
 }
 

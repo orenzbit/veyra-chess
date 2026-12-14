@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { cleanUsername, parseHeaders } from './puzzle-sources.mjs';
 import { fetchChessComMemoryPage } from './chess-memory-chesscom.mjs';
 import { continuedCursor, providerCursor, refreshFields } from './chess-memory-refresh.mjs';
-import { memoryDate, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
+import { memoryDate, normalizedRaw, sameRecordedGame, validateMemoryPgn } from './chess-memory-pgn.mjs';
 import { extractPlyFacts, projectImportedPlies } from './chess-memory-plies.mjs';
 
 const enc = encodeURIComponent;
@@ -10,7 +10,6 @@ const RESULT_RE = /^(?:1-0|0-1|1\/2-1\/2|\*)$/;
 const MAX_PAGE_GAMES = 20;
 
 function sha(text) { return crypto.createHash('sha256').update(text).digest('hex'); }
-function normalizedRawPgn(pgn) { return String(pgn || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim(); }
 function validRating(value) {
   const n = Number(value);
   return value !== null && value !== '' && Number.isInteger(n) && n >= 100 && n <= 4000 ? n : null;
@@ -26,7 +25,7 @@ export function canonicalizeGame(game) {
   const white = String(headers.White || '').trim();
   const black = String(headers.Black || '').trim();
   const date = memoryDate(headers.UTCDate || headers.Date);
-  const rawFingerprint = sha('veyra-memory-raw-v1\n' + normalizedRawPgn(pgn));
+  const rawFingerprint = sha('veyra-memory-raw-v1\n' + normalizedRaw(pgn));
   const legal = validation.legal;
   const initialFen = validation.initialFen || '';
   const moves = legal ? validation.moves.map(move => move.san) : [];
