@@ -1,0 +1,50 @@
+export const DAILY_REVIEW_MAX_GAMES = 8;
+
+/** Local calendar date, deliberately not UTC: "yesterday" follows the player's device timezone. */
+export function localDateKey(date: Date): string {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function yesterdayLocalDate(now: Date = new Date()): string {
+  return localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+}
+
+/**
+ * Only games with a verified timestamp can be assigned to a local calendar day.
+ * Date-only PGNs are intentionally excluded because UTC date can differ from the player's local day.
+ */
+export function selectYesterdayGames(games: any[], yesterday: string): any[] {
+  if (!Array.isArray(games) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(yesterday || ''))) return [];
+  return games.filter(game => {
+    if (!game || game.source === 'demo' || typeof game.pgn !== 'string' || !game.pgn.trim()) return false;
+    const timestamp = Date.parse(String(game.playedAt || ''));
+    return Number.isFinite(timestamp) && localDateKey(new Date(timestamp)) === yesterday;
+  }).sort((a, b) => Date.parse(a.playedAt) - Date.parse(b.playedAt));
+}
+
+/**
+ * Rank by the player's own engine Accuracy, not by win/loss.
+ * Ties use fewer serious errors per own move, then longer games.
+ */
+export function rankDailyGames<T extends {
+  accuracy?: number;
+  seriousErrors?: number;
+  ownMoves?: number;
+  moveCount?: number;
+  playedAt?: string;
+  id?: string;
+}>(games: T[]): T[] {
+  return (Array.isArray(games) ? games : []).slice().sort((a, b) => {
+    const aa = Number.isFinite(Number(a.accuracy)) ? Number(a.accuracy) : -1;
+    const ba = Number.isFinite(Number(b.accuracy)) ? Number(b.accuracy) : -1;
+    if (Math.abs(ba - aa) > 0.05) return ba - aa;
+    const issueRate = (g: T) => Math.max(0, Number(g.seriousErrors) || 0) / Math.max(1, Number(g.ownMoves) || 1);
+    const issueDiff = issueRate(a) - issueRate(b);
+    if (Math.abs(issueDiff) > 0.000001) return issueDiff;
+    const moveDiff = (Number(b.moveCount) || 0) - (Number(a.moveCount) || 0);
+    if (moveDiff) return moveDiff;
+    return String(b.playedAt || '').localeCompare(String(a.playedAt || '')) || String(a.id || '').localeCompare(String(b.id || ''));
+  });
+}
