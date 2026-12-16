@@ -1,3 +1,5 @@
+import { DailyPanel } from './daily-panel.js';
+import { MoveDetails } from './move-details.js';
 import {reviewClocks,replayClock,recoverClocks,timeHint} from './review-clock.js';
 import {reviewResult} from './review-result.js';
 import {ReviewArrowLegend,reviewMarks} from './review-controls.js';
@@ -9,7 +11,7 @@ import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
 import { startPuzzlesAfterDna, dnaPuzzleStatus } from './dna-puzzles.js';
 import { getLang, setLang, toggleLang, installDomTranslator, TERMS_VERSION, PRIVACY_VERSION, EFFECTIVE_DATE } from './i18n.js';
 import { fetchArchiveGames, DEMO_ARCHIVE_GAME, saveArchiveCache, loadArchiveCache } from './game-archive.js';
-import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary } from './review-metrics.js';
+import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary, reviewScoreText } from './review-metrics.js';
 import { sacrificeBadge } from './sacrifice-badge.js';
 import { mergeAccountState } from './account-sync.js';
 import { buildDnaReport, DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
@@ -34,9 +36,9 @@ import { attachQuizBoardKeyboard } from './opening-board-input.js';
 import { createOpeningStreakClient, type OpeningStreakUpdate } from './opening-streak.js';
 import { DailyStreakPage } from './daily-streak-page.js';
 import { AnalyzeYourselfPage } from './analyze-yourself-page.js';
-import { LearnPage } from './learn-page.js';
+import { LearnPage, InstantPractice } from './learn-page.js';
 import { normalizeLearnProgress, localDateKey } from './learn-progress.js';
-import { addMistakes, mistakesFromGame, normalizeMistakeReview } from './mistake-review.js';
+import { instantDrills, addMistakes, mistakesFromGame, normalizeMistakeReview } from './mistake-review.js';
 import { HomePage, type HomeBoardFactory, type HomeDestination } from './home-page.js';
 import { OfflineRequiredPage, saveOfflineSession, readOfflineSession, clearOfflineSession, isNetworkFailure, showOfflineBanner, offlineLogoutText } from './offline-session.js';
 import { FenBox } from './fen-box.js';
@@ -45,6 +47,7 @@ import { timelineMark } from './timeline-marks.js';
 import { decisiveMoments } from './decisive-moments.js';
 import { DecisiveMomentsPanel } from './decisive-moments-panel.js';
 import { weeklyReport, localToday } from './weekly-report.js';
+import { DAILY_REVIEW_MAX_GAMES, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, uniqueDailyGames, rankDailyGames } from './daily-review.js';
 import { WeeklyReportCard } from './weekly-report-card.js';
 import { explainBestMove, engineLine, reviewMoveExplanation, type CoachExplanation } from './coach-explain.js';
 import { CoachExplainPanel, coachBoardView } from './coach-explain-panel.js';
@@ -366,7 +369,7 @@ function loginProblem({email,password},en){
   return '';
 }
 // what the account gives back at the next sign-in (/api/sync progress + appState); kept on this browser only while signed in
-const USER_LOCAL_KEYS=['chesscom_username','lichess_username','veyra_archive_reviews_v1',BOT_PROGRESS_KEY,'veyra_progress_v1',ADAPTIVE_OPT_IN_KEY];
+const USER_LOCAL_KEYS=['chesscom_username','lichess_username','veyra_archive_provider_v1','veyra_archive_reviews_v1','veyra_daily_review_v1',BOT_PROGRESS_KEY,'veyra_progress_v1',ADAPTIVE_OPT_IN_KEY];
 function clearUserLocalData(){for(const key of USER_LOCAL_KEYS){try{localStorage.removeItem(key);}catch{}}}
 
 function validEmailClient(email){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||''));}
@@ -666,8 +669,24 @@ function App(){
  const [status,setStatus]=useState('מוכן. הדבק PGN או בחר משחק מ-Chess.com.');
  const [username,setUsername]=useState(localStorage.getItem('chesscom_username')||'');
  const [lichessUsername,setLichessUsername]=useState(localStorage.getItem('lichess_username')||'');
- const [archiveProvider,setArchiveProvider]=useState('chesscom');
+ const [archiveProvider,setArchiveProvider]=useState(()=>{
+   const saved=localStorage.getItem('veyra_archive_provider_v1');
+   if(saved==='lichess'||saved==='chesscom')return saved;
+   return localStorage.getItem('chesscom_username')?'chesscom':localStorage.getItem('lichess_username')?'lichess':'chesscom';
+ });
  const [archiveGames,setArchiveGames]=useState([]);
+ const [dailyReview,setDailyReview]=useState(null as any);
+ const dailyReviewRunRef=useRef(null);
+ const [dailyDate,setDailyDate]=useState(()=>yesterdayLocalDate());
+ useEffect(()=>{
+   const timer=setInterval(()=>setDailyDate(yesterdayLocalDate()),30000);
+   return ()=>clearInterval(timer);
+ },[]);
+ const dailyName=(archiveProvider==='chesscom'?username:lichessUsername).trim().toLowerCase();
+ const dailyScope=React.useMemo(()=>({owner:authUser?.id||'guest',provider:archiveProvider,name:dailyName,date:dailyDate}),
+   [authUser?.id,archiveProvider,dailyName,dailyDate]);
+ const currentScope=useRef(dailyScope);
+ currentScope.current=dailyScope;
  const [archiveLoading,setArchiveLoading]=useState(false);
  const [archiveError,setArchiveError]=useState('');
  const [archiveWarning,setArchiveWarning]=useState('');
@@ -1162,18 +1181,173 @@ function App(){
    setArchiveLoading(true);setArchiveError('');setArchiveWarning('');
    try{
      const result=await fetchArchiveGames(archiveProvider,currentUsername,100);
+     if(currentScope.current!==dailyScope)return;
      setArchiveGames(result.games||[]);
      saveArchiveCache(authUser?.id||'guest',archiveProvider,currentUsername,result.games||[]);
      if(result.games?.length)setArchiveSource({provider:archiveProvider,username:currentUsername});
      setArchiveWarning(result.warning||'');
      setArchiveLoadedProvider(archiveProvider);
-     try{localStorage.setItem(archiveProvider==='chesscom'?'chesscom_username':'lichess_username',currentUsername);}catch{}
+     try{localStorage.setItem('veyra_archive_provider_v1',archiveProvider);localStorage.setItem(archiveProvider==='chesscom'?'chesscom_username':'lichess_username',currentUsername);}catch{}
      if(!result.games?.length)setArchiveError('לא נמצאו משחקים ציבוריים בחשבון הזה.');
+     void runDailyReview({games:result.games||[],warning:result.warning||''});
    }catch(error){
      setArchiveGames([]);
      setArchiveError(String(error?.message||'טעינת המשחקים נכשלה. אפשר לנסות שוב.'));
    }finally{setArchiveLoading(false);}
  }
+
+  function readDailyReviewRecord(owner:string,provider:string,usernameValue:string,date:string){
+    try{
+      const saved=JSON.parse(localStorage.getItem('veyra_daily_review_v1')||'null');
+      if(saved?.version===1&&Array.isArray(saved.games)&&(!saved.otherGames||Array.isArray(saved.otherGames))&&saved.owner===owner&&saved.provider===provider&&saved.username===String(usernameValue||'').trim().toLowerCase()&&saved.date===date)return saved;
+    }catch{}
+    return null;
+  }
+  function persistDailyReviewRecord(report:any){
+    try{report.persisted=true;localStorage.setItem('veyra_daily_review_v1',JSON.stringify(report));return true;}
+    catch{report.persisted=false;report.storageWarning=true;return false;}
+  }
+  async function runDailyReview(options:{force?:boolean;games?:any[];warning?:string}={}){
+    const owner=authUser?.id||'guest';
+    const provider=archiveProvider;
+    const currentUsername=(provider==='chesscom'?username:lichessUsername).trim();
+    if(currentScope.current!==dailyScope || dailyReviewRunRef.current===dailyScope)return null;
+    const yesterday=dailyDate;
+    if(!currentUsername){setDailyReview({status:'needs-profile',date:yesterday,games:[]});return null;}
+    const key=[owner,provider,currentUsername.toLowerCase(),yesterday].join('|');
+    const saved=dailyReview?.key===key && dailyReview.status!=='running' ? dailyReview : readDailyReviewRecord(owner,provider,currentUsername,yesterday);
+    if(!options.force && saved && !options.games){setDailyReview(saved);return saved;}
+    const reusable=[...(saved?.games||[]),...(saved?.otherGames||[])];
+    dailyReviewRunRef.current=dailyScope;
+    const base={version:1,key,owner,provider,username:currentUsername.toLowerCase(),date:yesterday,createdAt:new Date().toISOString(),maxGames:DAILY_REVIEW_MAX_GAMES};
+    setDailyReview({...base,status:'running',games:[],progress:{done:0,total:0,game:'',move:0,totalMoves:0}});
+    try{
+      let loadedGames=Array.isArray(options.games)?options.games:null;
+      let sourceWarning=String(options.warning||'');
+      if(!loadedGames){
+        const fetched=await fetchArchiveGames(provider,currentUsername,100);
+        loadedGames=fetched.games||[];
+        sourceWarning=fetched.warning||'';
+        if(currentScope.current!==dailyScope)return null;
+        setArchiveGames(loadedGames);
+        saveArchiveCache(owner,provider,currentUsername,loadedGames);
+        setArchiveLoadedProvider(provider);
+        setArchiveWarning(sourceWarning);
+        if(loadedGames.length)setArchiveSource({provider,username:currentUsername});
+      }
+      if(currentScope.current!==dailyScope)return null;
+      const yesterdayGames=uniqueDailyGames(selectYesterdayGames(loadedGames,yesterday));
+      const {eligible:candidates,unknownSide,tooShort:shortGames}=classifyDailyCandidates(yesterdayGames);
+      if(!candidates.length){
+        const emptyStatus=unknownSide.length?'identity-unavailable':shortGames.length?'no-eligible-games':'empty';
+        const emptyReport={...base,status:emptyStatus,games:[],totalYesterday:yesterdayGames.length,totalCandidates:0,analyzedCount:0,failedCount:0,skippedUnknownSide:unknownSide.length,skippedShortGames:shortGames.length,truncated:false,warning:sourceWarning,progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
+        persistDailyReviewRecord(emptyReport);setDailyReview(emptyReport);return emptyReport;
+      }
+      const truncated=candidates.length>DAILY_REVIEW_MAX_GAMES;
+      const limited=(truncated
+        ? candidates.slice().sort((a,b)=>(Number(b.moveCount)||0)-(Number(a.moveCount)||0)||String(b.playedAt||'').localeCompare(String(a.playedAt||''))).slice(0,DAILY_REVIEW_MAX_GAMES)
+        : candidates.slice()
+      ).sort((a,b)=>String(a.playedAt||'').localeCompare(String(b.playedAt||'')));
+      let openings:any[]=[];
+      try{const response=await fetch('/data/openings.json');if(response.ok)openings=await response.json();}catch{}
+      const openingSet=new Set<string>(openings.map(x=>String(x.m||'').trim()).filter(Boolean));
+      const analysed:any[]=[];
+      const failures:any[]=[];
+      for(let i=0;i<limited.length;i++){
+        if(currentScope.current!==dailyScope)return null;
+        const gameRecord=limited[i];
+        const existing=reusable.find(g=>g.id===gameRecord.id && g.pgn===gameRecord.pgn &&
+          g.playerColor===gameRecord.playerColor && g.moves?.length && g.summary);
+        if(existing){analysed.push(existing);continue;}
+        const gameLabel=String(gameRecord.opponent||'יריב לא ידוע');
+        setDailyReview((previous:any)=>previous?.key===key?{...previous,progress:{done:i,total:limited.length,game:gameLabel,move:0,totalMoves:0}}:previous);
+        try{
+          const parsed=makeBoardState(gameRecord.pgn);
+          if(!parsed.hist.length)throw new Error('המשחק לא מכיל מסעים לניתוח.');
+          const rows=await analyzeGameMoves(parsed.hist,{
+            Chess,analyzePosition,openingLines:openingSet,
+            beforeMove:()=>{if(currentScope.current!==dailyScope)throw Error('Daily profile changed');},
+            onMoveAnalyzed:(ply,total)=>{if(currentScope.current===dailyScope)setDailyReview((previous:any)=>previous?.key===key?{...previous,progress:{done:i,total:limited.length,game:gameLabel,move:ply+1,totalMoves:total}}:previous);}
+          });
+          const summary=computeReviewSummary(rows);
+          const ownMoves=rows.filter((row:any)=>row.index%2===(gameRecord.playerColor==='white'?0:1));
+          if(!ownMoves.length)throw new Error('לא נמצאו מסעים של הצד שלך.');
+          const accuracy=Number(gameRecord.playerColor==='black'?summary.blackAcc:summary.whiteAcc);
+          if(!Number.isFinite(accuracy))throw new Error('לא התקבל ציון Accuracy תקין.');
+          const classificationCounts:any={};
+          for(const row of ownMoves){const label=String(row.classification||'unknown');classificationCounts[label]=(classificationCounts[label]||0)+1;}
+          const seriousErrors=(classificationCounts.blunder||0)*3+(classificationCounts.mistake||0)*2+(classificationCounts.miss||0)*2+(classificationCounts.inaccuracy||0);
+          const moments=decisiveMoments(Chess,parsed.hist,rows,6).filter((moment:any)=>moment.mover===gameRecord.playerColor).slice(0,3);
+          const rating=Number(gameRecord.playerColor==='black'?summary.blackRating:summary.whiteRating);
+          analysed.push({
+            id:gameRecord.id,source:gameRecord.source,date:gameRecord.date,playedAt:gameRecord.playedAt,pgn:gameRecord.pgn,
+            result:gameRecord.result,playerColor:gameRecord.playerColor,opponent:gameRecord.opponent,opponentRating:gameRecord.opponentRating,
+            userRating:gameRecord.userRating,timeClass:gameRecord.timeClass,timeControlLabel:gameRecord.timeControlLabel,
+            opening:gameRecord.opening,moveCount:Number(gameRecord.moveCount)||Math.ceil(parsed.hist.length/2),url:gameRecord.url,
+            accuracy,rating,seriousErrors,ownMoves:ownMoves.length,classificationCounts,decisiveMoments:moments,summary,moves:rows
+          });
+        }catch(error:any){
+          failures.push({id:gameRecord.id,opponent:gameLabel,error:String(error?.message||error||'analysis failed').slice(0,220)});
+        }
+        setDailyReview((previous:any)=>previous?.key===key?{...previous,progress:{done:i+1,total:limited.length,game:gameLabel,move:0,totalMoves:0}}:previous);
+      }
+      if(currentScope.current!==dailyScope)return null;
+      const ranked=rankDailyGames(analysed);
+      const selectedGames=ranked.slice(0,3);
+      const partial=truncated||failures.length>0||unknownSide.length>0||shortGames.length>0||Boolean(sourceWarning);
+      const report:any={
+        ...base,status:analysed.length===0?(failures.length?'error':'identity-unavailable'):partial?'partial':'complete',
+        games:selectedGames,otherGames:ranked.slice(3),totalYesterday:yesterdayGames.length,totalCandidates:candidates.length,analyzedCount:analysed.length,
+        failedCount:failures.length,skippedUnknownSide:unknownSide.length,skippedShortGames:shortGames.length,truncated,warning:sourceWarning,failures,
+        progress:{done:limited.length,total:limited.length,game:'',move:0,totalMoves:0},complete:!partial&&analysed.length>0
+      };
+      persistDailyReviewRecord(report);
+      setDailyReview(report);
+      if(analysed.length){
+        const reviewedAt=report.createdAt;
+        const nextReviews={...archiveReviews};
+        for(const item of analysed)nextReviews[item.id]={accuracy:item.accuracy,reviewedAt,rating:item.rating,opponentRating:item.opponentRating};
+        try{localStorage.setItem('veyra_archive_reviews_v1',JSON.stringify(nextReviews));setArchiveReviews(nextReviews);}catch{}
+      }
+      return report;
+    }catch(error:any){
+      if(currentScope.current!==dailyScope)return null;
+      const report:any={...base,status:'error',games:[],totalYesterday:0,totalCandidates:0,analyzedCount:0,failedCount:1,skippedUnknownSide:0,skippedShortGames:0,warning:'',error:String(error?.message||error||'daily review failed').slice(0,240),progress:{done:0,total:0,game:'',move:0,totalMoves:0}};
+      persistDailyReviewRecord(report);setDailyReview(report);return report;
+    }finally{
+      if(dailyReviewRunRef.current===dailyScope)dailyReviewRunRef.current=null;
+    }
+  }
+  function openDailyReviewGame(entry:any,ply=0){
+    try{
+      if(!entry?.pgn||!Array.isArray(entry.moves)||!entry.summary)throw new Error('הניתוח השמור חסר.');
+      const parsed=makeBoardState(entry.pgn);
+      if(!parsed.hist.length)throw new Error('המשחק לא מכיל מסעים.');
+      setPgn(entry.pgn);setMoveClocks(reviewClocks(entry.pgn,parsed.hist,dnaClockSeconds));
+      setActiveArchiveGame({id:entry.id,playerColor:entry.playerColor,result:entry.result,source:entry.source,opponent:entry.opponent,url:entry.url,date:entry.date});
+      setGame(parsed.c);setHistory(parsed.hist);setPlayerSide(entry.playerColor);setSummaryOpen(false);setSelected(ply);setAnalysis({history:parsed.hist,moves:entry.moves,summary:entry.summary});
+      setStatus('סקירת האתמול נטענה. אפשר לעבור בין המסעים ולבדוק את הציונים.');setPage('review');
+    }catch(error:any){setStatus('לא הצלחתי לטעון את סקירת האתמול: '+String(error?.message||error));}
+  }
+
+  useEffect(()=>{
+    if(authStage!=='app'||!['home','archive'].includes(page))return;
+    if(page==='home'&&!authUser?.id)return;
+    const currentUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
+    if(!currentUsername&&archiveProvider==='chesscom'&&lichessUsername.trim()){setArchiveProvider('lichess');return;}
+    if(!currentUsername&&archiveProvider==='lichess'&&username.trim()){setArchiveProvider('chesscom');return;}
+    if(!currentUsername)return;
+    if(page==='home')void runDailyReview();
+    else {
+      const cached=readDailyReviewRecord(dailyScope.owner,archiveProvider,currentUsername,dailyDate);
+      if(dailyReviewRunRef.current===dailyScope)return;
+      if(cached)setDailyReview(cached);
+      else {
+        const games=loadArchiveCache(dailyScope.owner,archiveProvider,currentUsername);
+        if(games.length)void runDailyReview({games});
+      }
+    }
+  },[authStage,dailyScope,page]);
 
  async function dnaFingerprint(pgnText){
    if(!window.crypto?.subtle)throw new Error('הדפדפן לא תומך בחישוב טביעת אצבע מאובטחת ל-PGN.');
@@ -1321,6 +1495,10 @@ function App(){
  function recordBotWin(botIndex){if(!Number.isInteger(botIndex)||botIndex<0||botIndex>botUnlockedIndex)return;const next=Math.max(botUnlockedIndex,Math.min(bots.length-1,botIndex+1));if(next>botUnlockedIndex){setBotUnlockedIndex(next);setBotUnlockedIndexState(next);syncBotProgress(next);setStatus(`נפתח הבוט הבא: ${bots[next]?.name||'הבוט הבא'} 🎉`);return bots[next]?.name||'הבוט הבא';}return null;}
  function toggleAdaptive(v){setAdaptiveOptIn(v);setAdaptiveOptInState(v);setStatus(v?'שיפור המערכת הופעל. נשמרים סיגנלים מצטברים בלבד.':'שיפור המערכת כבוי.');}
 
+ const [practicing,setPracticing]=useState(false);
+ const drills=React.useMemo(()=>analyzing?[]:instantDrills(Chess,history,analysis,identity.side||'',localDateKey()),
+   [analysis,history,identity.side,analyzing]);
+ useEffect(()=>setPracticing(false),[analysis,history,identity.side,page]);
  const currentMove=history[selected];
  const currentA=analysis?.moves?.[selected];
  const finalPosition=currentMove&&selected===history.length-1;
@@ -1342,7 +1520,7 @@ function App(){
  const activeStep=coachActive?.steps[coach.step-1];
  const lineState=coachActive&&lineData?.line===coachActive?lineData:null;
  const evaluated=lineState?.rows?.[coach.step-1];
- const lineScore=!activeStep?'…':activeStep.san.includes('#')?'מט':lineState?.error?'לא זמין':!evaluated?'מנתח…':Math.abs(evaluated.afterScore)>=90000?'מט כפוי':(evaluated.afterScore/100).toFixed(2);
+ const lineScore=!activeStep?'…':activeStep.san.includes('#')?'מט':lineState?.error?'לא זמין':!evaluated?'מנתח…':reviewScoreText(evaluated.afterScore,getLang());
  const playerRow=(color:string)=>{
    if(!currentMove)return null;
    const mine=identity.side===color,other=identity.side&&!mine;
@@ -1379,8 +1557,9 @@ function App(){
  const calcLabel=isEnd?'חשב לפני הסיום':coachActive?'המשך מכאן':'חשב המשך';
  const calcFen=isEnd?(coachActive?coachActive.steps[coach.step-1]?.fenBefore:currentMove.before):visibleFen;
  const replyMate=currentA && history[selected+1]?.san?.endsWith('#') ? history[selected+1].san : null;
- const coachCopy=currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.';
- const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang()); const scoreCp=((currentA?.whiteChanceAfter??50)-50)/10; const scoreText=(Math.abs(scoreCp)<0.05?'0.00':`${scoreCp>0?'+':''}${scoreCp.toFixed(2)}`);
+ const coachCopy=React.useMemo(()=>page==='review'&&currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.',[page,history,selected,currentMove,currentA]);
+ const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang());
+ const scoreText=reviewScoreText(currentA?.afterScore,getLang());
  const currentWhiteChance=(coachActive?evaluated:currentA)?.whiteChanceAfter ?? 50;
  const moments=decisiveEnabled&&analysis?.moves?decisiveMoments(Chess,history,analysis.moves):null; const decisiveSet=new Set((moments||[]).map(m=>m.index));
 
@@ -1389,7 +1568,9 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  if(!authReady) return h('div',{className:'app-shell auth-shell'},h('main',{className:'content auth-page'},h('section',{className:'auth-card center'},h('h1',null,getLang()==='en'?'Loading Veyra...':'טוען את Veyra...'))));
  if(authOffline==='none') return h(OfflineRequiredPage,{LangButton:GlobalLanguageButton});
  if(!authConfigured) return h(SetupRequiredPage);
- const home=()=>h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton});
+ const activeArchiveUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
+ const activeDailyReview=dailyReview?.owner===dailyScope.owner&&dailyReview?.date===dailyDate&&dailyReview?.provider===archiveProvider&&dailyReview?.username===activeArchiveUsername.toLowerCase()?dailyReview:null;
+ const home=()=>h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
  if(authStage==='reset'||authStage==='forgot'){const token=authStage==='reset'?(new URLSearchParams(location.search).get('reset')||''):'';return h(PasswordResetPage,{token,onDone:()=>{if(token){try{history.replaceState(null,'',location.pathname);}catch{}}setAuthStage('auth');setAuthMode('login');}});}
  if(authStage==='welcome') return home();
  if(authStage==='auth') return h(AuthPage,{mode:authMode,onModeChange:setAuthMode,onAuthed:(u)=>{authGenRef.current++;offlineModeRef.current=false;setAuthOffline('');saveOfflineSession(u);setAuthUser(u);setAuthStage('app');setPage('home');},onVerify:(e)=>{setVerifyEmail(e);setAuthStage('verify');},onForgot:()=>setAuthStage('forgot')});
@@ -1559,8 +1740,8 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
        ),
        h('section',{className:'archive-search-panel'},
          h('div',{className:'archive-provider-tabs'},
-           h('button',{className:archiveProvider==='chesscom'?'active':'',onClick:()=>{setArchiveProvider('chesscom');setArchiveGames([]);setArchiveError('');setArchiveWarning('');setArchiveLoadedProvider('');}},'Chess.com'),
-           h('button',{className:archiveProvider==='lichess'?'active':'',onClick:()=>{setArchiveProvider('lichess');setArchiveGames([]);setArchiveError('');setArchiveWarning('');setArchiveLoadedProvider('');}},'Lichess')
+           h('button',{className:archiveProvider==='chesscom'?'active':'',onClick:()=>{setArchiveProvider('chesscom');try{localStorage.setItem('veyra_archive_provider_v1','chesscom');}catch{}setArchiveGames([]);setArchiveError('');setArchiveWarning('');setArchiveLoadedProvider('');}},'Chess.com'),
+           h('button',{className:archiveProvider==='lichess'?'active':'',onClick:()=>{setArchiveProvider('lichess');try{localStorage.setItem('veyra_archive_provider_v1','lichess');}catch{}setArchiveGames([]);setArchiveError('');setArchiveWarning('');setArchiveLoadedProvider('');}},'Lichess')
          ),
          h('div',{className:'archive-search-row'},
            h('label',{className:'archive-input-wrap'},h('span',null,'שם משתמש'),h('input',{value:activeUsername,onChange:e=>archiveProvider==='chesscom'?setUsername(e.target.value):setLichessUsername(e.target.value),placeholder:archiveProvider==='chesscom'?'Chess.com username':'Lichess username','aria-label':'שם משתמש',onKeyDown:e=>{if(e.key==='Enter')fetchArchive();}})),
@@ -1569,6 +1750,10 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
          h('div',{className:'archive-status','aria-live':'polite'},archiveLoading?'מתחבר לשירות ומביא משחקים…':archiveError?archiveError:archiveWarning?archiveWarning:archiveGames.length?'נטענו '+archiveGames.length+' משחקים מ-'+(archiveLoadedProvider==='lichess'?'Lichess':'Chess.com')+'.':'המשחקים ייטענו רק אחרי שתכניס שם משתמש.'),
          archiveError&&h('button',{className:'archive-retry-button',onClick:fetchArchive,disabled:archiveLoading},'נסה שוב')
        ),
+       !archiveLoading && !analyzing && h(DailyPanel,{
+         report:activeDailyReview,Chess,en:getLang()==='en',
+         onOpen:openDailyReviewGame,retry:()=>runDailyReview({force:true})
+       }),
        h(DailyMicroLoopCard,{
          state:microLoop,
          onStartRewind:()=>{const cands=extractBlunderRewindCandidates(evolutionState?.learnedGames?.length?evolutionState.learnedGames:archiveGames,Chess,1);const target=evolutionState?.personalBot?.active||publicOrenBot?.activeSnapshot||orenBaselineProfile||bots[0];if(cands[0]&&target){launchCustomBotGame(target,{start:cands[0].start,level:2},cands[0].playerSide,true,'archive',{stepId:'blunder-rewind',titleHe:'חזרה לשגיאה (Blunder Rewind)',goalHe:cands[0].goalHe,targetCleanMoves:3,requiresWin:false});}else setPage('bots');},
@@ -1801,7 +1986,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
              h(Owl,{kind:owlKind,loading:coach?.loading,explaining:!!coach&&!coach.error,lang:getLang(),open:!coach&&canExplain?openCoach:null}),
              (coachActive?evaluated:currentA) && moveClassBadge(coachActive?evaluated.classification:currentClass,{size:32,lang:getLang(),className:'coach-classification-icon'}),
              h('div',null,h('b',null,coachActive?(activeStep?.san||'עמדת מוצא')+(evaluated?' · '+moveClassLabel(evaluated.classification,getLang()):''):outcome?.title||(currentA?currentClassLabel:'Coach')),h('small',null,coachActive?`הסבר · ${coach.step}/${totalSteps}`:currentMove?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
-             h('div',{className:'score-pill'},coachActive?lineScore:outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':currentA?scoreText:'…')
+             h('div',{className:'score-pill',dir:'ltr',title:getLang()==='en'?'Engine evaluation from White’s perspective':'הערכת המנוע מנקודת המבט של הלבן'},coachActive?lineScore:outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':currentA?scoreText:'…')
            ),
            !coachActive&&currentMove&&h('div',{className:outcome?.kind?'review-outcome':'review-players','data-result':outcome?.kind,role:'status'},
              identity.side&&h('span',null,identity.side==='white'?'אני בלבן':'אני בשחור',currentMove.color===identity.side[0]?' · המסע שלי':' · מסע היריב'),
@@ -1825,6 +2010,8 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
                h('button',{onClick:()=>setCoach(null)},'הבנתי ✓'))),
            coachActive&&h('div',{className:'review-path',dir:'ltr'},coachActive.steps.map((s,i)=>
              h('button',{key:i,'aria-current':coach.step===i+1?'step':undefined,onClick:()=>seek(i+1)},s.san))),
+           !coachActive && currentMove && currentA?.bestUci && h(MoveDetails,{key:selected,fen:currentMove.before||positionAfterPly(history,selected-1).fen(),played:currentMove.from+currentMove.to+(currentMove.promotion||''),result:currentA}),
+           !coachActive && drills.length>0 && h('button',{className:'primary',onClick:()=>setPracticing(true)},(getLang()==='en'?'Practice my mistakes':'תרגול הטעויות שלי')+' ('+drills.length+')'),
            timing&&h('p',{className:'coach-timing'},timing),
            (coachActive?evaluated:currentA)&&h('div',{className:'eval-panel'},h('div',{className:'eval-bar-v'},h('div',{className:'eval-fill-v',style:{height:`${currentWhiteChance}%`}})),h('span',null,`${currentWhiteChance.toFixed(1)}%`)),
            h('details',{className:'position-data'},h('summary',null,'FEN'),h(FenBox,{fen:visibleFen})),
@@ -1885,6 +2072,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
        ,h('section',{className:'panel legal-links'},h('div',{className:'support-strip'},h('b',null,'תמיכה: '),h('a',{href:'mailto:'+SUPPORT_EMAIL},SUPPORT_EMAIL)),h('span',{className:'muted'},'Preview policies'),h('div',{className:'row'},h('a',{href:'/legal/terms.html',target:'_blank'},'תנאי שימוש'),h('a',{href:'/legal/privacy.html',target:'_blank'},'פרטיות'),h('a',{href:'/legal/cookies.html',target:'_blank'},'Cookies'),h('a',{href:'/legal/refunds.html',target:'_blank'},'ביטולים והחזרים'),h('a',{href:'/legal/accessibility.html',target:'_blank'},'נגישות'),h('a',{href:'/credits.html',target:'_blank'},'Credits'),h('a',{href:'/download.html',target:'_blank'},'Windows'),h('a',{href:'mailto:'+SUPPORT_EMAIL},SUPPORT_EMAIL)))
      )
    )
+   ,practicing && drills.length>0 && h(InstantPractice,{items:drills,onClose:()=>setPracticing(false)})
    ,summaryOpen && h(SummaryModal,{data:summaryData(),playerSide:identity.side||playerSide,onClose:()=>setSummaryOpen(false),onSelectCategory:(key)=>{const idx=(analysis?.moves||[]).findIndex(m=>m.classification===key); if(idx>=0){setSelected(idx);setSummaryOpen(false);}}})
  );
 }

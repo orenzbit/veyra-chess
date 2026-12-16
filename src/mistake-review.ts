@@ -111,3 +111,13 @@ export function answerMistake(state: MistakeReview, id: string, solved: boolean,
     return { ...item, step, due: step >= LEARNED ? item.due : addDays(today, REVIEW_DAYS[step]), updated: now.toISOString() };
   }) };
 }
+
+// A disposable session. Never add these IDs to the synced review queue.
+export function instantDrills(Chess: any, history: any[], analysis: any, side: string, today: string) {
+  if (!analysis?.moves || analysis.history !== history) return [];
+  if (history[0]?.before && history[0].before !== new Chess().fen()) return [];
+  return mistakesFromGame(Chess, history, analysis.moves, side, 'instant', today).map(item => {
+    const index = Number(item.id.split(':')[1]);
+    return { ...item, result: analysis.moves.find((row: any) => row.index === index) };
+  });
+}
