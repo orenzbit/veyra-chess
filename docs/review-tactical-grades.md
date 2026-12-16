@@ -26,7 +26,7 @@ The first classifier revision treated a 300-centipawn loss near zero as sufficie
 | Move | Old score pill | Worker score | Previous grade | Revised grade | Board evidence |
 | --- | --- | --- | --- | --- | --- |
 | 5...Nxe4 | −2.95 | −3.68 | Best | Best | Attacks the queen on c3. The next alternative is within 3 percentage points. |
-| 6...Bb4 | −1.75 | −1.99 | Mistake | Inaccuracy | 7.Qxb4 Nxc2+ 8.Kd1 Nxb4. White can decline with 7.Bd3. |
+| 6...Bb4 | −1.75 | −1.99 | Mistake | Brilliant | 7.Qxb4 Nxc2+ 8.Kd1 Nxb4. White can decline with 7.Bd3. |
 | 9...Bxh3 | −3.54 | −4.79 | Best | Best | 10.gxh3 doubles the h-pawns. 10.Bb2 attacks the knight on d4. |
 | 10...c5 | −3.01 | −3.79 | Mistake | Inaccuracy | Supports the knight on d4. The worker prefers Qf6, attacking f2. |
 | 12.Qe3 | −4.81 | −10.78 | Good | Mistake | 12...Nxc2+ 13.Kd1 Nxe3+ wins the queen. The engine also sees Qh4+. |
@@ -53,3 +53,16 @@ The browser test used a legal reconstructed opening to reach the same board. Onl
 Run `node scripts/check-review-tactics.mjs` from the repository root. The fixture and engine harness live in the test. Run `npm run build`, `npm run check` and `npm run check:review-determinism` for integration coverage.
 
 Run `node scripts/review-benchmark.mjs --subset ci --out /tmp/before.json` on the parent and repeat with `/tmp/after.json` on this revision. Then run `node scripts/compare-review-benchmark.mjs --base /tmp/before.json --pr /tmp/after.json`.
+
+## Fork sacrifices
+B1 VERIFIED. The 1% cutoff skipped the offered bishop despite a legal fork.
+B2 VERIFIED after B1. Verify every capture in review-metrics and keep the normal grade if one escapes. Preserve search, numeric scores and ordinary sacrifices.
+B3 VERIFIED after B2. Check both colours, negative cases, existing fixtures and the review screen.
+
+The additional Brilliant rule applies to both colours. A sacrifice worth at least two pawns must draw a queen or rook to a square where a checking knight fork wins material against every legal check evasion. An alternative capture that escapes, or a simple immediate recapture, disqualifies this bonus. The existing near-best rule remains independent.
+
+For the bonus the mover must retain at least two thirds of the win estimate, lose under 15 percentage points and under 300 centipawns, and start below 90%. These are grading choices. The score, best line and accuracy remain engine-derived. The first test exposed a missing alternative in the Brilliant explanation. The coach now shows both the trap and the engine preference.
+
+A board-only scan of all 1,725 plies in the 24 CI games found zero qualifying fork offers. The positive fixture and its colour reflection are separate. Chromium confirmed the Brilliant label with −1.99 and the d5 alternative on the reconstructed game.
+
+B4 VERIFIED. For a Brilliant offer the coach checks whether accepting it allows immediate mate. The worker returned Brilliant and e6 in the Qxc2 fixture. The coach verified Bxc2 Bxf7# and the c4–f7 block. Removing the knight eliminates the mate explanation. The final targeted run passed 15 tests with zero failures. TypeScript passed.

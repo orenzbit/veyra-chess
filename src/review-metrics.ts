@@ -32,6 +32,7 @@ export interface ReviewClassificationInput {
   /** Finite, non-mating evaluations only. Do not infer material from a mate sentinel. */
   ordinaryCpLoss?: number | null;
   verifiedForkLoss?: boolean;
+  verifiedForkOffer?: boolean;
   bestUci: string | null;
   playedUci: string;
   legalMoveCount: number;
@@ -169,6 +170,27 @@ export function winningKnightFork(Chess: new (fen?: string) => any, position: an
   return null;
 }
 
+/** A conditional trap earns extra credit only if every legal capture of the
+ * offered piece permits a profitable checking fork of the capturing piece. */
+export function forkOfferMaterial(Chess: new (fen?: string) => any, after: any, to: string, captured?: string): number {
+  const piece = after.get(to);
+  const cost = PIECE_VALUE[piece?.type] || 0;
+  const offered = cost - (PIECE_VALUE[captured] || 0);
+  if (offered < 2) return 0;
+  const takes = after.moves({ verbose: true }).filter(m => m.to === to && m.captured);
+  if (!takes.length || !takes.every(m => {
+    if (m.piece !== "q" && m.piece !== "r") return false;
+    const accepted = new Chess(m.after);
+    if (accepted.moves({ verbose: true }).some(reply => reply.to === to && reply.captured)) return false;
+    return Boolean(winningKnightFork(Chess, accepted, to, cost));
+  })) return 0;
+  return offered;
+}
+
+function preservesEdge(drop: number, after: number, loss?: number | null) {
+  return drop >= 0 && drop < 0.15 && after >= 200 / 3 && Number.isFinite(loss) && loss < 300;
+}
+
 export const GREAT_MOVE_GAP = 15;
 
 /** Keeps the review screen's move-classification thresholds in one testable place. */
@@ -194,7 +216,8 @@ export function classifyReviewMove(input: ReviewClassificationInput): string {
   // Brilliant: a sound piece sacrifice (at least 2 pawns of material offered, either the moved piece or another
   // piece left hanging) that is the best or a near-best move, keeps the mover out of a losing position, and was
   // not played from an already crushing position.
-  if ((bestUci === playedUci || drop <= 0.01) && sacrificedMaterial >= 2 && moverChanceAfter >= 45 && moverChanceBefore < 90) {
+  const tacticalOffer = input.verifiedForkOffer && preservesEdge(drop, moverChanceAfter, input.ordinaryCpLoss);
+  if ((bestUci === playedUci || drop <= 0.01 || tacticalOffer) && sacrificedMaterial >= 2 && moverChanceAfter >= 45 && moverChanceBefore < 90) {
     return "brilliant";
   }
   if (bestUci === playedUci) {
@@ -214,7 +237,7 @@ export function classifyReviewMove(input: ReviewClassificationInput): string {
   const loss = input.ordinaryCpLoss;
   if (Number.isFinite(loss)) {
     if (input.verifiedForkLoss && moverChanceBefore <= 10 && moverChanceAfter <= 5 && loss >= 300) return "mistake";
-    if (drop >= 0.10 && drop < 0.15 && moverChanceAfter >= 100 * 2 / 3 && loss < 300) return "inaccuracy";
+    if (drop >= 0.10 && preservesEdge(drop, moverChanceAfter, loss)) return "inaccuracy";
   }
 
   // Expected-points scale (drop = lost winning chance, 0..1): excellent ≤ 2%, good ≤ 5%, inaccuracy ≤ 10%.
@@ -395,15 +418,18 @@ export async function analyzeGameMoves(history: ReviewHistoryMove[], options: An
     const moverChanceBefore = moverColor === "w" ? r.whiteChanceBest : 100 - r.whiteChanceBest;
     const moverChanceAfter = moverColor === "w" ? whiteChanceAfter : 100 - whiteChanceAfter;
     const isMateMove = Boolean(r.isMateMove || afterState.isCheckmate());
-    // Sacrifice checks are only needed where "brilliant" is possible (best or near-best moves).
-    const mayBeBrilliant = !isMateMove && (r.bestUci === playedUci || r.drop <= 0.01);
-    const sacrificedMaterial = mayBeBrilliant
-      ? Math.max(materialSacrifice(Chess, afterFen, { ...mover, piece: temp.get(mover.from)?.type }), passiveSacrifice(Chess, before, afterFen, mover))
-      : 0;
     const cpLoss = computeCentipawnLoss({
       bestScore: r.bestScore, afterScore: r.afterScore, moverColor, bestUci: r.bestUci, playedUci, isBookMove, legalMoveCount, isMateMove
     });
     const ordinaryCpLoss = Math.abs(r.bestScore) < MATE_SCORE_THRESHOLD && Math.abs(r.afterScore) < MATE_SCORE_THRESHOLD ? cpLoss : null;
+    // Keep the ordinary sacrifice path for best and near-best moves. Only proven fork offers get extra latitude.
+    const mayBeBrilliant = !isMateMove && (r.bestUci === playedUci || r.drop <= 0.01);
+    const forkOffer = !mayBeBrilliant && !isMateMove && moverChanceBefore < 90 &&
+      preservesEdge(r.drop, moverChanceAfter, ordinaryCpLoss)
+      ? forkOfferMaterial(Chess, afterState, mover.to, mover.captured) : 0;
+    const sacrificedMaterial = mayBeBrilliant
+      ? Math.max(materialSacrifice(Chess, afterFen, { ...mover, piece: temp.get(mover.from)?.type }), passiveSacrifice(Chess, before, afterFen, mover))
+      : forkOffer;
     // A large score change in a lost position often just reflects search depth.
     // Require a concrete material loss before overriding the probability grade.
     const verifiedForkLoss = ordinaryCpLoss >= 300 && moverChanceBefore <= 10 && moverChanceAfter <= 5 &&
@@ -411,6 +437,7 @@ export async function analyzeGameMoves(history: ReviewHistoryMove[], options: An
     const classification = classifyReviewMove({
       ordinaryCpLoss,
       verifiedForkLoss,
+      verifiedForkOffer: forkOffer > 0,
       drop: isMateMove ? 0 : r.drop,
       bestUci: r.bestUci,
       playedUci,

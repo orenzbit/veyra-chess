@@ -116,6 +116,34 @@ export function capturedPieceDescription(step: CoachStep) {
   return step.captured ? `${the(step.captured)} ב-${step.capturedSquare}` : '';
 }
 
+// A tempting recapture and the engine defence are separate branches.
+function mateOnAcceptance(Chess: ChessCtor, step: CoachStep, reply?: CoachStep) {
+  const position = new Chess(step.fenAfter);
+  const offered = readBoard(position).get(step.to);
+  if (!offered) return '';
+  for (const take of position.moves({ verbose: true })) {
+    if (take.to !== step.to || !take.captured) continue;
+    const mate = new Chess(take.after).moves({ verbose: true }).find(m => m.san.endsWith('#'));
+    if (!mate) continue;
+    const action = step.captured
+      ? `${coachMoveLabel(step)} לוכד את ${capturedPieceDescription(step)} ומציע את ${the(offered)} להקרבה.`
+      : `${coachMoveLabel(step)} מציע את ${the(offered)} להקרבה.`;
+    const parts = [action, `אם ${SIDE[take.color]} מקבל את ההקרבה עם ${take.san}, אז ${mate.san} נותן מט מיד.`];
+    if (reply) {
+      const board = readBoard(new Chess(reply.fenAfter));
+      const attacker = board.get(mate.from);
+      const blocks = attacker && ['b','q','r'].includes(attacker.type) &&
+        attacksFrom(board, mate.from).includes(reply.to) &&
+        !attacksFrom(board, mate.from).includes(mate.to) &&
+        attacksFrom(new Map([...board].filter(([s]) => s !== reply.to)), mate.from).includes(mate.to);
+      if (blocks) parts.push(`המנוע מציע ${coachMoveLabel(reply)} כדי לחסום את הדרך של ${the(attacker)} מ-${mate.from} ל-${mate.to}.`);
+      else parts.push(`המנוע מציע ${coachMoveLabel(reply)}.`);
+    }
+    return parts.join(' ');
+  }
+  return '';
+}
+
 function tacticalIdea(Chess: ChessCtor, step: CoachStep) {
   const position = new Chess(step.fenAfter);
   const piece = readBoard(position).get(step.to);
@@ -176,6 +204,10 @@ export function reviewMoveExplanation(Chess: ChessCtor, fen: string, playedUci: 
   if (!played) return 'אין די מידע כדי להסביר את המסע הזה.';
   const label = coachMoveLabel(played);
   if (played.san.endsWith('#')) return `${label} נותן מט.`;
+  if (result?.classification === 'brilliant') {
+    const trap = mateOnAcceptance(Chess, played, reply);
+    if (trap) return trap;
+  }
   const idea = tacticalIdea(Chess, played);
   const parts: string[] = [];
   if (idea) parts.push(idea);
@@ -191,7 +223,7 @@ export function reviewMoveExplanation(Chess: ChessCtor, fen: string, playedUci: 
     const effect = moveEffect(Chess, reply);
     parts.push(`המנוע מציע ${coachMoveLabel(reply)}${effect ? `, וכך ${effect}` : ''}.`);
   } else if (!result) parts.push('אין נתוני מנוע למסע הזה.');
-  if (result?.bestUci && result.bestUci !== playedUci && ['mistake', 'inaccuracy', 'miss', 'blunder'].includes(result.classification)) {
+  if (result?.bestUci && result.bestUci !== playedUci && ['mistake', 'inaccuracy', 'miss', 'blunder', 'brilliant'].includes(result.classification)) {
     const [alternative] = lineSteps(Chess, fen, [result.bestUci]);
     if (alternative) {
       const effect = moveEffect(Chess, alternative);

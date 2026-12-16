@@ -4,7 +4,7 @@ import { hebrewWithMoves } from '../src/coach-words-panel.ts';
 import { Chess } from '../rules-src/chess-compat.mjs';
 import { createEngine } from './review-benchmark.mjs';
 import { reviewMoveExplanation } from '../src/coach-explain.ts';
-import { reviewScoreText, analyzeGameMoves, classifyReviewMove } from '../src/review-metrics.ts';
+import { forkOfferMaterial, reviewScoreText, analyzeGameMoves, classifyReviewMove } from '../src/review-metrics.ts';
 
 test('White POV uses centipawns, even beyond five pawns', () => {
   for (const [cp, text] of [[0,'0.00'], [1,'+0.01'], [-368,'-3.68'], [-1078,'-10.78'], [1234,'+12.34']]) {
@@ -61,13 +61,15 @@ test('real review worker, both colours, all reported positions', async () => {
       engine({ id: ++id, fen, afterFen, mover: { from: mover.from, to: mover.to }, cachedBefore, alternatives })
   });
   for (const [i, grade, score] of [
-    [0, 'best', '-3.68'], [2, 'inaccuracy', '-1.99'], [8, 'best', '-4.79'],
+    [0, 'best', '-3.68'], [2, 'brilliant', '-1.99'], [8, 'best', '-4.79'],
     [10, 'inaccuracy', '-3.79'], [13, 'mistake', '-10.78']
   ]) {
     assert.equal(rows[i].classification, grade, moves[i].san);
     assert.equal(reviewScoreText(rows[i].afterScore), score);
   }
-  assert.equal(rows[2].sacrifice, undefined);
+  assert.deepEqual(rows[2].sacrifice, { material: 3 });
+  assert.equal(rows[2].cpLoss, 203);
+  assert.equal(rows[2].bestUci, 'd7d5');
   assert.equal(rows[13].cpLoss, 335);
   assert.match(explain(0, rows[0]), /הפרש תוקף את המלכה ב-c3/);
   assert.match(explain(2, rows[2]), /Qxb4.*Nxc2\+.*Nxb4.*Bd3.*d5.*c4/);
@@ -137,4 +139,41 @@ test('large score swings without a verified fork keep their normal grades', asyn
     assert.ok(row.cpLoss >= 300, san);
     assert.equal(row.classification, expected, san);
   }
+});
+
+test('fork offers require every capture to work, for either colour', () => {
+  const board = moves[2].after;
+  assert.equal(forkOfferMaterial(Chess, new Chess(board), 'b4'), 3);
+  assert.equal(forkOfferMaterial(Chess, new Chess(board.replace('RNB1KB1R', 'RNR1KB1R')), 'b4'), 0);
+  const extra = new Chess(board.replace('7N/PPPP1PPP', 'P6N/1PPP1PPP'));
+  assert.ok(extra.moves().includes('axb4'));
+  assert.equal(forkOfferMaterial(Chess, extra, 'b4'), 0);
+  const reflected = new Chess('rnb1kb1r/pppp1ppp/7n/2qNN3/4P3/8/PPPP1PPP/R1BQKB1R w KQkq - 1 6');
+  reflected.move('Bb5');
+  assert.equal(forkOfferMaterial(Chess, reflected, 'b5'), 3);
+});
+
+test('extra credit stops at a slipping edge, excessive loss or missed mate', () => {
+  const offer = { verifiedForkOffer:true, sacrificedMaterial:3, moverChanceBefore:82, moverChanceAfter:68, drop:0.14, ordinaryCpLoss:203 };
+  assert.equal(grades(offer), 'brilliant');
+  for (const change of [{verifiedForkOffer:false},{moverChanceAfter:55},{drop:0.15},{ordinaryCpLoss:null},{ordinaryCpLoss:300},{moverChanceBefore:91},{legalMoveCount:1},{isBookMove:true}]) {
+    assert.notEqual(grades({...offer,...change}), 'brilliant');
+  }
+});
+
+test('Qxc2 offers the queen for mate and e6 blocks the bishop', async () => {
+  const fen = 'r2qkbnr/ppp1pppp/8/4Nb2/2BP4/2N5/PPn2PPP/R1BQK2R w KQkq - 0 8';
+  const engine = await createEngine(process.cwd());
+  const [row] = await analyzeGameMoves([new Chess(fen).move('Qxc2')], {
+    Chess, openingLines: new Set(),
+    analyzePosition: (fen, afterFen, mover, cachedBefore, alternatives) =>
+      engine({ id: 8, fen, afterFen, mover: { from: mover.from, to: mover.to }, cachedBefore, alternatives })
+  });
+  assert.equal(row.classification, 'brilliant');
+  assert.equal(row.afterBestUci, 'e7e6');
+  const text = reviewMoveExplanation(Chess, fen, 'd1c2', row);
+  assert.match(text, /Qxc2.*הפרש.*המלכה.*Bxc2.*Bxf7#.*e6.*לחסום.*הרץ.*c4.*f7/);
+  assert.doesNotMatch(text, /ללא לכידה/);
+  const noKnight = fen.replace('4Nb2','5b2');
+  assert.doesNotMatch(reviewMoveExplanation(Chess, noKnight, 'd1c2', row), /Bxf7#|לחסום/);
 });
