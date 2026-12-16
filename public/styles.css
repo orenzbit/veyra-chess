@@ -1547,3 +1547,42 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .position-data summary,.explanation-details summary{cursor:pointer;padding-block:9px;color:var(--body-muted)}
 .clock-row bdi{min-width:0}
 .clock-row time,.clock-row small{flex:none}
+
+/* Shared navigation and signed-in dashboard */
+.workspace.vc-wide{grid-template-columns:minmax(0,1fr)}
+.topbar:has(.vc-toggle),.vc-home>.topbar{padding-left:68px}
+.vc-toggle,.vc-menu nav>button:first-child{position:fixed;left:12px;top:6px;z-index:75;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #594632;background:#201b16;color:#f9dfbe;border-radius:10px}
+.vc-menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(315px,89vw);height:100dvh;max-height:none;padding:0;border:0;border-right:1px solid #523f2d;background:#151210;color:#fff2df;overflow:auto}
+.vc-menu::backdrop{background:#0009}
+.vc-menu nav{padding:62px 16px 26px}
+.vc-menu button,.vc-menu summary{display:block;text-align:start;width:100%;background:transparent;color:inherit;border:none;padding:12px 16px;cursor:pointer;font-size:16px}
+.vc-menu summary{display:list-item;color:#ffb469;border-top:1px solid #372c22}
+.vc-menu button:hover,.vc-menu button[aria-current]{background:#3d3023}
+.vc-home main{max-width:1160px;padding:10px 20px 48px;margin:auto}
+.vc-home .global-controls{position:absolute;inset:6px auto auto 62px}
+.vc-home .topbar{justify-content:center}
+.yd-coach .veyra-owl,.vc-title .veyra-owl,.cinematic-home .veyra-owl{width:clamp(78px,10vw,124px);padding:0;flex:none;background:transparent;border:0;box-shadow:none}
+.vc-title,.vc-values,.vc-progress form,.vc-shortcuts,.vc-axis{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vc-title .veyra-owl{width:64px}
+.vc-title h2{margin:0;flex:1}
+.vc-progress select,.vc-progress input{width:auto;max-width:150px;padding:9px;border-radius:8px;background:#241e18;color:#ffdcab;border:1px solid #674d34}
+.vc-progress input{width:96px;margin-inline-start:10px}
+.vc-values{margin-top:16px}
+.vc-values strong{font-size:32px}
+.vc-values span{margin-inline-start:auto;color:#bad991}
+.vc-chart{display:block;width:100%;max-height:230px}
+.vc-axis{justify-content:space-between;color:#cabba5;font-size:13px}
+.vc-progress p,.vc-progress form,.vc-progress>div button{margin-top:12px}
+.vc-progress form button{margin:0}
+.vc-progress .vc-save{background:#ef9438;color:#160f09}
+.vc-shortcuts button{flex:1;min-width:125px}
+@media(max-width:700px){
+.vc-home main{padding:0 12px 28px}
+.vc-home .product-brand-name,.vc-home .product-brand-divider{display:none}
+.vc-home .topbar{justify-content:flex-start;direction:rtl}
+.vc-title{gap:7px}
+.vc-title h2{font-size:19px}
+.vc-title .veyra-owl{width:42px}
+.vc-progress form{gap:8px}
+.vc-progress label{display:flex;align-items:center}
+}

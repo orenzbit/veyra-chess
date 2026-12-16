@@ -1,3 +1,4 @@
+import { Drawer, Progress } from './dashboard.js';
 import { DailyPanel } from './daily-panel.js';
 import { MoveDetails } from './move-details.js';
 import {reviewClocks,replayClock,recoverClocks,timeHint} from './review-clock.js';
@@ -1570,7 +1571,27 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  if(!authConfigured) return h(SetupRequiredPage);
  const activeArchiveUsername=(archiveProvider==='chesscom'?username:lichessUsername).trim();
  const activeDailyReview=dailyReview?.owner===dailyScope.owner&&dailyReview?.date===dailyDate&&dailyReview?.provider===archiveProvider&&dailyReview?.username===activeArchiveUsername.toLowerCase()?dailyReview:null;
- const home=()=>h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
+ const enUI=getLang()==='en';
+ const navigate=(key:string)=>{
+   if(key==='account')return setAuthStage('account');
+   if(key==='dna')return openDnaPage();
+   if(key==='stats')return openStatsPage();
+   if(key==='blindfold')setBlindfoldBotId(null);
+   setPage(key);
+ };
+ const drawer=h(Drawer,{page,en:enUI,go:navigate,learn:learnEnabled});
+ const home=()=>authUser?h('div',{className:'vc-home',dir:enUI?'ltr':'rtl'},
+   drawer,h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>navigate('account')})),
+   h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'})),
+   h('main',null,
+     activeDailyReview&&(activeDailyReview.games?.length||activeDailyReview.status==='running'||activeDailyReview.failedCount)?
+       h(DailyPanel,{report:activeDailyReview,Chess,en:enUI,onOpen:openDailyReviewGame,retry:()=>runDailyReview({force:true})}):
+       h('section',{className:'yd'},h('div',{className:'yd-coach'},h(Owl,{kind:'best'}),
+         h('h2',null,activeArchiveUsername?(enUI?'No review ready for yesterday':'עדיין אין סקירה למשחקי אתמול'):(enUI?'Let’s review your games':'בוא ננתח יחד את המשחקים שלך'))),
+         h('button',{onClick:()=>activeArchiveUsername?runDailyReview({force:true}):navigate('archive')},activeArchiveUsername?(enUI?'Check again':'בדוק שוב'):(enUI?'Connect games':'חיבור חשבון משחקים'))),
+     h(Progress,{key:JSON.stringify([authUser.id,archiveProvider,activeArchiveUsername]),games:archiveGames,provider:archiveProvider,name:activeArchiveUsername,owner:authUser.id,en:enUI,archive:()=>navigate('archive')}),
+     h('div',{className:'vc-shortcuts'},...['archive','bots','review','puzzles'].map((key,i)=>h('button',{key,'data-home-destination':key,onClick:()=>navigate(key)},(enUI?['My games','Play','Review','Train']:['המשחקים שלי','שחק עכשיו','לוח וניתוח','אימון'])[i])))
+   )):h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
  if(authStage==='reset'||authStage==='forgot'){const token=authStage==='reset'?(new URLSearchParams(location.search).get('reset')||''):'';return h(PasswordResetPage,{token,onDone:()=>{if(token){try{history.replaceState(null,'',location.pathname);}catch{}}setAuthStage('auth');setAuthMode('login');}});}
  if(authStage==='welcome') return home();
  if(authStage==='auth') return h(AuthPage,{mode:authMode,onModeChange:setAuthMode,onAuthed:(u)=>{authGenRef.current++;offlineModeRef.current=false;setAuthOffline('');saveOfflineSession(u);setAuthUser(u);setAuthStage('app');setPage('home');},onVerify:(e)=>{setVerifyEmail(e);setAuthStage('verify');},onForgot:()=>setAuthStage('forgot')});
@@ -1642,7 +1663,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
    const fmt=value=>value==null?'—':Number(value).toFixed(1)+'%';
    return h('div',{className:'archive-root dna-root'},
      h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),
-     h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),h('div',{className:'top-actions'},h('button',{onClick:()=>setPage('courses')},'🎓 קורסי הבוטים'),h('button',{onClick:()=>setPage('archive')},'חזרה לארכיון'),h('button',{onClick:()=>setPage('review')},'לוח וניתוח'))),
+     h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),drawer),
      h('main',{className:'dna-content'},
        h('section',{className:'dna-hero'},h('span',{className:'archive-eyebrow'},'CHESS DNA'),h('h1',null,'דוח סגנון המשחק שלך'),h('p',null,'ניתוח מבוסס מנוע של המשחקים האחרונים. כל סוג זמן מחושב בנפרד, והדוח לא יסומן כשמור אם השרת לא אישר את השמירה.')),
        h('section',{className:'dna-actions'},
@@ -1719,18 +1740,8 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
      h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),
      h('header',{className:'topbar'},
        h(ProductBrand,{section:'Veyra Chess'}),
-       h('div',{className:'top-actions'},
          h('span',{className:'sync-status',title:'סנכרון נתוני החשבון בין מכשירים'},accountSyncStatus==='saving'?'מסנכרן…':accountSyncStatus==='synced'?'מסונכרן':accountSyncStatus==='error'?'שגיאת סנכרון':''),
-         h('button',{onClick:()=>setPage('home'),'data-home-return':true},getLang()==='en'?'Home':'בית'),
-         h('button',{onClick:()=>setPage('review')},'לוח וניתוח'),
-         h('button',{onClick:openDnaPage},'סקירת DNA'),h('button',{onClick:()=>setPage('courses'),'data-courses-nav':true},'🎓 קורסים'),
-         h('button',{onClick:()=>setPage('daily-streak')},getLang()==='en'?'Daily streak':'רצף יומי'),
-         h('button',{onClick:()=>setPage('analyze-yourself')},getLang()==='en'?'🎯 Analyze it yourself':'🎯 נתח את זה בעצמך'),
-         learnEnabled&&h('button',{onClick:()=>setPage('learn'),'data-learn-nav':true},getLang()==='en'?'Learn':'למידה'),
-         h('button',{onClick:openStatsPage},'📊 סטטיסטיקות'),
-         h('button',{onClick:()=>setPage('bots')},'🤖 בוטים'),h('button',{onClick:()=>setPage('legends')},'🏆 אגדות'),h('button',{onClick:()=>{setBlindfoldBotId(null);setPage('blindfold')}},'♟️ שחמט עיוור'),h('button',{onClick:()=>setPage('puzzles')},'🧩 פאזלים'),
-         h('button',{onClick:()=>setPage('clock')},'⏱️ שעון'),h('button',{onClick:()=>{setBlindfoldBotId(null);setPage('blindfold')}},'♟️ שחמט עיוור'),h('button',{onClick:()=>setPage('openings')},'📚 פתיחות')
-       )
+       drawer
      ),
      h('main',{className:'archive-content'},
        h('section',{className:'archive-hero'},
@@ -1833,7 +1844,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
    const grouped=groupBots(bots);
    const visibleGroups=botGroupFilter==='all'?grouped:grouped.filter(g=>g.group.id===botGroupFilter);
    return h('div',{className:'app-shell'},
-     h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),h('div',{className:'top-actions'},h(GlobalLanguageButton),h('button',{onClick:()=>setPage('courses')},'🎓 קורסים'),h('button',{onClick:()=>setPage('puzzles')},'🧩 פאזלים'),h('button',{onClick:()=>setPage('adaptive')},'🧠 Adaptive'),h('button',{onClick:()=>setPage('review')},'חזרה לסקירה'))),
+     h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),h(GlobalLanguageButton),drawer),
      h('main',{className:'content bots-page'},
        h('div',{className:'hero-row bot-progress-hero'},
          h('div',null,h('span',{className:'eyebrow'},'BOT ROSTER'),h('h1',null,en?'Choose an opponent by level':'בחר יריב לפי רמה'),h('p',{className:'muted'},en?`All ${bots.length} bots are open to play across 5 skill groups.`:`כל ${bots.length} הבוטים פתוחים למשחק ב־5 קבוצות רמה.`)),
@@ -1876,11 +1887,11 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  }
 
  if(page==='adaptive') {
-   return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Adaptive Bots'}),h('div',{className:'top-actions'},h('button',{onClick:()=>setPage('bots')},'🤖 בוטים'),h('button',{onClick:()=>setPage('legends')},'🏆 אגדות'),h('button',{onClick:()=>setPage('review')},'סקירה'))),h('main',{className:'content adaptive-page'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'LEARNING SYSTEM'),h('h1',null,'Adaptive Bots'),h('p',{className:'muted'},'המערכת יכולה ללמוד מדפוסים מצטברים של משתמשים ולהתאים את רמת האימון, בלי לשלוח PGN גולמי למודל המשותף.'))),h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'adaptive'),onOpenDna:openDnaPage}),h('section',{className:'adaptive-grid'},h('div',{className:'panel'},h('h2',null,'הפרופיל האישי שלך'),h('p',{className:'muted'},adaptiveOptIn?'שיפור המערכת פעיל. המערכת יכולה לשלוח סיגנלים מצטברים.':'שיפור המערכת כבוי. שום סיגנל Adaptive לא נשלח לשרת.'),h('label',{className:'toggle-row'},h('input',{type:'checkbox',checked:adaptiveOptIn,onChange:e=>toggleAdaptive(e.target.checked)}),h('span',null,'אפשר שיפור Adaptive')),h('div',{className:'adaptive-pill-row'},h('span',{className:'adaptive-pill'},adaptiveOptIn?'ON':'OFF'),h('span',{className:'muted'},'השליטה אצלך'))),h('div',{className:'panel'},h('h2',null,'מה הבוט לומד'),h('div',{className:'adaptive-list'},['עקרונות הטעויות שחוזרים אצלך','שלב המשחק שבו הטעות קורית','חומרת הטעות','קצב ההסתגלות לרמת היריב'].map(x=>h('div',{key:x},'✓ ',x))),h('p',{className:'muted'},'המערכת המשותפת מקבלת סיגנלים מצטברים בלבד.'))),h('section',{className:'panel'},h('h2',null,'למידה בין משתמשים'),h('p',{className:'muted'},'כאשר שיפור המערכת פעיל, סיגנלים מצטברים ממשתמשים שונים יכולים לשפר את התנהגות ה-Adaptive Bot.')),
+   return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Adaptive Bots'}),drawer),h('main',{className:'content adaptive-page'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'LEARNING SYSTEM'),h('h1',null,'Adaptive Bots'),h('p',{className:'muted'},'המערכת יכולה ללמוד מדפוסים מצטברים של משתמשים ולהתאים את רמת האימון, בלי לשלוח PGN גולמי למודל המשותף.'))),h(PastYouBotPanel,{bots,orenBaselineProfile,publicOrenBot,evolutionState,authUser,isOwner:isOwnerAccount,isMonthlyOwner:Boolean(monthlyOwnerId && monthlyOwnerId===authUser?.id),isOffline:isBrowserOffline,onPlayBot:(b)=>launchCustomBotGame(b,null,null,false,'adaptive'),onOpenDna:openDnaPage}),h('section',{className:'adaptive-grid'},h('div',{className:'panel'},h('h2',null,'הפרופיל האישי שלך'),h('p',{className:'muted'},adaptiveOptIn?'שיפור המערכת פעיל. המערכת יכולה לשלוח סיגנלים מצטברים.':'שיפור המערכת כבוי. שום סיגנל Adaptive לא נשלח לשרת.'),h('label',{className:'toggle-row'},h('input',{type:'checkbox',checked:adaptiveOptIn,onChange:e=>toggleAdaptive(e.target.checked)}),h('span',null,'אפשר שיפור Adaptive')),h('div',{className:'adaptive-pill-row'},h('span',{className:'adaptive-pill'},adaptiveOptIn?'ON':'OFF'),h('span',{className:'muted'},'השליטה אצלך'))),h('div',{className:'panel'},h('h2',null,'מה הבוט לומד'),h('div',{className:'adaptive-list'},['עקרונות הטעויות שחוזרים אצלך','שלב המשחק שבו הטעות קורית','חומרת הטעות','קצב ההסתגלות לרמת היריב'].map(x=>h('div',{key:x},'✓ ',x))),h('p',{className:'muted'},'המערכת המשותפת מקבלת סיגנלים מצטברים בלבד.'))),h('section',{className:'panel'},h('h2',null,'למידה בין משתמשים'),h('p',{className:'muted'},'כאשר שיפור המערכת פעיל, סיגנלים מצטברים ממשתמשים שונים יכולים לשפר את התנהגות ה-Adaptive Bot.')),
      h('section',{className:'panel'},h('h2',null,'אבטחה ופרטיות'),h('p',{className:'muted'},'לפני פרסום מלא יש להשלים את audit האבטחה, הפרטיות וההרשאות בסביבת השרת האמיתית.'),h('a',{href:'/legal/privacy.html',target:'_blank'},'מדיניות פרטיות'))));
  }
 
- if(page==='windows') return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Windows'}),h('button',{onClick:()=>setPage('review')},'חזרה')),h('main',{className:'content'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'WINDOWS'),h('h1',null,'Veyra Chess על Windows'),h('p',{className:'muted'},'אותה אפליקציה, עטופה כ-PWA כדי לא לשכפל את המוצר או הלוגיקה.')),h('div',{className:'top-actions'},h('a',{className:'button-link primary',href:'/download.html',target:'_blank'},'עמוד הורדה ל-Windows'))),h('section',{className:'panel'},h('h2',null,'איך זה עובד'),h('p',{className:'muted'},'המערכת נשארת מחוברת לאינטרנט ומשתמשת באותה שכבת backend ונתונים כמו גרסת הדפדפן.'))));
+ if(page==='windows') return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),h('header',{className:'topbar'},h(ProductBrand,{section:'Windows'}),drawer),h('main',{className:'content'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'WINDOWS'),h('h1',null,'Veyra Chess על Windows'),h('p',{className:'muted'},'אותה אפליקציה, עטופה כ-PWA כדי לא לשכפל את המוצר או הלוגיקה.')),h('div',{className:'top-actions'},h('a',{className:'button-link primary',href:'/download.html',target:'_blank'},'עמוד הורדה ל-Windows'))),h('section',{className:'panel'},h('h2',null,'איך זה עובד'),h('p',{className:'muted'},'המערכת נשארת מחוברת לאינטרנט ומשתמשת באותה שכבת backend ונתונים כמו גרסת הדפדפן.'))));
 
  if(page==='admin') {
    if(!isAdmin) return h('div',{className:'app-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:'Admin'})),h('main',{className:'content'},h('section',{className:'panel admin-auth'},h('h1',null,'כניסת Admin'),h('p',{className:'muted'},'זיהוי המנהל נקבע בצד השרת. הדפדפן אינו בוחר את זהות ה־Admin.'),h('input',{value:adminPassword,onChange:e=>setAdminPassword(e.target.value),placeholder:'Admin password',type:'password',autoComplete:'current-password'}),h('button',{className:'primary',onClick:adminLogin},'כניסה'),h('a',{href:'mailto:'+SUPPORT_EMAIL},'תמיכה'))));
@@ -1945,12 +1956,9 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
  return h('div',{className:'app-shell'},h('div',{className:'global-controls'},h(GlobalLanguageButton),h(GlobalAccountButton,{user:authUser,onOpen:()=>setAuthStage('account')})),
    h('header',{className:'topbar'},
      h(ProductBrand,{section:'Veyra Chess'}),
-     h('div',{className:'top-actions'},h('span',{className:'stage-pill'},'Preview'),h('button',{onClick:()=>setPage('archive')},'🗂️ ארכיון'),h('button',{onClick:()=>setPage('legends')},'🏆 אגדות'),h('button',{onClick:()=>setPage('clock')},'⏱️ שעון'),h('button',{onClick:()=>setPage('windows')},'🪟 Windows'),h('button',{onClick:()=>{setBlindfoldBotId(null);setPage('blindfold')}},'♟️ שחמט עיוור'),h('button',{onClick:()=>setPage('adaptive')},'🧠 Adaptive'),h('button',{onClick:()=>setPage('openings')},'📚 פתיחות'),h('button',{onClick:()=>setPage('courses')},'🎓 קורסים'),h('button',{onClick:()=>setPage('bots')},'🤖 בוטים'),h('button',{onClick:()=>setPage('puzzles')},'🧩 פאזלים'))
+     drawer
    ),
-   h('div',{className:'workspace'},
-     h('nav',{className:'sidebar-nav'},['בית','סקירה','בוטים','Adaptive','Windows','אגדות'].map((x,i)=>
-       h('button',{key:x,className:(page==='home'&&i===0)||(page==='review'&&i===1)||(page==='bots'&&i===2)||(page==='adaptive'&&i===3)||(page==='windows'&&i===4)||(page==='legends'&&i===5)?'active':'',onClick:()=>i===0?setPage('home'):i===1?setPage('review'):i===2?setPage('bots'):i===3?setPage('adaptive'):i===4?setPage('windows'):setPage('legends')},x)
-     )),
+   h('div',{className:'workspace vc-wide'},
      h('main',{className:'main'},
        h('section',{className:'hero-row'},
          h('div',null,h('h1',null,'מאמן שחמט'),h('p',null,'סקירה חכמה, Coach ובוטים במקום אחד.')),

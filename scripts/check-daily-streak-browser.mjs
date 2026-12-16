@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -101,7 +102,7 @@ try {
   });
   await page.goto(baseUrl);
   await page.locator('[data-home-destination="archive"]').first().click();
-  await page.getByRole('button', { name: '📚 פתיחות', exact: true }).click();
+  await openMenuPage(page,'openings');
   await page.locator('.open-item').filter({ hasText: opening.name }).click();
   await page.locator('.open-line').filter({ hasText: last.name }).click();
   await page.getByRole('button', { name: 'תרגל את הקו', exact: true }).click();
@@ -131,13 +132,13 @@ try {
 
   await page.goto(baseUrl);
   await page.locator('[data-home-destination="archive"]').first().click();
-  await page.getByRole('button', { name: '📚 פתיחות', exact: true }).click();
+  await openMenuPage(page,'openings');
   await page.locator('.open-item').filter({ hasText: opening.name }).click();
   await page.waitForLoadState('networkidle');
   assert.equal(submitted.length, 2, 'opening an already-completed trainer cannot award it again');
   await page.goto(baseUrl);
   await page.locator('[data-home-destination="archive"]').first().click();
-  await page.getByRole('button', { name: '🧩 פאזלים', exact: true }).click();
+  await openMenuPage(page,'puzzles');
   await page.locator('#ptab-streak').click();
   await page.locator('.daily-streak-numbers').waitFor();
   assert.deepEqual(await page.locator('.daily-streak-numbers b').allTextContents(), ['15', '28']);
@@ -218,7 +219,7 @@ try {
   assert.ok(delayedStates.length > 0, 'delayed state request was intercepted');
   await page.getByRole('button', { name: 'חזרה לארכיון', exact: true }).click();
   stateMode = 'ready';
-  await page.getByRole('button', { name: 'רצף יומי', exact: true }).click();
+  await openMenuPage(page,'daily-streak');
   await page.locator('[data-rhythm-state="ready"]').waitFor();
   for (const route of delayedStates) await route.fulfill({ status: 200, json: { ...state(), currentStreak: 999, longestStreak: 999 } });
   await page.waitForLoadState('networkidle');

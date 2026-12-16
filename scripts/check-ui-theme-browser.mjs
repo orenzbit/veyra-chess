@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -18,7 +19,7 @@ const gateJs = ts.transpileModule(gateSource + '\nexport { gatePage, humanPage, 
 const gateTemplates = await import('data:text/javascript;base64,' + Buffer.from(gateJs).toString('base64'));
 const scenarios = [
   ['home', 'Welcome / Home', 'welcome'],
-  ['home-account', 'Cinematic Home — signed in', 'home-account'],
+  ['home-account', 'Coach dashboard — signed in', 'home-account'],
   ['signup', 'Create account / Access approval', 'signup'],
   ['login', 'Sign in', 'login'],
   ['verify-email', 'Email verification', 'verify-email'],
@@ -52,8 +53,8 @@ const btn = (page, text) => page.locator('button').filter({ hasText: text }).fir
 async function enter(page, route) {
   await page.goto(base + (route.startsWith('/') ? route : '/'));
   if (route.startsWith('/')) return;
-  await page.locator('.cinematic-home').waitFor();
-  await page.locator('.ch-hero-board svg').waitFor();
+  await page.locator('.cinematic-home,.vc-home').waitFor();
+  if(route==='welcome') await page.locator('.ch-hero-board svg').waitFor();
   if (route === 'welcome' || route === 'home-account') return;
   if (['signup', 'login', 'verify-email'].includes(route)) {
     await page.locator('[data-home-auth]').click();
@@ -76,11 +77,11 @@ async function enter(page, route) {
     'puzzle-streak': 'פאזלים', rush: 'פאזלים', openings: 'פתיחות', clock: 'שעון',
     'daily-streak': 'רצף יומי', admin: 'Admin',
   };
-  if (archiveRoutes[route]) await btn(page, archiveRoutes[route]);
+  if (archiveRoutes[route]) await openMenuPage(page, ({statistics:'stats','bot-game':'bots','puzzle-streak':'puzzles',rush:'puzzles'})[route]||route);
   else {
-    await btn(page, 'לוח וניתוח');
-    if (route === 'adaptive') await btn(page, 'Adaptive');
-    if (route === 'windows') await btn(page, 'Windows');
+    await openMenuPage(page,'review');
+    if (route === 'adaptive') await openMenuPage(page,'adaptive');
+    if (route === 'windows') await openMenuPage(page,'windows');
     if (route === 'admin-login') await btn(page, 'Admin');
   }
   if (route === 'bot-game') {
@@ -190,6 +191,7 @@ try {
       await page.screenshot({ path: `${output}/${after}`, fullPage: true, animations: 'disabled' });
       captures.push({ id, title, size, language: route.startsWith('/__theme-') ? 'he' : lang, before, after });
       if (route === 'welcome' || route === 'home-account') {
+        if (route === 'welcome') {
         assert.equal(await page.locator('.ch-board svg').count(), 2, 'home renders both official sample boards');
         assert.match(await page.locator('.ch-hero-board').evaluate(element => getComputedStyle(element).transform), /^matrix3d\(/, 'hero retains the approved tilted-board design');
         assert.equal(await page.locator('.ch-board-frame').evaluate(element => getComputedStyle(element).transform), 'none', 'interactive sample board stays flat');
@@ -210,6 +212,7 @@ try {
         await page.evaluate(() => scrollTo(0, 400));
         await page.waitForTimeout(50);
         assert.equal(await page.locator('.ch-hero-board').evaluate(element => getComputedStyle(element).rotate), '0deg', 'system reduced motion stops decorative rotation');
+        } else {await page.locator('.vc-progress').waitFor();}
         if (route === 'welcome') {
           await page.locator('[data-home-destination="dna"]').first().click();
           await page.locator('.auth-card').waitFor();
@@ -220,21 +223,21 @@ try {
           await page.locator('input[type=email]').fill('preview@example.com');
           await page.locator('input[type=password]').fill('local-fixture-only');
           await page.locator('.auth-card .primary').click();
-          await page.locator('.cinematic-home').waitFor();
+          await page.locator('.vc-home').waitFor();
           assert.equal(await page.locator('[data-home-auth]').count(), 0, 'successful sign-in lands on the authenticated homepage');
         } else {
           await page.locator('[data-home-destination="archive"]').first().click();
           await page.locator('.archive-root').waitFor();
-          await page.locator('[data-home-return]').click();
-          await page.locator('.cinematic-home').waitFor();
+          await openMenuPage(page,'home');
+          await page.locator('.vc-home').waitFor();
           assert.equal(await page.locator('[data-home-auth]').count(), 0, 'signed-in home retains account state on return');
           await page.locator('[data-home-destination="review"]').first().click();
           await page.locator('.board svg').first().waitFor();
           assert.equal(await page.locator('.ch-board').count(), 0, 'home boards are removed when entering the real review');
           await page.reload();
-          await page.locator('.cinematic-home').waitFor();
+          await page.locator('.vc-home').waitFor();
           const request = page.waitForRequest(request => request.url().includes('/api/chess-dna?action=latest'));
-          await page.locator('[data-home-destination="dna"]').first().click();
+          await openMenuPage(page,'dna');
           assert.equal((await request).method(), 'GET', 'Home DNA link uses the existing saved-report loader');
           await page.locator('.dna-root').waitFor();
         }
@@ -249,7 +252,7 @@ try {
   await live.locator('[data-home-destination="archive"]').first().click();
   await live.locator('.archive-root').waitFor();
   assert.equal(await live.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()), '#ed882d', 'production CSS import loads without test injection');
-  await btn(live, /רצף יומי|Daily streak/);
+  await openMenuPage(live,'daily-streak');
   await live.locator('.rhythm-day').first().waitFor();
   assert.equal(await live.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()), '#0066cc', 'entering Daily Streak restores the original inherited tokens');
   await btn(live, /חזרה לארכיון|Back to archive/);

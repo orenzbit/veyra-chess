@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -49,7 +50,7 @@ try {
     }
     await route.fulfill({ status: 200, json: body });
   });
-  const openStats = () => page.getByRole('button', { name: '📊 סטטיסטיקות', exact: true }).click();
+  const openStats = () => openMenuPage(page,'stats');
   const returnToArchive = () => page.getByRole('button', { name: 'חזרה לארכיון', exact: true }).click();
   const overview = page.locator('.dna-overview-card');
   const waitPending = async count => {

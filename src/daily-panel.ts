@@ -1,3 +1,4 @@
+import { Owl } from './owl.js';
 import { dailyHighlight } from './daily-review.js';
 const h = React.createElement;
 type Report = ReturnType<typeof dailyHighlight>;
@@ -22,7 +23,7 @@ export function DailyView({reports,total,failed,day,onOpen,retry,en}:any) {
   return h('section',{className:'yd',dir:en?'ltr':'rtl'},
     h('div',{className:'yd-top'},h('span',null,'VEYRA  /  DAILY REVIEW'),h('span',null,date)),
     h('div',{className:'yd-coach'},
-      h('img',{src:'/coach-avatar.webp',alt:t('מאמן Veyra','Veyra coach')}),
+      h(Owl,{kind:'best'}),
       h('div',{'aria-live':'polite'},
         h('h2',null,pending?t('אני מנתח את המשחקים שלך…','Reviewing your games…'):
           !top?t('לא הצלחתי להשלים את הניתוח','Analysis unavailable'):
@@ -45,7 +46,7 @@ export function DailyView({reports,total,failed,day,onOpen,retry,en}:any) {
           h('small',null,t('מהלכים מיטביים','Best moves'),' · ',counts.best||0))),
         h('button',{onClick:()=>onOpen(r)},t('לניתוח המשחק  ←','View review  →')));
     })),
-    top && h('footer',null,t('המשחקים מדורגים לפי הדיוק שלך, כמו בדף הבית.','Ranked by your accuracy, as on Home.')),
+    top && h('footer',null,t('המשחקים מדורגים לפי הדיוק שלך.','Ranked by your accuracy.')),
     failed>0 && h('button',{onClick:retry,disabled:!!pending},t('ניתוח נכשל · ניסיון נוסף','Analysis failed · Retry')+' ('+failed+')'));
 }
 

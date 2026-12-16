@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 // Browser parity check for game review: the production build, running in Chromium, must produce the
 // same accuracy, rating and per-label counts as the Node benchmark (scripts/review-benchmark.mjs).
 // Engine search is node-limited and deterministic, so any difference points at a build/runtime gap.
@@ -54,7 +55,7 @@ try {
     });
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.locator('[data-home-destination="archive"]').first().click();
-    await page.getByRole('button', { name: 'לוח וניתוח', exact: true }).click();
+  await openMenuPage(page,'review');
     await page.getByPlaceholder('הדבק PGN כאן').fill('[Event "Review benchmark"]\n[White "' + game.white + '"]\n[Black "' + game.black + '"]\n[Result "' + game.result + '"]\n\n' + game.pgn);
     await page.getByRole('button', { name: 'טען משחק', exact: true }).click();
     await page.getByText('נטען ' + game.plies.length + ' מהלכים.').waitFor({ state: 'visible', timeout: 15000 });

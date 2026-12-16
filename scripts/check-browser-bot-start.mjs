@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 // Browser check for starting a bot game from a chosen opening at a chosen strength level.
 // Uses the test entry ?botgame=<bot>&moves=...|&fen=...&level=1..4&side=white|black on the production build.
 // Requires a production build in dist/ (npm run build) and Playwright with Chromium installed.
@@ -106,19 +107,19 @@ try {
   // 4. Invalid or hostile requests are ignored: the normal app opens.
   for (const query of ['moves=e5', 'moves=' + encodeURIComponent('<img src=x onerror=alert(1)>'), 'fen=' + encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')]) {
     await openPage(`${baseUrl}/?botgame=${botId}&${query}`);
-    await page.locator('.cinematic-home').waitFor({ state: 'visible', timeout: 20000 }); // the normal app opens on the home page (#87)
+    await page.locator('.vc-home').waitFor({ state: 'visible', timeout: 20000 }); // the normal app opens on the home page (#87)
     await delay(1500);
     assert.equal(await page.locator('.botgame-page').count(), 0, `invalid request ignored: ${query.slice(0, 30)}`);
   }
   await openPage(`${baseUrl}/?botgame=nobody&moves=e4`);
-  await page.locator('.cinematic-home').waitFor({ state: 'visible', timeout: 20000 }); // the normal app opens on the home page (#87)
+  await page.locator('.vc-home').waitFor({ state: 'visible', timeout: 20000 }); // the normal app opens on the home page (#87)
   await delay(1500);
   assert.equal(await page.locator('.botgame-page').count(), 0, 'unknown bot ignored');
   report.cases.push({ name: 'invalid-requests-ignored', passed: true });
 
   // 5. A normal game from the bots page is unchanged: standard start, no cap, player (white) to move.
   await openPage(baseUrl);
-  await page.getByRole('button', { name: 'בוטים', exact: true }).first().click();
+  await openMenuPage(page,'bots');
   const firstBot = page.locator('.bot-card:not(.locked)').first();
   await firstBot.waitFor({ state: 'visible', timeout: 20000 });
   await firstBot.click();

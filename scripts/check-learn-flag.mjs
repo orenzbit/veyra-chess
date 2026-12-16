@@ -27,9 +27,10 @@ await test('client: nav entry and page exist only when the API says enabled', ()
   const main = readFileSync('src/main.ts', 'utf8');
   assert.match(main, /const \[learnEnabled,setLearnEnabled\]=useState\(false\);/, 'off until the server says otherwise');
   assert.match(main, /getJson\('\/api\/learning-path'\)\.then\(r=>\{?setLearnEnabled\(r\.ok&&r\.data\?\.enabled===true\)/);
-  const navs = main.match(/setPage\('learn'\)/g) || [];
+  const drawer=readFileSync('src/dashboard.ts','utf8');
+  const navs = drawer.match(/'learn',/g) || [];
   assert.equal(navs.length, 1, 'one nav entry');
-  assert.match(main, /learnEnabled&&h\('button',\{onClick:\(\)=>setPage\('learn'\)/, 'the nav entry is behind the flag');
+  assert.ok(main.includes('learn:learnEnabled') && drawer.includes("learn?[['learn',"), 'the nav entry is behind the flag');
   assert.match(main, /if\(page==='learn'&&learnEnabled\) return h\(LearnPage,/, 'the page is behind the flag');
   assert.equal((main.match(/h\(LearnPage,/g) || []).length, 1, 'LearnPage is rendered only there');
 });
