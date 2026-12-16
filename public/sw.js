@@ -120,12 +120,18 @@ async function staleWhileRevalidate(event, isCdn) {
   const request = event.request;
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request, { ignoreVary: true });
-  const update = fetch(request)
+  const moduleRequest = !isCdn && new URL(request.url).pathname.startsWith('/src/');
+  const update = fetch(request, moduleRequest ? { cache: 'no-cache' } : {})
     .then(response => {
       if (isCacheable(response, isCdn)) cache.put(request, response.clone()).catch(() => {});
       return response;
     })
     .catch(() => null);
+  // Revalidate unversioned app modules before using the offline copy.
+  if (moduleRequest) {
+    const fresh = await update;
+    return fresh?.ok ? fresh : cached || fresh || Response.error();
+  }
   if (cached) {
     event.waitUntil(update);
     return cached;

@@ -13,4 +13,5 @@ export function createHandler(deps = {}) {
   };
 }
 
-export const handler = createHandler();
+import { productEnv } from './lib/product-flags.mjs';
+export const handler = createHandler({ env: productEnv });
