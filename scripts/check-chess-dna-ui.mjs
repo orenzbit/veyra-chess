@@ -5,8 +5,9 @@ const [main, styles] = await Promise.all([
   readFile('src/main.ts', 'utf8'),
   readFile('public/styles.css', 'utf8'),
 ]);
+assert.ok((await readFile("src/dashboard.ts","utf8")).includes("['dna','סקירת DNA'"));
 for (const token of [
-  "h('button',{onClick:openDnaPage},'סקירת DNA')",
+  "if(key==='dna')return openDnaPage()",
   "if(page==='dna')",
   'async function runDnaReview()',
   'selectLatestDnaGames',

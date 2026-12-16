@@ -1,3 +1,4 @@
+import { Owl } from './owl.js';
 import { getLang } from './i18n.js';
 
 const h = React.createElement;
@@ -206,7 +207,7 @@ export function HomePage({ signedIn, onSignIn, onNavigate, createBoard, Brand, L
             h('p', { className: 'ch-intro' }, text('פתח את הדוח הקיים כדי לראות מדדים מהמשחקים שלך. אין כאן נתונים אישיים מומצאים או הבטחה לשיפור.', 'Open the existing report to see metrics from your games. No fabricated personal data or promises of improvement.')),
             link('dna', 'פתיחת Chess DNA', 'Open Chess DNA', 'ch-button ch-accent'),
             h('div', { className: 'ch-tool-list' }, link('bots', 'בוטים', 'Bots'), link('legends', 'אגדות', 'Legends'), link('puzzles', 'פאזלים', 'Puzzles'), link('openings', 'פתיחות', 'Openings'), link('daily-streak', 'רצף יומי', 'Daily streak'))),
-          h('img', { className: 'ch-coach', src: '/coach-avatar.webp', alt: text('מאמן Veyra — האיור הקיים', 'Veyra coach — existing artwork'), loading: 'lazy' }))),
+          h(Owl,{kind:'best'}))),
       h('footer', { className: 'ch-footer' },
         h('p', null, text('בטא פרטית · מגיל 18 · הרשמה דורשת אישור מפעיל ואימות אימייל. אווטרים חדשים ותגובות המאמן עדיין בפיתוח.', 'Private beta · Ages 18+ · Signup requires operator approval and email verification. New avatars and coach reactions are still future work.')),
         h('nav', { 'aria-label': text('מדיניות וקרדיטים', 'Policies and credits') },

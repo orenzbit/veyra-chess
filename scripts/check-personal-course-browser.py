@@ -17,7 +17,7 @@ with sync_playwright() as p:
  page=c.new_page();page.set_default_timeout(9000)
  page.on('pageerror',lambda e:print('PAGE ERROR',str(e)[:250],flush=True))
  page.goto(os.environ.get('VEYRA_PREVIEW','http://127.0.0.1:4181'));page.locator('[data-home-destination="archive"]').first.click()
- page.get_by_role('button',name='סקירת DNA',exact=True).first.click()
+ page.locator('.vc-toggle').click();page.locator('[data-menu-page=dna]').click()
  page.locator('.archive-input-wrap input').fill('localcourse')
  page.locator('[data-dna-count-input=blitz]').fill('30')
  page.get_by_role('button',name='יצירת / עדכון דוח DNA').click()
@@ -54,7 +54,7 @@ with sync_playwright() as p:
  reached=getpin()['courseBotGame']['reachedFen']
  playing.screenshot(path=out/(name+'-game.png'),animations='disabled')
  page.get_by_role('button',name='חזרה לקורסים').click()
- page.reload();enter_archive();page.locator('[data-courses-nav]').click()
+ page.reload();enter_archive();page.locator('.vc-toggle').click();page.locator('[data-menu-page=courses]').locator('..').locator('summary').click();page.locator('[data-menu-page=courses]').click()
  page.locator('[data-evo-in-progress] button').click()
  page.get_by_role('button',name='פתח משחק מלא מול המורה מעמדה זו ⚔️').click()
  assert playing.get_attribute('data-playing-fen')==reached
@@ -63,18 +63,18 @@ with sync_playwright() as p:
  page.locator('[data-course-lesson-done]').wait_for()
  fixture.games.extend(fixture.later)
  page.get_by_role('button',name='חזרה לארכיון',exact=True).click()
- page.get_by_role('button',name='סקירת DNA',exact=True).first.click()
+ page.locator('.vc-toggle').click();page.locator('[data-menu-page=dna]').click()
  page.get_by_role('button',name='יצירת / עדכון דוח DNA').click()
  target=2 if name=='pending' else 10
  page.wait_for_function("n=>JSON.parse(localStorage.getItem('veyra_evolution_state_v2:local-preview-user')).lessonFollowUps[0].trackedFingerprints.length===n",arg=target,timeout=55000)
  tracker=page.evaluate("JSON.parse(localStorage.getItem('veyra_evolution_state_v2:local-preview-user')).lessonFollowUps[0]")
  assert tracker['mistakeGamesCount']=={'better':1,'worse':8,'pending':0}[name],tracker
- page.get_by_role('button',name='🎓 קורסי הבוטים').click()
+ page.locator('.vc-toggle').click();page.locator('[data-menu-page=courses]').locator('..').locator('summary').click();page.locator('[data-menu-page=courses]').click()
  status=page.locator('[data-course-tracker]').first
  assert ('סימן לשיפור' in status.inner_text())==(name=='better')
  status.scroll_into_view_if_needed()
  page.screenshot(path=out/(name+'-course-result.png'),animations='disabled')
  print('RESULT',json.dumps({'scenario':name,'baseline':[tracker['baselineMistakeGames'],tracker['baselineOpportunityGames']],'after':[tracker['mistakeGamesCount'],target],'improved':name=='better'},ensure_ascii=False),flush=True)
- fixture.owner='another-test-account';page.reload();enter_archive();page.locator('[data-courses-nav]').click()
+ fixture.owner='another-test-account';page.reload();enter_archive();page.locator('.vc-toggle').click();page.locator('[data-menu-page=courses]').locator('..').locator('summary').click();page.locator('[data-menu-page=courses]').click()
  assert page.locator('[data-evo-in-progress],[data-course-tracker],[data-personal-recommendation]').count()==0
  print('PASS isolated second account')

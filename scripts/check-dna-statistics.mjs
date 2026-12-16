@@ -56,7 +56,7 @@ const currentClasses = JSON.parse(dnaSource.match(/const MOVE_CLASSES = (\[[^\]]
 assert.deepEqual(Object.keys(result.classificationCounts), currentClasses, 'statistics must preserve every current report classification');
 assert.ok(appSource.includes("if(page==='stats')"), 'a separate statistics page is wired into the app');
 assert.ok(appSource.includes('buildDnaStatisticsOverview(dnaReport)'), 'the page derives its view from the saved DNA report');
-assert.ok(appSource.includes("h('button',{onClick:openStatsPage},'📊 סטטיסטיקות')"), 'the archive exposes the statistics page');
+assert.ok(appSource.includes("if(key==='stats')return openStatsPage()") && (await readFile('src/dashboard.ts','utf8')).includes("['stats','סטטיסטיקות'"), 'the archive exposes the statistics page');
 assert.ok(appSource.includes('לא מריץ מנוע מחדש ולא שומר עותק נוסף'), 'the page documents reuse without duplicate analysis storage');
 console.log('PASS: statistics UI reuses the saved DNA report and exposes an archive entry point.');
 

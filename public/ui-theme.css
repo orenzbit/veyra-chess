@@ -46,7 +46,7 @@
   --accent:var(--primary);
 }
 
-html:not(:has(.daily-rhythm)) :is(.app-shell,.archive-root,.chess-clock-shell){
+html:not(:has(.daily-rhythm)) :is(.vc-home,.app-shell,.archive-root,.chess-clock-shell){
   background:radial-gradient(ellipse at 80% 0%,#4a260c36,transparent 650px),var(--canvas-parchment);
   color:var(--ink);
 }
