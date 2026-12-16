@@ -78,6 +78,42 @@ export function bookCandidates(c,bot,ChessCtor){
 }
 function minimax(c,depth,alpha,beta,maximizingWhite,ChessCtor){if(c.isCheckmate())return c.turn()==='w'?-100000-depth:100000+depth;if(c.isDraw())return 0;if(depth<=0)return evaluateMaterial(c,'w');const moves=orderMoves(c.moves({verbose:true}));if(maximizingWhite){let v=-Infinity;for(const m of moves){const cc=new ChessCtor(c.fen());cc.move(m);v=Math.max(v,minimax(cc,depth-1,alpha,beta,false,ChessCtor));alpha=Math.max(alpha,v);if(beta<=alpha)break;}return v;}let v=Infinity;for(const m of moves){const cc=new ChessCtor(c.fen());cc.move(m);v=Math.min(v,minimax(cc,depth-1,alpha,beta,true,ChessCtor));beta=Math.min(beta,v);if(beta<=alpha)break;}return v;}
 
+
+// Same ordering idea without touching move.san (SAN costs a full move generation per move and the
+// enhanced search calls this at every node).
+function orderMovesFast(moves){
+  return moves.sort((a,b)=>{
+    const score=move=>(move.promotion?800:0)+(move.captured?(MOVE_ORDER_VALUE[move.captured]||0):0);
+    return score(b)-score(a);
+  });
+}
+
+// Data-driven personality for the enhanced search: the same style classes, but the weight of
+// checks and captures comes from the bot's own games instead of a fixed table.
+function evaluateBotStyleBonusData(before,after,move,bot){
+  const style=bot?.style||'universal';
+  const piece=before.get(move.from);
+  const to=move.to||'';
+  const center=['c4','d4','e4','f4','c5','d5','e5','f5'].includes(to);
+  if(after.isCheckmate())return 10000;
+  // Measured habits from the bot's source games (checks/captures per 100 moves). About 4.5 checks
+  // and 20 captures per 100 moves is average, so the taste sits between -0.5 and 1.
+  const metrics=bot?.styleMetrics||{};
+  const checks=Number(metrics.checksPer100Moves);
+  const captures=Number(metrics.capturesPer100Moves);
+  const checkTaste=Number.isFinite(checks)?Math.max(-0.5,Math.min(1,(checks-4.5)/3)):(style==='attacking'?0.7:style==='tactical'?0.4:0);
+  const captureTaste=Number.isFinite(captures)?Math.max(-0.5,Math.min(1,(captures-20)/3)):(style==='tactical'?0.6:style==='positional'?-0.2:0.15);
+  let bonus=0;
+  if(after.isCheck())bonus+=9+13*checkTaste;
+  if(move.captured)bonus+=6+10*captureTaste;
+  if(center&&style==='positional')bonus+=12;
+  if(piece&&['n','b'].includes(piece.type)&&style==='positional'&&['1','2','7','8'].includes(move.from[1]))bonus+=8;
+  if(move.san&&move.san.includes('O-O'))bonus+=style==='defensive'?18:style==='positional'?12:4;
+  if(style==='endgame'&&piece?.type==='k'&&center)bonus+=10;
+  return bonus;
+}
+
+
 // Time-pressure search (bot games with a clock). chooseBotMove above stays the untimed path.
 // Without a deadline it runs the search with no clock but with a node budget: pass 1 (which draws the noise),
 // then straight to the final depth, exactly chooseBotMove's work, so untimed play gives chooseBotMove's move,
@@ -320,39 +356,114 @@ export function positionalWeight(elo: number): number {
   return Math.min(1, Math.max(0.15, (e - 500) / 1500));
 }
 
+const PIECE_VALUE: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+const PASSED_PAWN_BONUS = [0, 4, 10, 20, 36, 58, 88, 0];
+
+type PawnRef = { r: number; f: number };
+
+// Pawn structure, bishop pair, rook files and the pawn shield in front of the king. Everything here
+// rides on the same board scan as the material pass, so it adds almost no cost per node.
+function evaluateStructureWhite(
+  pawns: Record<string, PawnRef[]>,
+  rookFiles: Record<string, number[]>,
+  bishopCount: Record<string, number>,
+  kingSquare: Record<string, PawnRef | null>,
+  endgame: boolean,
+): number {
+  let score = 0;
+  for (const color of ['w', 'b'] as const) {
+    const sign = color === 'w' ? 1 : -1;
+    const own = pawns[color];
+    const enemy = pawns[color === 'w' ? 'b' : 'w'];
+    const onFile = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const pawn of own) onFile[pawn.f] += 1;
+    for (let f = 0; f < 8; f++) {
+      if (onFile[f] > 1) score -= sign * 14 * (onFile[f] - 1);
+      if (onFile[f] === 0) continue;
+      if (!onFile[f - 1] && !onFile[f + 1]) score -= sign * 12;
+    }
+    for (const pawn of own) {
+      // 0 on the home rank, 7 one step from promotion.
+      const advance = color === 'w' ? 7 - pawn.r : pawn.r;
+      const blocked = enemy.some((other) => {
+        if (Math.abs(other.f - pawn.f) > 1) return false;
+        return color === 'w' ? other.r < pawn.r : other.r > pawn.r;
+      });
+      if (!blocked) score += sign * PASSED_PAWN_BONUS[Math.max(0, Math.min(7, advance))];
+    }
+    if ((bishopCount[color] || 0) >= 2) score += sign * 28;
+  }
+  for (const color of ['w', 'b'] as const) {
+    const sign = color === 'w' ? 1 : -1;
+    const ownFiles = new Set(pawns[color].map((pawn) => pawn.f));
+    const enemyFiles = new Set(pawns[color === 'w' ? 'b' : 'w'].map((pawn) => pawn.f));
+    for (const file of rookFiles[color] || []) {
+      if (!ownFiles.has(file) && !enemyFiles.has(file)) score += sign * 16;
+      else if (!ownFiles.has(file)) score += sign * 8;
+    }
+  }
+  if (!endgame) {
+    for (const color of ['w', 'b'] as const) {
+      const sign = color === 'w' ? 1 : -1;
+      const king = kingSquare[color];
+      if (!king) continue;
+      let shield = 0;
+      for (let f = king.f - 1; f <= king.f + 1; f++) {
+        if (f < 0 || f > 7) continue;
+        const covered = pawns[color].some((pawn) => {
+          if (pawn.f !== f) return false;
+          const distance = color === 'w' ? king.r - pawn.r : pawn.r - king.r;
+          return distance === 1 || distance === 2;
+        });
+        if (covered) shield += 1;
+      }
+      score += sign * (shield - 3) * 14;
+    }
+  }
+  return score;
+}
+
 function evaluatePositionalWhite(c: any, pstWeight: number): number {
-  const val: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
   const board = typeof c.board === 'function' ? c.board() : null;
+  if (!Array.isArray(board)) return evaluateMaterial(c, 'w');
   let matWhite = 0;
   let nonKingTotal = 0;
   let pstWhite = 0;
   let wkIdx = -1;
   let bkIdx = -1;
+  const pawns: Record<string, PawnRef[]> = { w: [], b: [] };
+  const rookFiles: Record<string, number[]> = { w: [], b: [] };
+  const bishopCount: Record<string, number> = { w: 0, b: 0 };
+  const kingSquare: Record<string, PawnRef | null> = { w: null, b: null };
 
-  if (Array.isArray(board)) {
-    for (let r = 0; r < 8; r++) {
-      const row = board[r];
-      for (let f = 0; f < 8; f++) {
-        const piece = row[f];
-        if (!piece) continue;
-        const sign = piece.color === 'w' ? 1 : -1;
-        const v = val[piece.type] || 0;
-        matWhite += sign * v;
-        if (piece.type !== 'k') nonKingTotal += v;
-        if (pstWeight > 0) {
-          const idx = piece.color === 'w' ? r * 8 + f : (7 - r) * 8 + f;
-          if (piece.type === 'p') pstWhite += sign * PST_PAWN[idx];
-          else if (piece.type === 'n') pstWhite += sign * PST_KNIGHT[idx];
-          else if (piece.type === 'b') pstWhite += sign * PST_BISHOP[idx];
-          else if (piece.type === 'k') {
-            if (piece.color === 'w') wkIdx = idx;
-            else bkIdx = idx;
-          }
+  for (let r = 0; r < 8; r++) {
+    const row = board[r];
+    for (let f = 0; f < 8; f++) {
+      const piece = row[f];
+      if (!piece) continue;
+      const sign = piece.color === 'w' ? 1 : -1;
+      const value = PIECE_VALUE[piece.type] || 0;
+      matWhite += sign * value;
+      if (piece.type !== 'k') nonKingTotal += value;
+      const idx = piece.color === 'w' ? r * 8 + f : (7 - r) * 8 + f;
+      if (piece.type === 'p') {
+        pstWhite += sign * PST_PAWN[idx];
+        pawns[piece.color].push({ r, f });
+      } else if (piece.type === 'n') pstWhite += sign * PST_KNIGHT[idx];
+      else if (piece.type === 'b') {
+        pstWhite += sign * PST_BISHOP[idx];
+        bishopCount[piece.color] += 1;
+      } else if (piece.type === 'r') rookFiles[piece.color].push(f);
+      else if (piece.type === 'k') {
+        if (piece.color === 'w') {
+          wkIdx = idx;
+          kingSquare.w = { r, f };
+        } else {
+          bkIdx = idx;
+          kingSquare.b = { r, f };
         }
       }
     }
-  } else {
-    return evaluateMaterial(c, 'w');
   }
 
   if (pstWeight <= 0) return matWhite;
@@ -360,22 +471,34 @@ function evaluatePositionalWhite(c: any, pstWeight: number): number {
   const kingTable = endgame ? PST_KING_END : PST_KING_MID;
   if (wkIdx >= 0) pstWhite += kingTable[wkIdx];
   if (bkIdx >= 0) pstWhite -= kingTable[bkIdx];
-  return matWhite + Math.round(pstWhite * pstWeight);
+  const structure = evaluateStructureWhite(pawns, rookFiles, bishopCount, kingSquare, endgame);
+  return matWhite + Math.round((pstWhite + structure) * pstWeight);
 }
 
 function minimaxEnhanced(c: any, depth: number, alpha: number, beta: number, maximizingWhite: boolean, ChessCtor: any, ctx: any, pstWeight: number): number {
   if (++ctx.nodes > ctx.maxNodes) { ctx.capped = true; throw BOT_SEARCH_ABORT; }
   if ((ctx.nodes & 31) === 0 && ctx.now() >= ctx.deadlineAt) throw BOT_SEARCH_ABORT;
   if (c.isCheckmate()) return c.turn() === 'w' ? -100000 - depth : 100000 + depth;
-  if (c.isDraw()) return 0;
+  // Draw checks are not free (they rebuild a position key), so the deep nodes only run them at the
+  // last full ply; threefold repetition is caught at the root.
+  if (depth <= 1 && c.isDraw()) return 0;
   if (depth <= 0) return evaluatePositionalWhite(c, pstWeight);
-  const moves = orderMoves(c.moves({ verbose: true }));
+  const moves = orderMovesFast(c.moves({ verbose: true }));
+  // Checkmate was ruled out above, so no legal moves here means stalemate (or another draw with no
+  // moves): score it 0 instead of +-Infinity, otherwise the search treats the draw as forced loss/win.
+  if (!moves.length) return 0;
   if (maximizingWhite) {
     let v = -Infinity;
     for (const m of moves) {
-      const cc = new ChessCtor(c.fen());
-      cc.move(m);
-      v = Math.max(v, minimaxEnhanced(cc, depth - 1, alpha, beta, false, ChessCtor, ctx, pstWeight));
+      try {
+        if (!c.move(m)) continue;
+        v = Math.max(v, minimaxEnhanced(c, depth - 1, alpha, beta, false, ChessCtor, ctx, pstWeight));
+        c.undo();
+      } catch (error) {
+        if (error === BOT_SEARCH_ABORT) throw error;
+        try { c.undo(); } catch {}
+        continue;
+      }
       alpha = Math.max(alpha, v);
       if (beta <= alpha) break;
     }
@@ -383,9 +506,15 @@ function minimaxEnhanced(c: any, depth: number, alpha: number, beta: number, max
   }
   let v = Infinity;
   for (const m of moves) {
-    const cc = new ChessCtor(c.fen());
-    cc.move(m);
-    v = Math.min(v, minimaxEnhanced(cc, depth - 1, alpha, beta, true, ChessCtor, ctx, pstWeight));
+    try {
+      if (!c.move(m)) continue;
+      v = Math.min(v, minimaxEnhanced(c, depth - 1, alpha, beta, true, ChessCtor, ctx, pstWeight));
+      c.undo();
+    } catch (error) {
+      if (error === BOT_SEARCH_ABORT) throw error;
+      try { c.undo(); } catch {}
+      continue;
+    }
     beta = Math.min(beta, v);
     if (beta <= alpha) break;
   }
@@ -406,7 +535,7 @@ function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: 
     return { move: moves[Math.floor(Math.random() * moves.length)], depth: 0, complete: true, nodes: 0, nodeCapped: false };
   }
   const configuredDepth = elo >= 2400 ? 4 : elo >= 1700 ? 3 : elo >= 700 ? 2 : 1;
-  const maxDepth = Math.max(1, Math.min(configuredDepth, Number(bot?.searchDepthCap) || 5));
+  const maxDepth = Math.max(1, Math.min(configuredDepth, Number(bot?.searchDepthCap) || 6));
   const noiseScale = continuousNoiseScale(elo);
   const pstWeight = positionalWeight(elo);
 
@@ -423,7 +552,7 @@ function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: 
     const applied = cc.move(mv);
     if (!applied) continue;
     if (cc.isCheckmate()) return { move: mv, depth: 1, complete: true, nodes: evalCtx.nodes, nodeCapped: false };
-    const styleBonus = evaluateBotStyleBonus(c, cc, applied, bot);
+    const styleBonus = evaluateBotStyleBonusData(c, cc, applied, bot);
     const noise = (Math.random() * 2 - 1) * noiseScale;
     const root = { mv, cc, styleBonus, noise, total: -Infinity };
     roots.push(root);
