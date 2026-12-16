@@ -1,30 +1,6 @@
-import { dailyPicks, yesterday } from './daily-picks.js';
-import { analyzeGameMoves, computeReviewSummary } from './review-metrics.js';
-import type { ArchivedGame } from './game-archive.js';
-
+import { dailyHighlight } from './daily-review.js';
 const h = React.createElement;
-type Report = { game: ArchivedGame; moves: any[]; summary: ReturnType<typeof computeReviewSummary>; accuracy: number; fen: string; ply: number };
-const cache = new WeakMap<ArchivedGame,Report>();
-
-export async function dailyReport(game: ArchivedGame, Chess: any, analyzePosition: any, openingLines: Set<string>, cancelled: ()=>boolean) {
-  const c = new Chess();
-  c.loadPgn(game.pgn,{sloppy:true});
-  const history = c.history({verbose:true});
-  if(history.length<2 || (history[0].before && history[0].before!==new Chess().fen())) throw Error('Unsupported game');
-  const moves = await analyzeGameMoves(history,{Chess,analyzePosition,openingLines,beforeMove:()=>{
-    if(cancelled()) throw Error('Stopped');
-  }});
-  const summary = computeReviewSummary(moves);
-  const white = game.playerColor==='white';
-  const accuracy = white ? summary.whiteAcc : summary.blackAcc;
-  if (!Number.isFinite(accuracy)) throw Error('Missing accuracy');
-  const priority = ['brilliant','great','best','excellent','good'];
-  const mine = moves.filter(m=>m.index%2===(white?0:1));
-  const ply = priority.map(k=>mine.find(m=>m.classification===k)).find(Boolean)?.index ?? mine[0].index;
-  const board = new Chess();
-  for(const m of history.slice(0,ply+1)) board.move({from:m.from,to:m.to,promotion:m.promotion});
-  return { game, moves, summary, accuracy, fen:board.fen(), ply };
-}
+type Report = ReturnType<typeof dailyHighlight>;
 
 function MiniBoard({report}: {report: Report}) {
   const ref = React.useRef(null);
@@ -41,7 +17,7 @@ export function DailyView({reports,total,failed,day,onOpen,retry,en}:any) {
   const t=(he:string,english:string)=>en?english:he;
   const pending=total-reports.length-failed;
   const date=new Date(day+'T12:00:00').toLocaleDateString(en?'en-US':'he-IL',{day:'numeric',month:'long'});
-  const ranked:Report[]=[...reports].sort((a,b)=>b.accuracy-a.accuracy);
+  const ranked:Report[]=reports;
   const top=ranked[0];
   return h('section',{className:'yd',dir:en?'ltr':'rtl'},
     h('div',{className:'yd-top'},h('span',null,'VEYRA  /  DAILY REVIEW'),h('span',null,date)),
@@ -69,45 +45,25 @@ export function DailyView({reports,total,failed,day,onOpen,retry,en}:any) {
           h('small',null,t('מהלכים מיטביים','Best moves'),' · ',counts.best||0))),
         h('button',{onClick:()=>onOpen(r)},t('לניתוח המשחק  ←','View review  →')));
     })),
-    top && h('footer',null,t('המשחקים נבחרו לפי התוצאה ודירוג היריב ומוצגים לפי הדיוק שלך.','Selected by result and opponent rating, ranked by your accuracy.')),
+    top && h('footer',null,t('המשחקים מדורגים לפי הדיוק שלך, כמו בדף הבית.','Ranked by your accuracy, as on Home.')),
     failed>0 && h('button',{onClick:retry,disabled:!!pending},t('ניתוח נכשל · ניסיון נוסף','Analysis failed · Retry')+' ('+failed+')'));
 }
 
-export function DailyPanel({games,Chess,analyzePosition,onOpen,en}:any) {
-  const [day,setDay]=React.useState(()=>yesterday());
-  React.useEffect(()=>{const id=setInterval(()=>setDay(yesterday()),30000);return ()=>clearInterval(id);},[]);
-  const picks=React.useMemo(()=>dailyPicks(games,day),[games,day]);
-  const [state,update]=React.useState({picks,reports:[],failed:0});
-  const [attempt,retry]=React.useState(0);
-  React.useEffect(()=>{
-    let stopped=false;
-    async function run(){
-      const reports:Report[]=[];
-      let failed=0;
-      const publish=()=>update({picks,reports:[...reports],failed});
-      publish();
-      if(!picks.length)return;
-      const openings=new Set<string>();
-      if(picks.some(g=>!cache.has(g))) {
-        try{
-          const rows=await (await fetch('/data/openings.json')).json();
-          for(const row of rows)if(row.m)openings.add(row.m.trim());
-        }catch{/* Same fallback as manual review. */}
-      }
-      for(const game of picks){
-        if(stopped)return;
-        try{
-          const report=cache.get(game) || await dailyReport(game,Chess,analyzePosition,openings,()=>stopped);
-          if(stopped)return;
-          cache.set(game,report);
-          reports.push(report);
-        }catch{if(stopped)return;failed++;}
-        publish();
-      }
-    }
-    run();
-    return ()=>{stopped=true;};
-  },[picks,attempt]);
-  if(!picks.length || state.picks!==picks)return null;
-  return h(DailyView,{...state,total:picks.length,day,onOpen,en,retry:()=>retry(attempt+1)});
+
+// Home and Archive subscribe to the same report. No worker or fetch here.
+export function DailyPanel({report,Chess,onOpen,retry,en}:any) {
+  const reports = React.useMemo(() => (report?.games || []).flatMap(game => {
+    try { return [dailyHighlight(Chess,game)]; } catch { return []; }
+  }), [report?.games,Chess]);
+  if (!report) return null;
+  if (report.status === 'running') {
+    const {done,total} = report.progress;
+    return h('section',{className:'yd',role:'status'},
+      h('strong',null,en?'Reviewing yesterday’s games…':'מנתח את משחקי אתמול…'),
+      total > 0 && h('progress',{value:done,max:total}));
+  }
+  const failed = report.games.length - reports.length + (report.failedCount || 0);
+  if (!reports.length && !failed) return null;
+  return h(DailyView,{reports,total:reports.length+failed,failed,day:report.date,
+    retry,en,onOpen:({game,ply})=>onOpen(game,ply)});
 }
