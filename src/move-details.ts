@@ -1,5 +1,6 @@
 import { moveComparison } from './coach-explain.js';
 import { hebrewWithMoves } from './coach-words-panel.js';
+import { GREAT_MOVE_GAP } from './review-metrics.js';
 import { getLang } from './i18n.js';
 
 const h = React.createElement;
@@ -21,6 +22,14 @@ export function MoveDetails({ fen, played, result, expanded = false }: any) {
       branch(data.same ? t('שוחק לפי המלצת המנוע', 'Engine choice played') : t('במשחק', 'Played'), data.actual, data.same ? data.reasons : []),
       data.chances && h('p', null, t('הערכת המנוע לצד ששיחק, לפני ואחרי ', 'Engine estimate for the mover, before and after '),
         h('bdi', { dir: 'ltr' }, data.chances.join('% → ') + '%')),
+      Number.isFinite(result?.bestScore) && Number.isFinite(result?.afterScore) &&
+        Math.max(Math.abs(result.bestScore), Math.abs(result.afterScore)) < 90000 && result.cpLoss > 0 &&
+        h('p', null, t('הפער מול המסע המועדף ביחידות רגלי ', 'Loss compared to the engine choice in pawns '),
+          h('bdi', { dir: 'ltr' }, (Math.abs(result.afterScore - result.bestScore) / 100).toFixed(2))),
+      data.same && result.classification === 'best' && Number.isFinite(result.moverSecondBestChance) &&
+        h('p', null, t('גם לחלופה המובילה נשארו סיכויי ניצחון של ', 'The strongest alternative still gave the mover '),
+          h('bdi', { dir: 'ltr' }, result.moverSecondBestChance.toFixed(1) + '%'),
+          t(`. כדי לקבל ״מצוין״ נדרש פער של לפחות ${GREAT_MOVE_GAP} נקודות אחוז מול החלופה.`, ` winning chances. Great requires a gap of at least ${GREAT_MOVE_GAP} percentage points.`)),
       data.reply && branch(t('תגובה אפשרית לפי המנוע', 'Possible engine reply'), data.reply, data.counter),
       !data.same && branch(t('במקום זאת המנוע מציע', 'Engine alternative'), data.best, data.reasons),
       data.escapes.length > 0 && h('p', null,

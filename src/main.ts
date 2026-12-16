@@ -11,7 +11,7 @@ import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
 import { startPuzzlesAfterDna, dnaPuzzleStatus } from './dna-puzzles.js';
 import { getLang, setLang, toggleLang, installDomTranslator, TERMS_VERSION, PRIVACY_VERSION, EFFECTIVE_DATE } from './i18n.js';
 import { fetchArchiveGames, DEMO_ARCHIVE_GAME, saveArchiveCache, loadArchiveCache } from './game-archive.js';
-import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary } from './review-metrics.js';
+import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary, reviewScoreText } from './review-metrics.js';
 import { sacrificeBadge } from './sacrifice-badge.js';
 import { mergeAccountState } from './account-sync.js';
 import { buildDnaReport, DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
@@ -1348,7 +1348,7 @@ function App(){
  const activeStep=coachActive?.steps[coach.step-1];
  const lineState=coachActive&&lineData?.line===coachActive?lineData:null;
  const evaluated=lineState?.rows?.[coach.step-1];
- const lineScore=!activeStep?'…':activeStep.san.includes('#')?'מט':lineState?.error?'לא זמין':!evaluated?'מנתח…':Math.abs(evaluated.afterScore)>=90000?'מט כפוי':(evaluated.afterScore/100).toFixed(2);
+ const lineScore=!activeStep?'…':activeStep.san.includes('#')?'מט':lineState?.error?'לא זמין':!evaluated?'מנתח…':reviewScoreText(evaluated.afterScore,getLang());
  const playerRow=(color:string)=>{
    if(!currentMove)return null;
    const mine=identity.side===color,other=identity.side&&!mine;
@@ -1385,8 +1385,9 @@ function App(){
  const calcLabel=isEnd?'חשב לפני הסיום':coachActive?'המשך מכאן':'חשב המשך';
  const calcFen=isEnd?(coachActive?coachActive.steps[coach.step-1]?.fenBefore:currentMove.before):visibleFen;
  const replyMate=currentA && history[selected+1]?.san?.endsWith('#') ? history[selected+1].san : null;
- const coachCopy=currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.';
- const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang()); const scoreCp=((currentA?.whiteChanceAfter??50)-50)/10; const scoreText=(Math.abs(scoreCp)<0.05?'0.00':`${scoreCp>0?'+':''}${scoreCp.toFixed(2)}`);
+ const coachCopy=React.useMemo(()=>page==='review'&&currentMove?reviewMoveExplanation(Chess,currentMove.before||positionAfterPly(history,selected-1).fen(),currentMove.from+currentMove.to+(currentMove.promotion||''),currentA):'הטען PGN או משחק מ-Chess.com כדי להתחיל.',[page,history,selected,currentMove,currentA]);
+ const currentClass=currentA?.classification||'good'; const currentClassLabel=moveClassLabel(currentClass,getLang());
+ const scoreText=reviewScoreText(currentA?.afterScore,getLang());
  const currentWhiteChance=(coachActive?evaluated:currentA)?.whiteChanceAfter ?? 50;
  const moments=decisiveEnabled&&analysis?.moves?decisiveMoments(Chess,history,analysis.moves):null; const decisiveSet=new Set((moments||[]).map(m=>m.index));
 
@@ -1817,7 +1818,7 @@ function summaryData(){ return analysis?.summary || {counts:{white:{},black:{}},
              h(Owl,{kind:owlKind,loading:coach?.loading,explaining:!!coach&&!coach.error,lang:getLang(),open:!coach&&canExplain?openCoach:null}),
              (coachActive?evaluated:currentA) && moveClassBadge(coachActive?evaluated.classification:currentClass,{size:32,lang:getLang(),className:'coach-classification-icon'}),
              h('div',null,h('b',null,coachActive?(activeStep?.san||'עמדת מוצא')+(evaluated?' · '+moveClassLabel(evaluated.classification,getLang()):''):outcome?.title||(currentA?currentClassLabel:'Coach')),h('small',null,coachActive?`הסבר · ${coach.step}/${totalSteps}`:currentMove?`מהלך ${selected+1} מתוך ${history.length}`:'טען משחק')),
-             h('div',{className:'score-pill'},coachActive?lineScore:outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':currentA?scoreText:'…')
+             h('div',{className:'score-pill',dir:'ltr',title:getLang()==='en'?'Engine evaluation from White’s perspective':'הערכת המנוע מנקודת המבט של הלבן'},coachActive?lineScore:outcome?.mate?'מט':outcome?.claim?'?':outcome?.kind==='draw'?'½–½':currentA?scoreText:'…')
            ),
            !coachActive&&currentMove&&h('div',{className:outcome?.kind?'review-outcome':'review-players','data-result':outcome?.kind,role:'status'},
              identity.side&&h('span',null,identity.side==='white'?'אני בלבן':'אני בשחור',currentMove.color===identity.side[0]?' · המסע שלי':' · מסע היריב'),

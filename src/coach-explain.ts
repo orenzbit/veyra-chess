@@ -4,6 +4,8 @@
 // defended pieces, lines opened, material along the line) or reported by the engine (its line, its mate score).
 // Nothing is guessed: a template only fires when its fact is true on the board.
 
+import { winningKnightFork } from './review-metrics.ts';
+
 type Piece = { type: string; color: 'w' | 'b' };
 type Board = Map<string, Piece>;
 type ChessLike = {
@@ -114,29 +116,89 @@ export function capturedPieceDescription(step: CoachStep) {
   return step.captured ? `${the(step.captured)} ב-${step.capturedSquare}` : '';
 }
 
+function tacticalIdea(Chess: ChessCtor, step: CoachStep) {
+  const position = new Chess(step.fenAfter);
+  const piece = readBoard(position).get(step.to);
+  if (!piece) return '';
+  const fork = winningKnightFork(Chess, position, step.to, VALUE[step.captured] || 0);
+  if (fork) return `אחרי ${step.san} אפשר לשחק ${fork.check}. הפרש נותן שח ותוקף גם את ${the(fork.target)} ב-${step.to}. למשל ${fork.example}.`;
+  if (piece.type === 'k') return '';
+  for (const capture of position.moves({ verbose: true })) {
+    if (capture.to !== step.to || !capture.captured || !['q', 'r'].includes(capture.piece)) continue;
+    const trap = winningKnightFork(Chess, new Chess(capture.after), capture.to, VALUE[piece.type]);
+    if (trap) return `${step.san} מציב מלכודת. אם ${capture.san}, אז ${trap.check} הוא מזלג על המלך ועל ${the(trap.target)}. למשל ${trap.example}.`;
+  }
+  return '';
+}
+
+// Describe the moved piece's concrete effect, including quiet moves.
+function moveEffect(Chess: ChessCtor, step: CoachStep) {
+  if (step.san.endsWith('#')) return `${SIDE[step.color]} נותן מט`;
+  const board = readBoard(new Chess(step.fenAfter));
+  const piece = board.get(step.to);
+  if (!piece) return '';
+  const squares = attacksFrom(board, step.to);
+  const enemy = squares.filter(s => board.has(s) && board.get(s).color !== piece.color);
+  const target = enemy.filter(s => !['p', 'k'].includes(board.get(s).type))
+    .sort((a, b) => VALUE[board.get(b).type] - VALUE[board.get(a).type])[0];
+  const label = the(piece);
+  if (target) {
+    const check = enemy.some(s => board.get(s).type === 'k');
+    const action = check ? `${g(piece, 'נותן', 'נותנת')} שח ובמקביל ` : '';
+    return `${label} ${action}${g(piece, 'תוקף', 'תוקפת')} את ${the(board.get(target))} ב-${target}`;
+  }
+  if (step.san.endsWith('+')) return `${SIDE[step.color]} נותן שח`;
+  const support = squares.find(s => board.get(s)?.color === piece.color && ['n','b','r','q'].includes(board.get(s).type));
+  if (support && piece.type === 'p') return `הרגלי מגן על ${the(board.get(support))} ב-${support}`;
+  const pawn = enemy.find(s => board.get(s).type === 'p');
+  if (pawn) return `${label} ${g(piece, 'תוקף', 'תוקפת')} את הרגלי ב-${pawn}`;
+  const before = readBoard(new Chess(step.fenBefore));
+  if (inDanger(before, step.from) && !inDanger(board, step.to)) return `${label} ${g(piece, 'יוצא', 'יוצאת')} מהאיום ב-${step.from}`;
+  return '';
+}
+
+function doubledRecapture(Chess: ChessCtor, played: CoachStep) {
+  if (!played.captured) return '';
+  const after = new Chess(played.fenAfter);
+  for (const move of after.moves({ verbose: true, piece: 'p' })) {
+    if (move.piece !== 'p' || move.to !== played.to || !move.captured || move.promotion) continue;
+    const other = [...readBoard(new Chess(move.after))].find(([s, p]) =>
+      p.type === 'p' && p.color === move.color && s !== move.to && s[0] === move.to[0]);
+    if (other) return `אם ${SIDE[move.color]} לוקח בחזרה עם ${move.san}, נשארים לו רגלים כפולים ב-${other[0]} וב-${move.to}.`;
+  }
+  return '';
+}
+
 export function reviewMoveExplanation(Chess: ChessCtor, fen: string, playedUci: string, result?: {
-  classification?: string; explanation?: string; afterBestUci?: string | null;
+  classification?: string; explanation?: string; afterBestUci?: string | null; bestUci?: string | null;
 }) {
   const [played, reply] = lineSteps(Chess, fen, result?.afterBestUci ? [playedUci, result.afterBestUci] : [playedUci]);
   if (!played) return 'אין די מידע כדי להסביר את המסע הזה.';
-  const action = (step: CoachStep) => {
-    if (step.captured) return `לכידת ${capturedPieceDescription(step)}`;
-    const after = new Chess(step.fenAfter);
-    if (after.isCheckmate()) return 'מט';
-    if (after.inCheck()) return 'שח';
-    return 'מסע ללא לכידה';
-  };
-  const playedLabel = coachMoveLabel(played);
-  const playedAction = action(played);
-  const parts = [played.captured
-    ? `במסע ${playedLabel} נלכד הכלי ${capturedPieceDescription(played)}.`
-    : playedAction === 'מסע ללא לכידה'
-      ? `${playedLabel} הוא מסע ללא לכידה.`
-      : `המסע ${playedLabel} נותן ${playedAction}.`];
+  const label = coachMoveLabel(played);
+  if (played.san.endsWith('#')) return `${label} נותן מט.`;
+  const idea = tacticalIdea(Chess, played);
+  const parts: string[] = [];
+  if (idea) parts.push(idea);
+  else {
+    if (played.captured) parts.push(`במסע ${label} ${SIDE[played.color]} לוכד את ${capturedPieceDescription(played)}.`);
+    const effect = moveEffect(Chess, played);
+    if (effect) parts.push(played.captured ? effect + '.' : `אחרי ${label} ${effect}.`);
+    if (!parts.length) parts.push(`${SIDE[played.color]} שיחק ${label} מ-${played.from} ל-${played.to}.`);
+    if (played.captured) parts.push(doubledRecapture(Chess, played));
+  }
   if (result?.classification === 'book' && result.explanation) parts.push(result.explanation);
-  if (reply) parts.push(`המשך אפשרי לפי המנוע הוא ${coachMoveLabel(reply)} (${action(reply)}).`);
-  else if (!result) parts.push('אין נתוני מנוע למסע הזה.');
-  return parts.join(' ');
+  if (reply) {
+    const effect = moveEffect(Chess, reply);
+    parts.push(`המנוע מציע ${coachMoveLabel(reply)}${effect ? `, וכך ${effect}` : ''}.`);
+  } else if (!result) parts.push('אין נתוני מנוע למסע הזה.');
+  if (result?.bestUci && result.bestUci !== playedUci && ['mistake', 'inaccuracy', 'miss', 'blunder'].includes(result.classification)) {
+    const [alternative] = lineSteps(Chess, fen, [result.bestUci]);
+    if (alternative) {
+      const effect = moveEffect(Chess, alternative);
+      parts.push(`במקום ${played.san} המנוע מעדיף ${alternative.san}${effect ? `, כי ${effect}` : ''}.`);
+    }
+  }
+  return parts.filter(Boolean).join(' ');
 }
 
 // The engine's line from `fen`, at least COACH_MIN_STEPS moves when the game goes on that long. A line the engine
