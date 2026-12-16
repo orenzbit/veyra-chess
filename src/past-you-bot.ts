@@ -29,11 +29,14 @@ export interface PersonalPgnGame {
       classification?: string;
       drop?: number;
       cpl?: number;
+      cpLoss?: number;
       color?: string;
     }>;
     summary?: {
       accuracy?: { white?: number | null; black?: number | null };
       acpl?: { white?: number | null; black?: number | null };
+      whiteAcpl?: number | null;
+      blackAcpl?: number | null;
       counts?: Record<string, Record<string, number>>;
     };
   };
@@ -64,7 +67,7 @@ export interface HoldoutBenchmark {
 export interface StrengthMetric {
   basis: 'analyzed-acpl';
   avgAcpl: number;
-  blunderRatePer100: number;
+  blunderRatePer100: number | null;
   gamesMeasured: number;
   labelHe: string;
 }
@@ -405,31 +408,39 @@ export function computeVerifiedStrengthMetric(games: PersonalPgnGame[]): Strengt
   for (const g of games || []) {
     const sideKey = g.playerColor === 'black' ? 'black' : 'white';
     const sideChar = sideKey === 'black' ? 'b' : 'w';
-    const acpl = g.analysis?.summary?.acpl?.[sideKey];
+    const summary = g.analysis?.summary;
+    const acpl = summary?.[sideKey === 'white' ? 'whiteAcpl' : 'blackAcpl'] ?? summary?.acpl?.[sideKey];
     if (typeof acpl === 'number' && Number.isFinite(acpl) && acpl >= 0) {
       acplSum += acpl;
       acplCount += 1;
     }
     const moves = g.analysis?.moves;
-    if (Array.isArray(moves)) {
+    if (Array.isArray(moves) && moves.length) {
       for (const m of moves) {
         const isUser = m.color ? m.color === sideChar : (typeof m.index === 'number' ? (m.index % 2 === (sideChar === 'w' ? 0 : 1)) : false);
         if (!isUser) continue;
         userMoves += 1;
         if (m.classification === 'blunder') blunders += 1;
       }
+    } else {
+      // The compact saved DNA snapshot keeps the actual per-side classification counts.
+      const counts = summary?.counts?.[sideKey];
+      if (counts && Object.values(counts).every(n => Number.isInteger(n) && n >= 0)) {
+        userMoves += Object.values(counts).reduce((sum, n) => sum + n, 0);
+        blunders += counts.blunder || 0;
+      }
     }
   }
 
   if (acplCount < 2) return null;
   const avgAcpl = Math.round(acplSum / acplCount);
-  const blunderRatePer100 = userMoves > 0 ? Math.round((blunders / userMoves) * 1000) / 10 : 0;
+  const blunderRatePer100 = userMoves > 0 ? Math.round((blunders / userMoves) * 1000) / 10 : null;
   return {
     basis: 'analyzed-acpl',
     avgAcpl,
     blunderRatePer100,
     gamesMeasured: acplCount,
-    labelHe: `חוזק נמדד (מנוע): ממוצע ${avgAcpl} ACPL · ${blunderRatePer100}% שגיאות גסות (${acplCount} משחקים מנותחים)`,
+    labelHe: `איכות משחקי המקור (מנוע): ממוצע ${avgAcpl} ACPL · ${blunderRatePer100 === null ? 'שיעור שגיאות לא זמין' : `${blunderRatePer100}% שגיאות גסות`} (${acplCount} משחקים מנותחים)`,
   };
 }
 
@@ -964,12 +975,15 @@ export function resolvePlayableActiveBot(lifecycle: {
   return lifecycle.active;
 }
 
-function PersonalBotCardsBlock({ personal, isOwner, isOffline, onPlayBot, onOpenDna }: {
+function PersonalBotCardsBlock({ personal, isOwner, isOffline, onPlayBot, onOpenDna, onRetryBotBuild, retrying, retryStatus }: {
   personal: any;
   isOwner?: boolean;
   isOffline?: boolean;
   onPlayBot: (bot: any) => void;
   onOpenDna?: () => void;
+  onRetryBotBuild?: () => void;
+  retrying?: boolean;
+  retryStatus?: string;
 }) {
   const h = (globalThis as any).React.createElement;
   const playableActive: AdaptiveBotSnapshot | null = resolvePlayableActiveBot(personal);
@@ -1027,6 +1041,9 @@ function PersonalBotCardsBlock({ personal, isOwner, isOffline, onPlayBot, onOpen
           h('p', { className: 'muted' }, 'סקירת DNA מעדכנת את התרגול האישי. כשתישמר גרסת בוט מאושרת בחשבון, היא תופיע כאן.'),
           onOpenDna && h('button', { className: 'evo-action-btn', onClick: onOpenDna, disabled: Boolean(isOffline) }, isOffline ? 'סקירת DNA דורשת חיבור לרשת' : 'פתח סקירת DNA ←')
         ),
+    onRetryBotBuild && h('div', { className: 'evo-bot-retry', 'data-bot-retry': 'true' },
+      h('button', { className: 'evo-action-btn', disabled: Boolean(isOffline || retrying), onClick: onRetryBotBuild, 'data-retry-saved-dna-bot': 'true' }, retrying ? 'Bot Building · מנסה מהדוח השמור…' : 'Retry bot build from saved DNA report'),
+      retryStatus && h('p', { className: 'evo-gate-note muted', role: 'status', 'data-bot-retry-status': 'true' }, retryStatus)),
     personal?.lastScanStatusHe && h('p', { className: 'evo-gate-note muted', 'data-evo-scan-status': 'true' }, personal.lastScanStatusHe),
     lastDiff && h('p', { className: 'evo-gate-note', 'data-evo-bot-diff': 'true' }, '🔄 ', lastDiff.summaryHe),
     isOwner && h('p', { className: 'evo-owner-note muted' }, 'הגרסאות האישיות נשמרות בחשבון שלך.')
@@ -1083,7 +1100,7 @@ function PublicOrenBotBlock({ publicOren, isSignedIn, onPlayBot }: {
 }
 
 export function PastYouBotPanel({
-  orenBaselineProfile, publicOrenBot, evolutionState, authUser, isOwner, isMonthlyOwner, isOffline, onPlayBot, onOpenDna,
+  orenBaselineProfile, publicOrenBot, evolutionState, authUser, isOwner, isMonthlyOwner, isOffline, onPlayBot, onOpenDna, onRetryBotBuild, retrying, retryStatus,
 }: {
   bots?: any[];
   orenBaselineProfile?: any;
@@ -1096,6 +1113,9 @@ export function PastYouBotPanel({
   archiveGames?: PersonalPgnGame[];
   onPlayBot: (bot: any) => void;
   onOpenDna?: () => void;
+  onRetryBotBuild?: () => void;
+  retrying?: boolean;
+  retryStatus?: string;
 }) {
   const ReactObj = (globalThis as any).React;
   const h = ReactObj.createElement;
@@ -1138,7 +1158,7 @@ export function PastYouBotPanel({
       '📡 מצב אופליין — ניתן לשחק מול הגרסה השמורה של הבוטים ולתרגל שיעורים שנטענו. יצירת סקירת DNA חדשה תתאפשר עם החזרה לרשת.'
     ),
     isSignedIn && isMonthlyOwner && h(PrivateMonthlyPanel, {key:authUser?.id,ownerId:authUser?.id,onPlayBot}),
-    isSignedIn && h(PersonalBotCardsBlock, { personal, isOwner, isOffline, onPlayBot, onOpenDna }),
+    isSignedIn && h(PersonalBotCardsBlock, { personal, isOwner, isOffline, onPlayBot, onOpenDna, onRetryBotBuild, retrying, retryStatus }),
     h(PublicOrenBotBlock, { publicOren, isSignedIn, onPlayBot })
   );
 }
