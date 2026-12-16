@@ -238,7 +238,7 @@ try {
   activeUser = 'second-account';
   stateMode = 'empty';
   await page.goto(baseUrl);
-  await page.getByRole('button', { name: 'Daily streak', exact: true }).click();
+  await openMenuPage(page,'daily-streak');
   await page.locator('[data-rhythm-state="ready"]').waitFor();
   assert.equal(await page.locator('[data-rhythm="current"]').innerText(), '0');
   assert.ok((await page.locator('[data-rhythm="pending"]').innerText()).includes('0 puzzles · 0 openings'), 'second account does not see old account queue');

@@ -164,6 +164,11 @@ try {
       const before = `${id}-${size}-old.png`;
       await page.screenshot({ path: `${output}/${before}`, fullPage: true, animations: 'disabled' });
       await page.addStyleTag({ content: css });
+      // Flush the first style calculation and let reduced-motion transitions finish before sampling.
+      await page.evaluate(async () => {
+        getComputedStyle(document.body).backgroundColor;
+        await Promise.allSettled(document.body.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished));
+      });
       await page.waitForTimeout(100);
       if (route === 'daily-streak') assert.deepEqual(await styleSnapshot(page), protectedStyles, 'Daily Streak computed styles and pseudo-elements must remain identical');
       else {
