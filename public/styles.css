@@ -1550,16 +1550,16 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 
 /* Shared navigation and signed-in dashboard */
 .workspace.vc-wide{grid-template-columns:minmax(0,1fr)}
-.topbar:has(.vc-toggle),.vc-home>.topbar{padding-left:68px}
-.vc-toggle,.vc-menu nav>button:first-child{position:fixed;left:12px;top:6px;z-index:75;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #594632;background:#201b16;color:#f9dfbe;border-radius:10px}
-.vc-menu{position:fixed;inset:0 auto 0 0;margin:0;width:min(315px,89vw);height:100dvh;max-height:none;padding:0;border:0;border-right:1px solid #523f2d;background:#151210;color:#fff2df;overflow:auto}
+.topbar:has(.vc-toggle),.vc-home>.topbar{padding-right:68px}
+.vc-toggle,.vc-menu nav>button:first-child{position:fixed;right:12px;top:6px;z-index:75;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #594632;background:#201b16;color:#f9dfbe;border-radius:10px}
+.vc-menu{position:fixed;inset:0 0 0 auto;margin:0;width:min(315px,89vw);height:100dvh;max-height:none;padding:0;border:0;border-left:1px solid #523f2d;background:#151210;color:#fff2df;overflow:auto}
 .vc-menu::backdrop{background:#0009}
 .vc-menu nav{padding:62px 16px 26px}
 .vc-menu button,.vc-menu summary{display:block;text-align:start;width:100%;background:transparent;color:inherit;border:none;padding:12px 16px;cursor:pointer;font-size:16px}
 .vc-menu summary{display:list-item;color:#ffb469;border-top:1px solid #372c22}
 .vc-menu button:hover,.vc-menu button[aria-current]{background:#3d3023}
 .vc-home main{max-width:1160px;padding:10px 20px 48px;margin:auto}
-.vc-home .global-controls{position:absolute;inset:6px auto auto 62px}
+.vc-home .global-controls{position:absolute;inset:6px auto auto 12px}
 .vc-home .topbar{justify-content:center}
 .yd-coach .veyra-owl,.vc-title .veyra-owl,.cinematic-home .veyra-owl{width:clamp(78px,10vw,124px);padding:0;flex:none;background:transparent;border:0;box-shadow:none}
 .vc-title,.vc-values,.vc-progress form,.vc-shortcuts,.vc-axis{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -1586,3 +1586,4 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .vc-progress form{gap:8px}
 .vc-progress label{display:flex;align-items:center}
 }
+.vc-toggle svg,.vc-menu nav>button:first-child svg{transform:scaleX(-1)}
