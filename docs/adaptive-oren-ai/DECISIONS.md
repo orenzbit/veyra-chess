@@ -63,3 +63,7 @@ Import bounded work, checkpoint only after all records for that unit are durably
 ## Phase 3 status decision, 2026-12-06
 
 The work breakdown, fixed task IDs, original acceptance scope, limits, and evidence status are maintained in [Chess Memory Phase 3 plan](../chess-memory-phase3-plan.md). The saved-game outbox design and its local/native evidence are in [Chess Memory Phase 3 evidence](../chess-memory-phase3-evidence.md), candidate `b755468` / stacked draft PR #189. This follow-up keeps Lichess in a separate bounded slice; do not change the existing puzzle Lichess fetcher.
+
+## DS4 development scope
+
+Keep the arena in a separate development branch with no activation route. Validate the shipped rules bundle by SHA-256. Replay history when resuming, then update the same board during each slice. Retain the original independent replay checks for submitted records. Do not award a draw on a computation cap. Use the existing MIT rules bundle. No runtime dependency was added.

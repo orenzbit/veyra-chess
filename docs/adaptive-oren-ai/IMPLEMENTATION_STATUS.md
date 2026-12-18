@@ -111,3 +111,8 @@ Phase 3 work is isolated in `/workspace/veyra-chess-phase3` on `codex/phase3-che
 Proposed acceptance for the Chess.com slice: an authenticated user can start and resume a bounded import from their saved Chess.com username; each completed archive month is checkpointed only after its game writes succeed; replaying a month after a partial failure creates no duplicate memory entries; source game ID, URL, PGN, date, time class, player color, result and ratings are recorded only when present; existing DNA and uploaded games can be added to the same per-user memory index; rows stay isolated by owner and survive bot-version changes. Tests must cover several real PGNs served by a controlled Chess.com API fixture, more than one month, load-size bounds, invalid/missing metadata, duplicate import, partial write recovery, username changes, cross-account isolation, provider/source overlap, and preservation of source PGNs. Lichess support remains a later slice in the source order.
 
 This is a design checkpoint, not implementation evidence. Do not mark Phase 3 verified until the import and recovery path passes independent local database and API tests.
+
+## DS4 isolated integration
+
+- DS4-01 IMPLEMENTED. Adapted the user-supplied arena and bound selectors to Veyra rules in arena/veyra.mjs. Run npm run check:arena. Verify legal replay, abort handling, identity pins and staged match accounting.
+- DS4-02 BLOCKED for activation. Require real model artifacts, isolated owner-scoped durable storage, server worker recovery, production-independent match quality evidence and independent review before enabling the feature. Phase 3 gates remain unchanged.

@@ -78,6 +78,7 @@
     "check:private-monthly": "node scripts/check-private-monthly.mjs",
     "private:monthly": "node scripts/private-monthly.mjs",
     "check:private-monthly-site": "node scripts/check-private-monthly-site.mjs",
+    "check:arena": "node --test --test-isolation=none arena/*.test.mjs",
     "check:evolution-pipeline": "node scripts/check-evolution-pipeline-wiring.mjs"
   },
   "dependencies": {
