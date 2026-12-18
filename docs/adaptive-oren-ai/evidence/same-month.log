@@ -1,0 +1,4 @@
+PASS: two independent real Supabase accounts and application-issued live sessions
+PASS: same-month report added two real archived games (4 to 6), unchanged active V1 and separate account
+PASS: isolated state-save failure preserved active V1, revision, newest DNA report and all eight archive records
+PASS: resumed last report; active V1 unchanged, eight games total, no duplicate records

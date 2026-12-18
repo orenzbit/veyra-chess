@@ -106,7 +106,7 @@ export const store = {
     return ids.length;
   },
   async trimFinishedJobs(db, userId, keep) {
-    const rows = await db(`puzzle_jobs?select=id&user_id=eq.${enc(userId)}&status=in.(done,failed,cancelled)&order=created_at.desc&offset=${keep}&limit=200`);
+    const rows = await db(`puzzle_jobs?select=id&user_id=eq.${enc(userId)}&status=in.(done,failed,cancelled)&report_id=is.null&order=created_at.desc&offset=${keep}&limit=200`);
     const ids = (Array.isArray(rows) ? rows : []).map((r) => r.id);
     if (ids.length) await db(`puzzle_jobs?user_id=eq.${enc(userId)}&id=in.${enc(inList(ids))}`, { method: 'DELETE' });
     return ids.length;
@@ -138,6 +138,28 @@ export const store = {
     const rows = await db(`puzzle_jobs?select=*&user_id=eq.${enc(userId)}&status=in.(queued,running)&limit=1`);
     return Array.isArray(rows) && rows[0] ? rows[0] : null;
   },
+  async reportJob(db,userId,reportId) {
+    const rows=await db('puzzle_jobs?select=*&user_id=eq.'+enc(userId)+'&report_id=eq.'+enc(reportId)+'&limit=1');
+    return rows?.[0] || null;
+  },
+  async waitingJob(db,userId) {
+    const rows=await db('puzzle_jobs?select=*&user_id=eq.'+enc(userId)+'&status=eq.waiting&order=created_at.asc&limit=1');
+    return rows?.[0] || null;
+  },
+  async createReportJob(db,userId,params,status='waiting',error=null) {
+    await db('puzzle_jobs?on_conflict=user_id,report_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},
+      body:JSON.stringify({user_id:userId,report_id:params.reportId,kind:'dna',status,params,error,progress:{gamesTotal:params.limit,gamesDone:0,puzzlesAdded:0}})});
+    const job=await this.reportJob(db,userId,params.reportId);
+    if(!job)throw Error('report_job_not_confirmed');
+    return job;
+  },
+  async promoteWaiting(db,userId,jobId) {
+    try {
+      const rows=await db('puzzle_jobs?user_id=eq.'+enc(userId)+'&id=eq.'+enc(jobId)+'&status=eq.waiting',
+        {method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'queued',error:null,updated_at:new Date().toISOString()})});
+      return rows?.[0] || null;
+    } catch(e) {if(e?.status===409)return null;throw e;}
+  },
   async getJob(db, userId, jobId) {
     const rows = await db(`puzzle_jobs?select=*&id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&limit=1`);
     return Array.isArray(rows) && rows[0] ? rows[0] : null;
@@ -149,18 +171,35 @@ export const store = {
     });
     return Array.isArray(rows) && rows[0] ? rows[0] : null;
   },
-  /** Takes the lease. Returns the job row, or null when someone else holds a live lease. */
+  /** Takes the lease. Returns the job row, or null when someone else holds a live lease.
+   * Keep the null and expired predicates as separate requests: PostgREST may apply an
+   * OR filter again while forming PATCH RETURNING, yielding [] after a successful update.
+   */
   async claimJob(db, userId, jobId, nowIso, leaseUntilIso) {
-    const rows = await db(
-      `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&or=(lease_until.is.null,lease_until.lt.${enc(nowIso)})`,
-      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'running', lease_until: leaseUntilIso, updated_at: nowIso }) },
-    );
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    const base = `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)`;
+    const patch = { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status: 'running', lease_until: leaseUntilIso, updated_at: nowIso }) };
+    for (const leaseFilter of ['lease_until=is.null', `lease_until=lt.${enc(nowIso)}`]) {
+      const rows = await db(`${base}&${leaseFilter}`, patch);
+      if (Array.isArray(rows) && rows[0]) return rows[0];
+    }
+    return null;
   },
   async patchJob(db, userId, jobId, patch) {
     await db(`puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}`, {
       method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ...patch, updated_at: new Date().toISOString() }),
     });
+  },
+  /** Pause a capped job only if the row is still the idle version we inspected. */
+  async pauseAtDailyCap(db, userId, jobId, expectedUpdatedAt, nowIso) {
+    if (!expectedUpdatedAt) return null;
+    const base = `puzzle_jobs?id=eq.${enc(jobId)}&user_id=eq.${enc(userId)}&status=in.(queued,running)&updated_at=eq.${enc(expectedUpdatedAt)}`;
+    const patch = { method: 'PATCH', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ status: 'queued', error: 'daily_cap', lease_until: null, updated_at: nowIso }) };
+    for (const leaseFilter of ['lease_until=is.null', `lease_until=lt.${enc(nowIso)}`]) {
+      const rows = await db(`${base}&${leaseFilter}`, patch);
+      if (Array.isArray(rows) && rows[0]) return rows[0];
+    }
+    return null;
   },
   async appUsernames(db, userId) {
     const rows = await db(`user_app_state?select=data&user_id=eq.${enc(userId)}&limit=1`);

@@ -1,5 +1,6 @@
 // Offline tests for netlify/functions/lib/puzzle-sources.mjs (recorded JSON/PGN, injected fetch).
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -58,6 +59,41 @@ page = await S.fetchChessComPage('oren', page.cursor, 5, chessCom);
 assert.equal(page.games.length, 1);
 assert.equal(page.games[0].userColor, null, 'user not in game => unresolved');
 assert.equal(page.exhausted, true);
+
+// Real archive PGNs exercise stable paging through tied provider timestamps and a month boundary.
+const realArchive = await readFile(join(root, 'orenzbit-2026-10.pgn'), 'utf8');
+const realPgns = realArchive.split(/(?=^\[Event\s)/m)
+  .filter((game) => /^\[Event\s/m.test(game) && /^\[Link "https:\/\/www\.chess\.com\/game\//m.test(game))
+  .slice(0, 5);
+assert.equal(realPgns.length, 5, 'fixture has five recorded Chess.com PGNs');
+const realRecords = realPgns.map((game, index) => ({
+  url: /^\[Link "([^"]+)"\]/m.exec(game)[1], pgn: game,
+  end_time: index < 3 ? 1790900000 : 1788300000,
+  ...(index === 4 ? {} : { time_class: 'rapid' }),
+}));
+const realChessCom = async (url) => {
+  if (url.endsWith('/games/archives')) return reply({ archives: [
+    'https://api.chess.com/pub/player/oren/games/2026/09',
+    'https://api.chess.com/pub/player/oren/games/2026/10',
+  ] })();
+  if (url.endsWith('/2026/10')) return reply({ games: realRecords.slice(0, 3) })();
+  if (url.endsWith('/2026/09')) return reply({ games: realRecords.slice(3) })();
+  throw new Error('unexpected real archive url ' + url);
+};
+let realCursor = {};
+const pagedRealGames = [];
+for (let attempt = 0; attempt < 4; attempt++) {
+  const batch = await S.fetchChessComPage('oren', realCursor, 2, realChessCom);
+  pagedRealGames.push(...batch.games);
+  if (batch.exhausted) break;
+  realCursor = batch.cursor;
+}
+assert.equal(pagedRealGames.length, 5, 'every equal-time and prior-month game is paged');
+assert.deepEqual(new Set(pagedRealGames.map((game) => game.url)), new Set(realRecords.map((game) => game.url)));
+assert.equal(new Set(pagedRealGames.map((game) => game.key)).size, 5, 'each provider game has a stable identity');
+assert.equal(pagedRealGames.at(-1).providerTimeClass, null, 'missing provider time class stays unknown');
+const legacyTiePage = await S.fetchChessComPage('oren', { beforeEndTime: 1790900000 }, 2, realChessCom);
+assert.equal(legacyTiePage.games.length, 2, 'legacy time-only cursor re-reads equal-time rows instead of dropping them');
 
 // errors
 await assert.rejects(S.fetchChessComPage('oren', {}, 5, reply({}, 429)), (e) => e.code === 'rate_limited');
