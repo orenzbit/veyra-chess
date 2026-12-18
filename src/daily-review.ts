@@ -83,3 +83,11 @@ export function dailyHighlight(Chess: any, game: any) {
     .map(k => mine.find(m => m.classification === k)).find(Boolean)?.index ?? mine[0].index;
   return {game, accuracy:game.accuracy, summary:game.summary, ply, fen:history[ply].after};
 }
+
+export function dailyBatch(candidates:any[]) {
+  const truncated=candidates.length>DAILY_REVIEW_MAX_GAMES;
+      return (truncated
+        ? candidates.slice().sort((a,b)=>(Number(b.moveCount)||0)-(Number(a.moveCount)||0)||String(b.playedAt||'').localeCompare(String(a.playedAt||''))).slice(0,DAILY_REVIEW_MAX_GAMES)
+        : candidates.slice()
+      ).sort((a,b)=>String(a.playedAt||'').localeCompare(String(b.playedAt||'')));
+}

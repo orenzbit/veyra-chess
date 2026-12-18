@@ -1,3 +1,4 @@
+import {dailyBatch, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, uniqueDailyGames} from '../dist/src/daily-review.js';
 import {readFile} from 'node:fs/promises';
 import {ChessThread} from './chess-pool.mjs';
 import {Chess} from '../public/vendor/veyra-rules/chess-compat.js';
@@ -49,15 +50,17 @@ export async function run({now=Date.now(), owner, provider, username, archive=fe
   const chosen=['bullet','blitz','rapid'].flatMap(k=>selection.selected[k]);
   // Prepare yesterday's eligible reviews beyond the report quotas without
   // changing the statistical sample or publishing partial reports.
-  const yesterday=new Date(now-86400000).toISOString().slice(0,10);
-  const daily=selectLatestDnaGames([...eligible.values()].filter(g=>g.date===yesterday),100);
+  const yesterday=yesterdayLocalDate(new Date(now));
+  const daily=dailyBatch(classifyDailyCandidates(uniqueDailyGames(
+    selectYesterdayGames(fetched.games,yesterday))).eligible)
+    .filter(g=>g.source===provider && ['bullet','blitz','rapid'].includes(g.timeClass));
   const unique=new Map();
-  for(const g of [...chosen,...Object.values(daily.selected).flat()]) {
+  for(const g of [...chosen,...daily]) {
     const fingerprint=hashPgn(g.pgn);
     if(!unique.has(fingerprint)) unique.set(fingerprint,{...g,fingerprint});
   }
   const identified=[...unique.values()];
-  if(!identified.length) throw Error('No eligible games');
+  if(!chosen.length && !identified.length) throw Error('No eligible games');
   const cached=new Map();
   for(const batch of batchItems(identified,40)) {
     const {games}=await checked({action:'games',fingerprints:batch.map(g=>g.fingerprint).join(','),
@@ -77,6 +80,7 @@ export async function run({now=Date.now(), owner, provider, username, archive=fe
     dnaRequest:(_,opts)=>request({},opts.body),assertSameOwner:noop,setStatus:noop,
     setProgress:({done,total})=>console.log('Games',done,total),onPoolCreated:noop
   });
+  if(!chosen.length) return result;
   const report=buildSavedDnaReport(result.analyzed.slice(0,chosen.length),selection,cached,{provider,username,warning:fetched.warning||''});
   const latest=(await checked({action:'latest'})).report?.report_json;
   const content=({generatedAt,savedAt,execution,...rest})=>JSON.stringify(rest,

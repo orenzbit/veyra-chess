@@ -6,7 +6,7 @@ import {DnaWorkerPool} from '../dist/src/dna-fast-scan.js';
 import {analyzeGameMoves} from '../dist/src/review-metrics.js';
 import {Chess} from '../public/vendor/veyra-rules/chess-compat.js';
 import {courseGameSplit} from '../dist/src/course-game-identity.js';
-const game={source:'chesscom',playerColor:'white',date:'2026-02-01',timeClass:'blitz',
+const game={playedAt:'2026-02-01T12:00:00Z',moveCount:9,source:'chesscom',playerColor:'white',date:'2026-02-01',timeClass:'blitz',
 pgn:'[White "Tester"]\n[Black "Other"]\n[TimeControl "180"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 1-0'};
 for(let i=1;i<=100;i++){game.id='chesscom:'+i;if(courseGameSplit(game)==='train')break;}
 const games=[],reports=[];
@@ -58,4 +58,9 @@ test('Lichess service failure stops before database access',async t=>{
  let calls=0;
  await assert.rejects(run({...config,provider:'lichess',archive:undefined,db:()=>calls++}));
  assert.equal(calls,0);
+});
+test('daily selection uses the eight longest eligible games',async()=>{
+ const {dailyBatch}=await import('../dist/src/daily-review.js');
+ const games=Array.from({length:10},(_,i)=>({moveCount:i+9,playedAt:new Date(2026,1,1,i).toISOString()}));
+ assert.deepEqual(dailyBatch(games).map(g=>g.moveCount),[11,12,13,14,15,16,17,18]);
 });

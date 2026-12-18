@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   analyze:
-    if: vars.DNA_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    if: github.event.repository.private == false && vars.DNA_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -27,6 +27,7 @@ jobs:
         env:
           DNA_OWNER: ${{ secrets.DNA_OWNER }}
           DNA_PROVIDER: ${{ vars.DNA_PROVIDER }}
+          TZ: ${{ vars.DNA_TIMEZONE || 'UTC' }}
           DNA_USERNAME: ${{ secrets.DNA_USERNAME }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

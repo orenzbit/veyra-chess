@@ -49,7 +49,7 @@ import { timelineMark } from './timeline-marks.js';
 import { decisiveMoments } from './decisive-moments.js';
 import { DecisiveMomentsPanel } from './decisive-moments-panel.js';
 import { weeklyReport, localToday } from './weekly-report.js';
-import { DAILY_REVIEW_MAX_GAMES, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, uniqueDailyGames, rankDailyGames } from './daily-review.js';
+import { dailyBatch, DAILY_REVIEW_MAX_GAMES, yesterdayLocalDate, selectYesterdayGames, classifyDailyCandidates, uniqueDailyGames, rankDailyGames } from './daily-review.js';
 import { WeeklyReportCard } from './weekly-report-card.js';
 import { explainBestMove, engineLine, reviewMoveExplanation, type CoachExplanation } from './coach-explain.js';
 import { CoachExplainPanel, coachBoardView } from './coach-explain-panel.js';
@@ -1240,10 +1240,23 @@ function App(){
         persistDailyReviewRecord(emptyReport);setDailyReview(emptyReport);return emptyReport;
       }
       const truncated=candidates.length>DAILY_REVIEW_MAX_GAMES;
-      const limited=(truncated
-        ? candidates.slice().sort((a,b)=>(Number(b.moveCount)||0)-(Number(a.moveCount)||0)||String(b.playedAt||'').localeCompare(String(a.playedAt||''))).slice(0,DAILY_REVIEW_MAX_GAMES)
-        : candidates.slice()
-      ).sort((a,b)=>String(a.playedAt||'').localeCompare(String(b.playedAt||'')));
+      const limited=dailyBatch(candidates);
+      const prepared=new Map();
+      if(authUser?.id && !options.force){
+        try{
+          const missing=limited.filter(g=>!reusable.some(r=>r.id===g.id && r.pgn===g.pgn && r.playerColor===g.playerColor && r.moves?.length && r.summary));
+          const keys=await Promise.all(missing.map(g=>dnaFingerprint(g.pgn)));
+          if(keys.length && currentScope.current===dailyScope){
+            const query=new URLSearchParams({action:'games',fingerprints:keys.join(','),engineVersion:DNA_ENGINE_VERSION,analysisVersion:String(DNA_ANALYSIS_SCHEMA_VERSION)});
+            const response=await dnaRequest('/api/chess-dna?'+query,{timeoutMs:2000});
+            if(currentScope.current!==dailyScope)return null;
+            if(response.ok)missing.forEach((g,i)=>{
+              const row=response.data?.games?.find(r=>r.fingerprint===keys[i]);
+              if(row)prepared.set(g,{row,key:keys[i]});
+            });
+          }
+        }catch{ /* Offline and cache failures use the existing engine. */ }
+      }
       let openings:any[]=[];
       try{const response=await fetch('/data/openings.json');if(response.ok)openings=await response.json();}catch{}
       const openingSet=new Set<string>(openings.map(x=>String(x.m||'').trim()).filter(Boolean));
@@ -1260,7 +1273,8 @@ function App(){
         try{
           const parsed=makeBoardState(gameRecord.pgn);
           if(!parsed.hist.length)throw new Error('המשחק לא מכיל מסעים לניתוח.');
-          const rows=await analyzeGameMoves(parsed.hist,{
+          const hit=prepared.get(gameRecord);
+          const rows=(hit && cachedReview(hit.row,hit.key,parsed.hist)) || await analyzeGameMoves(parsed.hist,{
             Chess,analyzePosition,openingLines:openingSet,
             beforeMove:()=>{if(currentScope.current!==dailyScope)throw Error('Daily profile changed');},
             onMoveAnalyzed:(ply,total)=>{if(currentScope.current===dailyScope)setDailyReview((previous:any)=>previous?.key===key?{...previous,progress:{done:i,total:limited.length,game:gameLabel,move:ply+1,totalMoves:total}}:previous);}
