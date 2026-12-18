@@ -100,7 +100,11 @@ export default async (request:Request, context:any)=>{
     if(contentLength>maxBytes) return new Response('Payload Too Large',{status:413,headers:{'cache-control':'no-store'}});
   }
   // Exact machine endpoint authenticates the signed Actions identity in the function.
-  if(url.pathname==='/api/chess-dna-job' && request.method==='POST' && request.headers.get('authorization')?.startsWith('Bearer ')) return context.next();
+  if(url.pathname==='/.netlify/functions/chess-dna-job' && request.method==='POST' && request.headers.has('x-veyra-job')){
+    if(!takeRate(requestRates, 'dna-job:'+ip,90,60000))return new Response(null,{status:429});
+    if(Number(request.headers.get('content-length'))>1024*1024)return new Response(null,{status:413});
+    return context.next();
+  }
   // The scheduled server job has its own short-lived credential and no browser session.
   if (url.pathname === '/.netlify/functions/private-monthly-build-background' && request.method === 'POST') {
     const secret=Deno.env.get('OREN_MONTHLY_JOB_SECRET');

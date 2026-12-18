@@ -103,17 +103,19 @@ async function remote(query,body){
     token=(await res.json()).value;
     refresh=Date.now()+180000;
   }
-  const response=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
-    headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({query,body})});
+  const response=await fetch(new URL("/.netlify/functions/chess-dna-job",endpoint),{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+    headers:{'x-veyra-job':token,'content-type':'application/json'},body:JSON.stringify({query,body})});
   const data=await response.json().catch(()=>({}));
   return {ok:response.ok&&data.ok,status:response.status,data};
 }
 if(import.meta.main) {
   // A merge can trigger this job before Netlify finishes deploying the new endpoint.
-  for(let i=0;i<30;i++){
+  for(let i=0;i<10;i++){
     const ready=await remote({action:'latest'});
     if(ready.ok)break;
-    if(i===29)throw Error('Production endpoint unavailable: '+ready.status);
+    const reason=['job_identity_invalid','scheduled_storage_unavailable','HUMAN_CHECK_REQUIRED','UNAUTHENTICATED'].includes(ready.data.error)?ready.data.error:'gateway';
+    console.log('Waiting for production',ready.status,reason);
+    if(i===9)throw Error('Production endpoint unavailable: '+ready.status);
     await new Promise(resolve=>setTimeout(resolve,15000));
   }
   const config={provider:'chesscom',username:'orenzbit',remote};

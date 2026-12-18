@@ -46,8 +46,8 @@ async function pinnedOwner(){
 }
 
 export async function handler(event){
-  const token=event.headers?.authorization?.match(/^Bearer (\S+)$/)?.[1];
-  if(event.httpMethod!=='POST'||!await verifiedJob(token))return json(403,{ok:false});
+  const token=event.headers?.['x-veyra-job'];
+  if(event.httpMethod!=='POST'||!await verifiedJob(token))return json(403,{ok:false,error:'job_identity_invalid'});
   try{
     const {query,body}=JSON.parse(event.body);
     if(body?!['save-game','save-report'].includes(body.action):!['latest','games'].includes(query?.action))
