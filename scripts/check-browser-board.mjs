@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -43,7 +44,7 @@ try {
   });
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.locator('[data-home-destination="archive"]').first().click();
-  await page.getByRole('button', { name: 'לוח וניתוח', exact: true }).click();
+  await openMenuPage(page,'review');
   await page.getByRole('heading', { name: 'מאמן שחמט' }).waitFor({ state: 'visible', timeout: 20000 });
   const pgn = '[Event "Browser board smoke test"]\n[White "Test White"]\n[Black "Test Black"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *';
   await page.getByPlaceholder('הדבק PGN כאן').fill(pgn);

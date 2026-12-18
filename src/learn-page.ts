@@ -1,3 +1,4 @@
+import { MoveDetails } from './move-details.js';
 // The Learn page: the two courses as a vertical path, lesson screens, practice boards and the daily-goal celebration.
 // Pure course logic is in learning-path.ts and the streak rule in learn-progress.ts.
 import { getLang } from './i18n.js';
@@ -147,7 +148,7 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
 }
 
 /** One review of a past mistake: find the better move in the position from the user's own game. */
-function MistakeReviewView({ item, t, onAnswer }: { item: MistakeItem; t: any; onAnswer: (solved: boolean) => void }) {
+function MistakeReviewView({ item, t, onAnswer, instant = false }: { instant?: boolean; item: MistakeItem; t: any; onAnswer: (solved: boolean) => void }) {
   const white = item.fen.split(' ')[1] === 'w';
   const san = (u: string) => { try { return new (Chess())(item.fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined }).san; } catch { return u; } };
   const [count, setCount] = useState({ hints: 0, mistakes: 0, correct: 0 }); const [msg, setMsg] = useState(''); const [arrow, setArrow] = useState(null);
@@ -156,7 +157,7 @@ function MistakeReviewView({ item, t, onAnswer }: { item: MistakeItem; t: any; o
   const ready = (board: any) => enableQuizBoardInput(board, white ? Lib().COLOR.white : Lib().COLOR.black, Chess(), {
     getState: () => ({ active: !solved.current, fen: item.fen, expected: san(item.best) }),
     onVerdict: (ok: boolean) => { if (ok) { solved.current = true; setArrow(null); setCount((c: any) => ({ ...c, correct: 1 })); const step = clean.current ? item.step + 1 : 0;
-        setMsg(clean.current ? (step >= LEARNED ? t('נכון! העמדה הזו נלמדה.', 'Correct! This position is learned.') : t(`נכון! נחזור אליה בעוד ${REVIEW_DAYS[step]} ימים.`, `Correct! Back in ${REVIEW_DAYS[step]} days.`))
+        setMsg(instant ? t('נכון! הפתרון הוא ', 'Correct! The solution is ') + san(item.best) : clean.current ? (step >= LEARNED ? t('נכון! העמדה הזו נלמדה.', 'Correct! This position is learned.') : t(`נכון! נחזור אליה בעוד ${REVIEW_DAYS[step]} ימים.`, `Correct! Back in ${REVIEW_DAYS[step]} days.`))
           : t('נכון. בגלל הרמז או הטעות, נחזור אליה מחר.', 'Correct. Because of the hint or a miss, it comes back tomorrow.')); }
       else { clean.current = false; setCount((c: any) => ({ ...c, mistakes: c.mistakes + 1 })); setMsg(t('לא המהלך הזה. נסה שוב.', 'Not that move. Try again.')); } },
     resetBoard: () => board.setPosition(item.fen, true),
@@ -168,6 +169,7 @@ function MistakeReviewView({ item, t, onAnswer }: { item: MistakeItem; t: any; o
     h(Counters, { ...count, t }),
     h(LearnBoard, { fen: item.fen, white, arrows: arrow ? [arrow] : [], onReady: ready }),
     h('p', { className: 'learn-sentence', role: 'status' }, msg || t(`במשחק שלך שיחקת כאן ${san(item.played)}, וזו הייתה ${kind}. מצא מהלך טוב יותר.`, `In your game you played ${san(item.played)} here, ${kind}. Find a better move.`)),
+    !!count.correct && h(MoveDetails, { expanded: true, fen: item.fen, played: item.played, result: { ...(item as any).result, bestUci: item.best } }),
     h('div', { className: 'learn-actions' },
       count.correct ? h('button', { className: 'primary', onClick: finish }, t('הבא', 'Next')) : h('button', { onClick: hint }, t('רמז', 'Hint'))));
 }
@@ -274,4 +276,24 @@ export function LearnPage({ bots, progress, onProgress, plan, dnaReport, onPuzzl
         })));
   }
   return h('div', { className: 'app-shell learn-page', dir: en ? 'ltr' : 'rtl' }, header, h('main', { className: 'content' }, body));
+}
+
+
+export function InstantPractice({ items, onClose }: { items: MistakeItem[], onClose: () => void }) {
+  const [index, setIndex] = useState(0);
+  const dialog = useRef(null);
+  const en = getLang() === 'en';
+  const t = (he: string, english: string) => en ? english : he;
+  useEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  const item = items[index];
+  return h('dialog', { ref: dialog, className: 'instant-practice learn-page', dir: en ? 'ltr' : 'rtl',
+      'aria-label': t('תרגול טעויות', 'Practice mistakes'), onCancel: onClose },
+    h('div', { className: 'summary-head' },
+      h('strong', null, item ? t('עמדה ', 'Position ') + (index + 1) + ' / ' + items.length : t('סיימת את התרגול!', 'Practice complete!')),
+      h('button', { onClick: onClose }, t('חזרה לניתוח', 'Back to review'))),
+    item && h(MistakeReviewView, { key: item.id, item, instant: true, t, onAnswer: () => setIndex(index + 1) }));
 }

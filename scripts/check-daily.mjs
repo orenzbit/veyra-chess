@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dailyPicks,yesterday} from '../src/daily-picks.ts';
+process.env.TZ='Asia/Jerusalem';
+const day='2026-12-13';
+const g={id:'a',date:day,pgn:'1. e4 e5',source:'lichess',result:'win',playerColor:'black',opponentRating:1300};
+test('year boundary',()=>assert.equal(yesterday(new Date(2026,0,1)),'2025-12-31'));
+test('local time overrides archive date',()=>assert.equal(dailyPicks([{...g,playedAt:day+'T23:00:00Z'}],day).length,0));
+test('exclude demos and unknown side',()=>assert.deepEqual(dailyPicks([{...g,source:'demo'},{...g,playerColorKnown:false}],day),[]));
+test('deduplicate and keep a single game',()=>assert.deepEqual(dailyPicks([g,g],day),[g]));
+test('result then opponent, limit three',()=>assert.deepEqual(dailyPicks([g,{...g,id:'b',result:'loss'},{...g,id:'c',result:'draw'},{...g,id:'d',opponentRating:1500}],day).map(x=>x.id),['d','a','c']));

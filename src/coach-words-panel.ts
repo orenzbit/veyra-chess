@@ -6,7 +6,7 @@ import type { GoodDiagnosis, ReviewSummary } from './coach-good.ts';
 const h = (...args: any[]) => (React.createElement as any)(...args); // React is the page's global; read at render time
 
 // Moves, squares and numbers keep their left-to-right order inside the Hebrew sentence.
-const TOKEN = '(?:[A-Za-z0-9][A-Za-z0-9+#=\\-.…]*[A-Za-z0-9+#]|[A-Za-z0-9])';
+const TOKEN = '(?:\\d+(?:\\.{3}|[.…]) (?=[KQRBNOa-h]))?(?:[A-Za-z0-9][A-Za-z0-9+#=\\-.…]*[A-Za-z0-9+#]|[A-Za-z0-9])';
 // A run of moves ("Qh4+ Ka3 Qxe1") is one left-to-right unit, so the line reads in the order it is played.
 const LATIN = new RegExp(`(${TOKEN}(?: ${TOKEN})*)`, 'g');
 export function hebrewWithMoves(text: string) {

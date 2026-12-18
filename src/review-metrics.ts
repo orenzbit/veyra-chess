@@ -29,6 +29,10 @@ export function soundSacrifice(classification: string, sacrificedMaterial: numbe
 
 export interface ReviewClassificationInput {
   drop: number;
+  /** Finite, non-mating evaluations only. Do not infer material from a mate sentinel. */
+  ordinaryCpLoss?: number | null;
+  verifiedForkLoss?: boolean;
+  verifiedForkOffer?: boolean;
   bestUci: string | null;
   playedUci: string;
   legalMoveCount: number;
@@ -135,6 +139,60 @@ export function passiveSacrifice(Chess: new (fen?: string) => any, beforeFen: st
   return Number.isFinite(leastLoss) ? Math.max(0, offered - leastLoss) : 0;
 }
 
+// Check a conditional line independently of the engine's preferred reply. Only
+// describe a fork if every legal answer to the check permits the material win.
+export function winningKnightFork(Chess: new (fen?: string) => any, position: any, target: string, cost: number) {
+  const victim = position.get(target);
+  if (!victim || victim.color === position.turn() || !['q', 'r'].includes(victim.type)) return null;
+  for (const check of position.moves({ verbose: true, piece: 'n' })) {
+    if (check.piece !== 'n' || !check.san.endsWith('+')) continue;
+    const checked = new Chess(check.after);
+    // A discovered check by another piece is not a royal fork.
+    const king = checked.board().flat().find(p => p?.type === 'k' && p.color === victim.color);
+    const attacks = (s: string) => Math.abs((s.charCodeAt(0) - check.to.charCodeAt(0)) * (Number(s[1]) - Number(check.to[1]))) === 2;
+    if (!king || !attacks(king.square) || !attacks(target)) continue;
+    const evasions = checked.moves({ verbose: true });
+    let example = '';
+    if (evasions.length && evasions.every(evade => {
+      const next = new Chess(evade.after);
+      const take = next.moves({ verbose: true, square: check.to }).find(m =>
+        m.from === check.to && m.piece === 'n' && m.to === target && m.captured === victim.type);
+      if (!take) return false;
+      const end = new Chess(take.after);
+      const responses = end.moves({ verbose: true });
+      if ((!responses.length && !end.isCheckmate()) || responses.some(m => m.san.endsWith('#'))) return false;
+      const recapture = responses.some(m => m.to === target && m.captured) ? PIECE_VALUE.n : 0;
+      const gain = PIECE_VALUE[victim.type] + (PIECE_VALUE[check.captured] || 0) - (PIECE_VALUE[evade.captured] || 0);
+      example ||= evade.san + ' ' + take.san;
+      return gain > cost + recapture;
+    })) return { check: check.san, target: victim.type, example };
+  }
+  return null;
+}
+
+/** A conditional trap earns extra credit only if every legal capture of the
+ * offered piece permits a profitable checking fork of the capturing piece. */
+export function forkOfferMaterial(Chess: new (fen?: string) => any, after: any, to: string, captured?: string): number {
+  const piece = after.get(to);
+  const cost = PIECE_VALUE[piece?.type] || 0;
+  const offered = cost - (PIECE_VALUE[captured] || 0);
+  if (offered < 2) return 0;
+  const takes = after.moves({ verbose: true }).filter(m => m.to === to && m.captured);
+  if (!takes.length || !takes.every(m => {
+    if (m.piece !== "q" && m.piece !== "r") return false;
+    const accepted = new Chess(m.after);
+    if (accepted.moves({ verbose: true }).some(reply => reply.to === to && reply.captured)) return false;
+    return Boolean(winningKnightFork(Chess, accepted, to, cost));
+  })) return 0;
+  return offered;
+}
+
+function preservesEdge(drop: number, after: number, loss?: number | null) {
+  return drop >= 0 && drop < 0.15 && after >= 200 / 3 && Number.isFinite(loss) && loss < 300;
+}
+
+export const GREAT_MOVE_GAP = 15;
+
 /** Keeps the review screen's move-classification thresholds in one testable place. */
 export function classifyReviewMove(input: ReviewClassificationInput): string {
   const {
@@ -158,12 +216,13 @@ export function classifyReviewMove(input: ReviewClassificationInput): string {
   // Brilliant: a sound piece sacrifice (at least 2 pawns of material offered, either the moved piece or another
   // piece left hanging) that is the best or a near-best move, keeps the mover out of a losing position, and was
   // not played from an already crushing position.
-  if ((bestUci === playedUci || drop <= 0.01) && sacrificedMaterial >= 2 && moverChanceAfter >= 45 && moverChanceBefore < 90) {
+  const tacticalOffer = input.verifiedForkOffer && preservesEdge(drop, moverChanceAfter, input.ordinaryCpLoss);
+  if ((bestUci === playedUci || drop <= 0.01 || tacticalOffer) && sacrificedMaterial >= 2 && moverChanceAfter >= 45 && moverChanceBefore < 90) {
     return "brilliant";
   }
   if (bestUci === playedUci) {
     // Great: the only good move. Every alternative loses at least 15% winning chance; obvious recaptures excluded.
-    const onlyGoodMove = typeof moverSecondBestChance === "number" && moverChanceBefore - moverSecondBestChance >= 15;
+    const onlyGoodMove = typeof moverSecondBestChance === "number" && moverChanceBefore - moverSecondBestChance >= GREAT_MOVE_GAP;
     return onlyGoodMove && !isRecapture ? "great" : "best";
   }
 
@@ -171,6 +230,15 @@ export function classifyReviewMove(input: ReviewClassificationInput): string {
   const stillCrushing = moverChanceAfter >= 92;
   // Miss: was winning (≥ 70%), let at least 15% slip, but is still holding the game (≥ 42%).
   if (moverChanceBefore >= 70 && drop >= 0.15 && moverChanceAfter >= 42 && !stillCrushing) return "miss";
+
+  // At the ends of the sigmoid, the percentage alone can hide a whole piece of
+  // evaluation loss or call a modest reduction of a winning edge a mistake.
+  // Keep the ordinary thresholds for swings, missed mates and legacy analyses.
+  const loss = input.ordinaryCpLoss;
+  if (Number.isFinite(loss)) {
+    if (input.verifiedForkLoss && moverChanceBefore <= 10 && moverChanceAfter <= 5 && loss >= 300) return "mistake";
+    if (drop >= 0.10 && preservesEdge(drop, moverChanceAfter, loss)) return "inaccuracy";
+  }
 
   // Expected-points scale (drop = lost winning chance, 0..1): excellent ≤ 2%, good ≤ 5%, inaccuracy ≤ 10%.
   if (drop <= 0.02) return "excellent";
@@ -209,7 +277,7 @@ export interface AnalyzeGameOptions {
   openingLines: Set<string>;
   /** Runs before each move is analyzed; throw to stop (e.g. the DNA owner check). */
   beforeMove?: (index: number) => void;
-  onMoveAnalyzed?: (index: number, total: number) => void;
+  onMoveAnalyzed?: (index: number, total: number, result: any) => void;
 }
 
 export class ReviewAnalysisError extends Error {
@@ -236,6 +304,16 @@ function customStartFen(history: ReviewHistoryMove[]): string | undefined {
 /** Per-move centipawn loss is capped so a single blunder (or a mate swing) cannot dominate the average. */
 export const CP_LOSS_CAP = 1000;
 const MATE_SCORE_THRESHOLD = 90000;
+
+/** Scores are already in White's perspective. The win probability is a separate, nonlinear scale. */
+export function reviewScoreText(cp?: number | null, lang = "he"): string {
+  if (!Number.isFinite(cp)) return "—";
+  if (Math.abs(cp) >= MATE_SCORE_THRESHOLD) {
+    if (lang === "en") return cp > 0 ? "White mates" : "Black mates";
+    return cp > 0 ? "מט ללבן" : "מט לשחור";
+  }
+  return (cp > 0 ? "+" : "") + (cp / 100).toFixed(2);
+}
 
 /** Engine scores are White-perspective centipawns; mate scores (|score| >= 90000) map to +/-1000 before any difference. */
 function normalizeEngineCp(score: number): number {
@@ -340,12 +418,26 @@ export async function analyzeGameMoves(history: ReviewHistoryMove[], options: An
     const moverChanceBefore = moverColor === "w" ? r.whiteChanceBest : 100 - r.whiteChanceBest;
     const moverChanceAfter = moverColor === "w" ? whiteChanceAfter : 100 - whiteChanceAfter;
     const isMateMove = Boolean(r.isMateMove || afterState.isCheckmate());
-    // Sacrifice checks are only needed where "brilliant" is possible (best or near-best moves).
+    const cpLoss = computeCentipawnLoss({
+      bestScore: r.bestScore, afterScore: r.afterScore, moverColor, bestUci: r.bestUci, playedUci, isBookMove, legalMoveCount, isMateMove
+    });
+    const ordinaryCpLoss = Math.abs(r.bestScore) < MATE_SCORE_THRESHOLD && Math.abs(r.afterScore) < MATE_SCORE_THRESHOLD ? cpLoss : null;
+    // Keep the ordinary sacrifice path for best and near-best moves. Only proven fork offers get extra latitude.
     const mayBeBrilliant = !isMateMove && (r.bestUci === playedUci || r.drop <= 0.01);
+    const forkOffer = !mayBeBrilliant && !isMateMove && moverChanceBefore < 90 &&
+      preservesEdge(r.drop, moverChanceAfter, ordinaryCpLoss)
+      ? forkOfferMaterial(Chess, afterState, mover.to, mover.captured) : 0;
     const sacrificedMaterial = mayBeBrilliant
       ? Math.max(materialSacrifice(Chess, afterFen, { ...mover, piece: temp.get(mover.from)?.type }), passiveSacrifice(Chess, before, afterFen, mover))
-      : 0;
+      : forkOffer;
+    // A large score change in a lost position often just reflects search depth.
+    // Require a concrete material loss before overriding the probability grade.
+    const verifiedForkLoss = ordinaryCpLoss >= 300 && moverChanceBefore <= 10 && moverChanceAfter <= 5 &&
+      Boolean(winningKnightFork(Chess, afterState, mover.to, PIECE_VALUE[mover.captured] || 0));
     const classification = classifyReviewMove({
+      ordinaryCpLoss,
+      verifiedForkLoss,
+      verifiedForkOffer: forkOffer > 0,
       drop: isMateMove ? 0 : r.drop,
       bestUci: r.bestUci,
       playedUci,
@@ -360,13 +452,10 @@ export async function analyzeGameMoves(history: ReviewHistoryMove[], options: An
       moverSecondBestChance: r.moverSecondBestChance ?? null,
       isRecapture
     });
-const sacrifice = soundSacrifice(classification, sacrificedMaterial);
-    const cpLoss = computeCentipawnLoss({
-      bestScore: r.bestScore, afterScore: r.afterScore, moverColor, bestUci: r.bestUci, playedUci, isBookMove, legalMoveCount, isMateMove
-    });
+    const sacrifice = soundSacrifice(classification, sacrificedMaterial);
     results.push({ ...r, playedUci, classification, ...(classification === "book" ? { explanation: bookExplanation() } : {}), whiteChanceBefore: r.whiteChanceBest, whiteChanceAfter, index: i, ...(sacrifice ? { sacrifice } : {}), ...(cpLoss === null ? {} : { cpLoss }) });
     replay.move({ from: mover.from, to: mover.to, promotion: mover.promotion || undefined });
-    onMoveAnalyzed?.(i, history.length);
+    onMoveAnalyzed?.(i, history.length, results[i]);
   }
   return results;
 }

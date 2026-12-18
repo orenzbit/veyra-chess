@@ -1,3 +1,4 @@
+import {colors} from './review-controls.ts';
 // One arrow style for every board arrow on game review and in the coach panel.
 // Meaning is the same everywhere:
 //   green  = a move by the side whose move you are looking at ("you"),
@@ -7,7 +8,7 @@
 // The geometry is pure (arrowShape) so it can be tested in Node; drawBoardArrows() puts it on the SVG layer.
 
 export type ArrowWho = 'me' | 'opp';
-export type BoardArrow = { from: string; to: string; who: ArrowWho; faded?: boolean; mistake?: boolean };
+export type BoardArrow = { role?: keyof typeof colors; from: string; to: string; who: ArrowWho; faded?: boolean; mistake?: boolean };
 export type ArrowLegendKey = 'me' | 'opp' | 'mistake' | 'faded';
 
 export const ARROW_COLOR: Record<ArrowWho | 'mistake', string> = {
@@ -24,7 +25,7 @@ export const ARROW_LEGEND_HE: Record<ArrowLegendKey, string> = {
   faded: 'המהלך האחרון ששוחק',
 };
 
-export function arrowColor(a: BoardArrow): string { return a.mistake ? ARROW_COLOR.mistake : ARROW_COLOR[a.who]; }
+export function arrowColor(a: BoardArrow): string { return a.role ? colors[a.role] : a.mistake ? ARROW_COLOR.mistake : ARROW_COLOR[a.who]; }
 
 /** Centre of a square in board pixels; `orient` is the side shown at the bottom. */
 export function squareCenter(sq: string, size: number, orient: 'white' | 'black') {
@@ -112,6 +113,7 @@ export function drawBoardArrows(svg: SVGSVGElement, arrows: BoardArrow[], size: 
     const s = arrowShape(a.from, a.to, drawSize, orient); const color = arrowColor(a);
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'coach-arrow board-arrow' + (a.faded ? ' faded' : '') + (a.mistake ? ' mistake' : ''));
+    if(a.role)g.setAttribute('data-role',a.role);
     g.setAttribute('data-from', a.from); g.setAttribute('data-to', a.to); g.setAttribute('data-who', a.mistake ? 'mistake' : a.who);
     g.setAttribute('opacity', String(a.mistake ? ARROW_OPACITY.mistake : a.faded ? ARROW_OPACITY.faded : ARROW_OPACITY.full));
     const line = document.createElementNS(NS, 'line');

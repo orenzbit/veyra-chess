@@ -1,3 +1,4 @@
+import { openMenuPage } from './menu-navigation.mjs';
 // Exercise production review with the CSP Netlify serves (Vite alone ignores _headers).
 // npm run build first; Playwright required. Optional --chrome uses system Chromium.
 // REACT_UMD_DIR may point at a node_modules directory for offline CDN fixtures.
@@ -45,13 +46,16 @@ try {
   }));
   assert.equal(boot, 'ready', 'real WASM worker boots under production CSP: ' + JSON.stringify(boot));
   await page.locator('[data-home-destination="archive"]').first().click();
-  await page.getByRole('button', { name: 'לוח וניתוח', exact: true }).click();
+  await openMenuPage(page,'review');
   const pgn = process.env.REVIEW_PGN_FILE ? await readFile(process.env.REVIEW_PGN_FILE, 'utf8') : '1. e4 Nf6 2. e5 Nd5 3. Nf3 Nc6 *';
   await page.getByPlaceholder('הדבק PGN כאן').fill(pgn);
   await page.getByRole('button', { name: 'טען משחק', exact: true }).click();
   await page.getByRole('button', { name: 'נתח משחק', exact: true }).click();
   await page.getByText('הניתוח הסתיים.', { exact: true }).waitFor({ timeout: 180000 });
-  assert.match(await page.locator('.metric-ring b').innerText(), /^\d+(\.\d+)?$/, 'Accuracy is populated');
+  // This fixture has no player headers. Select the reviewed side instead of assuming one.
+  await page.locator('.coach-card select').selectOption('white');
+  await page.waitForFunction(() => /^\d+(\.\d+)?$/.test(document.querySelector('.metric-ring b')?.textContent?.trim() || ''));
+  assert.match(await page.locator('.metric-ring b').innerText(), /^\d+(\.\d+)?$/, "Accuracy is populated after selecting the player's color");
   for (let ply = 1; ply <= 6; ply++) {
     if (ply > 1) await page.getByRole('button', { name: '→', exact: true }).click();
     await page.locator('.coach-header small').filter({ hasText: `מהלך ${ply} מתוך` }).waitFor();

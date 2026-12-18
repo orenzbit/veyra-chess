@@ -1,0 +1,86 @@
+<!doctype html><html dir=rtl lang=he><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Veyra Coach</title><style>
+.move-class-badge{display:inline-grid;place-items:center;box-sizing:border-box;flex:none;width:var(--mcb-size,22px);height:var(--mcb-size,22px);border-radius:50%;background:var(--mcb-color);color:var(--mcb-color);border:1.5px solid #fff;line-height:0;direction:ltr;unicode-bidi:isolate}
+.move-class-badge svg{display:block;width:70%;height:70%}
+
+
+.coach-header .veyra-owl{padding:0;background:transparent;border:0;box-shadow:none;flex:none;width:clamp(52px,5vw,76px);cursor:pointer}
+.veyra-owl svg{display:block;width:100%;overflow:visible}
+.veyra-owl :is(.owl-head,.owl-eye,.brow,.jaw){transform-box:fill-box;transform-origin:center}
+.veyra-owl .jaw{transform-origin:center top;transform:scaleY(.34)}
+.veyra-owl .wing{transform:translate(2px,2px) rotate(12deg)}
+.veyra-owl .owl-gaze{transform:var(--look,var(--focus,translate(0)))}
+.veyra-owl :is(.owl-star,.smile-eye,.medal,.cup,.folio,.specs){opacity:0}
+.veyra-owl .prop{transform:rotate(-12deg)}
+.veyra-owl .specs{transform:translateY(20px)}
+.veyra-owl .folio{transform-origin:60px 112px;transform:scaleX(.1)}
+.veyra-owl:is([data-mood=proud],[data-mood=win],[data-mood=book],[data-mood=guide],[data-mood=miss],[data-mood=forced],[data-mood=mistake]) .rook{opacity:0}
+.veyra-owl[data-mood=thinking]{--focus:translate(2px,-3px)}
+[data-mood=thinking] .right{transform:translate(31px,-11px) rotate(34deg)}
+[data-mood=thinking] .owl-head{transform:rotate(7deg)}
+[data-mood=thinking] .brow{transform:rotate(12deg)}
+[data-mood=mistake] .owl-head{transform:rotate(-6deg)}
+[data-mood=mistake] .brow{transform:translateY(-4px) rotate(-36deg)}
+[data-mood=mistake] .right{transform:translate(-4px,-27px) rotate(5deg)}
+[data-mood=mistake] .left{transform:translate(7px,-59px) rotate(50deg)}
+[data-mood=mistake] svg>.sleeve{d:path("M35 104Q6 102 15 52")}
+[data-mood=mistake] .jaw{transform:scale(.68,1.23)}
+[data-mood=nod] .left{transform:translate(-12px,-30px) rotate(-5deg)}
+[data-mood=nod] .brow{transform:rotate(-14deg)}
+[data-mood=nod] .jaw{transform:scaleY(.67)}
+.veyra-owl[data-mood=proud] :is(.owl-star,.smile-eye,.medal),.veyra-owl[data-mood=win] .cup{opacity:1}
+[data-mood=proud] .owl-eye{opacity:0}
+[data-mood=proud] .right{transform:translate(-15px,-43px) rotate(-15deg)}
+[data-mood=proud] .brow{transform:translateY(-5px) rotate(-19deg)}
+[data-mood=proud] .jaw{transform:scale(1.14,1.25)}
+.veyra-owl:is([data-mood=proud],[data-mood=win]) .left{transform:translate(-15px,-61px)}
+.veyra-owl:is([data-mood=proud],[data-mood=win],[data-mood=blunder]) .prop{transform:rotate(0)}
+:is([data-mood=proud],[data-mood=win]) .sleeve{d:path("M35 104Q10 108 9 49")}
+[data-mood=win] .right{transform:translate(-13px,-39px)}
+:is([data-mood=win],[data-mood=great],[data-mood=excellent]) .jaw{transform:scale(1.1,1)}
+[data-mood=great] .right{transform:translate(-10px,-30px)}
+[data-mood=excellent] .right{transform:translate(-6px,-18px) rotate(-12deg)}
+[data-mood=blunder] .jaw{transform:scale(.85,1.45)}
+[data-mood=blunder] .right{transform:translate(-4px,-30px)}
+[data-mood=blunder] .left{transform:translate(0,4px)}
+[data-mood=blunder] .brow{transform:translateY(-5px) rotate(-30deg)}
+[data-mood=inaccuracy] .owl-head{transform:rotate(-9deg)}
+[data-mood=inaccuracy] .brow{transform:rotate(-20deg)}
+:is([data-mood=inaccuracy],[data-mood=loss],[data-mood=book]){--focus:translate(-2px,3px)}
+[data-mood=loss] .owl-head{transform:translateY(6px) rotate(10deg)}
+[data-mood=loss] .brow{transform:rotate(-34deg)}
+:is([data-mood=miss],[data-mood=forced]) .left{transform:translate(-12px,-13px) rotate(-68deg)}
+[data-mood=miss] .jaw{transform:scale(.65,1.35)}
+[data-mood=miss] .right{transform:translate(-4px,-26px)}
+[data-mood=good] .brow{transform:rotate(-12deg)}
+[data-mood=guide]{--focus:translate(-3px,1px)}
+[data-mood=guide] .left{transform:translate(-12px,-11px) rotate(-75deg)}
+[data-mood=guide] .right{transform:translate(14px,1px) rotate(55deg)}
+[data-mood=guide] .jaw{transform:scaleY(.9)}
+[data-mood=guide] .brow{transform:rotate(-9deg)}
+.veyra-owl[data-mood=book] :is(.specs,.folio){opacity:1;transform:none}
+[data-mood=book] .right{transform:translate(7px,0)}
+.move-class-badge[data-class=brilliant] svg{width:89%;height:89%;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+.veyra-owl :is(.wing,.brow,.jaw,.owl-head,.owl-gaze,.owl-star,.smile-eye,.owl-eye,.specs,.rook,.prop,.medal,.cup,.folio){transition:transform .28s ease,opacity .18s}
+.veyra-owl .sleeve{transition:d .28s ease}
+.owl-eye{animation:owlBlink 5s infinite}
+[data-mood=guide] .jaw{animation:owlTalk .44s ease-in-out 3 alternate}
+:is([data-mood=nod],[data-mood=good]) .owl-head{animation:owlNod .55s}
+[data-mood=thinking] .rook{animation:rookTurn 1.4s infinite alternate}
+[data-mood=book] .specs{animation:fitGlasses 1.36s ease both}
+[data-mood=book] .right{animation:liftFrames 1.36s ease both}
+[data-mood=book] .folio{animation:openPages .55s ease both}
+[data-mood=blunder] .rook{animation:rookArc 1.45s linear both}
+[data-mood=blunder] .left{animation:catchHand 1.45s ease both}
+@keyframes owlTalk{50%{scale:1 .5}}
+@keyframes owlBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}
+@keyframes owlNod{50%{translate:0 5px;rotate:3deg}}
+@keyframes rookTurn{to{transform:rotate(-28deg)}}
+@keyframes fitGlasses{0%,22%{opacity:0;transform:translate(16px,31px) rotate(6deg)}48%,60%{opacity:1;transform:translateY(10px)}78%{transform:translateY(-2px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes liftFrames{0%,20%{transform:translate(0,2px)}48%,60%{transform:translate(6px,-24px) rotate(10deg)}78%{transform:translate(6px,-36px) rotate(10deg)}100%{transform:translate(7px,0)}}
+@keyframes openPages{from{transform:scale(.13,.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rookArc{0%,20%{transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.2,.65,.45,1)}48%{transform:translate(-11px,-48px) rotate(-13deg);animation-timing-function:cubic-bezier(.55,0,.8,.35)}79%,100%{transform:translate(0,0) rotate(0)}}
+@keyframes catchHand{0%{transform:translate(2px,2px) rotate(12deg)}20%{transform:translate(0,-6px)}50%,79%{transform:translate(-4px,0)}87%{transform:translate(-3px,8px)}100%{transform:translate(0,4px)}}
+}
+
+body{background:radial-gradient(ellipse at top,#183553,#060c19);color:white;text-align:center;font:16px Arial;margin:0;min-height:100vh;display:grid;place-items:center}main{max-width:480px;padding:24px}header,footer{color:#edca84;font-size:13px;letter-spacing:2px}footer{letter-spacing:0;margin-top:28px;color:#9bacbf}.coach-header .veyra-owl{width:220px;margin-top:26px}h2{display:flex;align-items:center;gap:12px;justify-content:center;height:42px}p{color:#c5d3e7}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{font:inherit;color:white;border:1px solid #38506c;background:#132338;border-radius:12px;padding:13px 8px;cursor:pointer}button[aria-pressed=true]{background:#85edd1;color:#101b29}</style><div id=app></div><script src="./owl-demo.js"></script></html>

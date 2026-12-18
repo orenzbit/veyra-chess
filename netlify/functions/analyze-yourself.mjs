@@ -100,4 +100,5 @@ export function createHandler({ env = process.env, db = supabaseRequest, session
   };
 }
 
-export const handler = createHandler();
+import { productEnv } from './lib/product-flags.mjs';
+export const handler = createHandler({ env: productEnv });

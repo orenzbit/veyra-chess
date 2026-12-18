@@ -1387,3 +1387,203 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .evo-lesson-toolbar > div strong { line-height: 1.35; }
 .evo-lesson-toolbar > div small { display: block; line-height: 1.35; }
 .evo-lesson-workspace { scroll-margin-top: 84px; padding-top: 4px; }
+
+dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padding:16px;box-sizing:border-box;border:0;border-radius:18px;background:#122034;color:#f5f8ff;overflow:auto}
+.instant-practice::backdrop{background:#040916cf}
+.instant-practice .learn-board{max-width:100%;width:min(78vw,54vh,460px)}
+.instant-practice .summary-head{margin-bottom:12px}
+.move-details{box-sizing:border-box;width:100%;padding:12px;margin:8px 0;border:1px solid #859bb855;border-radius:12px;line-height:1.55;text-align:start}
+.move-details summary{cursor:pointer;font-weight:700}
+.move-details>div>div{border-top:1px solid #859bb844;margin-top:10px;padding-top:8px}
+.move-details small{display:inline-block;margin-inline:10px;opacity:.85}
+.move-details p{margin:5px 0}
+
+.yd{background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);border-radius:20px;padding:clamp(16px,3vw,32px);margin:20px 0;text-align:start}
+.yd-top,.yd-line,.yd-score,.yd-coach{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.yd-top{color:var(--primary-focus);font-weight:700;font-size:14px}
+.yd-top span:first-child{letter-spacing:2px;font-size:12px;direction:ltr}
+.yd-coach{justify-content:flex-start;gap:22px;margin:18px 0 24px}
+.yd-coach img{width:clamp(76px,11vw,130px);aspect-ratio:1;border-radius:50%;border:1px solid var(--primary);flex:none}
+.yd h2{color:inherit;font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 9px;letter-spacing:-.5px}
+.yd p,.yd-meta,.yd small,.yd footer{color:var(--ink-muted-80);margin:0;font-size:14px}
+.yd p{font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.yd footer{margin-top:16px;text-align:center}
+.yd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr));gap:14px}
+.yd article{min-width:0;background:var(--surface-pearl);border:1px solid var(--hairline);border-radius:15px;padding:18px}
+.yd article:first-child{border-color:var(--primary);background:var(--surface-tile-2)}
+.yd-line bdi{font-size:19px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yd-line span{background:var(--surface-chip);border-radius:20px;font-size:13px;padding:5px 11px}
+.yd-meta{margin-top:3px;direction:ltr;text-align:right;text-transform:capitalize}
+.yd-score{margin:21px 0;justify-content:space-around;flex-wrap:wrap}
+.yd-score strong{display:block;font-size:clamp(30px,3vw,42px);letter-spacing:-1.5px;line-height:1.35}
+.yd article:first-child strong{color:var(--primary-focus)}
+.yd-board{width:45%;max-width:138px;aspect-ratio:1;border-radius:7px;overflow:hidden}
+.yd button{width:100%;border-radius:10px;background:var(--surface-chip);border:1px solid var(--hairline);color:var(--ink);font-weight:700;padding:12px;cursor:pointer}
+.yd article:first-child button{background:var(--primary);color:var(--on-primary)}
+.yd button:hover{filter:brightness(1.15)}
+.yd progress{width:100%;accent-color:var(--primary);margin-top:16px}
+@media(max-width:540px){.yd-coach{flex-direction:column;text-align:center;gap:12px}.yd p{font-size:15px}.yd-top span:first-child{letter-spacing:1px}}
+/* Veyra coach */
+.coach-header .veyra-owl{padding:0;background:transparent;border:0;box-shadow:none;flex:none;width:clamp(52px,5vw,76px);cursor:pointer}
+.veyra-owl svg{display:block;width:100%;overflow:visible}
+.veyra-owl :is(.owl-head,.owl-eye,.brow,.jaw){transform-box:fill-box;transform-origin:center}
+.veyra-owl .jaw{transform-origin:center top;transform:scaleY(.34)}
+.veyra-owl .wing{transform:translate(2px,2px) rotate(12deg)}
+.veyra-owl .owl-gaze{transform:var(--look,var(--focus,translate(0)))}
+.veyra-owl :is(.owl-star,.smile-eye,.medal,.cup,.folio,.specs){opacity:0}
+.veyra-owl .prop{transform:rotate(-12deg)}
+.veyra-owl .specs{transform:translateY(20px)}
+.veyra-owl .folio{transform-origin:60px 112px;transform:scaleX(.1)}
+.veyra-owl:is([data-mood=proud],[data-mood=win],[data-mood=book],[data-mood=guide],[data-mood=miss],[data-mood=forced],[data-mood=mistake]) .rook{opacity:0}
+.veyra-owl[data-mood=thinking]{--focus:translate(2px,-3px)}
+[data-mood=thinking] .right{transform:translate(31px,-11px) rotate(34deg)}
+[data-mood=thinking] .owl-head{transform:rotate(7deg)}
+[data-mood=thinking] .brow{transform:rotate(12deg)}
+[data-mood=mistake] .owl-head{transform:rotate(-6deg)}
+[data-mood=mistake] .brow{transform:translateY(-4px) rotate(-36deg)}
+[data-mood=mistake] .right{transform:translate(-4px,-27px) rotate(5deg)}
+[data-mood=mistake] .left{transform:translate(7px,-59px) rotate(50deg)}
+[data-mood=mistake] svg>.sleeve{d:path("M35 104Q6 102 15 52")}
+[data-mood=mistake] .jaw{transform:scale(.68,1.23)}
+[data-mood=nod] .left{transform:translate(-12px,-30px) rotate(-5deg)}
+[data-mood=nod] .brow{transform:rotate(-14deg)}
+[data-mood=nod] .jaw{transform:scaleY(.67)}
+.veyra-owl[data-mood=proud] :is(.owl-star,.smile-eye,.medal),.veyra-owl[data-mood=win] .cup{opacity:1}
+[data-mood=proud] .owl-eye{opacity:0}
+[data-mood=proud] .right{transform:translate(-15px,-43px) rotate(-15deg)}
+[data-mood=proud] .brow{transform:translateY(-5px) rotate(-19deg)}
+[data-mood=proud] .jaw{transform:scale(1.14,1.25)}
+.veyra-owl:is([data-mood=proud],[data-mood=win]) .left{transform:translate(-15px,-61px)}
+.veyra-owl:is([data-mood=proud],[data-mood=win],[data-mood=blunder]) .prop{transform:rotate(0)}
+:is([data-mood=proud],[data-mood=win]) .sleeve{d:path("M35 104Q10 108 9 49")}
+[data-mood=win] .right{transform:translate(-13px,-39px)}
+:is([data-mood=win],[data-mood=great],[data-mood=excellent]) .jaw{transform:scale(1.1,1)}
+[data-mood=great] .right{transform:translate(-10px,-30px)}
+[data-mood=excellent] .right{transform:translate(-6px,-18px) rotate(-12deg)}
+[data-mood=blunder] .jaw{transform:scale(.85,1.45)}
+[data-mood=blunder] .right{transform:translate(-4px,-30px)}
+[data-mood=blunder] .left{transform:translate(0,4px)}
+[data-mood=blunder] .brow{transform:translateY(-5px) rotate(-30deg)}
+[data-mood=inaccuracy] .owl-head{transform:rotate(-9deg)}
+[data-mood=inaccuracy] .brow{transform:rotate(-20deg)}
+:is([data-mood=inaccuracy],[data-mood=loss],[data-mood=book]){--focus:translate(-2px,3px)}
+[data-mood=loss] .owl-head{transform:translateY(6px) rotate(10deg)}
+[data-mood=loss] .brow{transform:rotate(-34deg)}
+:is([data-mood=miss],[data-mood=forced]) .left{transform:translate(-12px,-13px) rotate(-68deg)}
+[data-mood=miss] .jaw{transform:scale(.65,1.35)}
+[data-mood=miss] .right{transform:translate(-4px,-26px)}
+[data-mood=good] .brow{transform:rotate(-12deg)}
+[data-mood=guide]{--focus:translate(-3px,1px)}
+[data-mood=guide] .left{transform:translate(-12px,-11px) rotate(-75deg)}
+[data-mood=guide] .right{transform:translate(14px,1px) rotate(55deg)}
+[data-mood=guide] .jaw{transform:scaleY(.9)}
+[data-mood=guide] .brow{transform:rotate(-9deg)}
+.veyra-owl[data-mood=book] :is(.specs,.folio){opacity:1;transform:none}
+[data-mood=book] .right{transform:translate(7px,0)}
+.move-class-badge[data-class=brilliant] svg{width:89%;height:89%;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+.veyra-owl :is(.wing,.brow,.jaw,.owl-head,.owl-gaze,.owl-star,.smile-eye,.owl-eye,.specs,.rook,.prop,.medal,.cup,.folio){transition:transform .28s ease,opacity .18s}
+.veyra-owl .sleeve{transition:d .28s ease}
+.owl-eye{animation:owlBlink 5s infinite}
+[data-mood=guide] .jaw{animation:owlTalk .44s ease-in-out 3 alternate}
+:is([data-mood=nod],[data-mood=good]) .owl-head{animation:owlNod .55s}
+[data-mood=thinking] .rook{animation:rookTurn 1.4s infinite alternate}
+[data-mood=book] .specs{animation:fitGlasses 1.36s ease both}
+[data-mood=book] .right{animation:liftFrames 1.36s ease both}
+[data-mood=book] .folio{animation:openPages .55s ease both}
+[data-mood=blunder] .rook{animation:rookArc 1.45s linear both}
+[data-mood=blunder] .left{animation:catchHand 1.45s ease both}
+@keyframes owlTalk{50%{scale:1 .5}}
+@keyframes owlBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}
+@keyframes owlNod{50%{translate:0 5px;rotate:3deg}}
+@keyframes rookTurn{to{transform:rotate(-28deg)}}
+@keyframes fitGlasses{0%,22%{opacity:0;transform:translate(16px,31px) rotate(6deg)}48%,60%{opacity:1;transform:translateY(10px)}78%{transform:translateY(-2px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes liftFrames{0%,20%{transform:translate(0,2px)}48%,60%{transform:translate(6px,-24px) rotate(10deg)}78%{transform:translate(6px,-36px) rotate(10deg)}100%{transform:translate(7px,0)}}
+@keyframes openPages{from{transform:scale(.13,.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rookArc{0%,20%{transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.2,.65,.45,1)}48%{transform:translate(-11px,-48px) rotate(-13deg);animation-timing-function:cubic-bezier(.55,0,.8,.35)}79%,100%{transform:translate(0,0) rotate(0)}}
+@keyframes catchHand{0%{transform:translate(2px,2px) rotate(12deg)}20%{transform:translate(0,-6px)}50%,79%{transform:translate(-4px,0)}87%{transform:translate(-3px,8px)}100%{transform:translate(0,4px)}}
+}
+/* Review controls */
+@media(min-width:1100px) and (min-height:660px){
+ .board-and-coach>.board-col{position:sticky;top:62px}
+ .board-and-coach>.board-col>:is(.board-wrap,.clock-row){max-width:min(820px,calc(100vh - 276px))}
+ .board-and-coach>.coach-card{scrollbar-gutter:stable;overflow-anchor:none;height:calc(100vh - 86px);max-height:calc(100vh - 86px);overflow-y:auto;scroll-padding-block:112px 20px;scrollbar-width:thin}
+ .board-and-coach>.coach-card>.coach-header{position:sticky;top:-24px;background:var(--canvas);z-index:4;padding-block:6px}
+}
+.review-key,.review-play{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.review-key button,.review-play button{background:var(--canvas);color:var(--ink);border:1px solid var(--hairline);border-radius:10px;padding:5px 9px;font-size:13px;cursor:pointer}
+.review-key span{font-size:18px;font-weight:bold;vertical-align:middle;margin-inline-end:5px}
+.review-key [aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.review-play .review-toggle{background:#f29132;color:#181207;font-weight:bold;min-width:74px}
+.review-play button:disabled{opacity:.45}
+.arrow-layer[data-hidden~=best] [data-role=best],.arrow-layer[data-hidden~=played] [data-role=played],.arrow-layer[data-hidden~=threat] [data-role=threat]{display:none}
+.review-players,.review-variants,.review-outcome{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:10px;font-size:14px}
+.review-players select,.review-outcome select{margin-inline-start:6px;color:inherit;background:var(--canvas);border:1px solid var(--hairline);border-radius:8px;padding:5px}
+.review-outcome[data-result=win] strong{color:#25c477}
+.veyra-owl[data-mood=draw] .wing{transform:translate(8px,0) rotate(32deg)}
+.veyra-owl[data-mood=neutral] .brow{transform:rotate(-15deg)}
+.coach-card button.coach-ahead{border-color:#f29132}
+
+.clock-row{max-width:820px;margin:auto;display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:700}
+.clock-row :is(img,span){flex:none;width:34px;height:34px;border-radius:8px;object-fit:cover;display:grid;place-items:center;background:var(--surface-tile-1);font-size:24px}
+.clock-row bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clock-row small{margin-inline-start:auto;white-space:nowrap;opacity:.75}
+.coach-timing{font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;border-inline-start:3px solid #25c477;padding-inline-start:10px}
+.clock-row time{font:700 19px/1.3 monospace;min-width:6ch;text-align:center;padding:5px 10px;border-radius:7px;background:#272727;color:#fff;box-shadow:inset 0 0 0 1px #ffffff30}
+.clock-row[data-side=white] time{background:#eee6d7;color:#201e1c}
+.clock-row time[data-active=true]{outline:2px solid #68bc96}
+.clock-row time[data-low=true]{color:white;background:#a12735}
+.review-primary{display:flex;gap:6px;margin-block:9px}
+.review-primary button{flex:1;min-width:0;padding:10px 4px;border-radius:9px;background:#242321;color:#fff;border:1px solid #45413b;font-weight:700}
+.review-primary button[aria-pressed=true],.review-primary button:last-child:not([aria-pressed]){background:#91c760;color:#14210c}
+.review-primary button:disabled{opacity:.45}
+.review-tools summary{cursor:pointer;padding:10px 0}
+.review-path{display:flex;gap:5px;flex-wrap:wrap;margin-block:12px}
+.review-path button{font:600 14px monospace;border-radius:6px;padding:6px 8px}
+.review-path [aria-current=step],.move-strip button[aria-current=step]{background:#b9dd92;color:#16220e;outline:1px solid #71b457}
+.board-and-coach .coach-copy{padding:12px 15px;background:var(--surface-tile-1);border-radius:14px 4px 14px 14px;min-height:3.2em;margin-block:10px}
+.board-and-coach .eval-panel{margin:10px 0;padding:8px 12px}
+.board-and-coach .eval-bar-v{height:62px}
+.position-data summary,.explanation-details summary{cursor:pointer;padding-block:9px;color:var(--body-muted)}
+.clock-row bdi{min-width:0}
+.clock-row time,.clock-row small{flex:none}
+
+/* Shared navigation and signed-in dashboard */
+.workspace.vc-wide{grid-template-columns:minmax(0,1fr)}
+.topbar:has(.vc-toggle),.vc-home>.topbar{padding-right:68px}
+.vc-toggle,.vc-menu nav>button:first-child{position:fixed;right:12px;top:6px;z-index:75;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #594632;background:#201b16;color:#f9dfbe;border-radius:10px}
+.vc-menu{position:fixed;inset:0 0 0 auto;margin:0;width:min(315px,89vw);height:100dvh;max-height:none;padding:0;border:0;border-left:1px solid #523f2d;background:#151210;color:#fff2df;overflow:auto}
+.vc-menu::backdrop{background:#0009}
+.vc-menu nav{padding:62px 16px 26px}
+.vc-menu button,.vc-menu summary{display:block;text-align:start;width:100%;background:transparent;color:inherit;border:none;padding:12px 16px;cursor:pointer;font-size:16px}
+.vc-menu summary{display:list-item;color:#ffb469;border-top:1px solid #372c22}
+.vc-menu button:hover,.vc-menu button[aria-current]{background:#3d3023}
+.vc-home main{max-width:1160px;padding:10px 20px 48px;margin:auto}
+.vc-home .global-controls{position:absolute;inset:6px auto auto 12px}
+.vc-home .topbar{justify-content:center}
+.yd-coach .veyra-owl,.vc-title .veyra-owl,.cinematic-home .veyra-owl{width:clamp(78px,10vw,124px);padding:0;flex:none;background:transparent;border:0;box-shadow:none}
+.vc-title,.vc-values,.vc-progress form,.vc-shortcuts,.vc-axis{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vc-title .veyra-owl{width:64px}
+.vc-title h2{margin:0;flex:1}
+.vc-progress select,.vc-progress input{width:auto;max-width:150px;padding:9px;border-radius:8px;background:#241e18;color:#ffdcab;border:1px solid #674d34}
+.vc-progress input{width:96px;margin-inline-start:10px}
+.vc-values{margin-top:16px}
+.vc-values strong{font-size:32px}
+.vc-values span{margin-inline-start:auto;color:#bad991}
+.vc-chart{display:block;width:100%;max-height:230px}
+.vc-axis{justify-content:space-between;color:#cabba5;font-size:13px}
+.vc-progress p,.vc-progress form,.vc-progress>div button{margin-top:12px}
+.vc-progress form button{margin:0}
+.vc-progress .vc-save{background:#ef9438;color:#160f09}
+.vc-shortcuts button{flex:1;min-width:125px}
+@media(max-width:700px){
+.vc-home main{padding:0 12px 28px}
+.vc-home .product-brand-name,.vc-home .product-brand-divider{display:none}
+.vc-home .topbar{justify-content:flex-start;direction:rtl}
+.vc-title{gap:7px}
+.vc-title h2{font-size:19px}
+.vc-title .veyra-owl{width:42px}
+.vc-progress form{gap:8px}
+.vc-progress label{display:flex;align-items:center}
+}
+.vc-toggle svg,.vc-menu nav>button:first-child svg{transform:scaleX(-1)}
