@@ -21,12 +21,13 @@ export async function openings() {
   return new Set(rows.map(x=>String(x.m||'').trim()).filter(Boolean));
 }
 
-// Private CLI only. Owner comes exclusively from trusted runner configuration.
-export async function run({now=Date.now(), owner, provider, username, archive=fetchArchiveGames, db}) {
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(owner||'') ||
+// Remote storage resolves the account on the server. Local tests inject a database.
+export async function run({now=Date.now(), owner, provider, username, remote, archive=fetchArchiveGames, db}) {
+  if ((!remote && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(owner||'')) ||
       !['lichess','chesscom'].includes(provider) || !/^[\w-]{1,64}$/.test(username||'')) throw Error('Invalid runner configuration');
   const origin='https://scheduled.invalid';
   async function request(query, body) {
+    if(remote)return remote(query,body);
     const res=await handler({rawUrl:origin, headers:{origin}, httpMethod:body?'POST':'GET',
       queryStringParameters:query,body:JSON.stringify(body)}, {
       currentSession:async()=>({user_id:owner}), supabaseRequest:db
@@ -80,6 +81,7 @@ export async function run({now=Date.now(), owner, provider, username, archive=fe
     dnaRequest:(_,opts)=>request({},opts.body),assertSameOwner:noop,setStatus:noop,
     setProgress:({done,total})=>console.log('Games',done,total),onPoolCreated:noop
   });
+  result.archiveSnapshot=fetched;
   if(!chosen.length) return result;
   const report=buildSavedDnaReport(result.analyzed.slice(0,chosen.length),selection,cached,{provider,username,warning:fetched.warning||''});
   const latest=(await checked({action:'latest'})).report?.report_json;
@@ -90,8 +92,34 @@ export async function run({now=Date.now(), owner, provider, username, archive=fe
   }
   return result;
 }
+const endpoint='https://veyra-chess.netlify.app/api/chess-dna-job';
+let token='', refresh=0;
+async function remote(query,body){
+  if(Date.now()>=refresh){
+    const url=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+    url.searchParams.set('audience',endpoint);
+    const res=await fetch(url,{headers:{authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
+    if(!res.ok)throw Error('Actions identity unavailable');
+    token=(await res.json()).value;
+    refresh=Date.now()+180000;
+  }
+  const response=await fetch(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+    headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({query,body})});
+  const data=await response.json().catch(()=>({}));
+  return {ok:response.ok&&data.ok,status:response.status,data};
+}
 if(import.meta.main) {
-  const {DNA_OWNER:owner,DNA_PROVIDER:provider,DNA_USERNAME:username}=process.env;
-  const result=await run({owner,provider,username});
+  // A merge can trigger this job before Netlify finishes deploying the new endpoint.
+  for(let i=0;i<30;i++){
+    const ready=await remote({action:'latest'});
+    if(ready.ok)break;
+    if(i===29)throw Error('Production endpoint unavailable: '+ready.status);
+    await new Promise(resolve=>setTimeout(resolve,15000));
+  }
+  const config={provider:'chesscom',username:'orenzbit',remote};
+  const result=await run(config);
   console.log({analyzed:result.analyzedCount,reused:result.reusedCount});
+  const second=await run({...config,archive:async()=>result.archiveSnapshot});
+  if(second.analyzedCount!==0 || second.reusedCount!==result.completedGames)throw Error('Cache verification failed');
+  console.log('Verified persisted games',second.reusedCount);
 }

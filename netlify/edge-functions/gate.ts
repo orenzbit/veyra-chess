@@ -99,6 +99,8 @@ export default async (request:Request, context:any)=>{
     const contentLength=Number(request.headers.get('content-length')||0);
     if(contentLength>maxBytes) return new Response('Payload Too Large',{status:413,headers:{'cache-control':'no-store'}});
   }
+  // Exact machine endpoint authenticates the signed Actions identity in the function.
+  if(url.pathname==='/api/chess-dna-job' && request.method==='POST' && request.headers.get('authorization')?.startsWith('Bearer ')) return context.next();
   // The scheduled server job has its own short-lived credential and no browser session.
   if (url.pathname === '/.netlify/functions/private-monthly-build-background' && request.method === 'POST') {
     const secret=Deno.env.get('OREN_MONTHLY_JOB_SECRET');

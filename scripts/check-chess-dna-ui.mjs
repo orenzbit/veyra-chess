@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [main, styles] = await Promise.all([
+const [entry, styles] = await Promise.all([
   readFile('src/main.ts', 'utf8'),
   readFile('public/styles.css', 'utf8'),
 ]);
+const main = entry + '\n' + await readFile('src/dna-shared.ts', 'utf8');
 assert.ok((await readFile("src/dashboard.ts","utf8")).includes("['dna','סקירת DNA'"));
 for (const token of [
   "if(key==='dna')return openDnaPage()",
