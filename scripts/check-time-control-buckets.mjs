@@ -229,10 +229,14 @@ assert.ok(flatten(await renderSection('en', undefined)).join('|').includes('Gene
 assert.ok(flatten(await renderSection('he', undefined)).join('|').includes('צרו דוח DNA חדש'));
 
 // Wiring: minimal hooks in main.ts, styles, and a dev-only preview seed.
+const shared = await readFile('src/dna-shared.ts', 'utf8');
 for (const token of [
   "import { buildReportBaseMinuteTable } from './time-control.js';",
-  "import { BaseMinuteTableSection } from './time-control-table.js';",
   'report.baseMinuteBuckets=buildReportBaseMinuteTable(report,reportGames);',
+]) assert.ok(shared.includes(token), 'Shared report hook missing: ' + token);
+for (const token of [
+  "import { BaseMinuteTableSection } from './time-control-table.js';",
+  'const report = buildSavedDnaReport(analyzed, selection, cached,',
   'h(BaseMinuteTableSection,{table:dnaReport.baseMinuteBuckets})',
   'h(BaseMinuteTableSection,{table:dnaReport?.baseMinuteBuckets})',
 ]) assert.ok(main.includes(token), 'main.ts hook missing: ' + token);
