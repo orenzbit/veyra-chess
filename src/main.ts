@@ -15,7 +15,7 @@ import { fetchArchiveGames, DEMO_ARCHIVE_GAME, saveArchiveCache, loadArchiveCach
 import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary, reviewScoreText } from './review-metrics.js';
 import { sacrificeBadge } from './sacrifice-badge.js';
 import { mergeAccountState } from './account-sync.js';
-import { cachedReview, buildSavedDnaReport, extractClockTags, dnaClockSeconds } from './dna-shared.js';
+import { prepareDailyCache, cachedReview, buildSavedDnaReport, extractClockTags, dnaClockSeconds } from './dna-shared.js';
 import { DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
 
 import { BaseMinuteTableSection } from './time-control-table.js';
@@ -1241,22 +1241,10 @@ function App(){
       }
       const truncated=candidates.length>DAILY_REVIEW_MAX_GAMES;
       const limited=dailyBatch(candidates);
-      const prepared=new Map();
-      if(authUser?.id && !options.force){
-        try{
-          const missing=limited.filter(g=>!reusable.some(r=>r.id===g.id && r.pgn===g.pgn && r.playerColor===g.playerColor && r.moves?.length && r.summary));
-          const keys=await Promise.all(missing.map(g=>dnaFingerprint(g.pgn)));
-          if(keys.length && currentScope.current===dailyScope){
-            const query=new URLSearchParams({action:'games',fingerprints:keys.join(','),engineVersion:DNA_ENGINE_VERSION,analysisVersion:String(DNA_ANALYSIS_SCHEMA_VERSION)});
-            const response=await dnaRequest('/api/chess-dna?'+query,{timeoutMs:2000});
-            if(currentScope.current!==dailyScope)return null;
-            if(response.ok)missing.forEach((g,i)=>{
-              const row=response.data?.games?.find(r=>r.fingerprint===keys[i]);
-              if(row)prepared.set(g,{row,key:keys[i]});
-            });
-          }
-        }catch{ /* Offline and cache failures use the existing engine. */ }
-      }
+      const prepared=authUser?.id && !options.force
+        ? await prepareDailyCache(limited,reusable,dnaFingerprint,dnaRequest,()=>currentScope.current===dailyScope)
+        : new Map();
+      if(currentScope.current!==dailyScope)return null;
       let openings:any[]=[];
       try{const response=await fetch('/data/openings.json');if(response.ok)openings=await response.json();}catch{}
       const openingSet=new Set<string>(openings.map(x=>String(x.m||'').trim()).filter(Boolean));

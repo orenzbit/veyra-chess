@@ -1,4 +1,4 @@
-import {cachedReview} from '../dist/src/dna-shared.js';
+import {prepareDailyCache,cachedReview} from '../dist/src/dna-shared.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {run,makeBoardState,openings} from './background-analysis.mjs';
@@ -63,4 +63,28 @@ test('daily selection uses the eight longest eligible games',async()=>{
  const {dailyBatch}=await import('../dist/src/daily-review.js');
  const games=Array.from({length:10},(_,i)=>({moveCount:i+9,playedAt:new Date(2026,1,1,i).toISOString()}));
  assert.deepEqual(dailyBatch(games).map(g=>g.moveCount),[11,12,13,14,15,16,17,18]);
+});
+test('daily cache batches missing games and matches out-of-order results',async()=>{
+ const batch=['a','b','c'].map(pgn=>({pgn,id:pgn}));
+ const saved=[{...batch[0],moves:[{}],summary:{}}];
+ const calls=[];
+ const request=async url=>{
+   calls.push(new URL(url,'https://example.org').searchParams.get('fingerprints'));
+   return {ok:true,data:{games:[{fingerprint:'c'},{fingerprint:'b'}]}};
+ };
+ const hits=await prepareDailyCache(batch,saved,x=>x,request,()=>true);
+ assert.deepEqual(calls,['b,c']);
+ assert.equal(hits.size,2);
+ assert.equal(hits.get(batch[1]).row.fingerprint,'b');
+});
+test('daily cache discards a response after account change',async()=>{
+ let current=true;
+ const request=async()=>{current=false;return {ok:true,data:{games:[{fingerprint:'a'}]}}};
+ const hits=await prepareDailyCache([{pgn:'a'}],[],x=>x,request,()=>current);
+ assert.equal(current,false);
+ assert.equal(hits.size,0);
+});
+test('daily cache falls back offline',async()=>{
+ const hits=await prepareDailyCache([{pgn:'a'}],[],x=>x,async()=>{throw Error('offline')},()=>true);
+ assert.equal(hits.size,0);
 });

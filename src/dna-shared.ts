@@ -34,3 +34,29 @@ export function cachedReview(row, fingerprint, history) {
     chance(m.whiteChanceBefore) && chance(m.whiteChanceAfter) &&
     Number.isFinite(m.bestScore) && Number.isFinite(m.afterScore)) ? moves : null;
 }
+
+export async function prepareDailyCache(games, reusable, fingerprint, request, isCurrent) {
+  const prepared = new Map();
+  const missing = games.filter(game => !reusable.some(saved =>
+    saved.id === game.id && saved.pgn === game.pgn && saved.playerColor === game.playerColor &&
+    saved.moves?.length && saved.summary));
+  if (!missing.length || !isCurrent()) return prepared;
+  try {
+    const keys = await Promise.all(missing.map(game => fingerprint(game.pgn)));
+    if (!isCurrent()) return prepared;
+    const query = new URLSearchParams({
+      action: 'games', fingerprints: keys.join(','), engineVersion: DNA_ENGINE_VERSION,
+      analysisVersion: String(DNA_ANALYSIS_SCHEMA_VERSION)
+    });
+    const response = await request('/api/chess-dna?' + query, {timeoutMs: 2000});
+    if (!isCurrent() || !response.ok || !Array.isArray(response.data?.games)) return prepared;
+    for (const [index, game] of missing.entries()) {
+      const key = keys[index];
+      const row = response.data.games.find(item => item?.fingerprint === key);
+      if (row) prepared.set(game, {row, key});
+    }
+  } catch {
+    // Offline reviews and missing cache entries use the local engine.
+  }
+  return prepared;
+}
