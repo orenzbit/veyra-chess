@@ -114,3 +114,7 @@ On candidate `226a7b3a02fb269662fd12dd397b34c16941802a`, the implementation agen
 ## DS4 isolated verification
 
 Node 24.22.1. Six of seven initial guard probes failed on the submitted modules. The getter, spoofed error, unearned epoch, empty evidence dependency, initialization and missing deadline cases passed after repair. A separate board boolean check was added. All 32 tests passed with npm run check:arena. The 11 guard and Veyra tests passed five times with node --test --test-isolation=none arena/guards.test.mjs arena/veyra.test.mjs. Syntax checks and node scripts/check-mit-only.mjs passed. See evidence/ds4-local.txt for the full local suite output. The 12-game fixture uses deterministic mate positions. The 48/96 stage simulation uses scripted boards. No independent sign-off or live integration.
+
+## CONS-01 — Combined branch verification (04a8298)
+
+VERIFIED locally. `npm run build` succeeded. `npm run check:chess-memory` printed 12 PASS records. `npm run check:arena` passed 32 of 32. Python unittest discovery passed 7 personal evaluation tests and 2 phase zero tests. Git ancestry and tree comparisons preserved the Maia research and Arena files. No live account, model weights or production deployment were tested in this consolidation.

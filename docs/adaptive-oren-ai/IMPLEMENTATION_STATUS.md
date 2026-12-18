@@ -2,7 +2,7 @@
 
 ## Private memory verification, 2026-12-14
 
-Current work on draft [#193](https://github.com/orenzbit/veyra-chess/pull/193), based on [#174](https://github.com/orenzbit/veyra-chess/pull/174). The former #177, #179, #180, #189 and #191 changes are now consolidated here. P3-02 through P3-05 remain locally verified. Four of six original items satisfy their local acceptance gates. P3-01 and P3-06 remain open.
+Current work on draft [#193](https://github.com/orenzbit/veyra-chess/pull/193), targeting main. Includes the #173 and #174 history, #176–#180, #189, #191 and the isolated Arena implementation. Consolidation does not imply release approval. P3-02 through P3-05 remain locally verified. Four of six original items satisfy their local acceptance gates. P3-01 and P3-06 remain open.
 
 | ID | State | Evidence or remaining test |
 |---|---|---|
