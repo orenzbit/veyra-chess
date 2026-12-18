@@ -1,5 +1,22 @@
 # Adaptive Oren AI implementation status
 
+## Private memory verification, 2026-12-14
+
+Current work on draft [#193](https://github.com/orenzbit/veyra-chess/pull/193), based on [#174](https://github.com/orenzbit/veyra-chess/pull/174). The former #177, #179, #180, #189 and #191 changes are now consolidated here. P3-02 through P3-05 remain locally verified. Four of six original items satisfy their local acceptance gates. P3-01 and P3-06 remain open.
+
+| ID | State | Evidence or remaining test |
+|---|---|---|
+| P3-01c | VERIFIED | Frozen code `3abd39c` handles explicitly requested owner-scoped restarts. Five local database checks and five local authenticated checks passed for both providers. The second 102-page scan added zero games. See P3-06c-5. |
+| P3-01d | IMPLEMENTED | A confirmed ID pointing to different moves produced two training grants. The importer now refuses the change. New SQL checks protect legacy reads across pages. Verify the whole corpus and the full release suite. |
+| P3-01-live | BLOCKED | The published test environment network policy permits package hosts only. Neither chess provider is in the effective allowlist. Local exports end in October 2026. |
+| P3-06b | VERIFIED | All 15 local retry, projection and authenticated API checks passed on `3abd39c`. No production accounts or live provider responses. |
+| P3-06c-5 | VERIFIED | Reconciled available exports twice on an empty account with `scripts/check-chess-memory-native-rescan.mjs`. The initial test adapter disallowed the validation RPC. The revised adapter checks the exact owner and method, including on that RPC. Both scans of 2,028 occurrences on `bd32cc1` preserved the same 1,959 rows. |
+| P3-05b | VERIFIED | Lichess partial responses, changed tied pages and contradictory sides, controlled fixtures only. Five focused and five native runs passed on the code committed as `8e86875`. |
+| P3-06c-6 | VERIFIED | Local and DNA copies of an unlinked PGN produced two rows. On `8b595e3` five native and five focused runs verified both arrival orders, concurrency, seven aliases across three rounds, legacy reuse, retry and practice exclusion. |
+| P3-06c-7 | VERIFIED | On `1a84571`, five focused and five native boundary runs passed. Both read projections matched the reference on all 103,361 eligible pre-move positions. Read-only SQL agreed for all moves and for the owner subset. |
+| P3-06c-8 | VERIFIED | Local source replay, SQL and private reads agree on 720 groups and 1,344 / 268 / 308 games. Preserve whole games and unknown official time classes. Check the source replay separately from PostgREST. No model fitting. |
+| P3-06 | IN_PROGRESS | Complete the source and final review gates. No independent approval of the latest revision. Model training remains downstream. |
+
 ## Controlled source reconciliation, 2026-12-13 (Israel)
 
 Main worktree for [draft #193](https://github.com/orenzbit/veyra-chess/pull/193) follows [#191](https://github.com/orenzbit/veyra-chess/pull/191). The six original items remain four verified locally (P3-02 to P3-05), with P3-01 and P3-06 open. Subtasks below do not change that denominator. No independent approval of this revision, live history reconciliation, model training, production migration, merge or deployment.

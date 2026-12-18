@@ -1,4 +1,16 @@
-# Phase 1 decisions
+# Adaptive Oren AI decisions
+
+## P3-06c-6 through 8, 2026-12-14
+
+- For an unlinked saved or DNA copy use a SHA-256 of the complete normalized export under the existing owner key. Normalize only the byte-order mark, line endings and outer whitespace. Different rounds, comments, metadata or opponent names remain distinct without stronger identity evidence. Reuse matching older local IDs by scanning the owner and fingerprint index in pages of five, bounded by the saved-game capacity and a lookahead page. On exhaustion keep the source retryable. Do not remove previously stored games. The provider-link path remains independent.
+- `memory-material-v1` derives a phase for each private ply from its immutable pre-move FEN. The total value of both sides' non-pawn, non-king material uses 3 for knights and bishops, 5 for rooks and 9 for queens. At most 16 means endgame, otherwise fullmoves up to 12 mean opening and the rest middlegame. This follows the existing Veyra convention. A promotion may change the classification. Invalid structure leaves the phase unknown. The projection does not duplicate data or add an engine evaluation.
+- Choose chronological boundaries using game counts and timestamps alone. Keep overlapping starts and finishes together. Treat positions with equal piece placement, side and castling rights as familiar when they occur in any earlier partition. Ignoring en passant for this conservative exposure test can overcount familiar positions. Record the distinction explicitly. Keep the blind decisions out of all fitting and parameter selection.
+
+## P3-05b, 2026-12-14
+
+- Accept a complete HTTP 200 NDJSON export, including a legitimate empty body. A partial transfer, broken encoding, conflicting ID or missing game on a wider timestamp query leaves the checkpoint open. All tie probes share a time limit and byte budget. Keep partial data out of the page commit.
+- Use a provider side only if the PGN names that are present agree with it. Keep contradictory exports private and ineligible. Request real clock readings and leave missing observations unknown. These changes stay in the memory adapter.
+- Reuse the existing #193 branch for Phase 3 fixes. Its base is now #174. The earlier component PR numbers below describe the history of the branch.
 
 ## P3 provider context and source checks, 2026-12-12
 
@@ -7,6 +19,13 @@
 - Fail closed when a malformed provider response would skip an archive or game. A well-formed empty archive is a valid result. A present but unplayable PGN is still a source record and stays ineligible. This check belongs to memory alone because the puzzle importer has a separate contract.
 - Chess.com may put the rules, time control and ratings in JSON. Never interpret a standard-looking variant as proof of standard chess. Accept numeric rating fallback only with matching player headers. Unexpected side identity blocks training. Cap the provider response at 20 MiB total and give all HTTP requests for a page one shared 12-second timeout, consistent with the Lichess memory adapter. Exhaustion leaves an explicit incomplete or retryable result and retains the cursor.
 - In the controlled exports, `UTCTime` equals `StartTime` for all 2,028 occurrences. Use `EndDate` and `EndTime` with an explicit UTC timezone to simulate the provider finish. Never derive a finish time from the import time. For an offline inventory only, count nominal clock bands using base seconds plus 40 increments, with cuts at 180, 600 and 3,600 seconds. This does not assign an official provider class. Count unrecognized controls separately. Keep the split, model training and promotion gates separate.
+
+## Completed imports and conflict handling, 2026-12-13 (Israel)
+
+- Retain idempotent completion for repeated import calls. For a deliberate refresh, use a server-computed precondition bound to the authenticated owner, linked provider and completed revision. Keep only the current scan marker with the checkpoint. A key is never authorization. Concurrent delivery must confirm the same marker without resetting an in-progress cursor.
+- Re-read older months as well, since age alone cannot establish immutability. The existing one-page import limits and lease still apply. Keep lifetime counters and separate scan counters. A scan does not delete games absent from a later provider response. This API is explicit. It has no schedule or client trigger.
+- Distinguish unverified local links from provider-confirmed identities. When the provider contradicts an existing confirmed mainline, suspend the affected source grant and stop that page without changing history. An exact replay can restore the matching grant. A historical double grant requires resolution, with both candidates ineligible. The restricted SQL functions resolve conflicts outside the requested page using the existing owner/source primary key. They perform no data cleanup.
+- No new independent reviewer was assigned. The two-scan proof runs against a newly created, empty synthetic account on a loopback PostgREST instance. The runner requires an explicit disposable flag and checked owner for each database operation. It never fetches an external chess URL.
 
 ## P3-06 repair and provenance, 2026-12-12
 
