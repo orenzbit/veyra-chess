@@ -1,0 +1,93 @@
+import {readFile} from 'node:fs/promises';
+import {ChessThread} from './chess-pool.mjs';
+import {Chess} from '../public/vendor/veyra-rules/chess-compat.js';
+import {handler, hashPgn} from '../netlify/functions/chess-dna.mjs';
+import {DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, selectLatestDnaGames} from '../dist/src/chess-dna.js';
+import {buildSavedDnaReport, extractClockTags, dnaClockSeconds} from '../dist/src/dna-shared.js';
+import {analyzeGameMoves, computeReviewSummary, ReviewAnalysisError} from '../dist/src/review-metrics.js';
+import {executeFastDnaScan, batchItems, DEFAULT_DNA_CUSTOM_COUNTS, computeEarlyStopFetchLimit} from '../dist/src/dna-fast-scan.js';
+import {courseGameSplit, stableCourseGameId} from '../dist/src/course-game-identity.js';
+import {fetchArchiveGames} from '../dist/src/game-archive.js';
+
+globalThis.Worker = ChessThread;
+export function makeBoardState(pgn) {
+  const c = new Chess();
+  c.loadPgn(pgn);
+  return {hist:c.history({verbose:true})};
+}
+export async function openings() {
+  const rows = JSON.parse(await readFile('public/data/openings.json','utf8'));
+  return new Set(rows.map(x=>String(x.m||'').trim()).filter(Boolean));
+}
+
+// Private CLI only. Owner comes exclusively from trusted runner configuration.
+export async function run({now=Date.now(), owner, provider, username, archive=fetchArchiveGames, db}) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(owner||'') ||
+      !['lichess','chesscom'].includes(provider) || !/^[\w-]{1,64}$/.test(username||'')) throw Error('Invalid runner configuration');
+  const origin='https://scheduled.invalid';
+  async function request(query, body) {
+    const res=await handler({rawUrl:origin, headers:{origin}, httpMethod:body?'POST':'GET',
+      queryStringParameters:query,body:JSON.stringify(body)}, {
+      currentSession:async()=>({user_id:owner}), supabaseRequest:db
+    });
+    const data=JSON.parse(res.body);
+    return {ok:res.statusCode===200 && data.ok,status:res.statusCode,data};
+  }
+  async function checked(query,body) {
+    const res=await request(query,body);
+    if(!res.ok) throw Error(res.data.error || 'Storage failed');
+    return res.data;
+  }
+  const counts=DEFAULT_DNA_CUSTOM_COUNTS;
+  const fetched=await archive(provider,username,computeEarlyStopFetchLimit(counts),{...counts,bufferPerClass:6});
+  if(fetched.incomplete) throw Error('Incomplete archive');
+  const eligible=new Map();
+  for(const game of fetched.games) {
+    if(game.source===provider && courseGameSplit(game)==='train') eligible.set(stableCourseGameId(game),game);
+  }
+  const selection=selectLatestDnaGames([...eligible.values()],counts);
+  const chosen=['bullet','blitz','rapid'].flatMap(k=>selection.selected[k]);
+  // Prepare yesterday's eligible reviews beyond the report quotas without
+  // changing the statistical sample or publishing partial reports.
+  const yesterday=new Date(now-86400000).toISOString().slice(0,10);
+  const daily=selectLatestDnaGames([...eligible.values()].filter(g=>g.date===yesterday),100);
+  const unique=new Map();
+  for(const g of [...chosen,...Object.values(daily.selected).flat()]) {
+    const fingerprint=hashPgn(g.pgn);
+    if(!unique.has(fingerprint)) unique.set(fingerprint,{...g,fingerprint});
+  }
+  const identified=[...unique.values()];
+  if(!identified.length) throw Error('No eligible games');
+  const cached=new Map();
+  for(const batch of batchItems(identified,40)) {
+    const {games}=await checked({action:'games',fingerprints:batch.map(g=>g.fingerprint).join(','),
+      engineVersion:DNA_ENGINE_VERSION,analysisVersion:DNA_ANALYSIS_SCHEMA_VERSION});
+    for(const row of games) cached.set(row.fingerprint,row.game_json);
+  }
+  const noop=()=>{};
+  const result=await executeFastDnaScan({
+    identified,cached,openingSet:await openings(),Chess,makeBoardState,
+    parseGameClocks(pgn,moves) {
+      const times=extractClockTags(pgn).map(dnaClockSeconds);
+      return times.length===moves.length && !times.includes(null)?times:[];
+    },
+    buildSaveGamePayload:({fingerprint,pgn,date,timeClass,playerColor,source},analysis)=>({
+      action:'save-game',fingerprint,pgn,game:{date,timeClass,playerColor,source,analysis}}),
+    analyzeGameMoves,computeReviewSummary,ReviewAnalysisError,
+    dnaRequest:(_,opts)=>request({},opts.body),assertSameOwner:noop,setStatus:noop,
+    setProgress:({done,total})=>console.log('Games',done,total),onPoolCreated:noop
+  });
+  const report=buildSavedDnaReport(result.analyzed.slice(0,chosen.length),selection,cached,{provider,username,warning:fetched.warning||''});
+  const latest=(await checked({action:'latest'})).report?.report_json;
+  const content=({generatedAt,savedAt,execution,...rest})=>JSON.stringify(rest,
+    (_,v)=>v && typeof v==='object' && !Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  if(!latest || content(latest)!==content(report)) {
+    await checked({}, {action:'save-report',reportId:crypto.randomUUID(),report});
+  }
+  return result;
+}
+if(import.meta.main) {
+  const {DNA_OWNER:owner,DNA_PROVIDER:provider,DNA_USERNAME:username}=process.env;
+  const result=await run({owner,provider,username});
+  console.log({analyzed:result.analyzedCount,reused:result.reusedCount});
+}

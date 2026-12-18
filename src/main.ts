@@ -15,8 +15,9 @@ import { fetchArchiveGames, DEMO_ARCHIVE_GAME, saveArchiveCache, loadArchiveCach
 import { isBookPrefix, analyzeGameMoves, ReviewAnalysisError, computeReviewSummary, reviewScoreText } from './review-metrics.js';
 import { sacrificeBadge } from './sacrifice-badge.js';
 import { mergeAccountState } from './account-sync.js';
-import { buildDnaReport, DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
-import { buildReportBaseMinuteTable } from './time-control.js';
+import { cachedReview, buildSavedDnaReport, extractClockTags, dnaClockSeconds } from './dna-shared.js';
+import { DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION, normalizePgnForDnaFingerprint, selectLatestDnaGames } from './chess-dna.js';
+
 import { BaseMinuteTableSection } from './time-control-table.js';
 import { buildDnaStatisticsOverview } from './dna-statistics.js';
 import { buildHeadlineStatistics, loadIncludeBullet, saveIncludeBullet } from './stats-filter.js';
@@ -135,13 +136,6 @@ function chooseBotQuip(bot,game,move){const archive=bot?.phraseArchive||{};const
 
 function gameFromPgn(pgn){ const c=new Chess(); const ok=c.loadPgn(pgn,{sloppy:true}); if(!ok && !c.history().length) throw new Error('PGN לא נטען'); return c; }
 function makeBoardState(pgn){ const c=new Chess(); c.loadPgn(pgn,{sloppy:true}); const hist=c.history({verbose:true}); return {hist,c}; }
-function extractClockTags(pgn){return Array.from(String(pgn||'').matchAll(/\[%clk\s+([^\]]+)\]/g),m=>String(m[1]||'').trim());}
-function dnaClockSeconds(value){
- const text=String(value||'').trim();if(!text)return null;
- const parts=text.split(':');if(parts.length<2||parts.length>3||parts.some(part=>!/^\d+(?:\.\d+)?$/.test(part)))return null;
- const numbers=parts.map(Number);if(numbers.some(number=>!Number.isFinite(number)||number<0)||numbers.slice(1).some(number=>number>=60))return null;
- return parts.length===3?numbers[0]*3600+numbers[1]*60+numbers[2]:numbers[0]*60+numbers[1];
-}
 function positionAfterPly(history,index){ return replayPositionAfterPly(Chess,history,index); }
 
 
@@ -623,17 +617,6 @@ function AccountPage({user,onLogout,onDeleted}){
 }
 
 function SetupRequiredPage(){const en=getLang()==='en';return h('div',{className:'app-shell auth-shell'},h('div',{className:'auth-top-controls'},h(GlobalLanguageButton)),h('main',{className:'content auth-page'},h('section',{className:'auth-card'},h('h1',null,en?'One last setup step':'נשאר שלב הגדרה אחד'),h('p',null,en?'The account system is not connected yet. Add the required Supabase variables in Netlify before users can register.':'מערכת החשבונות עדיין לא מחוברת. צריך להוסיף את משתני Supabase הדרושים ב־Netlify לפני שמשתמשים יכולים להירשם.'),h('pre',{className:'setup-code'},`SUPABASE_URL=...\nSUPABASE_ANON_KEY=...\nSUPABASE_SECRET_KEY=...\nADMIN_EMAIL=orennzb@gmail.com\nADMIN_PASSWORD_HASH=...\nADMIN_SESSION_SECRET=...\nSITE_URL=https://YOUR-SITE.netlify.app`),h('a',{href:'/SETUP_FOR_BEGINNERS.md',target:'_blank'},en?'Open the setup guide':'פתח את מדריך ההתקנה'))));}
-
-function buildSavedDnaReport(analyzed, selection, cached, source) {
-  const reportGames = analyzed;
-  const report:any=buildDnaReport(reportGames);
-  report.baseMinuteBuckets=buildReportBaseMinuteTable(report,reportGames);
-  report.selection=selection.counts;
-  const reusedReport = reportGames.filter(g => cached.get(g.fingerprint)?.analysis?.moves).length;
-  report.execution={selected:reportGames.length,reused:reusedReport,analyzed:reportGames.length-reusedReport,failed:0,saved:reportGames.length};
-  report.source = source;
-  return report;
-}
 
 function DnaCourseRecommendation({state, onOpen}) {
   const course = buildPersonalizedBotCourses({evolutionState:state, ChessCtor:Chess})[0];
@@ -1118,11 +1101,23 @@ function App(){
  async function analyze(){
    if(!history.length){setStatus('טען משחק לפני ניתוח.');return;}
    setAnalyzing(true); setStatus('מנתח...');
-   let openings=[]; try{const r=await fetch('/data/openings.json'); if(r.ok) openings=await r.json();}catch{}
-   const openingSet=new Set<string>(openings.map(x=>String(x.m||'').trim()).filter(Boolean));
-   let results;
+   const owner=authUser?.id;
+   let results=null;
+   if(owner && activeArchiveGame?.pgn){
+     try{
+       const fingerprint=await dnaFingerprint(activeArchiveGame.pgn);
+       const query=new URLSearchParams({action:'games',fingerprints:fingerprint,engineVersion:DNA_ENGINE_VERSION,analysisVersion:String(DNA_ANALYSIS_SCHEMA_VERSION)});
+       const response=await dnaRequest('/api/chess-dna?'+query,{timeoutMs:1500});
+       if(response.ok)results=cachedReview(response.data?.games?.[0],fingerprint,history);
+     }catch{ /* Local review works offline. */ }
+     if(dnaOwnerRef.current!==owner){setAnalyzing(false);return;}
+   }
    try{
-     results=await analyzeGameMoves(history,{Chess,analyzePosition,openingLines:openingSet,onMoveAnalyzed:(i,total)=>setStatus(`מנתח ${i+1}/${total}`)});
+     if(!results){
+       let openings=[]; try{const r=await fetch('/data/openings.json'); if(r.ok) openings=await r.json();}catch{}
+       const openingSet=new Set<string>(openings.map(x=>String(x.m||'').trim()).filter(Boolean));
+       results=await analyzeGameMoves(history,{Chess,analyzePosition,openingLines:openingSet,onMoveAnalyzed:(i,total)=>setStatus(`מנתח ${i+1}/${total}`)});
+     }
    }catch(e){const ply=Number((e as any)?.moveIndex)||0;setAnalysis(null);setAnalyzing(false);setStatus(`הניתוח נעצר במהלך ${ply+1}: לא התקבלה תוצאת מנוע מלאה.`);return;}
    const summary=computeReviewSummary(results);
    setAnalysis({history,moves:results,summary});
@@ -1482,7 +1477,7 @@ function App(){
    if(!g?.pgn){setStatus('למשחק הזה אין PGN זמין.');setArchiveError('המשחק שנבחר לא מכיל PGN תקין.');return;}
    const loaded=loadPgnText(g.pgn);
    if(!loaded){setArchiveError('לא הצלחתי לטעון את המשחק שנבחר ללוח. נסה שוב או בחר משחק אחר.');return;}
-   setActiveArchiveGame(g?.id?{id:g.id,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent,url:g.url,date:g.date}:null);
+   setActiveArchiveGame(g?.id?{id:g.id,pgn:g.pgn,playerColor:g.playerColorKnown===false?null:g.playerColor,result:g.result,source:g.source,opponent:g.opponent,url:g.url,date:g.date}:null);
    setPage('review');
  }
  async function adminLogin(){const r=await postJson('/api/admin-auth',{password:adminPassword});if(r.ok&&r.data?.authenticated){setIsAdmin(true);setAdminEmail(r.data.email||'');setAdminPassword('');setStatus('נכנסת כאדמין.');setPage('admin');return;}setStatus(r.data?.error==='admin_auth_not_configured'?'Admin עדיין לא מחובר לשרת. צריך להגדיר את משתני ה-Admin ב-Netlify.':'סיסמת Admin שגויה.');}

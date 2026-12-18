@@ -1,0 +1,32 @@
+name: Scheduled chess review and DNA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: scheduled-chess-analysis
+  cancel-in-progress: false
+jobs:
+  analyze:
+    if: vars.DNA_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: node --test scripts/check-background.mjs
+      - run: node scripts/background-analysis.mjs
+        env:
+          DNA_OWNER: ${{ secrets.DNA_OWNER }}
+          DNA_PROVIDER: ${{ vars.DNA_PROVIDER }}
+          DNA_USERNAME: ${{ secrets.DNA_USERNAME }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

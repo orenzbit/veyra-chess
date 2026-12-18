@@ -180,7 +180,7 @@ async function fetchJson(url: string): Promise<any> {
   catch { throw new Error("השירות החזיר תשובה שלא ניתן לקרוא. נסה שוב."); }
 }
 
-async function fetchChessCom(username: string, limit: number, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string }> {
+async function fetchChessCom(username: string, limit: number, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string; incomplete?: boolean }> {
   const root = "https://api.chess.com/pub/player/" + encodeURIComponent(username);
   const archiveData = await fetchJson(root + "/games/archives");
   const archiveUrls: string[] = Array.isArray(archiveData?.archives) ? archiveData.archives.slice().reverse() : [];
@@ -191,6 +191,7 @@ async function fetchChessCom(username: string, limit: number, quota?: ArchiveQuo
   for (const archiveUrl of archiveUrls) {
     if (games.length >= limit || quotaSatisfied(games, quota)) break;
     try {
+      if (new URL(archiveUrl).origin !== 'https://api.chess.com') throw new Error('Unexpected archive host');
       const month = await fetchJson(archiveUrl);
       const monthlyGames = (Array.isArray(month?.games) ? month.games : []).slice().sort((a: any, b: any) => Number(b?.end_time || 0) - Number(a?.end_time || 0));
       for (const game of monthlyGames) {
@@ -210,15 +211,17 @@ async function fetchChessCom(username: string, limit: number, quota?: ArchiveQuo
   if (!recent.length && warnings.length) throw new Error(warnings[0]);
   return {
     games: recent,
+    incomplete: warnings.length > 0,
     warning: [warnings.length ? "חלק מהארכיונים החודשיים לא נטענו; מוצגים המשחקים שהצליחו להיטען." : "", reachedLimit ? "הטעינה הוגבלה למספר המשחקים שביקשת; ייתכן שקיימים משחקים ישנים יותר שלא נכללו." : ""].filter(Boolean).join(' ')
   };
 }
 
-async function fetchLichess(username: string, limit: number, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string }> {
+async function fetchLichess(username: string, limit: number, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string; incomplete?: boolean }> {
   const maxGames = Math.max(1, Math.min(1000, Math.floor(Number(limit) || 100)));
   const games: ArchivedGame[] = [];
   const seenIds = new Set<string>();
   const warnings: string[] = [];
+  let incomplete = false;
   let until: number | null = null;
   const maxPages = Math.ceil(maxGames / 100);
 
@@ -230,13 +233,13 @@ async function fetchLichess(username: string, limit: number, quota?: ArchiveQuot
     try {
       response = await fetch(url, { headers: { Accept: 'application/x-chess-pgn' }, cache: 'no-store' });
     } catch {
-      if (games.length) { warnings.push('החיבור ל-Lichess נותק בזמן טעינת דפים נוספים.'); break; }
+      if (games.length) { incomplete = true; warnings.push('החיבור ל-Lichess נותק בזמן טעינת דפים נוספים.'); break; }
       throw new Error('לא הצלחתי להתחבר ל-Lichess. בדוק את החיבור לאינטרנט ונסה שוב.');
     }
     if (response.status === 429) throw new Error('Lichess הגבילה זמנית את מספר הבקשות. נסה שוב בעוד רגע.');
     if (response.status === 404) throw new Error('שם המשתמש לא נמצא ב-Lichess או שאין משחקים ציבוריים.');
     if (!response.ok) {
-      if (games.length) { warnings.push('חלק מהיסטוריית Lichess לא נטענה (HTTP ' + response.status + ').'); break; }
+      if (games.length) { incomplete = true; warnings.push('חלק מהיסטוריית Lichess לא נטענה (HTTP ' + response.status + ').'); break; }
       throw new Error('Lichess החזירה שגיאה (HTTP ' + response.status + '). אפשר לנסות שוב.');
     }
     const text = await response.text();
@@ -268,6 +271,7 @@ async function fetchLichess(username: string, limit: number, quota?: ArchiveQuot
       return Date.parse(date.replace(/\./g, '-') + 'T' + time + 'Z');
     }).filter(Number.isFinite);
     if (timestamps.length !== pgns.length) {
+      incomplete = true;
       warnings.push('היסטוריית Lichess מוגבלת לעמוד הראשון כי לא לכל המשחקים יש חותמת זמן UTC אמינה.');
       break;
     }
@@ -278,7 +282,7 @@ async function fetchLichess(username: string, limit: number, quota?: ArchiveQuot
   }
 
   games.sort((a, b) => b.date.localeCompare(a.date));
-  return { games: games.slice(0, maxGames), warning: warnings.join(' ') };
+  return { incomplete, games: games.slice(0, maxGames), warning: warnings.join(' ') };
 }
 
 // The last loaded archive list survives a page refresh in this tab (sessionStorage), for the same
@@ -321,7 +325,7 @@ function quotaSatisfied(games: ArchivedGame[], quota?: ArchiveQuotaTarget): bool
          (wantRapid === 0 || r >= wantRapid + buf);
 }
 
-export async function fetchArchiveGames(provider: ArchiveProvider, username: string, limit = 100, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string }> {
+export async function fetchArchiveGames(provider: ArchiveProvider, username: string, limit = 100, quota?: ArchiveQuotaTarget): Promise<{ games: ArchivedGame[]; warning: string; incomplete?: boolean }> {
   const clean = String(username || "").trim();
   if (!clean) throw new Error("הכנס שם משתמש לפני טעינת המשחקים.");
   if (clean.length > 64 || /[\s/\\]/.test(clean)) throw new Error("שם המשתמש מכיל תווים לא צפויים. בדוק את האיות ונסה שוב.");

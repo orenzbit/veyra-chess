@@ -1,0 +1,61 @@
+import {cachedReview} from '../dist/src/dna-shared.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {run,makeBoardState,openings} from './background-analysis.mjs';
+import {DnaWorkerPool} from '../dist/src/dna-fast-scan.js';
+import {analyzeGameMoves} from '../dist/src/review-metrics.js';
+import {Chess} from '../public/vendor/veyra-rules/chess-compat.js';
+import {courseGameSplit} from '../dist/src/course-game-identity.js';
+const game={source:'chesscom',playerColor:'white',date:'2026-02-01',timeClass:'blitz',
+pgn:'[White "Tester"]\n[Black "Other"]\n[TimeControl "180"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 1-0'};
+for(let i=1;i<=100;i++){game.id='chesscom:'+i;if(courseGameSplit(game)==='train')break;}
+const games=[],reports=[];
+const config={now:Date.parse('2026-02-02T03:17Z'),owner:crypto.randomUUID(),provider:game.source,username:'Tester',archive:async()=>({games:[game]}),
+ db:async(path,opts)=>{
+  const table=path.startsWith('user_chess_dna_games?')?games:reports;
+  if(opts?.body){const [row]=JSON.parse(opts.body);assert.equal(row.user_id,config.owner);table.unshift(row);}
+  else assert.ok(path.includes('user_id=eq.'+config.owner));
+  return structuredClone(table);
+ }};
+test('reject invalid owner',()=>assert.rejects(run({...config,owner:'bad'}),/configuration/));
+test('reject incomplete archive',()=>assert.rejects(run({...config,archive:async()=>({incomplete:true})}),/Incomplete/));
+test('storage failure',()=>assert.rejects(run({...config,db:async()=>{throw Error()}}),/storage/));
+test('WASM, report validation, sequential comparison and reuse',async()=>{
+ const start=performance.now();
+ const cold=await run(config);
+ assert.equal(cold.analyzedCount,1);
+ assert.equal(reports.length,1);
+ const hist=makeBoardState(game.pgn).hist;
+ const row=games[0], key=row.fingerprint;
+ assert.deepEqual(cachedReview(row,key,hist),cold.analyzed[0].analysis.moves);
+ for(const bad of [{...row,engine_version:"old"},{...row,fingerprint:"wrong"},{...row,analysis_schema_version:0}])assert.equal(cachedReview(bad,key,hist),null);
+ assert.equal(cachedReview(row,key,hist.slice(1)),null);
+ assert.equal(cachedReview(row,key,hist.toReversed()),null);
+ const mid=performance.now();
+ const warm=await run(config);
+ console.log('cold/warm ms',Math.round(mid-start),Math.round(performance.now()-mid));
+ assert.equal(warm.reusedCount,1);
+ assert.equal(games.length,1);
+ assert.equal(reports.length,1);
+ const pool=new DnaWorkerPool(1);
+ try{
+  const [analyzePosition]=await pool.init();
+  const rows=await analyzeGameMoves(makeBoardState(game.pgn).hist,{Chess,analyzePosition,openingLines:await openings()});
+  assert.deepEqual(cold.analyzed[0].analysis.moves,rows.map(r=>({...r,clockSeconds:null})));
+ }finally{pool.terminateAll();}
+});
+test('Chess.com partial archive never publishes a report',async t=>{
+ const archives=['https://api.chess.com/a','https://api.chess.com/b'];
+ t.mock.method(globalThis,'fetch',async url=>{
+   if(url.endsWith('/archives')) return Response.json({archives});
+   if(url.endsWith('/a')) return new Response('',{status:503});
+   return Response.json({games:[{pgn:game.pgn,time_class:'blitz',end_time:1769904000}]});
+ });
+ await assert.rejects(run({...config,archive:undefined}),/Incomplete archive/);
+});
+test('Lichess service failure stops before database access',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>new Response('',{status:429}));
+ let calls=0;
+ await assert.rejects(run({...config,provider:'lichess',archive:undefined,db:()=>calls++}));
+ assert.equal(calls,0);
+});
