@@ -7,7 +7,7 @@ Use local tests and bounded logs. No model calls, changes to scoring or deployed
 
 ## Operations
 
-The public main workflow runs daily at 03:17 UTC, by manual dispatch, or on main changes to the workflow or job endpoint. Disable it in Actions or set DNA_ENABLED=false. The standard Linux runner uses GitHub OIDC. No database key goes to GitHub. Netlify verifies issuer, audience, signature, age, workflow, public repository ID, event and main branch before using the existing server handler. A digest pins the account matched against existing orenzbit reports. Keep repository write access restricted. The runner reads the same archive twice from one snapshot to verify persisted results. Free plans have usage limits.
+The public main workflow runs daily at 03:17 UTC, by manual dispatch, or on main changes to the workflow or job endpoint. Disable it in Actions or set DNA_ENABLED=false. The standard Linux runner uses GitHub OIDC. No database key goes to GitHub. Supabase Edge verifies issuer, audience, signature, age, workflow, public repository ID, event and main branch before using the existing server handler. A digest pins the account matched against existing orenzbit reports. Keep repository write access restricted. The runner reads the same archive twice from one snapshot to verify persisted results. Free plans have usage limits.
 
 The job selects up to 15 games per speed for the report, plus up to eight eligible daily reviews from yesterday (Asia/Jerusalem) in the fetched window (up to 180 fetched, subject to archive early stop, training exclusions apply only to DNA). It can become the latest report ahead of a custom manual report. It does not generate puzzles. Finished games remain available after interruption. The next run rechecks the archive and resumes at game granularity. The 60 minute timeout limits each run. Concurrent manual browser work may duplicate computation. Manual misses still use local analysis.
 
@@ -24,3 +24,7 @@ E IMPLEMENTED after C. Share dailyBatch between the scheduled job and daily page
 F VERIFIED locally after E. Reproduced Guardian run 50320381121 (seven nested levels). Extracted prepareDailyCache without changing scanner policy. TypeScript and 20 checks passed including out-of-order rows, account change and offline fallback. Reproduce with npx tsc and node --test scripts/check-background.mjs scripts/check-daily-review.mjs.
 
 G IMPLEMENTED. Replaced repository secrets with scoped GitHub identity. Verify the main deployment and scheduled run before claiming live results. Fixed stale archive and shared DNA source checks without dropping contract assertions.
+
+H IMPLEMENTED. Netlify returned 401 for both deliveries. Restored the original site gate. Supabase Edge authenticates GitHub OIDC in the handler instead of accepting Supabase user JWTs. For deployment include index.ts from supabase/functions/chess-dna-job and job.mjs built from the repository root with the command below. Deploy both together with verify_jwt=false only while the signed GitHub identity check is enforced.
+
+    node_modules/.bin/esbuild scripts/dna-job-handler.mjs --bundle --platform=node --format=esm --banner:js='import process from "node:process"; import { Buffer } from "node:buffer";' --outfile=work/job.mjs

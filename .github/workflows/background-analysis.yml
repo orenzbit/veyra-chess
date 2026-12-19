@@ -2,7 +2,7 @@ name: Scheduled chess review and DNA
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/background-analysis.yml', 'netlify/functions/chess-dna-job.mjs']
+    paths: ['.github/workflows/background-analysis.yml', 'scripts/background-analysis.mjs']
   workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'

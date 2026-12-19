@@ -89,14 +89,14 @@ test('daily cache falls back offline',async()=>{
  assert.equal(hits.size,0);
 });
 test('job accepts only a valid signed main workflow identity',async()=>{
- const {verifiedJob,handler}=await import('../netlify/functions/chess-dna-job.mjs');
+ const {verifiedJob,handler}=await import('./dna-job-handler.mjs');
  const {generateKeyPairSync,sign}=await import('node:crypto');
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
  const keys=async()=>[{...publicKey.export({format:'jwk'}),kid:'test'}];
  const encode=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url');
  const now=Math.floor(Date.now()/1000);
  const mint=override=>{
-  const claims={iss:'https://token.actions.githubusercontent.com',aud:'https://veyra-chess.netlify.app/api/chess-dna-job',
+  const claims={iss:'https://token.actions.githubusercontent.com',aud:'https://bwondddbpifqxadzzchq.supabase.co/functions/v1/chess-dna-job',
    repository:'orenzbit/veyra-chess',repository_id:'1413059363',repository_visibility:'public',
    ref:'refs/heads/main',workflow_ref:'orenzbit/veyra-chess/.github/workflows/background-analysis.yml@refs/heads/main',
    sub:'repo:orenzbit/veyra-chess:ref:refs/heads/main',event_name:'schedule',iat:now,exp:now+300,...override};

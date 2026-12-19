@@ -1,9 +1,9 @@
 import {createHash,createPublicKey,verify} from 'node:crypto';
-import {json,supabaseRequest} from './_lib.mjs';
-import {handler as dna} from './chess-dna.mjs';
+import {json,supabaseRequest} from '../netlify/functions/_lib.mjs';
+import {handler as dna} from '../netlify/functions/chess-dna.mjs';
 
 const issuer='https://token.actions.githubusercontent.com';
-const audience='https://veyra-chess.netlify.app/api/chess-dna-job';
+const audience='https://bwondddbpifqxadzzchq.supabase.co/functions/v1/chess-dna-job';
 const repo='orenzbit/veyra-chess';
 const ref='refs/heads/main';
 const ownerDigest='1d9c561897bc39f97830ce01be606cd25e51eccc2d60c3167df36393cff9a95d';
