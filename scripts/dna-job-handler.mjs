@@ -27,7 +27,7 @@ export async function verifiedJob(token,readKeys=keys){
     if(header.alg!=='RS256'||!header.kid||c.iss!==issuer||c.aud!==audience||
       c.repository!==repo||String(c.repository_id)!=='1413059363'||c.repository_visibility!=='public'||
       c.ref!==ref||c.workflow_ref!==repo+'/.github/workflows/background-analysis.yml@'+ref||
-      c.sub!=='repo:'+repo+':ref:'+ref||!['push','workflow_dispatch','schedule'].includes(c.event_name)||
+      !['repo:'+repo+':ref:'+ref,'repo:orenzbit@215128614/veyra-chess@1413059363:ref:'+ref].includes(c.sub)||!['push','workflow_dispatch','schedule'].includes(c.event_name)||
       !Number.isFinite(c.exp)||!Number.isFinite(c.iat)||c.exp<=now||c.iat>now+30||
       c.iat<now-330||c.nbf>now+30)return false;
     const jwk=(await readKeys()).find(k=>k.kid===header.kid&&k.kty==='RSA');

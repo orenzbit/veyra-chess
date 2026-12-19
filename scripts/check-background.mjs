@@ -104,6 +104,8 @@ test('job accepts only a valid signed main workflow identity',async()=>{
   return payload+'.'+sign('RSA-SHA256',Buffer.from(payload),privateKey).toString('base64url');
  };
  assert.ok(await verifiedJob(mint({}),keys));
+ assert.ok(await verifiedJob(mint({sub:'repo:orenzbit@215128614/veyra-chess@1413059363:ref:refs/heads/main'}),keys));
+ assert.equal(await verifiedJob(mint({sub:'repo:other/repo:ref:refs/heads/main'}),keys),false);
  for(const invalid of [{ref:'dev'},{exp:now-1},{aud:'other'},{event_name:'pull_request'},{workflow_ref:'other'},{repository_id:'1'}])
    assert.equal(await verifiedJob(mint(invalid),keys),false);
  assert.equal(await verifiedJob(mint({})+'bad',keys),false);
