@@ -588,7 +588,7 @@ function Gate({ data, snap, children }: { data: PuzzleData | null; snap: any; ch
   return children();
 }
 
-export function PuzzlesPage({ onBack, onDailyStreak, initialTab, Brand, LangButton, authUser }: { onBack: () => void; onDailyStreak?: () => void; initialTab?: Tab; Brand: any; LangButton: any; authUser?: { id?: string } | null }) {
+export function PuzzlesPage({ analyzePosition, onBack, onDailyStreak, initialTab, Brand, LangButton, authUser }: { analyzePosition:any; onBack: () => void; onDailyStreak?: () => void; initialTab?: Tab; Brand: any; LangButton: any; authUser?: { id?: string } | null }) {
   const userId = authUser && authUser.id ? String(authUser.id) : '';
   const [tab, setTab] = useState<Tab>(initialTab || (userId ? 'training' : 'streak'));
   const [, force] = useState(0);
@@ -626,7 +626,7 @@ export function PuzzlesPage({ onBack, onDailyStreak, initialTab, Brand, LangButt
   let body: any;
   if (tab === 'streak') body = h(StreakView, { userId });
   else if (tab === 'endgames') body = h(EndgamesView, null);
-  else if (tab === 'training') body = h(Gate, { data, snap: snap || {}, children: () => h(PersonalView, { data: data as PuzzleData, snap: snap as any }) });
+  else if (tab === 'training') body = h(Gate, { data, snap: snap || {}, children: () => h(PersonalView, { key:userId+':'+snap?.state?.kits?.regular?.id, analyzePosition, data: data as PuzzleData, snap: snap as any }) });
   else body = h(Gate, { data, snap: snap || {}, children: () => h(RushView, { data: data as PuzzleData, snap: snap as any }) });
 
   return h('div', { className: 'app-shell' },

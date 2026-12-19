@@ -1,6 +1,6 @@
 import { moveComparison } from './coach-explain.js';
 import { hebrewWithMoves } from './coach-words-panel.js';
-import { GREAT_MOVE_GAP } from './review-metrics.js';
+import { GREAT_MOVE_GAP, mateDistance, reviewScoreText } from './review-metrics.js';
 import { getLang } from './i18n.js';
 
 const h = React.createElement;
@@ -20,6 +20,8 @@ export function MoveDetails({ fen, played, result, expanded = false }: any) {
     open && !data && h('p', null, t('אין מספיק נתונים להשוואה.', 'Insufficient analysis for comparison.')),
     data && h('div', null,
       branch(data.same ? t('שוחק לפי המלצת המנוע', 'Engine choice played') : t('במשחק', 'Played'), data.actual, data.same ? data.reasons : []),
+      mateDistance(result.bestScore) && h('p',null,t('לפני המסע · ','Before the move · '),reviewScoreText(result.bestScore,getLang())),
+      !data.actual.san.endsWith('#')&&mateDistance(result.afterScore) && h('p',null,t('אחרי המסע · ','After the move · '),reviewScoreText(result.afterScore,getLang())),
       data.chances && h('p', null, t('הערכת המנוע לצד ששיחק, לפני ואחרי ', 'Engine estimate for the mover, before and after '),
         h('bdi', { dir: 'ltr' }, data.chances.join('% → ') + '%')),
       Number.isFinite(result?.bestScore) && Number.isFinite(result?.afterScore) &&

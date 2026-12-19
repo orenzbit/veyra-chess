@@ -2,6 +2,8 @@
 // Clean lifecycle management for cm-chessboard (no moveInputAnimate errors when finishing a lesson!),
 // full support for bot-first sparring positions, 5-game follow-up display, and continuity preservation.
 
+import {checkDecision,decisionHints,MoveEntry} from './decision.js';
+import {useLessonAudio} from './lesson-audio.js';
 import { drawBoardArrowsAligned, type BoardArrow } from './board-arrows.js';
 import type { TiltClockReport } from './dna-tilt-clock.js';
 import type { InProgressLessonSnapshot, LessonFollowUpTracker, UserEvolutionState } from './evolution-store.js';
@@ -20,7 +22,7 @@ import {
   type CourseLesson,
   type CourseProgressMap,
   type CourseStage,
-  verifyCourseAlternatives,
+
 } from './bot-courses.js';
 
 export function CourseBoard({ fen, orientation, arrows, interactive, onUserMove }: {
@@ -241,7 +243,7 @@ function LessonStageControls({ stage, activeLesson, drillIdx, drillSolved, sparM
 
 function LessonWorkspaceView({
   activeCourse, activeLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
-  followUp, teacherBotObj, onBackToCourse, onDrillMove, onSparringMove, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot,
+  decisionControls, followUp, teacherBotObj, onBackToCourse, onDrillMove, onSparringMove, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot,
 }: any) {
   const h = (globalThis as any).React.createElement;
   return h('section', { className: 'evo-lesson-workspace', 'data-evo-lesson-stage': stage },
@@ -270,6 +272,7 @@ function LessonWorkspaceView({
           h('span', { className: 'evo-teacher-tag' }, `${activeCourse.teacherPiece} ${activeCourse.teacherNameHe}`),
           h('p', null, feedback)
         ),
+        stage==='drills'&&decisionControls,
         h(LessonStageControls, {
           stage, activeLesson, drillIdx, drillSolved, sparMoves, stats, followUp, teacherBotObj,
           onStartDrills, onNextDrillOrSparring, onLaunchSparringBot, onBackToList: onBackToCourse,
@@ -323,10 +326,25 @@ export function BotCoursesPage({
   const ChessCtor = (globalThis as any).ChessLib?.Chess;
   const userId = authUser?.id || null;
 
+  const [filter,setFilter]=useState({color:'',opponent:'',opening:''});
+  const filtering=Object.values(filter).some(Boolean);
+  const games=evolutionState?.courseGames||[];
+  const filtered=useMemo(()=>games.filter(g=>g.split==='train'&&Object.entries(filter).every(([key,val])=>!val||g.origin?.[key]===val)),[games,filter]);
   const courses = useMemo(
-    () => buildPersonalizedBotCourses({ dnaReport, tiltReport, bots, evolutionState, courseGames: evolutionState?.courseGames, ChessCtor }),
-    [dnaReport, tiltReport, bots, evolutionState, evolutionState?.courseGames]
+    () => buildPersonalizedBotCourses(filtering
+      ? {bots,courseGames:filtered,personalMistakes:[],ChessCtor}
+      : {dnaReport, tiltReport, bots, evolutionState, courseGames:games, ChessCtor}),
+    [dnaReport, tiltReport, bots, evolutionState,filtered,filtering]
   );
+  const filters=h('section',{className:'evo-card course-filters'},
+    h('strong',null,'בחירת משחקים לתרגול'),
+    ...[['color','צבע'],['opponent','יריב'],['opening','פתיחה או וריאציה']].map(([key,label])=>{
+      const values=Array.from(new Set<string>(games.filter(g=>g.split==='train').map(g=>g.origin?.[key]).filter(v=>typeof v==='string'&&v))).sort();
+      return h('label',{key},label,h('select',{value:filter[key],onChange:e=>setFilter({...filter,[key]:e.target.value})},
+        h('option',{value:''},'הכול'),...values.map(v=>h('option',{key:v,value:v},key==='color'?(v==='white'?'לבן':'שחור'):v))));
+    }),
+    h('p',{role:'status'},filtered.length+' משחקי אימון. אפשר לשלב מסננים ולבחור נושא בהמשך. כשאין מספיק ראיות מוצג שיעור בסיס.'),
+    filtering&&h('button',{onClick:()=>setFilter({color:'',opponent:'',opening:''})},'ניקוי מסננים'));
   const [localProgress, setLocalProgress] = useState(() => evolutionState?.courseProgress || loadCourseProgress(userId));
   const progress: CourseProgressMap = evolutionState?.courseProgress || localProgress;
   const followUps: LessonFollowUpTracker[] = evolutionState?.lessonFollowUps || [];
@@ -339,6 +357,9 @@ export function BotCoursesPage({
   const [boardFen, setBoardFen] = useState('');
   const [arrows, setArrows] = useState([] as BoardArrow[]);
   const [feedback, setFeedback] = useState('');
+  const audio=useLessonAudio();
+  const [decision,setDecision]=useState('question');
+  const [hint,setHint]=useState(0);
   const [drillSolved, setDrillSolved] = useState(false);
   const [stats, setStats] = useState({ correct: 0, mistakes: 0 });
   const [sparMoves, setSparMoves] = useState(0);
@@ -374,7 +395,9 @@ export function BotCoursesPage({
     alternativeVerifyRef.current += 1;
     setActiveCourseId(snapshot.courseId); setLockedLesson(lesson); setStage(snapshot.stage);
     setDrillIdx(snapshot.drillIdx); setBoardFen(snapshot.boardFen || lesson.inspectFen); setArrows([]);
-    setFeedback(lesson.inspectExplanationHe); setDrillSolved(Boolean(snapshot.drillSolved));
+    const prior=snapshot.stage==='drills'?snapshot.decision:null;
+    setHint(prior?.hint||0);setDecision(prior?.kind||'question');
+    setFeedback(prior?.feedback||(snapshot.stage==='drills'?lesson.drills[snapshot.drillIdx]?.promptHe:lesson.inspectExplanationHe)); setDrillSolved(Boolean(snapshot.drillSolved));
     setStats(snapshot.stats || { correct: 0, mistakes: 0 }); setSparMoves(snapshot.sparMoves || 0);
     sparBaselineMatRef.current = snapshot.baselineMaterial || 0;
   };
@@ -388,40 +411,61 @@ export function BotCoursesPage({
   const openDrill = (index: number) => {
     if (!lockedLesson) return;
     const drill = lockedLesson.drills[index];
+    alternativeVerifyRef.current++;setHint(0);setDecision('question');
     setStage('drills'); setDrillIdx(index); setBoardFen(drill.fen); setArrows([]); setFeedback(drill.promptHe); setDrillSolved(false);
-    saveInProgress(lockedLesson, 'drills', index, drill.fen, {drillSolved:false});
+    saveInProgress(lockedLesson, 'drills', index, drill.fen, {drillSolved:false,decision:undefined});
   };
 
-  const handleDrillMove = (from: string, to: string): boolean => {
-    if (!lockedLesson || !ChessCtor || drillSolved) return false;
+  const handleDrillMove = (from: string, to: string, typed?:string): boolean => {
+    if (!lockedLesson || !ChessCtor || drillSolved || decision!=='question') return false;
     const drill = lockedLesson.drills[drillIdx];
     const pawn = new ChessCtor(drill.fen).get(from)?.type === 'p';
-    const promotion = pawn && /[18]$/.test(to) ? (window.prompt('לאיזה כלי לקדם? q / r / b / n', 'q') || '').toLowerCase() : '';
+    const promotion = typed!==undefined?typed:pawn && /[18]$/.test(to) ? (window.prompt('לאיזה כלי לקדם? q / r / b / n', 'q') || '').toLowerCase() : '';
     const move = from + to + promotion;
     const result = evaluateDrillMove(drill,move,ChessCtor);
     if (!result.legal) return false;
     const token = ++alternativeVerifyRef.current;
-    const apply = (correct:boolean) => {
-      if (token !== alternativeVerifyRef.current) return;
-      const updatedStats = { correct:stats.correct+Number(correct), mistakes:stats.mistakes+Number(!correct) };
-      const verifiedDrill = correct ? { ...drill, acceptedUci:[...new Set([...drill.acceptedUci,move])] } : drill;
-      const checked = evaluateDrillMove(verifiedDrill,move,ChessCtor);
-      const next = { ...lockedLesson, drills:lockedLesson.drills.map((d,i)=>i===drillIdx?verifiedDrill:d) };
-      setLockedLesson(next); setStats(updatedStats); setDrillSolved(correct);
-      setFeedback(correct && !result.correct ? 'המנוע אימת שגם ההמשך שבחרת משיג את המטרה.' : checked.feedbackHe);
-      setArrows(checked.arrows);
-      if (correct) setBoardFen(checked.nextFen);
-      saveInProgress(next,'drills',drillIdx,correct ? checked.nextFen : drill.fen,{stats:updatedStats,drillSolved:correct});
-    };
-    if (!result.correct && analyzePosition && lockedLesson.originKind !== 'base-training') {
-      setFeedback('המנוע בודק את ההמשך שבחרת…');
-      verifyCourseAlternatives(drill.fen,drill.playerSide,[move],ChessCtor,analyzePosition)
-        .then(accepted => apply(accepted.includes(move)));
-      return false;
-    }
-    apply(result.correct);
-    return result.correct;
+    setDecision('checking');setFeedback('בודק את המסע ואת התגובה…');
+    checkDecision(ChessCtor,analyzePosition,drill.fen,move,drill.acceptedUci[0]).then(d=>{
+      if(token!==alternativeVerifyRef.current)return;
+      const correct=d.kind==='correct'||d.kind==='alternative';
+      if(d.kind==='uncertain'||(!correct&&result.correct))throw Error('conflict');
+      const updatedStats={correct:stats.correct+Number(correct),mistakes:stats.mistakes+Number(!correct)};
+      const label=d.kind==='alternative'?'חלופה טובה':correct?'נכון':'טעות';
+      const message=label+' · '+d.line+' · '+d.text;
+      setBoardFen(d.move.fenAfter);setArrows([]);setFeedback(message);audio.cue(d.kind);
+      const showReply=()=>{
+        if(token!==alternativeVerifyRef.current)return;
+        setStats(updatedStats);setDecision(d.kind);setDrillSolved(correct);setBoardFen(d.fen);
+        saveInProgress(lockedLesson,'drills',drillIdx,d.fen,{stats:updatedStats,drillSolved:correct,decision:{kind:d.kind,feedback:message,hint}});
+      };
+      if(d.reply&&!audio.reduced)setTimeout(showReply,600);else showReply();
+    }).catch(()=>{
+      if(token!==alternativeVerifyRef.current)return;
+      setDecision('question');setFeedback('הבדיקה לא הכריעה. הניסיון לא נספר. אפשר לנסות שוב.');
+    });
+    return typed!==undefined;
   };
+
+  const currentDrill=lockedLesson?.drills[drillIdx];
+  const showHint=()=>{
+    const hints=decisionHints(ChessCtor,currentDrill.fen,currentDrill.acceptedUci[0]);
+    const message=hints[hint];
+    if(!message)return;
+    setHint(hint+1);setFeedback(message);
+    saveInProgress(lockedLesson,'drills',drillIdx,currentDrill.fen,{decision:{kind:'question',feedback:message,hint:hint+1}});
+  };
+  const decisionControls=currentDrill&&h('div',{className:'evo-stage-actions'},
+    h('small',null,'הצד שלך · '+(currentDrill.playerSide==='white'?'לבן':'שחור')),
+    decision==='question'&&h(MoveEntry,{onMove:u=>handleDrillMove(u.slice(0,2),u.slice(2,4),u.slice(4))}),
+    decision==='question'&&h('button',{disabled:hint>=3,onClick:showHint},'רמז '+hint+'/3'),
+    decision==='mistake'&&h('button',{onClick:()=>openDrill(drillIdx)},'נסה שוב מעמדת המקור'),
+    decision==='alternative'&&h('button',{onClick:()=>{
+      const nextStats={...stats,correct:Math.max(0,stats.correct-1)};
+      setStats(nextStats);openDrill(drillIdx);
+      saveInProgress(lockedLesson,'drills',drillIdx,currentDrill.fen,{drillSolved:false,decision:undefined,stats:nextStats});
+    }},'חזור וחפש את מסע השיעור'),
+    audio.controls);
 
   const nextDrillOrSparring = () => {
     if (!lockedLesson) return;
@@ -468,13 +512,13 @@ export function BotCoursesPage({
   );
   return h(CoursePageShell, { Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish: finishLesson },
       !lockedLesson
-        ? h(CourseListView, {
+        ? h(ReactObj.Fragment,null,filters,h(CourseListView, {
             courses, activeCourse, progress, followUps, inProgressLesson: evolutionState?.inProgressLesson || null,
             onSelectCourse: (id: string) => { setActiveCourseId(id); setLockedLesson(null); }, onOpenLesson: openLesson,
             onResume: resumeInProgress,
-          })
+          }))
         : h(LessonWorkspaceView, {
-            activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
+            decisionControls, activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
             followUp: followUps.find(f => f.courseId === activeCourse?.id && f.lessonId === lockedLesson.id) || null,
             teacherBotObj, onBackToCourse: () => {alternativeVerifyRef.current++;setLockedLesson(null);}, onDrillMove: handleDrillMove, onSparringMove: handleSparringMove,
             onStartDrills: () => openDrill(0), onNextDrillOrSparring: nextDrillOrSparring, onLaunchSparringBot: onLaunchSparringBot && (async(teacher,fen,side)=>{setLaunchError('');try{await onLaunchSparringBot(teacher,pinned?.courseBotGame?.reachedFen || boardFen || fen,side);}catch{setLaunchError('טעינת גרסת האימון השמורה נכשלה. אפשר לנסות שוב.');}}),

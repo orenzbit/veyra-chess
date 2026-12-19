@@ -64,7 +64,20 @@ function variations(fen,moves){
     return {pv:best.pv.map(toUci),score:best.score,depth:best.depth};
   }).sort(rank);
 }
-self.onmessage=async(e)=>{const {id,fen,afterFen,mover,cachedBefore,cachedAfter,alternatives}=e.data||{}; if(!engine){postMessage({id,error:'Engine not ready'});return;} if(e.data.type==='variations'){
+self.onmessage=async(e)=>{const {id,fen,afterFen,mover,cachedBefore,cachedAfter,alternatives}=e.data||{}; if(!engine){postMessage({id,error:'Engine not ready'});return;} if(e.data.type==='root-comparison'){
+  try{
+    const depth=e.data.depth;
+    if(![4,5].includes(depth)||!Array.isArray(alternatives)||alternatives.length>100)throw Error('unsupported comparison');
+    engine.beginAnalysis(fen,{nodeLimit:500000,quiesce:true});
+    const result=alternatives.map(u=>{
+      const r=engine.searchRoot(fromUci(u),depth,2);
+      if(!r.complete)throw Error('incomplete root');
+      return {pv:r.pv.map(toUci),score:r.score,depth:r.depth};
+    });
+    postMessage({id,result});
+  }catch(err){postMessage({id,error:String(err)});}
+  return;
+} if(e.data.type==='variations'){
   try{postMessage({id,result:variations(fen,alternatives)});}catch(err){postMessage({id,error:String(err)});}return;
 } if(e.data&&e.data.type==='pv'){try{postMessage({id,result:principalVariation(fen,e.data.plies)});}catch(err){postMessage({id,error:String(err)});}return;} try{
   // cachedBefore is this exact position's search from the previous move's after-search (same FEN and limits), so it is reused instead of searched again.

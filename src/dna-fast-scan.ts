@@ -9,7 +9,7 @@
 //  6. Single PGN parse per game + parallel load of openings.json & SHA-256 game fingerprints
 
 import {
-  DNA_ENGINE_VERSION,
+  DNA_ENGINE_VERSION, DNA_ANALYSIS_SCHEMA_VERSION,
   DNA_MAX_PER_CLASS,
   DNA_MAX_TOTAL_GAMES,
   DNA_WARN_TOTAL_GAMES,
@@ -115,12 +115,13 @@ export class DnaPositionEvalCache {
   public hits = 0;
   public misses = 0;
 
-  constructor(private readonly engineVersion = DNA_ENGINE_VERSION, maxEntries = 8000) {
+  constructor(private readonly engineVersion = DNA_ENGINE_VERSION, maxEntries = 8000,
+    private readonly settings = 'depth16:nodes250000:quiesce', private readonly schema = DNA_ANALYSIS_SCHEMA_VERSION) {
     this.maxEntries = maxEntries;
   }
 
   private key(fen: string): string {
-    return `${fen}|${this.engineVersion}`;
+    return JSON.stringify([fen, this.engineVersion, this.settings, this.schema]);
   }
 
   get(fen: string): CachedEngineEval | undefined {
@@ -233,6 +234,7 @@ export function createCachedAnalyzePosition(
 export class DnaWorkerPool {
   private workers: Worker[] = [];
   private terminated = false;
+  private pending = new Set<() => void>();
 
   constructor(public readonly size: number, private readonly workerUrl = '/engine-worker.js') {}
 
@@ -242,9 +244,12 @@ export class DnaWorkerPool {
       const w = new Worker(this.workerUrl);
       this.workers.push(w);
       let settled = false;
+      const cancel = () => done(reject, new Error('ניתוח DNA בוטל.'));
+      this.pending.add(cancel);
       const done = (fn: (v: any) => void, val: any) => {
         if (settled) return;
         settled = true;
+        this.pending.delete(cancel);
         w.removeEventListener('message', onMsg);
         w.removeEventListener('error', onErr);
         clearTimeout(timer);
@@ -268,9 +273,12 @@ export class DnaWorkerPool {
       return new Promise((resolve, reject) => {
         const id = Math.random().toString(36).slice(2);
         let done = false;
+        const cancel = () => finish(reject, new Error('ניתוח DNA בוטל.'));
+        this.pending.add(cancel);
         const finish = (fn: (v: any) => void, value: any) => {
           if (done) return;
           done = true;
+          this.pending.delete(cancel);
           worker.removeEventListener('message', handler);
           clearTimeout(timer);
           fn(value);
@@ -297,6 +305,7 @@ export class DnaWorkerPool {
 
   terminateAll(): void {
     this.terminated = true;
+    for (const cancel of this.pending) cancel();
     for (const w of this.workers) {
       try { w.terminate(); } catch {}
     }
@@ -476,6 +485,7 @@ export interface FastDnaScanParams {
   computeReviewSummary: (results: any[]) => any;
   ReviewAnalysisError: any;
   dnaRequest: (url: string, opts: any) => Promise<{ ok: boolean; status?: number; data?: any }>;
+  onSaved?: (count: number) => void;
   onGameReady?: (hist: any[], moves: any[], archived: any) => void;
   assertSameOwner: () => void;
   setStatus: (msg: string) => void;
@@ -520,12 +530,21 @@ export async function executeFastDnaScan(params: FastDnaScanParams): Promise<{
   let analyzedCount = 0;
   let completedGames = 0;
 
+  let confirmed = 0;
   const savePipeline = new SaveGamePipeline(
-    payload => params.dnaRequest('/api/chess-dna', { method: 'POST', timeoutMs: 30000, body: payload }),
+    async payload => {
+      params.assertSameOwner(); // Also on queued writes and each 429 retry.
+      const result = await params.dnaRequest('/api/chess-dna', { method: 'POST', timeoutMs: 30000, body: payload });
+      params.assertSameOwner();
+      if (result.ok) params.onSaved?.(++confirmed);
+      return result;
+    },
     { maxConcurrent: 2, maxRetries429: 3 }
   );
 
+  try {
   for (let idx = 0; idx < identified.length; idx++) {
+    params.assertSameOwner();
     const archived = identified[idx];
     const stored = cached.get(archived.fingerprint);
     const valid = Boolean(stored?.analysis && Array.isArray(stored.analysis.moves) && stored.analysis.summary);
@@ -534,6 +553,7 @@ export async function executeFastDnaScan(params: FastDnaScanParams): Promise<{
     if (stored.timeClass !== archived.timeClass || stored.playerColor !== archived.playerColor || stored.date !== archived.date || stored.source !== archived.source) {
       savePipeline.enqueue(params.buildSaveGamePayload(archived, stored.analysis), 'עדכון פרטי משחק ' + (idx + 1));
     }
+    else params.onSaved?.(++confirmed);
     if (params.onGameReady) params.onGameReady(params.makeBoardState(archived.pgn).hist, stored.analysis.moves, archived);
     analyzed[idx] = { ...archived, analysis: stored.analysis };
     completedGames++;
@@ -574,6 +594,12 @@ export async function executeFastDnaScan(params: FastDnaScanParams): Promise<{
 
   params.assertSameOwner();
   params.setStatus('מוודא שכל ניתוחי המשחקים נשמרו בשרת...');
+  } catch (error) {
+    // Drain outstanding writes before another scan can acquire the lock.
+    await savePipeline.flushAndVerify().catch(() => {});
+    throw error;
+  }
   await savePipeline.flushAndVerify();
+  params.assertSameOwner();
   return { analyzed, scanMistakes, reusedCount, analyzedCount, completedGames };
 }

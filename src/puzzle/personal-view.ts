@@ -1,8 +1,11 @@
+import {checkDecision,decisionHints,MoveEntry} from '../decision.js';
+import {useLessonAudio} from '../lesson-audio.js';
 // "אימון אישי": practice kit of 15 puzzles built from the user's own mistakes, plus the DNA panel.
 import type { PuzzleDto } from './api.js';
 import type { PuzzleData, Snapshot } from './data.js';
 import { PuzzleBoard, judge, sanFor, sideName } from './board-view.js';
 
+const Chess=(window as any).ChessLib.Chess;
 const h = React.createElement;
 const useState = React.useState as <T>(v: T | (() => T)) => [T, (v: T | ((p: T) => T)) => void];
 const useRef = React.useRef as <T>(v: T) => { current: T };
@@ -63,27 +66,36 @@ function DnaPanel({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
     snap.message && h('p', { className: 'puzzle-error', role: 'alert' }, dnaMessage(snap.message)));
 }
 
-export function PersonalView({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
+export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:any; data: PuzzleData; snap: Snapshot }) {
   const kitObj = snap.state?.kits?.regular || null;
   const kit: PuzzleDto[] = kitObj ? kitObj.puzzles : [];
   const kitId = kitObj ? kitObj.id : '';
-  const [idx, setIdx] = useState(0);
-  const [solved, setSolved] = useState(0);
+  // The parent keys this component by account + kit. Restore before the first write.
+  const [saved]=useState(()=>kitId?data.readSession(kitId):null);
+  const [idx, setIdx] = useState(saved?Math.min(saved.idx,kit.length):0);
+  const [solved, setSolved] = useState(saved?.solved||0);
   const [fb, setFb] = useState<{ kind: 'ok' | 'miss'; text: string } | null>(null);
   const [misses, setMisses] = useState(0);
   const [locked, setLocked] = useState(false);
   const [hint, setHint] = useState(0);
   const [flushed, setFlushed] = useState(false);
-  const answered = useRef(false);
+  const answered = useRef(saved?.answered||false);
+  const attempt=useRef(0);
+  const [practice,setPractice]=useState(false);
+  const [auto,setAuto]=useState(false);
+  const [detail,setDetail]=useState('');
+  const [shown,setShown]=useState('');
+  const audio=useLessonAudio();
+  useEffect(()=>{
+    if(auto&&fb?.kind==='ok'){
+      const t=setTimeout(next,6000);
+      return ()=>clearTimeout(t);
+    }
+  },[fb,auto]);
+  useEffect(()=>()=>{attempt.current++;},[]);
   const startedAt = useRef(Date.now());
   const timer = useRef<any>(null);
 
-  useEffect(() => { // a different kit means a new session; the same kit continues where the player left it
-    clearTimeout(timer.current);
-    const saved = kitId ? data.readSession(kitId) : null;
-    setIdx(saved ? Math.min(saved.idx, kit.length) : 0); setSolved(saved ? saved.solved : 0); setFb(null); setLocked(false); setHint(0); setFlushed(false); setMisses(0);
-    answered.current = saved ? saved.answered : false; startedAt.current = Date.now();
-  }, [kitId]);
   useEffect(() => { if (kitId) data.writeSession(kitId, idx, solved, answered.current); }, [kitId, idx, solved, fb]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -98,6 +110,7 @@ export function PersonalView({ data, snap }: { data: PuzzleData; snap: Snapshot 
   const cur = kit[idx] || null;
 
   function next() {
+    attempt.current++;setShown('');setDetail('');
     clearTimeout(timer.current);
     answered.current = false; startedAt.current = Date.now();
     setFb(null); setHint(0); setLocked(false); setMisses(0); setIdx((i) => i + 1);
@@ -106,30 +119,45 @@ export function PersonalView({ data, snap }: { data: PuzzleData; snap: Snapshot 
     if (!cur || locked) return 'illegal';
     const j = judge(cur, uci);
     if (!j.verdict) return 'illegal';
-    const first = !answered.current;
-    if (first) {
-      answered.current = true;
-      data.recordAttempt('regular', cur, { solved: j.verdict === 'correct', ms: Date.now() - startedAt.current, move: uci, viaAlt: j.viaAlt });
-    }
-    if (j.verdict === 'correct') {
-      if (first) setSolved((n) => n + 1);
-      setLocked(true);
-      // The success stays on screen until the player moves on: no auto-advance.
-      setFb({ kind: 'ok', text: j.viaAlt ? 'נכון! גם המהלך הזה עובד.' : 'נכון!' });
-      return 'correct';
-    }
-    // A wrong try does not give the answer away: the first one only says "try again".
-    setLocked(true);
-    setMisses((n) => n + 1);
-    setFb({ kind: 'miss', text: misses >= 1 ? 'לא מדויק. המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) : 'לא המהלך הזה. נסה שוב.' });
-    return 'wrong';
+    const token=++attempt.current, ms=Date.now()-startedAt.current;
+    const first=!answered.current;
+    setLocked(true);setDetail('המנוע בודק את המסע ואת תגובת היריב…');
+    checkDecision(Chess,analyzePosition,cur.fen,uci,cur.solution[0],cur.played).then(d=>{
+      if(token!==attempt.current)return;
+      const ok=d.kind==='correct'||d.kind==='alternative';
+      const consistent=ok===(j.verdict === 'correct');
+      if(d.kind==='uncertain'||(!ok&&!consistent))throw Error('inconclusive');
+      if(first&&consistent&&!practice&&!hint){
+        data.recordAttempt('regular',cur,{solved:ok,ms,move:uci,viaAlt:j.viaAlt});
+      }
+      answered.current=true;
+      setShown(d.move.fenAfter);
+      audio.cue(d.kind);
+      if(d.reply)timer.current=setTimeout(()=>{
+        if(token!==attempt.current)return;
+        setShown(d.fen);audio.cue(d.reply.san.endsWith('+')?'check':d.reply.captured?'capture':'move');
+      },audio.reduced?0:650);
+      setDetail((d.kind==='alternative'?'חלופה טובה · ':'')+d.line+' · '+d.text+(consistent?'':' חלופה שאומתה מקומית, ללא דירוג.'));
+      if(ok){
+        if(first)setSolved(n=>n+1);
+        setFb({kind:'ok',text: j.viaAlt ? 'נכון! גם המהלך הזה עובד.' : 'נכון!'});
+      }else{
+        setMisses(n=>n+1);
+        setFb({kind:'miss',text: misses >= 1 ? 'לא מדויק. המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) : 'לא המהלך הזה. נסה שוב.'});
+      }
+    }).catch(()=>{
+      if(token!==attempt.current)return;
+      setLocked(false);setDetail('אין בדיקה חד־משמעית למסע הזה. אין שינוי בדירוג. אפשר לנסות שוב.');
+    });
+    return 'wrong'; // Keep the immutable source until the async check returns.
   }
-  function retry() { setFb(null); setLocked(false); /* same puzzle; the board snaps back by itself */ }
+  function retry() { setFb(null); setLocked(false); attempt.current++;clearTimeout(timer.current);setShown('');setDetail(''); }
   function reveal() { if (cur) setFb({ kind: 'miss', text: 'המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) }); setMisses(2); }
   function skip() { if (cur) next(); }
   async function removeCurrent() {
     if (!cur || cur.origin !== 'harvest') return;
-    if (await data.remove(cur.id)) next();
+    const token=attempt.current;
+    if (await data.remove(cur.id)&&token===attempt.current) next();
   }
 
   const header = h(DnaPanel, { data, snap });
@@ -144,7 +172,7 @@ export function PersonalView({ data, snap }: { data: PuzzleData; snap: Snapshot 
     return h('div', null, ...banners, header,
       h('div', { className: 'result-card puzzle-summary' },
         h('h2', null, 'סיימת את הסט: ' + solved + ' מתוך ' + kit.length),
-        h('p', { className: 'muted', role: 'status' }, flushed ? (snap.pending ? 'חלק מהתוצאות יישלחו כשהחיבור יחזור.' : 'התוצאות נשמרו בחשבון שלך.') : 'שומר את התוצאות...'),
+        h('p', { className: 'muted', role: 'status' }, flushed ? (snap.pending ? 'חלק מהתוצאות יישלחו כשהחיבור יחזור.' : 'הסט הסתיים. ניסיונות אימון אינם מדורגים.') : 'שומר את התוצאות...'),
         h('div', { className: 'bot-side-actions' },
           h('button', { className: 'primary', disabled: !flushed, onClick: () => { setIdx(0); setSolved(0); setFlushed(false); answered.current = false; startedAt.current = Date.now(); } }, 'תרגול נוסף'))));
   }
@@ -153,21 +181,29 @@ export function PersonalView({ data, snap }: { data: PuzzleData; snap: Snapshot 
   const sourceLine = cur && cur.origin === 'harvest'
     ? 'מהמשחק שלך' + (src && src.opponent ? ' מול ' + src.opponent : '') + (src && src.date ? ' (' + src.date + ')' : '') + (src && src.moveNumber ? ' • מהלך ' + src.moveNumber : '') + (cur.played ? ' • שיחקת: ' + sanFor(cur.fen, cur.played) : '')
     : 'פאזל לדוגמה';
-  const hintTxt = cur && hint > 0 ? (hint === 1 ? 'כלי במשבצת ' + cur.solution[0].slice(0, 2) : hint === 2 ? 'היעד: ' + cur.solution[0].slice(2, 4) : 'המהלך: ' + sanFor(cur.fen, cur.solution[0])) : '';
-
+  const hintTxt=cur&&hint?decisionHints(Chess,cur.fen,cur.solution[0])[hint-1]:'';
+  const unranked=practice||hint>0||answered.current;
   return h('div', null, ...banners, header,
     h('div', { className: 'botgame-layout' },
-      h(PuzzleBoard, { fen: cur ? cur.fen : '', locked: locked || !cur, animate: false, onMove, label: 'לוח הפאזל' }),
+      h(PuzzleBoard, { fen: shown||cur?.fen||'', orientation:cur?.fen.split(' ')[1], locked: locked || !cur, animate: !audio.reduced, onMove, label: 'לוח הפאזל' }),
       h('aside', { className: 'coach-card bot-side-panel' },
         h('div', { className: 'clocks' },
           h('div', { className: 'clock-box active puzzle-stat' }, h('small', { className: 'muted' }, 'פאזל'), h('div', null, (idx + 1) + '/' + kit.length)),
           h('div', { className: 'clock-box puzzle-stat' }, h('small', { className: 'muted' }, 'נכונים'), h('div', null, String(solved)))),
         h('p', { className: 'muted puzzle-meta' }, cur ? 'תורך: ' + sideName(cur.fen) + ' • ' + (MOTIF_LABEL[cur.motif] || cur.motif) : '', h('br'), sourceLine),
+        h('strong',null,'מצא מסע ששומר על ההערכה הטובה ביותר.'),
+        h('label',null,h('input',{type:'checkbox',checked:practice,disabled:locked||!!hint||answered.current,onChange:e=>setPractice(e.target.checked)}),'אימון ללא דירוג'),
+        h('small',null,unranked?'המשך התרגול ללא דירוג.':'מדורג · רק הניסיון הראשון נספר. טעות עלולה להוריד דירוג. רמז מבטל דירוג לחידה.'),
+        h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'המשך אוטומטי אחרי 6 שניות'),
+        audio.controls,
+        !locked&&h(MoveEntry,{onMove:uci=>onMove(uci)!=='illegal'}),
         fb && h('div', { className: 'result-card puzzle-feedback is-' + fb.kind, role: 'status' }, h('h2', null, fb.text)),
+        detail&&h('p',{role:'status'},detail),
+        shown&&h('button',{onClick:()=>{clearTimeout(timer.current);setShown(cur.fen);}},'הצג עמדת מקור'),
         hintTxt && h('p', { className: 'puzzle-hint' }, hintTxt),
         h('div', { className: 'bot-side-actions' },
-          h('button', { onClick: () => setHint((v) => Math.min(3, v + 1)), disabled: !cur || hint >= 3 || locked }, hint === 0 ? 'רמז' : hint < 3 ? 'רמז נוסף' : 'אין רמזים נוספים'),
-          fb && fb.kind === 'miss' && h('button', { onClick: retry }, 'נסה שוב'),
+          h('button', { onClick: () => {data.writeSession(kitId,idx,solved,true);setHint(v=>Math.min(3,v+1));}, disabled: !cur || hint >= 3 || locked }, hint === 0 ? 'רמז' : hint < 3 ? 'רמז נוסף' : 'אין רמזים נוספים'),
+          fb && h('button', { onClick: retry }, fb.kind==='miss'?'נסה שוב':'חזרה לתרגול מעמדת המקור'),
           fb && fb.kind === 'miss' && misses < 2 && h('button', { onClick: reveal }, 'הצג פתרון'),
           h('button', { className: 'primary', onClick: skip, disabled: !cur }, fb && fb.kind === 'ok' ? 'לפאזל הבא ←' : 'הפאזל הבא'),
           cur && cur.origin === 'harvest' && h('button', { className: 'puzzle-remove', onClick: removeCurrent }, 'הסר פאזל זה')))));

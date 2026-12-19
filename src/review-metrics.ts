@@ -306,9 +306,22 @@ export const CP_LOSS_CAP = 1000;
 const MATE_SCORE_THRESHOLD = 90000;
 
 /** Scores are already in White's perspective. The win probability is a separate, nonlinear scale. */
+// chessy-ai-fast ABI v2 returns +/- (1,000,000 - plies) for forced mates.
+// Legacy sentinels only identify a side. Never infer distance from those or from the PGN.
+export function mateDistance(cp?: number | null): number | null {
+  if (!Number.isInteger(cp)) return null;
+  const plies = 1_000_000 - Math.abs(cp);
+  return plies >= 1 && plies <= 111 ? Math.ceil(plies / 2) : null;
+}
+
 export function reviewScoreText(cp?: number | null, lang = "he"): string {
   if (!Number.isFinite(cp)) return "—";
   if (Math.abs(cp) >= MATE_SCORE_THRESHOLD) {
+    const distance = mateDistance(cp);
+    if (distance !== null) {
+      if (lang === "en") return (cp > 0 ? "White" : "Black") + " mates in " + distance;
+      return "מט ב־" + distance + (cp > 0 ? " ללבן" : " לשחור");
+    }
     if (lang === "en") return cp > 0 ? "White mates" : "Black mates";
     return cp > 0 ? "מט ללבן" : "מט לשחור";
   }

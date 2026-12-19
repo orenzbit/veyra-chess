@@ -15,6 +15,8 @@ with sync_playwright() as p:
   c.route('https://cdnjs.cloudflare.com/ajax/libs/'+libname+'/**',(lambda f: lambda r:r.fulfill(content_type='text/javascript',body=Path(f).read_bytes()))(path))
  c.add_init_script("localStorage.setItem('tabia_onboarding_seen','1')")
  page=c.new_page();page.set_default_timeout(9000)
+ # Simulated lesson completion must fall between the two immutable fixture cohorts.
+ page.clock.set_fixed_time("2026-11-15T12:00:00Z")
  page.on('pageerror',lambda e:print('PAGE ERROR',str(e)[:250],flush=True))
  page.goto(os.environ.get('VEYRA_PREVIEW','http://127.0.0.1:4181'));page.locator('[data-home-destination="archive"]').first.click()
  page.locator('.vc-toggle').click();page.locator('[data-menu-page=dna]').click()

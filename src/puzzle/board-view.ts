@@ -30,7 +30,7 @@ export function sideName(fen: string): string { return fen.split(' ')[1] === 'w'
  * Props: fen (position), locked (ignore input), animate, onMove(uci) -> verdict.
  * 'correct' keeps the piece where it was dropped; 'wrong' / 'illegal' snap it back.
  */
-export function PuzzleBoard({ fen, locked, animate, onMove, label }: { fen: string; locked: boolean; animate: boolean; onMove: (uci: string) => Verdict; label?: string }) {
+export function PuzzleBoard({ fen, orientation, locked, animate, onMove, label }: { fen: string; orientation?:string; locked: boolean; animate: boolean; onMove: (uci: string) => Verdict; label?: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const boardRef = useRef<any>(null);
   const fenRef = useRef(fen);
@@ -67,12 +67,12 @@ export function PuzzleBoard({ fen, locked, animate, onMove, label }: { fen: stri
     const b = boardRef.current;
     if (!b) return;
     setPromo(null);
-    const want = fen.split(' ')[1] === 'w' ? COLOR.white : COLOR.black;
+    const want = (orientation || fen.split(' ')[1]) === 'w' ? COLOR.white : COLOR.black;
     try {
       b.setPosition(fen, animate);
       if (b.getOrientation() !== want) b.setOrientation(want, animate);
     } catch { /* board is being torn down */ }
-  }, [fen]);
+  }, [fen,orientation]);
 
   function choose(letter: string) {
     const p = promo; setPromo(null);

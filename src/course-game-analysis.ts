@@ -107,7 +107,7 @@ function recordFromRow(
 /** Summarize one reviewed game for course selection. Opportunities are classified from the position before each player move. */
 export function analyzeCourseGame(game: PersonalPgnGame, ChessCtor: any): Pick<CourseGameEvidence, 'opportunities' | 'errors' | 'examples' | 'strengths'> {
   const empty = { opportunities: [] as WeaknessCategoryId[], errors: [] as WeaknessCategoryId[], examples: [] as PersonalMistakeRecord[], strengths: [] as PersonalMistakeRecord[] };
-  if (!game?.pgn || !ChessCtor) return empty;
+  if (!game?.pgn || !ChessCtor || !['white','black'].includes(game.playerColor)) return empty;
   let replay: any;
   try {
     replay = new ChessCtor();
@@ -131,7 +131,11 @@ export function analyzeCourseGame(game: PersonalPgnGame, ChessCtor: any): Pick<C
 
   const setupFen = game.pgn.match(/^\[FEN "([^"]+)"/mi)?.[1];
   const board = setupFen ? new ChessCtor(setupFen) : new ChessCtor();
-  if (rows.length !== moves.length) return empty;
+  if (rows.length !== moves.length || analysisByPly.size!==moves.length) return empty;
+  for(const [i,m] of moves.entries()){
+    const row=analysisByPly.get(i),played=row?.playedUci||row?.uci;
+    if(!row||(played&&played!==m.from+m.to+(m.promotion||'')))return empty;
+  }
   for (let index = 0; index < moves.length; index++) {
     const move = moves[index];
     const fen = board.fen();
@@ -168,4 +172,19 @@ export function analyzeCourseGame(game: PersonalPgnGame, ChessCtor: any): Pick<C
     try { board.move({ from: move.from, to: move.to, promotion: move.promotion || undefined }); } catch { break; }
   }
   return { opportunities: [...opportunities], errors: [...errors], examples, strengths };
+}
+
+export function courseSource(game:PersonalPgnGame,username:string){
+  if(!['white','black'].includes(game.playerColor)||!username.trim())return null;
+  const tags=new Map<string,string>();
+  for(const [,key,value] of game.pgn.matchAll(/^\[(White|Black|Opening|Variation|ECO|ECOUrl) "([^"]*)"\]/gm)){
+    if(tags.has(key))return null;
+    tags.set(key,value.trim());
+  }
+  const white=game.playerColor==='white';
+  const mine=tags.get(white?'White':'Black'),other=tags.get(white?'Black':'White');
+  if(mine?.toLowerCase()!==username.trim().toLowerCase()||other?.toLowerCase()===mine.toLowerCase())return null;
+  const name=tags.get('Opening')||tags.get('ECOUrl')?.split('/').pop()?.replace(/-/g,' ');
+  const opening=[tags.get('ECO'),name,tags.get('Variation')].filter(Boolean).join(' · ').slice(0,160);
+  return {color:game.playerColor,opponent:other&&other!=='?'?other.slice(0,80):'',opening,provider:game.source};
 }

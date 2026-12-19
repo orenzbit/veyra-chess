@@ -38,12 +38,12 @@ class CourseArchive:
             if u.path == "/api/chess-dna":
                 if action == "save-report":
                     self.saved_reports[self.owner] = body["report"]
-                    return route.fulfill(json={"ok": True, "reportId": body.get("reportId")})
+                    return route.fulfill(json={"ok": True, "saved": True, "reportId": body.get("reportId")})
                 if action == "latest":
                     saved = self.saved_reports.get(self.owner)
                     return route.fulfill(json={"ok": True, "report": {"report_json": saved} if saved else None})
                 if action == "games":
                     keys = parse_qs(u.query).get("fingerprints", [""])[0].split(",")
-                    return route.fulfill(json={"ok": True, "games": [{"fingerprint": k, "game_json": self.evidence[k]} for k in keys if k in self.evidence]})
+                    return route.fulfill(json={"ok": True, "games": [{"fingerprint": k, "engine_version": "chessy-ai-fast-v2-depth16-node250000-scoring-2026-10-26", "analysis_schema_version": 2, "game_json": self.evidence[k]} for k in keys if k in self.evidence]})
             return route.continue_()
         context.route("**/*", handle)

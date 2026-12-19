@@ -1,3 +1,4 @@
+import {courseSource} from './course-game-analysis.js';
 // Per-user Evolution State Store: connects confirmed DNA scans -> personal learning bot
 // (candidate/active/past) + hybrid personal course mistakes + 5-game follow-up tracker
 // + daily micro-loop + cross-device sync + offline queue.
@@ -44,6 +45,7 @@ export interface PersonalMistakeRecord {
 }
 
 export interface CourseGameEvidence {
+  origin?: {color:string;opponent:string;opening:string;provider?:string;engine:string;schema:number};
   id: string;
   playedAt: string;
   speed: CourseGameSpeed;
@@ -88,6 +90,7 @@ export interface InProgressLessonSnapshot {
   teacherBotId?: string;
   teacherSnapshot?: any;
   drillSolved?: boolean;
+  decision?: {kind:string; feedback:string; hint:number};
   stats?: { correct: number; mistakes: number };
   sparMoves?: number;
   baselineMaterial?: number;
@@ -562,7 +565,7 @@ function compactGameForStorage(g: PersonalPgnGame): PersonalPgnGame {
 }
 
 /** Update course evidence without rebuilding or publishing a playable bot. */
-export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGame[], ChessCtor: any): UserEvolutionState {
+export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGame[], ChessCtor: any, provenance?:{username:string;engine:string;schema:number}): UserEvolutionState {
   const safeState = normalizeEvolutionStateSnapshot(state, state.userId);
   const byId = new Map((safeState.courseGames || []).map(game => [game.id, game]));
   for (const game of Array.isArray(games) ? games : []) {
@@ -573,7 +576,11 @@ export function recordCourseScan(state: UserEvolutionState, games: PersonalPgnGa
     if (!speed || !playedAt || !game.analysis?.moves?.length || courseGameSplit(game) !== 'train') continue;
     try {
       const evidence = analyzeCourseGame({ ...game, fingerprint: id }, ChessCtor);
-      byId.set(id, { id, playedAt, speed, split: 'train', ...evidence });
+      const source=provenance&&courseSource(game,provenance.username);
+      if(provenance&&!source)continue;
+      if(!evidence.opportunities.length&&byId.has(id))continue;
+      const origin=source?{...source,engine:provenance.engine,schema:provenance.schema}:undefined;
+      byId.set(id, { id, playedAt, speed, split: 'train', origin, ...evidence });
     } catch (error) {
       // One malformed PGN/analysis row must not abort the whole DNA report or React render.
       console.warn('Veyra skipped invalid course evidence', error);

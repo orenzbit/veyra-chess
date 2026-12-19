@@ -966,11 +966,14 @@ const TEACHER_CONTRIBUTION_HE: Record<string, string> = {
   'clock-calm-decisions': 'קרפוב מאמן בחירות שקטות, מניעת פזיזות ויציבות תחת לחץ שעון.',
 };
 
-function cohortMistakes(courseGames: CourseGameEvidence[] | undefined, tag: WeaknessCategoryId): { mistakes: PersonalMistakeRecord[]; speed: string; opportunities: number; errorGames: number } {
+export function cohortMistakes(courseGames: CourseGameEvidence[] | undefined, tag: WeaknessCategoryId): { mistakes: PersonalMistakeRecord[]; speed: string; opportunities: number; errorGames: number; dates?:string } {
+  const seen=new Set<string>();
   const bySpeed = new Map<string, CourseGameEvidence[]>();
   for (const game of Array.isArray(courseGames) ? courseGames : []) {
     if (!game || typeof game !== 'object') continue;
     if (game.split && game.split !== 'train') continue;
+    if(!game.id||seen.has(game.id)||!Number.isFinite(Date.parse(game.playedAt)))continue;
+    seen.add(game.id);
     const speed = String(game.speed || '').trim();
     if (!speed) continue;
     const list = bySpeed.get(speed) || [];
@@ -980,15 +983,16 @@ function cohortMistakes(courseGames: CourseGameEvidence[] | undefined, tag: Weak
   const candidates = [...bySpeed.entries()].map(([speed, games]) => {
     const recent = games.slice().sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt)).slice(0, 30);
     const opportunities = recent.filter(g => Array.isArray(g.opportunities) && g.opportunities.includes(tag)).length;
-    const errorGames = recent.filter(g => Array.isArray(g.errors) && g.errors.includes(tag)).length;
+    const errorGames = recent.filter(g => g.opportunities?.includes(tag)&&Array.isArray(g.errors) && g.errors.includes(tag)).length;
     return { speed, recent, opportunities, errorGames, eligible: opportunities >= 8 && errorGames >= 3 && errorGames / Math.max(1, opportunities) >= 0.25 };
   }).filter(x => x.eligible).sort((a, b) => b.opportunities - a.opportunities);
   const chosen = candidates[0];
   if (!chosen) return { mistakes: [], speed: '', opportunities: 0, errorGames: 0 };
-  const mistakes = chosen.recent.flatMap(g =>
+  const mistakes = chosen.recent.filter(g=>g.opportunities?.includes(tag)&&g.errors?.includes(tag)).flatMap(g =>
     (Array.isArray(g.examples) ? g.examples : []).filter(m => m && typeof m === 'object' && m.weaknessTag === tag)
   );
-  return { mistakes, speed: chosen.speed, opportunities: chosen.opportunities, errorGames: chosen.errorGames };
+  const dates=chosen.recent.filter(g=>g.opportunities?.includes(tag)).map(g=>g.playedAt.slice(0,10));
+  return { mistakes, dates:dates[dates.length-1]+' – '+dates[0],speed: chosen.speed, opportunities: chosen.opportunities, errorGames: chosen.errorGames };
 }
 
 const PIECE_VALUES: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
@@ -1285,8 +1289,8 @@ export function buildPersonalizedBotCourses(input: {
     // prepend it as Lesson #1 (even if they played fewer than 5 games!).
     let lessons = baseLessons;
     if (matchingMistakes.length > 0 && ChessCtor) {
-      const strengthExample = (evo?.courseGames || input.courseGames || [])
-        .filter(g => g.speed === cohort.speed)
+      const strengthExample = (input.courseGames || evo?.courseGames || [])
+        .filter(g => (!g.split || g.split==='train') && g.speed === cohort.speed)
         .flatMap(g => g.strengths || [])
         .find(m => m.weaknessTag === weaknessTag) || null;
       const injected = buildPersonalMistakeLesson(matchingMistakes[0], matchingMistakes.find(m => m.fen !== matchingMistakes[0].fen) || null, strengthExample, lessonSpeed || '', cohort.opportunities, cohort.errorGames, c, occurrenceCount, ChessCtor);
@@ -1298,7 +1302,7 @@ export function buildPersonalizedBotCourses(input: {
     return {
       ...c,
       priorityScore: priorityScore + (cohort.errorGames ? 100 : 0),
-      dnaReasonHe: cohort.errorGames ? `ב־${cohort.errorGames} מתוך ${cohort.opportunities} משחקי הזדמנות בקצב ${cohort.speed} חזרה הטעות.` : dnaReasonHe,
+      dnaReasonHe: cohort.errorGames ? `ב־${cohort.errorGames} מתוך ${cohort.opportunities} משחקי הזדמנות בקצב ${cohort.speed} חזרה הטעות. טווח המדגם ${cohort.dates}. זהו מדגם מוגבל של משחקים, ללא מסקנה על נטיית היריב.` : dnaReasonHe,
       dnaMetricTagHe,
       weaknessTag,
       teacherContributionHe: TEACHER_CONTRIBUTION_HE[c.id] || c.teacherRoleHe,
