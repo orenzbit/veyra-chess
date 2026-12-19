@@ -1,0 +1,44 @@
+
+> veyra-chess@1.0.0 check:arena
+> node --test --test-isolation=none arena/*.test.mjs
+
+✔ E: initialize race, acknowledged claim, lost ack and expiry (109.051485ms)
+✔ E: claim races loser does no work and fatal move stops (68.668868ms)
+✔ E: reject getter, extra option and noninteger time (24.307568ms)
+✔ D: missing vs completed, color swap, degenerate evidence cannot pass (351.608239ms)
+✔ D: genuine draw and measured zero vs missing (116.467607ms)
+✔ B: replay resume, black start, mate at cap, deterministic words (8.319669ms)
+✔ B: draw, cap, timeout, adjudicator, invalid moves and history (18.312053ms)
+✔ B: pending chooser abort, late result, errors, malformed answer and bounded calls (7.993348ms)
+✔ B: options and faulty board errors fail closed without raw messages (3.761115ms)
+✔ answer accessors are never invoked (6.001264ms)
+✔ adapter cannot spoof a public error (1.644423ms)
+✔ command tags are strings (15.5969ms)
+✔ unearned lease epochs rejected (15.458113ms)
+✔ empty evidence still requires pinned hashes (1.512184ms)
+✔ invalid dependencies cannot initialize a run (1.764183ms)
+✔ missing deadline prevents move selection (32.40986ms)
+✔ non-boolean board flags cannot manufacture a result (2.271436ms)
+✔ G1: full 12/48/96 clean vs crash, lost ack, two workers, interrupted first turn and JSON resume (26853.161608ms)
+✔ G2: speed and artifact isolation, frozen margins, support and regression, reference percentile (652.222502ms)
+✔ G3/G4: cap, unresolved flag, illegal adapter, wrong hash, privacy, stale epoch (178.189706ms)
+✔ G: first-turn clock adjudication, duplicate save and immutable prior snapshot (24.583004ms)
+✔ C: revision CAS, expiry boundary, fencing, backoff and JSON crash (36.739722ms)
+✔ C: failure exhaustion and overflow (36.020616ms)
+✔ C: reject altered record shape, poison and state history (22.233709ms)
+✔ C: interrupted prefix survives and cannot be rewritten, including quality (50.228859ms)
+✔ A: cumulative stages, pinned color pairs, immutable independent config (7.779335ms)
+✔ A: strict input and tamper rejection (5.128456ms)
+✔ A: independent SHA and random vectors (0.349407ms)
+✔ Veyra rules: twelve paired games, mate, rewind, aggregate progress and extension (455.815009ms)
+✔ Veyra rules: repetition survives checkpoint, one board per slice (21.254942ms)
+✔ Full standard game resumes to black mate without revealing the result early (14.918484ms)
+✔ F: public exact allowlist, rewind, detached outputs, tampered input (54.685607ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29315.887926

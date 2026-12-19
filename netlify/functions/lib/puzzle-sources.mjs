@@ -71,14 +71,14 @@ function pgnHash(pgn) {
   return crypto.createHash('sha256').update(String(pgn)).digest('hex').slice(0, 16);
 }
 
-function buildGame({ provider, key, url, pgn, endTime, usernames }) {
+function buildGame({ provider, key, url, pgn, endTime, usernames, providerTimeClass = null, sourceGameId = null }) {
   const headers = parseHeaders(pgn);
   const white = String(headers.White || '');
   const black = String(headers.Black || '');
   const userColor = resolveUserColor(headers, usernames);
   return {
-    provider, key, url: url || '', pgn, endTime: Number(endTime) || 0, headers, userColor,
-    date: dateOf(headers), timeClass: timeClassOf(headers),
+    provider, key, sourceGameId: sourceGameId || null, url: url || '', pgn, endTime: Number.isFinite(Number(endTime)) && Number(endTime) > 0 ? Number(endTime) : null, headers, userColor,
+    date: dateOf(headers), timeClass: timeClassOf(headers), providerTimeClass: ['bullet','blitz','rapid','classical','daily'].includes(String(providerTimeClass || '').toLowerCase()) ? String(providerTimeClass).toLowerCase() : null,
     opponent: userColor === 'w' ? black : userColor === 'b' ? white : '',
     variant: String(headers.Variant || 'Standard'),
   };
@@ -99,7 +99,8 @@ async function getResponse(fetchImpl, url, accept) {
 
 /**
  * Chess.com page of games, newest first.
- * cursor: { beforeEndTime } - only games that ended strictly before it (unix seconds).
+ * Cursor is a stable archive-month/game tuple. Legacy time-only cursors re-read ties so
+ * games sharing a finish second are not lost; callers dedupe those rows.
  * returns { games, cursor, exhausted }
  */
 export async function fetchChessComPage(username, cursor = {}, limit = 20, fetchImpl = fetch) {
@@ -109,33 +110,70 @@ export async function fetchChessComPage(username, cursor = {}, limit = 20, fetch
   const archives = await (await getResponse(fetchImpl, root + '/games/archives', 'application/json')).json();
   // A provider answer must not steer the server elsewhere: only this user's own archive pages are fetched.
   const allowedPrefix = root + '/games/';
-  const urls = (Array.isArray(archives?.archives) ? archives.archives : []).filter((u) => typeof u === 'string' && u.toLowerCase().startsWith(allowedPrefix.toLowerCase()) && /\/\d{4}\/\d{2}$/.test(u)).slice().reverse();
-  const before = Number(cursor?.beforeEndTime) || Infinity;
+  const urls = (Array.isArray(archives?.archives) ? archives.archives : [])
+    .filter((u) => typeof u === 'string' && u.toLowerCase().startsWith(allowedPrefix.toLowerCase()) && /\/\d{4}\/\d{2}$/.test(u))
+    .slice().sort((a, b) => b.localeCompare(a));
+  const pageLimit = Math.max(1, Math.min(100, Math.floor(Number(limit) || 20)));
+  const beforeMonth = String(cursor?.beforeMonth || '');
+  const before = cursor?.beforeEndTime === null || cursor?.beforeEndTime === undefined || cursor?.beforeEndTime === ''
+    ? null : Number(cursor.beforeEndTime);
+  const hasLegacyBefore = !beforeMonth && Number.isFinite(before) && before > 0;
+  const beforeIdentity = String(cursor?.beforeIdentity || '');
   const games = [];
+  let lastMonth = beforeMonth;
   let lastEnd = before;
+  let lastIdentity = beforeIdentity;
   let exhausted = true;
+
   for (const url of urls) {
-    // Archive URLs end in /YYYY/MM; skip whole months that are entirely after the cursor.
+    if (games.length >= pageLimit) { exhausted = false; break; }
     const ym = url.match(/\/(\d{4})\/(\d{2})$/);
-    if (ym && Number.isFinite(before)) {
-      const monthStart = Date.UTC(Number(ym[1]), Number(ym[2]) - 1, 1) / 1000;
-      if (monthStart >= before) continue;
-    }
+    const monthKey = ym ? ym[1] + '/' + ym[2] : '';
+    if (beforeMonth && monthKey > beforeMonth) continue;
     const month = await (await getResponse(fetchImpl, url, 'application/json')).json();
     const list = (Array.isArray(month?.games) ? month.games : [])
-      .filter((g) => g && typeof g.pgn === 'string' && Number(g.end_time) < before)
-      .sort((a, b) => Number(b.end_time) - Number(a.end_time));
-    for (const g of list) {
-      if (games.length >= limit) { exhausted = false; break; }
+      .filter((g) => g && typeof g.pgn === 'string')
+      .map((g) => {
+        const rawEnd = g.end_time;
+        const end = rawEnd === null || rawEnd === undefined || rawEnd === '' ? null : Number(rawEnd);
+        const endTime = Number.isFinite(end) && end > 0 ? end : null;
+        const providerIdentity = /^https:\/\/www\.chess\.com\//i.test(String(g.url || '')) ? String(g.url) :
+          String(g.uuid || '');
+        const fallback = pgnHash(String(g.pgn).replace(/\r\n?/g, '\n').trim());
+        const identity = providerIdentity || ('pgn:' + fallback);
+        return { raw: g, endTime, identity, sourceGameId: providerIdentity || null };
+      })
+      .filter(({ endTime, identity }) => {
+        if (beforeMonth) {
+          if (monthKey < beforeMonth) return true;
+          if (monthKey > beforeMonth) return false;
+          if (before === null || !Number.isFinite(before)) return endTime === null && identity.localeCompare(beforeIdentity) > 0;
+          if (endTime === null) return true; // unknown times sort after dated games within a month
+          return endTime < before || (endTime === before && identity.localeCompare(beforeIdentity) > 0);
+        }
+        if (!hasLegacyBefore) return true;
+        if (endTime === null) return true;
+        return endTime < before || (endTime === before && (!beforeIdentity || identity.localeCompare(beforeIdentity) > 0));
+      })
+      .sort((a, b) => {
+        if (a.endTime === null && b.endTime !== null) return 1;
+        if (a.endTime !== null && b.endTime === null) return -1;
+        return (b.endTime ?? 0) - (a.endTime ?? 0) || a.identity.localeCompare(b.identity);
+      });
+    for (const { raw: g, endTime, identity, sourceGameId } of list) {
+      if (games.length >= pageLimit) { exhausted = false; break; }
       games.push(buildGame({
-        provider: 'chesscom', key: 'chesscom:' + (g.url || g.uuid || g.end_time), url: /^https:\/\/www\.chess\.com\//.test(String(g.url || '')) ? String(g.url) : '',
-        pgn: g.pgn, endTime: g.end_time, usernames: [name],
+        provider: 'chesscom', key: 'chesscom:' + identity,
+        url: /^https:\/\/www\.chess\.com\//i.test(String(g.url || '')) ? String(g.url) : '',
+        pgn: g.pgn, endTime, usernames: [name], providerTimeClass: g.time_class, sourceGameId,
       }));
-      lastEnd = Number(g.end_time);
+      lastMonth = monthKey;
+      lastEnd = endTime;
+      lastIdentity = identity;
     }
-    if (games.length >= limit) { exhausted = false; break; }
+    if (!exhausted) break;
   }
-  return { games, cursor: { beforeEndTime: lastEnd }, exhausted };
+  return { games, cursor: { beforeMonth: lastMonth, beforeEndTime: lastEnd, beforeIdentity: lastIdentity }, exhausted };
 }
 
 /**
@@ -155,7 +193,7 @@ export async function fetchLichessPage(username, cursor = {}, limit = 20, fetchI
     const headers = parseHeaders(pgn);
     const id = (String(headers.Site || '').match(/lichess\.org\/([A-Za-z0-9]{8})/) || [])[1];
     const stamp = Date.parse(String(headers.UTCDate || '').replace(/\./g, '-') + 'T' + String(headers.UTCTime || '00:00:00') + 'Z');
-    const game = buildGame({ provider: 'lichess', key: id ? 'lichess:' + id : 'lichess:' + pgnHash(pgn), url: id ? 'https://lichess.org/' + id : '', pgn, endTime: Number.isFinite(stamp) ? Math.floor(stamp / 1000) : 0, usernames: [name] });
+    const game = buildGame({ provider: 'lichess', key: id ? 'lichess:' + id : 'lichess:' + pgnHash(pgn), url: id ? 'https://lichess.org/' + id : '', pgn, endTime: Number.isFinite(stamp) ? Math.floor(stamp / 1000) : 0, usernames: [name], sourceGameId: id || null });
     games.push(game);
     if (Number.isFinite(stamp)) untilMs = untilMs ? Math.min(untilMs, stamp - 1) : stamp - 1;
   }
@@ -171,8 +209,65 @@ export async function fetchSavedPage(db, userId, usernames, cursor = {}, limit =
   const rows = await db(`user_games?select=id,pgn,meta,created_at&user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&offset=${offset}&limit=${limit}`);
   const list = Array.isArray(rows) ? rows : [];
   const games = list.filter((r) => typeof r?.pgn === 'string').map((r) => buildGame({
-    provider: 'saved', key: 'saved:' + pgnHash(r.pgn), url: '', pgn: r.pgn,
+    provider: 'saved', key: 'saved:' + pgnHash(r.pgn), url: '', pgn: r.pgn, sourceGameId: r.id,
     endTime: Date.parse(r.created_at) / 1000, usernames,
   }));
   return { games, cursor: { offset: offset + list.length }, exhausted: list.length < limit };
+}
+
+// The DNA cache stores the analyzed move sequence, not the original PGN. Use only
+// rows referenced by this account's confirmed report, and replay their legal moves.
+export async function loadDnaReportManifest(db, userId, reportId) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(reportId || ''))) throw new SourceError('invalid_report', 'invalid report id');
+  const rows = await db('user_chess_dna_reports?select=report_json,report_schema_version&user_id=eq.' + encodeURIComponent(userId) + '&report_id=eq.' + encodeURIComponent(reportId) + '&limit=1');
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row) throw new SourceError('report_not_found', 'saved DNA report not found');
+  const report = row.report_json;
+  const engineVersion = String(report?.engineVersion || '');
+  if (Number(row.report_schema_version) !== 2 || !/^[a-zA-Z0-9_.-]{1,128}$/.test(engineVersion)) throw new SourceError('invalid_report', 'invalid DNA report version');
+  const entries = [], seen = new Set();
+  for (const timeClass of ['rapid', 'blitz', 'bullet']) {
+    const section = report.timeControls?.[timeClass];
+    if (!section || !Array.isArray(section.games) || Number(section.count) !== section.games.length) throw new SourceError('invalid_report', 'invalid report games');
+    for (const game of section.games) {
+      if (!game || typeof game !== 'object' || Array.isArray(game)) throw new SourceError('invalid_report','invalid game reference');
+      const fingerprint = String(game.fingerprint || '').toLowerCase();
+      if (!/^[a-f0-9]{64}$/.test(fingerprint) || seen.has(fingerprint) || !['white','black'].includes(game.playerColor) || !/^\d{4}-\d{2}-\d{2}$/.test(String(game.date))) throw new SourceError('invalid_report', 'invalid game reference');
+      entries.push({fingerprint, playerColor:game.playerColor, date:game.date,timeClass});
+      seen.add(fingerprint);
+    }
+  }
+  if (entries.length > 150) throw new SourceError('invalid_report', 'too many DNA games');
+  return { entries, engineVersion };
+}
+
+export async function fetchDnaReportPage(db, userId, reportId, cursor = {}, limit = 10) {
+  const manifest = await loadDnaReportManifest(db, userId, reportId);
+  const offset = Math.max(0, Math.floor(Number(cursor.offset) || 0));
+  const selected = manifest.entries.slice(offset, offset + limit);
+  if (!selected.length) return {games:[],cursor:{offset},exhausted:true};
+  const rows = await db('user_chess_dna_games?select=fingerprint,game_json&user_id=eq.' + encodeURIComponent(userId) +
+    '&engine_version=eq.' + encodeURIComponent(manifest.engineVersion) +
+    '&analysis_schema_version=eq.2&fingerprint=in.' + encodeURIComponent('(' + selected.map(e=>e.fingerprint).join(',') + ')') + '&limit=' + selected.length);
+  const byId = new Map((Array.isArray(rows)?rows:[]).map(row=>[String(row.fingerprint).toLowerCase(),row.game_json]));
+  const games = selected.map(entry => {
+    const stored = byId.get(entry.fingerprint), moves = stored?.analysis?.moves;
+    if (!stored || stored.playerColor !== entry.playerColor || stored.date !== entry.date || stored.timeClass !== entry.timeClass ||
+        !Array.isArray(moves) || moves.length !== Number(stored.plies) || !moves.length ||
+        moves.some((m,i)=>!m || m.index !== i || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(String(m.playedUci || '')))) {
+      throw new SourceError('dna_replay_unavailable','saved DNA game has incomplete or incompatible moves');
+    }
+    const white = entry.playerColor === 'white', userColor = white?'w':'b';
+    const candidates = moves.filter((m,i)=>{
+      if ((i%2===0) !== white) return false;
+      const drop = (Number(m.whiteChanceBefore)-Number(m.whiteChanceAfter))*(white?1:-1);
+      return ['mistake','blunder','miss','inaccuracy'].includes(m.classification) || (Number.isFinite(drop) && drop>=10);
+    }).map(m=>m.index);
+    return {key:'dna:'+entry.fingerprint,provider:'dna-report',reportId,fingerprint:entry.fingerprint,
+      replayMoves:moves.map(m=>m.playedUci),candidateIndices:candidates,
+      clocks:moves.map(m=>typeof m.clockSeconds==='number'?m.clockSeconds:NaN),
+      userColor,date:entry.date,timeClass:entry.timeClass,variant:'Standard',headers:{},url:'',opponent:''};
+  });
+  const next = offset + selected.length;
+  return {games,cursor:{offset:next},exhausted:next>=manifest.entries.length};
 }

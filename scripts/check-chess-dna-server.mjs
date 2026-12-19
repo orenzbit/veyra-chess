@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { _test } from '../netlify/functions/chess-dna.mjs';
+import { _test, handler as dnaHandler } from '../netlify/functions/chess-dna.mjs';
 
 const pgn = '\uFEFF[Event "X"]\r\n\r\n  1. e4 e5  ';
 assert.equal(_test.normalizePgn(pgn), '[Event "X"]\n1. e4 e5');
@@ -78,3 +78,17 @@ const fabricatedMissRate = structuredClone(accurateReport);
 fabricatedMissRate.timeControls.blitz.issueRatesPer100Moves.miss = 100;
 assert.equal(_test.validateReportAgainstSavedGames(fabricatedMissRate, persisted, _test.validateReportStructure(fabricatedMissRate)), false, 'server must reject a fabricated miss rate');
 console.log('PASS: server recomputes accuracy, own-move counts, classifications and error rates from persisted analyses; fabricated metrics are rejected.');
+
+// Newly saved DNA game records retain the private source PGN for a report retry.
+const sourcePgn='[Event "Retry source"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 d6 1-0';
+let savedRow=null;
+const savedGameBody={action:'save-game',fingerprint:_test.hashPgn(sourcePgn),pgn:sourcePgn,game:{date:'2026-03-01',timeClass:'rapid',playerColor:'white',source:'chesscom',analysis:valid}};
+const common={headers:{origin:'https://veyra.example'},rawUrl:'https://veyra.example/api/chess-dna',httpMethod:'POST',body:JSON.stringify(savedGameBody)};
+const dependencies={currentSession:async()=>({user_id:'retry-owner'}),rateLimit:()=>true,supabaseRequest:async(_path,options)=>{
+  const row=JSON.parse(options.body)[0];savedRow=row;return [row];
+}};
+const saveResponse=await dnaHandler(common,dependencies);
+assert.equal(saveResponse.statusCode,200);
+assert.equal(savedRow.user_id,'retry-owner');
+assert.equal(savedRow.game_json.pgn,sourcePgn,'private retry source must persist the exact original PGN alongside its analysis');
+console.log('PASS: newly saved private DNA analysis retains its source PGN for retry.');

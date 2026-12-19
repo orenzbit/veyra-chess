@@ -2,7 +2,7 @@
 // Safe to stop at any moment and to call again: games already logged are skipped, inserts are idempotent.
 import { store } from './puzzle-store.mjs';
 import { scanGame, positionKey } from './puzzle-harvest.mjs';
-import { fetchChessComPage, fetchLichessPage, fetchSavedPage, extractClocks, SourceError } from './puzzle-sources.mjs';
+import { fetchChessComPage, fetchLichessPage, fetchSavedPage, fetchDnaReportPage, extractClocks, SourceError } from './puzzle-sources.mjs';
 import {
   DAILY_GAMES_CAP, ENGINE_VERSION, JOB_LEASE_MS, MAX_DNA_GAMES, POOL_CAP, TIME_BUDGET_MS,
 } from './puzzle-config.mjs';
@@ -12,9 +12,10 @@ const EXHAUSTED_RESET_MS = 6 * 60 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString();
 
 export function normalizeJobParams(input) {
-  const source = ['auto', 'chesscom', 'lichess', 'saved'].includes(input?.source) ? input.source : 'auto';
-  const limit = Math.max(1, Math.min(MAX_DNA_GAMES, Math.floor(Number(input?.limit)) || MAX_DNA_GAMES));
-  return { source, limit };
+  const source = ['auto', 'chesscom', 'lichess', 'saved', 'dna-report'].includes(input?.source) ? input.source : 'auto';
+  const cap = source === 'dna-report' ? 150 : MAX_DNA_GAMES;
+  const limit = Math.max(1, Math.min(cap, Math.floor(Number(input?.limit)) || cap));
+  return source === 'dna-report' ? {source,limit,reportId:String(input?.reportId || '')} : { source, limit };
 }
 
 /** Which providers to walk, in order. `auto` = every provider the user has a username for, else saved games. */
@@ -22,6 +23,7 @@ export function providerPlan(source, usernames) {
   if (source === 'chesscom') return usernames.chesscom ? ['chesscom'] : [];
   if (source === 'lichess') return usernames.lichess ? ['lichess'] : [];
   if (source === 'saved') return ['saved'];
+  if (source === 'dna-report') return ['dna-report'];
   const plan = [];
   if (usernames.chesscom) plan.push('chesscom');
   if (usernames.lichess) plan.push('lichess');
@@ -55,7 +57,7 @@ export function planInsert(pool, candidates, cap = POOL_CAP) {
 function emptyReport() {
   return {
     gamesScanned: 0, gamesSkipped: {}, pliesScanned: 0, searches: 0, searchMs: 0, candidatesStage1: 0,
-    droppedAmbiguous: 0, puzzlesAdded: 0, wallMs: 0, warnings: [],
+    droppedAmbiguous: 0, puzzlesAdded: 0, skippedFull: 0, wallMs: 0, warnings: [],
   };
 }
 
@@ -68,6 +70,7 @@ function finalizeReport(r) {
 }
 
 async function fetchPage(provider, ctx, cursor) {
+  if (provider === 'dna-report') return fetchDnaReportPage(ctx.db,ctx.userId,ctx.reportId,cursor,PAGE_SIZE);
   if (provider === 'chesscom') return fetchChessComPage(ctx.usernames.chesscom, cursor, PAGE_SIZE, ctx.fetchImpl);
   if (provider === 'lichess') return fetchLichessPage(ctx.usernames.lichess, cursor, PAGE_SIZE, ctx.fetchImpl);
   return fetchSavedPage(ctx.db, ctx.userId, [ctx.usernames.chesscom, ctx.usernames.lichess].filter(Boolean), cursor, PAGE_SIZE);
@@ -107,7 +110,7 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
 
   try {
     const [state, usernames] = await Promise.all([store.getState(db, userId), store.appUsernames(db, userId)]);
-    const ctx = { db, userId, usernames, fetchImpl };
+    const ctx = { db, userId, usernames, fetchImpl, reportId:params.reportId };
     const cursors = { ...(state.cursors || {}) };
     const counters = { ...(state.counters || {}) };
     const dayKey = iso(started).slice(0, 10);
@@ -120,7 +123,7 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
     const persistState = () => store.saveState(db, userId, { cursors, counters });
 
     for (const provider of plan) {
-      let cursor = cursors[provider] || {};
+      let cursor = provider === 'dna-report' ? {offset:progress.gamesDone} : cursors[provider] || {};
       if (cursor.exhausted && started - (cursor.exhaustedAt || 0) < EXHAUSTED_RESET_MS) continue;
       if (cursor.exhausted) cursor = {};
       for (;;) {
@@ -136,14 +139,20 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
         }
         const seen = await store.analyzedKeys(db, userId, page.games.map((g) => g.key));
         let pageComplete = true;
-        for (const game of page.games) {
+        for (const [gameIndex,game] of page.games.entries()) {
           if (progress.gamesDone >= params.limit) { pageComplete = false; break; }
+          if (seen.has(game.key) && provider==='dna-report') {
+            progress.gamesDone=(Number(cursor.offset)||0)+gameIndex+1;
+            await store.patchJob(db,userId,jobId,{progress,lease_until:iso(now()+JOB_LEASE_MS)});
+          }
           if (seen.has(game.key)) continue;
           if ((counters.gamesAnalyzedToday || 0) >= DAILY_GAMES_CAP) { report.warnings.push('daily_cap'); await persistState(); return await finish('paused', 'daily_cap'); }
           if (shouldStop()) { await persistState(); return await finish('paused'); }
-          const result = scanGame({ ...game, clocks: extractClocks(game.pgn) }, engine, { shouldStop });
+          const result = scanGame({ ...game, clocks: game.clocks || extractClocks(game.pgn) }, engine, { shouldStop });
+          if(provider==='dna-report' && result.log.skipReason==='bad_pgn') throw new SourceError('dna_replay_invalid','invalid stored move sequence');
           if (result.log.stopped) { await persistState(); return await finish('paused'); }
           const plan2 = planInsert(pool, result.puzzles);
+          report.skippedFull=(report.skippedFull||0)+plan2.skippedFull;
           for (const e of plan2.toEvict) await store.deletePuzzleRow(db, userId, e.rowId);
           const inserted = await store.insertPuzzles(db, userId, plan2.toInsert, iso(now()));
           pool = pool.filter((p) => !plan2.toEvict.includes(p)).concat(inserted);
@@ -157,7 +166,7 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
           report.candidatesStage1 += result.log.candidates;
           report.droppedAmbiguous += result.log.droppedAmbiguous;
           report.puzzlesAdded += inserted.length;
-          progress.gamesDone += 1;
+          progress.gamesDone = provider==='dna-report' ? (Number(cursor.offset)||0)+gameIndex+1 : progress.gamesDone+1;
           progress.puzzlesAdded += inserted.length;
           counters.gamesAnalyzedToday = (counters.gamesAnalyzedToday || 0) + 1;
           await store.patchJob(db, userId, jobId, { progress, lease_until: iso(now() + JOB_LEASE_MS) });
@@ -166,7 +175,7 @@ export async function runJob({ db, engine, fetchImpl = fetch, userId, jobId, now
         // (its analysed games are skipped through the game log).
         if (pageComplete) {
           cursor = page.cursor;
-          cursors[provider] = page.exhausted ? { ...cursor, exhausted: true, exhaustedAt: now() } : cursor;
+          if(provider!=='dna-report') cursors[provider] = page.exhausted ? { ...cursor, exhausted: true, exhaustedAt: now() } : cursor;
         }
         await persistState();
         if (page.exhausted || !pageComplete) break;
