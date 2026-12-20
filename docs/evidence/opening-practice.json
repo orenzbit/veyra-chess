@@ -1,0 +1,21 @@
+{
+  "positions": 19256,
+  "depths": {
+    "3": 12913,
+    "2": 280,
+    "4": 5894,
+    "1": 8,
+    "5": 161
+  },
+  "terminal": {
+    "CHECKMATE": 2
+  },
+  "prefixes": 1815,
+  "rules": "1.11.2",
+  "sha256": {
+    "public/data/repertoire.json": "045ec78e1c99a6f7762baf4f9ea1c57dbdbda8a684a2067303847e5c2a4dc41c",
+    "public/vendor/chessy-ai-fast.wasm": "57166b29d8887627f659c2a012216c9879f20084451fe343692034a5c5baec5f",
+    "public/vendor/wasm-engine.js": "50b403038be4dfcde8f524d4c398088b9947066ea61846d0120bba1e0cd97cdc",
+    "src/opening-practice-data.ts": "938a69d9040d6b319897bc61adcc3ba51d47e60eab6c40a424e65776b5bdafa2"
+  }
+}
