@@ -132,7 +132,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-https://github.com/iAmEthanMai/chess-games-dataset · Example format reviewed only
+https://github.com/iAmEthanMai/chess-games-dataset · Aggregate reply counts for practical trap checks, reconstructed from legally verified move sequences. No CSV files redistributed.
 
 License: MIT
 

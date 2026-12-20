@@ -1,4 +1,5 @@
-import {branches,guidance,NAJDORF,replay,replies} from './opening-path.js';
+import {PracticeLine} from './practice-line.js';
+import {branches,guidance,NAJDORF,replay,replies,transferQuestion,transferTask,replayStep} from './opening-path.js';
 import {Owl} from './owl.js';
 import {CourseBoard} from './bot-courses-ui.js';
 import {checkDecision,MoveEntry} from './decision.js';
@@ -73,8 +74,20 @@ function LessonToolbar({exit,title,routes,index,pick,color,setSide,whiteOnly}){
        onClick:()=>setSide(c)},glyph('pawn'),c==='w'?'לבן':'שחור'))));
 }
 
-export function OpeningSession({op,line,owner,Chess,analyze,exit}){
- const routes=useMemo(()=>branches(op,line),[op,line]);
+export function OpeningSession(props){
+ const [practice,set]=useState(null);
+ useEffect(()=>{
+   let active=true;
+   import('./opening-practice-data.js').then(data=>{if(active)set(data.practiceLines);})
+     .catch(()=>{if(active)set({});});
+   return ()=>{active=false;};
+ },[]);
+ if(!practice)return h('div',{role:'status'},'מכין את מסלולי הפתיחה…',h('button',{onClick:props.exit},'חזרה'));
+ return h(LoadedOpening,{...props,practice});
+}
+
+function LoadedOpening({op,line,owner,Chess,analyze,exit,practice}){
+ const routes=useMemo(()=>branches(op,line,practice),[op,line,practice]);
  const address='veyra.path.1.'+JSON.stringify([owner,op.id,line.id]);
  const [selection,choose]=useState(()=>{
    try{
@@ -87,7 +100,8 @@ export function OpeningSession({op,line,owner,Chess,analyze,exit}){
  const route=routes[index];
  const steps=useMemo(()=>{try{return replay(Chess,route.san);}catch{return [];}},[route]);
  const naj=route.san.join(' ').startsWith(NAJDORF+' ');
- const start=naj&&!full?10:0;
+ const jump=route.engineStart&&route.san.length-route.engineStart>=2?route.engineStart:0;
+ const start=naj?(full?0:10):(full?jump:0);
  const color=steps.length===1?'w':side;
  const storage=address+JSON.stringify([route.san,start,color]);
  const [sample,setSample]=useState(null);
@@ -101,15 +115,16 @@ export function OpeningSession({op,line,owner,Chess,analyze,exit}){
    try{localStorage.setItem(address,JSON.stringify({...selection,san:route.san.join(' ')}));}catch{}
  },[selection]);
  if(!steps.length)return h('div',{role:'alert'},'המסלול לא עבר בדיקת חוקיות.',h('button',{onClick:exit},'חזרה'));
- const pick=i=>choose({...selection,index:i});
+ const pick=i=>choose({...selection,index:i,full:false});
  const title=naj?'סיציליאנית · ניידורף':op.name;
  return h('main',{className:'opening-studio',dir:'rtl'},
   h(LessonToolbar,{exit,title,routes,index,pick,color,whiteOnly:steps.length===1,setSide:c=>choose({...selection,side:c})}),
-  h(PathBoard,{key:storage,storage,steps,start,Chess,analyze,side:color,naj,sample,index,routes,pick,
+  !Object.keys(practice).length&&h('div',{role:'alert'},'ההמשכים מהמנוע לא נטענו. אפשר לתרגל את קווי המקור.'),
+  h(PathBoard,{key:storage,storage,steps,start,jump,Chess,analyze,side:color,naj,sample,index,routes,pick,
     toggle:()=>choose({...selection,full:!full})}));
 }
 
-function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,routes,pick,toggle}){
+function PathBoard({storage,steps,start,jump,Chess,analyze,side,naj,sample,index,routes,pick,toggle}){
  const [state,setState]=useState(()=>restore(storage,start,steps,side));
  const [feedback,setFeedback]=useState(null);
  const [saved,save]=useState(true);
@@ -128,6 +143,10 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
  const complete=decisions.filter(i=>i<ply).length;
  const correct=feedback?.kind==='correct', busy=feedback?.kind==='checking';
  const ready=mine&&!feedback;
+ const [challenge,openChallenge]=useState(false);
+ const task=useMemo(()=>done?transferTask(Chess,steps):null,[done,steps]);
+ const engineStart=routes[index].engineStart;
+ const source=engineStart!==undefined&&ply>=engineStart?'המשך מנוע':routes[index].source==='veyra'?'קו Veyra':'ספר הפתיחות';
  const go=(n,last='')=>{
    pending.current++;
    setFeedback(null);setShow(false);setArrow(false);
@@ -183,7 +202,8 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
    setState(s=>({...s,retry:queue}));
    go(queue[0]);
  };
- if(play)return h(Application,{Chess,analyze,fen,side,back:()=>setPlay(false)});
+ if(challenge)return h(TransferBoard,{task,Chess,fen,back:()=>openChallenge(false)});
+ if(play)return h(PracticeLine,{Chess,analyze,fen:feedback?.fen||fen,side,label:'חזרה לשיעור',back:()=>setPlay(false)});
  const restart=()=>{go(start);setState(fresh(start));};
  return h('div',{className:'lesson-stage'+(audio.reduced?' still':''),'data-ply':ply,'data-state':feedback?.kind||(done?'done':mine?'question':'reply')},
    h('section',{className:'lesson-position','data-fen':shown},
@@ -193,7 +213,7 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
       onUserMove:(a,b)=>{submit(a+b+(new Chess(fen).get(a)?.type==='p'&&/[18]$/.test(b)?'q':''));return false;}})),
    h('section',{className:'panel lesson-coach'},
     h('div',{className:'lesson-progress'},
-      h('strong',null,retry.length?'חזרה · נותרו '+retry.length:'מסלול '+(index+1)+' מתוך '+routes.length),
+      h('strong',null,retry.length?'חזרה · נותרו '+retry.length:'מסלול '+(index+1)+' מתוך '+routes.length+' · '+source),
       h('span',null,done?'סיום':'החלטה '+Math.min(complete+1,decisions.length)+' מתוך '+decisions.length)),
     h('progress',{max:decisions.length,value:complete+(correct?1:0),'aria-label':'החלטות שהושלמו'}),
     h('div',{className:'lesson-message','aria-live':'polite'},
@@ -201,7 +221,8 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
       h('div',null,
        h('strong',null,done?'השלמת את המסלול':feedback?status[feedback.kind]+' · '+feedback.move.san:
          mine?(side==='w'?'לבן לשחק':'שחור לשחק'):'תור היריב'),
-       done?h('p',null,state.last||'חזרת לעמדות שבחרת.'):feedback?h('div',null,
+       done?h('div',null,h('p',null,state.last||'חזרת לעמדות שבחרת.'),
+         h('p',{'data-transfer':true},transferQuestion(routes[index].san)||task.question)):feedback?h('div',null,
          h('p',null,feedback.text),feedback.reply&&h('b',{dir:'ltr'},feedback.line)):
        h('div',null,state.last&&h('p',{className:'muted'},state.last),
          mine&&h('p',null,guide.question),
@@ -212,10 +233,12 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
      !done&&(correct||!mine)&&button('המשך',next,true),
      feedback&&!busy&&!correct&&button('נסה שוב',()=>go(ply),true),
      feedback?.reply&&button(show?'חזרה למסע':'הראה תגובה',()=>setShow(!show)),
+     feedback?.kind==='alternative'&&button('חקירת החלופה מול המנוע',()=>setPlay(true)),
      branch>=0&&button('למסלול '+(branch+1),()=>pick(branch)),
      done&&index+1<routes.length&&button('למסלול הבא',()=>pick(index+1),true),
      done&&revisit.length>0&&button('חזרה על '+revisit.length+' עמדות',retrain),
-     done&&button('משחקון מול המנוע',()=>setPlay(true)),done&&button('תרגול חוזר',restart)),
+     done&&!task.terminal&&button('אתגר יישום על הלוח',()=>openChallenge(true),true),
+     done&&!task.terminal&&button('משחקון מול המנוע',()=>setPlay(true)),done&&button('תרגול חוזר',restart)),
     h('div',{className:'lesson-counts'},
       h('span',null,'ללא עזרה ',decisions.filter(i=>i<ply&&![...missed,...helped,...other].includes(i)).length),
       h('span',null,'עם עזרה ',helped.length),h('span',null,'טעויות ',missed.length),h('span',null,'חלופות ',other.length)),
@@ -228,64 +251,51 @@ function PathBoard({storage,steps,start,Chess,analyze,side,naj,sample,index,rout
        h('a',{href:'/credits.html',target:'_blank',rel:'noopener'},'מקורות וקרדיטים')),
      h('details',null,h('summary',null,'מסעים ואפשרויות'),
       h('p',null,routes[index].source==='veyra'?'מסלול המשך של Veyra':'ספר הפתיחות של Veyra',' · תרגול מקומי ללא דירוג'),
+      engineStart!==undefined&&h('p',null,'אחרי '+label(steps[engineStart-1])+' מתחיל המשך תרגול שחושב במנוע Veyra בחיפוש מוגבל. ייתכנו המשכים טובים נוספים.'),
       h('p',{dir:'ltr'},steps.slice(0,ply+(correct?1:0)).map(label).join(' ')),
       h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'התקדמות אוטומטית'),
+      !naj&&jump>0&&button(start?'מהמסע הראשון':'ישירות להמשך המנוע',toggle),
       naj&&button(start?'מהמסע הראשון':'מעמדת ניידורף',toggle),
       button('איפוס מסלול',restart),audio.controls),
      !saved&&h('small',{role:'alert'},'שמירה מקומית נכשלה. ההתקדמות זמינה במסך הזה בלבד.'))));
 }
 
-// An isolated three-decision transfer exercise. The repertoire snapshot stays intact.
-function Application({Chess,analyze,fen,side,back}){
- const [current,setCurrent]=useState(fen);
- const [result,setResult]=useState(null);
- const [count,setCount]=useState(0);
- const [busy,setBusy]=useState(false);
- const [error,setError]=useState(false);
- const [turn,setTurn]=useState(0);
- const c=new Chess(current);
- const done=count>=3||c.isCheckmate()||c.isDraw();
- const mine=c.turn()===side;
- useEffect(()=>{
-   if(mine||done)return;
-   let alive=true;
-   setBusy(true);setError(false);
-   const probe=c.moves({verbose:true})[0];
-   c.move(probe);
-   analyze(current,c.fen(),probe).then(r=>{
-     if(!alive)return;
-     const reply=lineSteps(Chess,current,[r.bestUci])[0];
-     if(!reply)throw Error('no reply');
-     setCurrent(reply.fenAfter);
-   }).catch(()=>alive&&setError(true)).finally(()=>alive&&setBusy(false));
-   return ()=>{alive=false;};
- },[current,turn]);
- const ready=mine&&!done&&!busy&&!result;
+
+// An exercise about the actual position. Meeting a geometric goal does not imply a best move.
+function TransferBoard({task,Chess,fen,back}){
+ const [answer,setAnswer]=useState(null);
+ const [hint,setHint]=useState(0);
+ const audio=useLessonAudio();
+ const side=new Chess(fen).turn();
+ const target=task.sample;
+ const guide=guidance(Chess,target,false,0);
+ const ok=answer&&task.accepted.includes(answer.uci);
  function submit(uci){
-   if(!ready||!lineSteps(Chess,current,[uci]).length)return false;
-   setBusy(true);setError(false);
-   checkDecision(Chess,analyze,current,uci,'').then(setResult)
-     .catch(()=>setError(true)).finally(()=>setBusy(false));
+   if(answer)return false;
+   const played=lineSteps(Chess,fen,[uci])[0];
+   if(!played)return false;
+   const result=replayStep(new Chess(fen),played.san);
+   setAnswer(result);
+   audio.cue(task.accepted.includes(uci)?'correct':'mistake');
    return true;
  }
- const pass=result?.kind==='alternative';
- const title=done?'סיום המשחקון':busy?'המנוע בודק…':pass?'מסע שהתקבל':
-   result?.kind==='mistake'?'טעות לפי החיפוש':result?'לא נמצאה הכרעה ברורה':mine?(side==='b'?'שחור לשחק':'לבן לשחק'):'תור היריב';
- const last=result?.reply||result?.move;
- return h('div',{className:'lesson-stage','data-state':'application'},
-   h('div',{className:'lesson-position'},h(CourseBoard,{orientation:side==='b'?'black':'white',interactive:ready,
-    fen:result?.fen||current,arrows:last?[{from:last.from,to:last.to,who:last.color===side?'me':'opp'}]:[],
-    onUserMove:(a,b)=>{submit(a+b+(c.get(a)?.type==='p'&&/[18]$/.test(b)?'q':''));return false;}})),
-   h('div',{className:'panel lesson-coach'},h('strong',null,'יישום מול המנוע · '+count+' מתוך 3'),
-    h('div',{className:'lesson-message','aria-live':'polite'},h(Owl,{lang:'he',kind:pass?'best':'book'}),
-      h('div',null,h('strong',null,title),h('p',null,error?'לא התקבלה תשובת מנוע. העמדה נשמרה.':
-        result?result.text:done?'אפשר לחזור לעמדת הסיום של הקו.':'נסה לשמור על הערכת העמדה במשך שלוש החלטות.'),
-        result&&h('b',{dir:'ltr'},result.line))),
+ return h('div',{className:'lesson-stage'+(audio.reduced?' still':''),'data-state':'transfer'},
+   h('section',{className:'lesson-position','data-fen':answer?.after||fen},
+    h(CourseBoard,{fen:answer?.after||fen,orientation:side==='w'?'white':'black',
+     correctSquare:ok?answer.to:undefined,wrongSquare:answer&&!ok?answer.to:undefined,
+     hintSquare:!answer&&hint===1?target.from:undefined,
+     arrows:!answer&&hint===2?[{from:target.from,to:target.to,who:'me'}]:[],interactive:!answer,
+     onUserMove:(a,b)=>{submit(a+b+(new Chess(fen).get(a)?.type==='p'&&/[18]$/.test(b)?'q':''));return false;}})),
+   h('section',{className:'panel lesson-coach'},
+    h('strong',null,'יישום · '+task.question),
+    h('div',{className:'lesson-message','aria-live':'polite'},
+      h(Owl,{kind:answer?(ok?'best':'mistake'):'book',lang:'he'}),
+      h('div',null,answer?h('div',null,h('strong',null,ok?'✓ היעד הושג':'× מסע חוקי שלא משיג את היעד'),
+         h('p',null,guidance(Chess,answer,false,0).reason)):
+         hint?guide.hints[hint-1]:'כל מסע חוקי שמשיג את היעד מתקבל. התרגיל בודק זיהוי אפשרות על הלוח ולא את איכות המסע.')),
     h('div',{className:'lesson-actions'},
-      result&&h('button',{className:'primary',onClick:()=>{
-        if(pass){setCurrent(result.fen);setCount(count+1);}
-        setResult(null);
-      }},pass?'המשך':'נסה שוב'),
-      !mine&&error&&h('button',{onClick:()=>setTurn(turn+1)},'ניסיון חוזר'),
-      h('button',{onClick:back},'חזרה לשיעור')),ready&&h(MoveEntry,{onMove:submit})));
+      answer?h('button',{onClick:()=>{setAnswer(null);setHint(0);}},ok?'דרך נוספת':'נסה שוב'):
+        h('button',{onClick:()=>setHint((hint+1)%3)},hint===2?'הסתרת רמז':'רמז '+(hint+1)+' מתוך 2'),
+      h('button',{className:ok?'primary':'',onClick:back},'חזרה לסיכום')),
+    !answer&&h(MoveEntry,{onMove:submit})));
 }

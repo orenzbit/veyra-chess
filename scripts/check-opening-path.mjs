@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Chess} from '../rules-src/chess-compat.mjs';
 import {readFileSync} from 'node:fs';
-import {branches,guidance,replay,replies,NAJDORF} from '../dist/src/opening-path.js';
+import {branches,guidance,replay,replies,NAJDORF,transferQuestion} from '../dist/src/opening-path.js';
 const data=file=>JSON.parse(readFileSync('public/data/'+file+'.json'));
 const catalog=data('repertoire'), sample=data('championship-replies');
 const op=catalog.find(o=>o.id==='sicilian'), root=op.lines.find(l=>l.id==='najdorf-variation');
@@ -20,9 +20,13 @@ test('all selectable lines preserve their prefix and replay legally',()=>{
 });
 test('Najdorf includes long continuations for ten sixth moves, each step has two hints',()=>{
  const paths=branches(op,root);
+ assert.equal(paths.length,22);
+ assert.equal(new Set(paths.map(p=>transferQuestion(p.san))).size,22);
  const deep=new Set();
  for(const path of paths){
-  if(path.san.length>=20)deep.add(path.san[10]);
+  assert.ok(path.san.length>=20);
+  assert.ok(transferQuestion(path.san)?.endsWith('?'));
+  deep.add(path.san[10]);
   replay(Chess,path.san).forEach((step,i)=>{
    const guide=guidance(Chess,step,true,i);
    assert.equal(guide.hints.length,2);

@@ -1823,3 +1823,12 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
  .personal-training .lesson-stage>div:first-child{width:min(100%,max(255px,calc(100dvh - 530px)));margin-inline:auto}
  .personal-training .lesson-stage>.lesson-coach{width:100%}
 }
+.move-class-badge.tricky-badge{--mcb-color:#8439d6;direction:ltr}
+.tricky-badge svg{width:89%;height:89%;overflow:visible}
+.move-class-square .move-class-badge.tricky-badge{right:auto;left:0;transform:translate(-12%,-12%)}
+.tricky-note{display:flex;align-items:center;gap:10px;line-height:1.5}
+.tricky-note strong{color:#d8b7ff}
+.tricky-note p{margin:5px 0}
+.naj-entry > div:first-child{flex:1 1 280px;min-width:0}
+.naj-entry select{flex:1 1 168px;max-width:100%;min-width:0;padding:10px;border:1px solid var(--hairline);border-radius:12px;background:var(--canvas-parchment);color:var(--ink);font:inherit}
+.naj-entry select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}

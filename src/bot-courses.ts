@@ -8,6 +8,7 @@
 //  - Real 5-game follow-up event creation + continuity preservation across DNA scans (decision 4א).
 // Pure MIT TypeScript; zero external deps; safe to import in Node tests.
 
+import {evidenceScore,wilson} from './learning-history.js';
 import type { BoardArrow } from './board-arrows.js';
 import type { TiltClockReport } from './dna-tilt-clock.js';
 import type {
@@ -1082,10 +1083,10 @@ function buildPersonalMistakeLesson(
 
   // Pair Drill #1 (the player's exact real mistake!) with 2 targeted template drills from the same weakness theme.
   const templateDrills = (templateCourse.lessons[0]?.drills || []).slice(0, 2);
-  const accepted = (mistake.acceptedUci || [mistake.bestUci]).filter((uci, idx, all) =>
+  const accepted = [mistake.bestUci,...(mistake.acceptedUci||[])].filter((uci, idx, all) =>
     all.indexOf(uci) === idx && validateFenAndMove(mistake.fen, uci, ChessCtor).legal
   );
-  if (!accepted.includes(mistake.bestUci)) accepted.unshift(mistake.bestUci);
+
   const personalDrill: CourseDrill = {
     id: `personal-drill-${mistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
     fen: mistake.fen,originalUci:mistake.playedUci,
@@ -1109,7 +1110,7 @@ function buildPersonalMistakeLesson(
       id: `personal-practice-${secondMistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
       fen: secondMistake.fen,originalUci:secondMistake.playedUci, playerSide: secondMistake.playerSide,
       promptHe: `עמדת תרגול שנייה (${secondMistake.gameDate}): מצא מהלך חזק במקום ${secondMistake.playedSan || secondMistake.playedUci}.`,
-      acceptedUci: (secondMistake.acceptedUci || [secondMistake.bestUci]).filter((uci, idx, all) => all.indexOf(uci) === idx && validateFenAndMove(secondMistake.fen, uci, ChessCtor).legal),
+      acceptedUci: [secondMistake.bestUci,...(secondMistake.acceptedUci||[])].filter((uci, idx, all) => all.indexOf(uci) === idx && validateFenAndMove(secondMistake.fen, uci, ChessCtor).legal),
       successHe: `המהלך ${secondMistake.bestSan || secondMistake.bestUci} מתקן גם את הדוגמה השנייה.`,
       mistakeHintHe: `בדוגמה הזו שיחקת ${secondMistake.playedSan || secondMistake.playedUci}; חפש מהלך טוב ששומר על העמדה.`,
       bestArrow: [secondMistake.bestUci.slice(0, 2), secondMistake.bestUci.slice(2, 4)],
@@ -1286,8 +1287,7 @@ export function buildPersonalizedBotCourses(input: {
           : 'keep-material',
     }));
 
-    // Hybrid real-mistake injection: if the player has a real verified mistake for this weakness,
-    // prepend it as Lesson #1 (even if they played fewer than 5 games!).
+    // A single example is allowed, but never counts as recurring by itself.
     let lessons = baseLessons;
     if (matchingMistakes.length > 0 && ChessCtor) {
       const strengthExample = (input.courseGames || evo?.courseGames || [])
@@ -1302,8 +1302,8 @@ export function buildPersonalizedBotCourses(input: {
 
     return {
       ...c,
-      priorityScore: priorityScore + (cohort.errorGames ? 100 : 0),
-      dnaReasonHe: cohort.errorGames ? `ב־${cohort.errorGames} מתוך ${cohort.opportunities} משחקי הזדמנות בקצב ${cohort.speed} חזרה הטעות. טווח המדגם ${cohort.dates}. זהו מדגם מוגבל של משחקים, ללא מסקנה על נטיית היריב.` : dnaReasonHe,
+      priorityScore: priorityScore + (cohort.errorGames ? 100 + evidenceScore(cohort.opportunities,cohort.errorGames,cohort.mistakes.map(m=>m.dropCp)) : 0),
+      dnaReasonHe: cohort.errorGames ? `ב־${cohort.errorGames} מתוך ${cohort.opportunities} משחקי הזדמנות בקצב ${cohort.speed} חזרה הטעות. טווח המדגם ${cohort.dates}. טווח וילסון משוער של 95% לשיעור הטעות במדגם הזה הוא ${wilson(cohort.errorGames,cohort.opportunities).join('–')}%. משחקים חוזרים עשויים להיות תלויים זה בזה. אין מסקנה על נטיית היריב.` : dnaReasonHe,
       dnaMetricTagHe,
       weaknessTag,
       teacherContributionHe: TEACHER_CONTRIBUTION_HE[c.id] || c.teacherRoleHe,

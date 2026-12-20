@@ -58,7 +58,7 @@ export async function checkDecision(Chess,analyze,fen:string,uci:string,target:s
     }catch{ /* No comparison without a verified reply. */ }
   }
   return {kind,move,reply,line:line.map(s=>s.san).join(' '),fen:reply?.fenAfter||move.fenAfter,
-    text:fact+comparison+evaluation};
+    text:fact+comparison+evaluation} as const;
 }
 
 // A keyboard route through the same move checker as the board, including promotion.

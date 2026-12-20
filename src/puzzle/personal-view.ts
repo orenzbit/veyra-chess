@@ -1,3 +1,5 @@
+import {puzzleTask,practiceOptions,useLearning} from '../learning-history.js';
+import {PracticeLine} from '../practice-line.js';
 import {Owl} from "../owl.js";
 import {checkDecision,DecisionLine,decisionHints,MoveEntry} from '../decision.js';
 import {useLessonAudio} from '../lesson-audio.js';
@@ -67,7 +69,7 @@ function DnaPanel({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
     snap.message && h('p', { className: 'puzzle-error', role: 'alert' }, dnaMessage(snap.message)));
 }
 
-export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:any; data: PuzzleData; snap: Snapshot }) {
+export function PersonalView({ data, snap, analyzePosition,userId }: { userId:string;analyzePosition:any; data: PuzzleData; snap: Snapshot }) {
   const kitObj = snap.state?.kits?.regular || null;
   const kit: PuzzleDto[] = kitObj ? kitObj.puzzles : [];
   const kitId = kitObj ? kitObj.id : '';
@@ -82,6 +84,9 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
   const [flushed, setFlushed] = useState(false);
   const answered = useRef(saved?.answered||false);
   const attempt=useRef(0);
+  const journal=useLearning(userId);
+  const [branch,setBranch]=useState<null|{fen:string;free:boolean;card?:PuzzleDto}>(null);
+  const [topic,setTopic]=useState('');
   const [practice,setPractice]=useState(false);
   const [auto,setAuto]=useState(false);
   const [detail,setDetail]=useState('');
@@ -129,9 +134,11 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
       const ok=d.kind==='correct'||d.kind==='alternative';
       const consistent=ok===(j.verdict === 'correct');
       if(d.kind==='uncertain'||(!ok&&!consistent))throw Error('inconclusive');
-      if(first&&consistent&&!practice&&!hint){
+      if(first&&consistent&&!practice&&!hint&&!data.isPractice(kitId,cur.id)){
         data.recordAttempt('regular',cur,{solved:ok,ms,move:uci,viaAlt:j.viaAlt});
       }
+      data.markPractice(kitId,cur.id);
+      journal.save(puzzleTask(cur),{kind:d.kind,at:Date.now(),ms:Math.max(0,ms),first,step:0,hint});
       answered.current=true;
       setLine([d.move.uci,...(d.reply?[d.reply.uci]:[])]);setShown(d.move.fenAfter);
       audio.cue(d.kind);
@@ -164,6 +171,7 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
 
   const header = h(DnaPanel, { data, snap });
   const banners = [
+    journal.failed&&h('p',{key:'history',role:'alert'},'יומן האימון לא נשמר במכשיר. אפשר להמשיך.'),
     snap.offline && h('p', { key: 'o', className: 'puzzle-offline', role: 'status' }, 'אין חיבור. התוצאות נשמרות במכשיר ויישלחו כשהחיבור יחזור.' + (snap.pending ? ' ממתינות: ' + snap.pending : '')),
     snap.authLost && h('p', { key: 'a', className: 'puzzle-error', role: 'alert' }, 'ההתחברות פגה. התחבר שוב כדי לשמור את התוצאות. הן לא אבדו.'),
   ];
@@ -179,12 +187,29 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
           h('button', { className: 'primary', disabled: !flushed, onClick: () => { setIdx(0); setSolved(0); setFlushed(false); answered.current = false; startedAt.current = Date.now(); } }, 'תרגול נוסף'))));
   }
 
+  if(branch){
+    const card=branch.card||cur;
+    return h(PracticeLine,{Chess,fen:branch.fen,free:branch.free,side:card.fen.split(' ')[1],analyze:analyzePosition,
+      label:'חזרה לחידה',back:()=>setBranch(null),
+      onAttempt:branch.card?event=>{if(event.step===0)journal.save(puzzleTask(card),event);}:undefined});
+  }
+  const train=(fen:string,free:boolean,card?:PuzzleDto)=>{
+    clearTimeout(timer.current);setAuto(false);
+    data.markPractice(kitId,(card||cur).id);
+    if(!answered.current&&!card){answered.current=true;data.writeSession(kitId,idx,solved,true);}
+    setBranch({fen,free,card});
+  };
+  const selectedTopic=topic||cur.motif;
+  const {pace,options}=practiceOptions(kit,journal.book,selectedTopic);
+  const topics=[...new Set(kit.map(p=>p.motif))];
+  const canPlay=shown&&new Chess(shown);
   const src = cur && cur.source;
   const sourceLine = cur && cur.origin === 'harvest'
     ? 'מהמשחק שלך' + (src && src.opponent ? ' מול ' + src.opponent : '') + (src && src.date ? ' (' + src.date + ')' : '') + (src && src.moveNumber ? ' • מהלך ' + src.moveNumber : '') + (cur.played ? ' • שיחקת: ' + sanFor(cur.fen, cur.played) : '')
     : 'פאזל לדוגמה';
   const hintTxt=cur&&hint?decisionHints(Chess,cur.fen,cur.solution[0])[hint-1]:'';
-  const unranked=practice||hint>0||answered.current;
+  const trained=data.isPractice(kitId,cur.id);
+  const unranked=practice||hint>0||answered.current||trained;
   const prompt=cur.motif==='missed_mate'?'איך אפשר לתת מט? בדוק את משבצות המילוט.':cur.motif==='hanging_piece'?'איזה כלי נשאר בלי הגנה?':'מצא מסע ששומר על ההערכה הטובה ביותר.';
   return h('div',{className:'personal-training'},...banners,
     h('div',{className:'lesson-stage'+(audio.reduced?' still':'')},
@@ -209,13 +234,24 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
         }}),
         h('small',null,unranked?'המשך התרגול ללא דירוג.':'מדורג · רק הניסיון הראשון נספר. טעות עלולה להוריד דירוג. רמז מבטל דירוג לחידה.'),
         h('div',{className:'lesson-actions'},
-          !locked&&h('button',{onClick:()=>{data.writeSession(kitId,idx,solved,true);setHint(v=>Math.min(2,v+1));},disabled:hint>=2},hint===0?'רמז':hint<2?'רמז נוסף':'אין רמזים נוספים'),
+          !locked&&h('button',{onClick:()=>{data.markPractice(kitId,cur.id);data.writeSession(kitId,idx,solved,true);setHint(v=>Math.min(2,v+1));},disabled:hint>=2},hint===0?'רמז':hint<2?'רמז נוסף':'אין רמזים נוספים'),
           fb&&h('button',{className:fb.kind==='miss'?'primary':'',onClick:retry},fb.kind==='miss'?'נסה שוב':'תרגול חוזר'),
           fb&&fb.kind==='miss'&&misses<2&&h('button',{ onClick: reveal }, 'הצג פתרון'),
           h('button',{className:fb?.kind==='miss'?'':'primary',onClick:skip,disabled:locked&&!fb},fb?.kind==='ok'?'לפאזל הבא ←':'הפאזל הבא')),
+        (!locked||fb)&&h('div',{className:'lesson-options'},
+          fb&&canPlay&&!canPlay.isCheckmate()&&!canPlay.isDraw()&&h('button',{onClick:()=>train(shown,false)},'המשך מול המנוע'),
+          h('button',{onClick:()=>train(cur.fen,true)},answered.current?'ניתוח חופשי':'ניתוח חופשי · מעבר לאימון ללא דירוג'),
+          h('details',null,h('summary',null,'בחירת תרגול וחזרות'),
+            h('label',null,'נושא',h('select',{value:selectedTopic,onChange:e=>setTopic(e.target.value)},topics.map(t=>h('option',{key:t,value:t},MOTIF_LABEL[t]||t)))),
+            h('p',null,pace.interval?'ב־'+pace.n+' חידות שונות נפתרו '+pace.clean+' ללא עזרה. טווח משוער של 95% להצלחה ללא עזרה · '+pace.interval.join('–')+'%. חציון זמן '+Math.round(pace.median/1000)+' שניות. '+
+              (pace.direction>0?'מומלץ לעלות בקושי.':pace.direction<0?'מומלץ לתרגל ברמה קלה יותר.':'מומלץ לשמור על הקושי הנוכחי.'):
+              'נאספו '+pace.n+' מתוך 20 חידות שונות בנושא. עד אז הקושי לבחירתך.'),
+            h('small',null,'תרגול ללא דירוג · חזרות שהגיע זמנן מוצגות קודם'),
+            options.map(({p,due},i)=>h('button',{key:p.id,onClick:()=>train(p.fen,false,p)},
+              (i===0&&pace.interval?'מומלץ · ':'')+'חידה '+(kit.indexOf(p)+1)+' · '+p.rating+(due?(due<=Date.now()?' · לחזרה':' · חזרה ב־'+new Date(due).toLocaleDateString('he-IL')):''))))),
         h('div',{className:'lesson-options'},!locked&&h(MoveEntry,{onMove:uci=>onMove(uci)!=='illegal'}),
           h('details',null,h('summary',null,'מצב אימון, צליל והמשך'),
-           h('label',null,h('input',{type:'checkbox',checked:practice,disabled:locked||!!hint||answered.current,onChange:e=>setPractice(e.target.checked)}),'אימון ללא דירוג'),
+           h('label',null,h('input',{type:'checkbox',checked:unranked,disabled:locked||!!hint||answered.current||trained,onChange:e=>setPractice(e.target.checked)}),'אימון ללא דירוג'),
            h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'המשך אוטומטי אחרי 6 שניות'),
            audio.controls,cur.origin==='harvest'&&h('button',{className:'puzzle-remove',onClick:removeCurrent},'הסר פאזל זה'))))),
     header);

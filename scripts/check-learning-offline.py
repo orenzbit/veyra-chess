@@ -1,0 +1,26 @@
+"""Failure modes on the actual local app. Only static downloads are blocked."""
+from review_profile import open_review,load,run,sync_playwright
+
+with sync_playwright() as a:
+ b=a.chromium.launch(executable_path='/usr/bin/chromium')
+ p=open_review(b,1024,576,'openings')
+ p.route('**/src/opening-practice-data.js*',lambda route:route.abort())
+ p.get_by_label('פתיחה לשיעור',exact=True).select_option('0')
+ p.locator('[data-path=selected]').click()
+ p.get_by_text('ההמשכים מהמנוע לא נטענו',exact=False).wait_for()
+ p.locator('[data-state=question]').wait_for()
+ p.get_by_role('button',name='רמז 1 מתוך 2').click()
+ p.locator('[data-hint-square]').wait_for()
+ print('PASS unavailable extension file keeps original lesson and hints',flush=True)
+ p.context.close()
+ p=open_review(b,1024,576)
+ p.route('**/data/move-replies.json*',lambda route:route.fulfill(body='{}',content_type='application/json'))
+ load(p,'1. e4 e5 2. Nf3 *')
+ run(p)
+ p.locator('.move-item').first.click()
+ p.get_by_role('button',name='בדיקת מהלך טריקי').click()
+ p.get_by_text('מאגר המהלכים לא זמין',exact=False).wait_for()
+ assert not p.locator('.tricky-badge').count()
+ print('PASS corrupt reply sample withheld, engine-only result identified',flush=True)
+ p.context.close()
+ b.close()

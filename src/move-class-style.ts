@@ -105,3 +105,26 @@ export function moveClassBadgeHtml(key: string | null | undefined, options: Move
   const a11y = options.decorative ? 'aria-hidden="true"' : `role="img" title="${label}" aria-label="${label}"`;
   return `<span class="${escapeAttr(cls)}" style="${vars}" data-class="${moveClassKey(key)}" ${a11y}>${moveClassIconSvg(key)}</span>`;
 }
+
+// Practical annotation only. It must never enter MOVE_CLASS_KEYS or change accuracy.
+const trickyGlyph = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
+  '<path fill="#fff" d="M4 4h4.7L8 15H4.8ZM6.4 17.1a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 1 1 0-4.4M11 0l.8 2.2L14 3l-2.2.8L11 6l-.8-2.2L8 3l2.2-.8Z"/>'+
+  '<path d="M12.7 8.5a4.2 4.2 0 1 1 6.6 3.2Q17 13 17 14.3" '+STROKE+' stroke-width="3.7"/><circle cx="17" cy="19.3" r="2.2" fill="white"/></svg>';
+function trickyLabel(lang:MoveClassLang){
+  return lang==='en'?'!? Possible practical trap':'!? מהלך טריקי אפשרי';
+}
+export function trickyBadge(size:number,lang:MoveClassLang='he'){
+  const title=trickyLabel(lang);
+  return React.createElement('span',{className:'move-class-badge tricky-badge',role:'img',title,'aria-label':title,
+    style:{'--mcb-size':size+'px'},dangerouslySetInnerHTML:{__html:trickyGlyph}});
+}
+export function trickyBoardBadge(size:number,lang:MoveClassLang){
+  const badge=document.createElement('span');
+  badge.className='move-class-badge tricky-badge';
+  badge.setAttribute('role','img');
+  badge.title=trickyLabel(lang);
+  badge.setAttribute('aria-label',badge.title);
+  badge.style.setProperty('--mcb-size',size+'px');
+  badge.innerHTML=trickyGlyph;
+  return badge;
+}

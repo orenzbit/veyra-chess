@@ -644,7 +644,7 @@ export function PuzzlesPage({ analyzePosition, onBack, onDailyStreak, initialTab
   if (tab === 'streak') body = h(StreakView, { userId });
   else if (tab === 'endgames') body = h(EndgamesView, {onCourse:()=>setTab('mate')});
   else if(tab==='mate') body=h(MateCourse,{key:userId,userId});
-  else if (tab === 'training') body = h(Gate, { data, snap: snap || {}, children: () => h(PersonalView, { key:userId+':'+snap?.state?.kits?.regular?.id, analyzePosition, data: data as PuzzleData, snap: snap as any }) });
+  else if (tab === 'training') body = h(Gate, { data, snap: snap || {}, children: () => h(PersonalView, { userId,key:userId+':'+snap?.state?.kits?.regular?.id, analyzePosition, data: data as PuzzleData, snap: snap as any }) });
   else body = h(Gate, { data, snap: snap || {}, children: () => h(RushView, { data: data as PuzzleData, snap: snap as any }) });
 
   return h('div', { className: 'app-shell' },
