@@ -86,6 +86,10 @@ export function RushView({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
     return j.verdict;
   }
 
+  // Show the solved board only during Rush's existing input lock.
+  const last=rs.answers[rs.answers.length-1];
+  const solved=rs.phase==='playing'&&last?.solved&&Date.now()<rs.lockUntil;
+  const displayed=solved?rs.kit.find(p=>p.id===last.puzzleId):cur;
   const hud = h('div', { className: 'rush-hud' },
     h('div', { className: 'clock-box active puzzle-stat' }, h('small', { className: 'muted' }, 'זמן'), h('div', { role: 'timer', 'aria-live': 'off' }, fmt(rs.remainingMs))),
     h('div', { className: 'clock-box puzzle-stat' }, h('small', { className: 'muted' }, 'ניקוד'), h('div', null, String(rs.score))),
@@ -120,6 +124,9 @@ export function RushView({ data, snap }: { data: PuzzleData; snap: Snapshot }) {
     : rs.phase === 'paused' ? h('div', { className: 'result-card', role: 'status' }, h('h2', null, 'מושהה. הזמן לא נספר.')) : null;
 
   return h('div', { className: 'botgame-layout rush-layout' },
-    h('div', { className: 'rush-board-wrap' }, overlay, h(PuzzleBoard, { fen: cur ? cur.fen : (rs.kit[0] ? rs.kit[0].fen : ''), locked: !acting, animate: false, onMove, label: 'לוח Puzzle Rush' })),
+    h('div', { className: 'rush-board-wrap' }, overlay, h(PuzzleBoard, {
+      correctSquare:solved?last.move.slice(2,4):undefined,
+      wrongSquare:rs.phase==='feedback'&&!last?.solved?last?.move.slice(2,4):undefined,
+      fen: displayed ? displayed.fen : (rs.kit[0] ? rs.kit[0].fen : ''), locked: !acting, animate: false, onMove, label: 'לוח Puzzle Rush' })),
     h('aside', { className: 'coach-card bot-side-panel' }, hud, feedback));
 }

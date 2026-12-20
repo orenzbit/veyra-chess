@@ -1,0 +1,47 @@
+{
+  "ocgdb": {
+    "archiveCommit": "b8315f7b1d4b719a18f6fec0c9215b50baace8fb",
+    "sha256": "8ab11c9d723398ebab457bcefdcfa3a594941f4a3eedc115a8b30554d00ca405",
+    "license": [
+      "MIT License",
+      "",
+      "Copyright (c) 2021 nguyenpham"
+    ],
+    "fixtures": [
+      "ocgdb-main/tests/data/chess.pgn",
+      "ocgdb-main/tests/data/chess960.pgn",
+      "ocgdb-main/tests/data/jieqi.pgn",
+      "ocgdb-main/tests/data/xq.pgn"
+    ]
+  },
+  "chess-games-dataset": {
+    "archiveCommit": "0afec206a18506cea711da8b11b5aaee4a83b841",
+    "sha256": "3328542bf79be8aedc4766e498e8aae60bd30fc50f1a7b4cae61d348fb313aaf",
+    "license": [
+      "MIT License",
+      "",
+      "Copyright (c) 2020 Ethan Mai"
+    ],
+    "csvByFolder": {
+      "CSV_CAPABLANCA": 473,
+      "CSV_FISCHER": 659,
+      "CSV_MORPHY": 212
+    }
+  },
+  "chess-game-db": {
+    "archiveCommit": "893fa04e74986ceaf9acf91c3100ee0e17a4f256",
+    "sha256": "917798781ec53ad997d2cb67c3997b8ddc73ca7331cc34074a96660f115bd842",
+    "license": [
+      "MIT License",
+      "",
+      "Copyright (c) 2026 Steven Jessup"
+    ],
+    "replay": {
+      "rows": 949,
+      "unique": 949,
+      "invalid": 0,
+      "duplicate": 0,
+      "eligible": 591
+    }
+  }
+}

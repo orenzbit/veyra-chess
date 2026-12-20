@@ -1,6 +1,9 @@
 // Puzzle streak page. Reuses the app's board (cm-chessboard), rules layer
 // (window.ChessLib) and the shipped puzzle modules in ./puzzle/.
-import { hintFor } from './puzzle/engine.js';
+import {decisionHints} from './decision.js';
+import {drawBoardArrowsAligned} from './board-arrows.js';
+import {MateCourse} from './mate-course.js';
+import {MoveMark} from './move-mark.js';
 import { judge } from './puzzle/board-view.js';
 import type { PuzzleRecord } from './puzzle/repo.js';
 import { createPuzzleApi } from './puzzle/api.js';
@@ -66,16 +69,6 @@ function sanFor(fen: string, uci: string): string {
     return mv && mv.san ? mv.san : uci;
   } catch { return uci; }
 }
-function hintText(rec: PuzzleRecord, level: number): string {
-  const raw = hintFor(rec, level);
-  if (raw.startsWith('from:')) return 'כלי במשבצת ' + raw.slice(5);
-  if (raw.startsWith('target:')) return 'היעד: ' + raw.slice(7);
-  if (raw.startsWith('promote:')) return 'הכלי מתקדם להכתרה: ' + raw.slice(8);
-  if (raw.startsWith('move:')) return 'המהלך: ' + sanFor(rec.fen, raw.slice(5));
-  return raw;
-}
-
-
 function dailyEventId(): string {
   try { if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID(); } catch {}
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
@@ -149,6 +142,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
   const [dailyNotice, setDailyNotice] = useState('');
   const [dailyOwnerId, setDailyOwnerId] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [marked,setMarked]=useState('');
   const [current, setCurrent] = useState<PuzzleRecord | null>(null);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(readBest());
@@ -283,7 +277,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
   function showRecord(rec: PuzzleRecord) {
     currentRef.current = rec;
     touchedRef.current = false;
-    setCurrent(rec);
+    setMarked('');setCurrent(rec);
     setHintLevel(0);
     setFeedback(null);
     setPromo(null);
@@ -346,6 +340,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
     const uci = from + to + (promotion ? String(promotion).toLowerCase() : '');
     const j = judge(cur, uci);
     if (j.verdict === 'correct') {
+      setMarked(to);
       setLockBoth(true);
       void recordDailyActivity(cur.id, uci);
       if (dailyRef.current && cur.id === dailyRef.current.id) {
@@ -362,6 +357,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
       timerRef.current = setTimeout(() => nextPuzzle(puzzlesRef.current), NEXT_DELAY_MS);
       return { verdict: 'correct', afterFen: c.fen() };
     }
+    setMarked(to);
     // Wrong: reset the streak and show the correct move; the board snaps back.
     streakRef.current = 0;
     setStreak(0);
@@ -424,12 +420,12 @@ function StreakView({ userId = '' }: { userId?: string }) {
   function retry() {
     const cur = currentRef.current;
     if (!cur) return;
-    setFeedback(null);
+    setMarked('');setFeedback(null);
     setHintLevel(0);
     syncBoard(cur, true);
   }
   function skip() { clearTimeout(timerRef.current); streakRef.current = 0; setStreak(0); nextPuzzle(puzzlesRef.current); }
-  function giveHint() { if (current && hintLevel < 3) { touchedRef.current = true; setHintLevel(hintLevel + 1); } }
+  function giveHint() { if (current && hintLevel < 2) { touchedRef.current = true; setHintLevel(hintLevel + 1); } }
   function backToDaily() {
     const rec = puzzlesRef.current.find(p => p.id === dailyRef.current?.id);
     if (!rec) return;
@@ -454,7 +450,18 @@ function StreakView({ userId = '' }: { userId?: string }) {
 
   const turn = current ? sideName(current.fen) : '';
   const motif = current ? (MOTIF_LABEL[current.motif] || current.motif) : '';
-  const hintTxt = current && hintLevel > 0 ? hintText(current, hintLevel) : '';
+  const hintArrow = useRef<SVGSVGElement|null>(null);
+  const hintTxt = current && hintLevel > 0 && !feedback ? decisionHints(Chess,current.fen,current.solution[0])[hintLevel-1] : '';
+  useEffect(()=>{
+    if(!current||feedback||hintLevel!==2)return;
+    const move=current.solution[0];
+    const draw=()=>{
+      if(hintArrow.current&&boardRef.current)drawBoardArrowsAligned(hintArrow.current,boardRef.current,
+        [{from:move.slice(0,2),to:move.slice(2,4),who:'me'}],current.fen.split(' ')[1]==='b'?'black':'white');
+    };
+    draw();window.addEventListener('resize',draw);
+    return ()=>window.removeEventListener('resize',draw);
+  },[current,hintLevel,feedback]);
 
   const visibleDailyState = dailyOwnerId === userId ? dailyState : null;
   const visibleDailyStatus = userId && dailyOwnerId !== userId ? 'loading' : dailyStatus;
@@ -514,7 +521,9 @@ function StreakView({ userId = '' }: { userId?: string }) {
         ? h('div', { className: 'result-card' }, h('h2', null, loadError))
         : h('div', { className: 'botgame-layout' },
             h('div', null,
-              h('div', { className: 'board-wrap bot-board-wrap' }, h('div', { ref: boardRef, className: 'board', 'data-ready': locked ? 'false' : 'true' })),
+              h('div', { className: 'board-wrap bot-board-wrap' }, h('div', { ref: boardRef, className: 'board', 'data-ready': locked ? 'false' : 'true' }),
+                hintLevel===2&&!feedback&&h('svg',{className:'arrow-layer',ref:hintArrow,'aria-hidden':true}),
+                h(MoveMark,{hintSquare:hintLevel===1&&!feedback?current?.solution[0].slice(0,2):undefined,correctSquare:feedback?.kind==='miss'?undefined:marked,wrongSquare:feedback?.kind==='miss'?marked:undefined,orientation:current?.fen.split(' ')[1]==='b'?'black':'white'})),
               promo && current && h('div', { className: 'puzzle-promo' },
                 h('span', { className: 'muted' }, 'בחר כלי להכתרה:'),
                 ...PROMO_PIECES.map(pc => h('button', { key: pc.letter, onClick: () => choosePromotion(pc.letter) },
@@ -536,7 +545,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
               ),
               hintTxt && h('p', { className: 'puzzle-hint' }, hintTxt),
               h('div', { className: 'bot-side-actions' },
-                h('button', { onClick: giveHint, disabled: !current || hintLevel >= 3 || locked }, hintLevel === 0 ? 'רמז' : hintLevel < 3 ? 'רמז נוסף' : 'אין רמזים נוספים'),
+                h('button', { onClick: giveHint, disabled: !current || hintLevel >= 2 || locked }, hintLevel === 0 ? 'רמז' : hintLevel < 2 ? 'רמז נוסף' : 'אין רמזים נוספים'),
                 feedback && feedback.kind === 'miss' && h('button', { onClick: retry }, 'נסה שוב'),
                 h('button', { className: 'primary', onClick: skip, disabled: !current }, 'הפאזל הבא')
               )
@@ -545,10 +554,10 @@ function StreakView({ userId = '' }: { userId?: string }) {
   );
 }
 
-type Tab = 'training' | 'rush' | 'streak' | 'endgames';
-const TAB_LABEL: Record<Tab, string> = { training: 'אימון אישי', rush: 'Puzzle Rush', streak: 'רצף', endgames: 'סיומים / Endgames' };
+type Tab = 'training' | 'rush' | 'streak' | 'endgames' | 'mate';
+const TAB_LABEL: Record<Tab, string> = { training: 'אימון אישי', mate:'מט ב־1 עד 5', rush: 'Puzzle Rush', streak: 'רצף', endgames: 'סיומים / Endgames' };
 
-function EndgamesView() {
+function EndgamesView({onCourse}) {
   const [lang, setLangState] = useState(getLang());
   const [levels, setLevels] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -562,6 +571,7 @@ function EndgamesView() {
   const play = (eg: Endgame, level: number) => { window.location.assign(window.location.pathname + endgameQuery(eg, level)); };
   return h('section', { className: 'endgames-view', 'aria-label': tx('ספריית סיומים', 'Endgame library') },
     h('div', { className: 'botgame-top' }, h('div', null, h('b', null, tx('ספריית סיומים', 'Endgame library')), h('span', { className: 'muted' }, ' ' + tx('בחרו עמדה ורמה ושחקו נגד בוט. ההתקדמות בקמפיין לא מושפעת.', 'Pick a position and a level and play it against a bot. Campaign progress is not affected.')))),
+    h('button',{className:'primary',onClick:onCourse},'שיעור ותרגול · מט ב־1 עד 5'),
     h('div', { className: 'endgame-grid' }, ENDGAMES.map((eg) => {
       const level = levels[eg.id] || DEFAULT_ENDGAME_LEVEL;
       return h('article', { key: eg.id, className: 'endgame-card', 'data-endgame': eg.id },
@@ -622,10 +632,18 @@ export function PuzzlesPage({ analyzePosition, onBack, onDailyStreak, initialTab
   }, [userId]);
 
   const snap = data ? data.snap : null;
-  const tabs: Tab[] = ['training', 'rush', 'streak', 'endgames'];
+  useEffect(()=>{
+    const selected=document.getElementById('ptab-'+tab);
+    const list=selected?.parentElement;
+    if(list&&list.scrollWidth>list.clientWidth){
+      list.scrollLeft+=selected.getBoundingClientRect().left-list.getBoundingClientRect().left-(list.clientWidth-selected.clientWidth)/2;
+    }
+  },[tab]);
+  const tabs: Tab[] = ['training', 'mate', 'rush', 'streak', 'endgames'];
   let body: any;
   if (tab === 'streak') body = h(StreakView, { userId });
-  else if (tab === 'endgames') body = h(EndgamesView, null);
+  else if (tab === 'endgames') body = h(EndgamesView, {onCourse:()=>setTab('mate')});
+  else if(tab==='mate') body=h(MateCourse,{key:userId,userId});
   else if (tab === 'training') body = h(Gate, { data, snap: snap || {}, children: () => h(PersonalView, { key:userId+':'+snap?.state?.kits?.regular?.id, analyzePosition, data: data as PuzzleData, snap: snap as any }) });
   else body = h(Gate, { data, snap: snap || {}, children: () => h(RushView, { data: data as PuzzleData, snap: snap as any }) });
 

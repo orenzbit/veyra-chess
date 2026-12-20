@@ -90,7 +90,7 @@ export interface InProgressLessonSnapshot {
   teacherBotId?: string;
   teacherSnapshot?: any;
   drillSolved?: boolean;
-  decision?: {kind:string; feedback:string; hint:number};
+  decision?: {kind:string; feedback:string; hint:number; line?:string[]};
   stats?: { correct: number; mistakes: number };
   sparMoves?: number;
   baselineMaterial?: number;

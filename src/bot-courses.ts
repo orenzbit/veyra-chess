@@ -23,6 +23,7 @@ export type SparringGoalKind = 'keep-material' | 'convert-advantage' | 'deliver-
 export type LessonOriginKind = 'recurring-weakness' | 'real-game-mistake' | 'base-training';
 
 export interface CourseDrill {
+  originalUci?:string;
   id: string;
   fen: string;
   playerSide: 'white' | 'black';
@@ -115,7 +116,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'e4', to: 'f2', who: 'opp' },
           { from: 'f3', to: 'e5', who: 'me', faded: true },
         ],
-        inspectExplanationHe: 'טל מסביר: כשפרש שחור נוחת ב-e4 בלי הגנה של רגלי, אל תיבהל — בדוק מיד אילו כלים של היריב תלויים ואילו נקודות חלשות כמו f7 נפתחו!',
+        inspectExplanationHe: 'כשפרש שחור נוחת ב-e4 בלי הגנה של רגלי, אל תיבהל — בדוק מיד אילו כלים של היריב תלויים ואילו נקודות חלשות כמו f7 נפתחו!',
         drills: [
           {
             id: 'tal-1-d1',
@@ -166,7 +167,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'g5', to: 'f7', who: 'me' },
           { from: 'c4', to: 'f7', who: 'me', faded: true },
         ],
-        inspectExplanationHe: 'טל מסביר: f7 מוגנת רק על ידי המלך! כשפרש ורץ מכוונים יחד ל-f7, מתפנה מזלג קלאסי על המלכה והצריח.',
+        inspectExplanationHe: 'f7 מוגנת רק על ידי המלך! כשפרש ורץ מכוונים יחד ל-f7, מתפנה מזלג קלאסי על המלכה והצריח.',
         drills: [
           {
             id: 'tal-2-d1',
@@ -216,7 +217,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
         inspectArrows: [
           { from: 'd1', to: 'd8', who: 'me' },
         ],
-        inspectExplanationHe: 'טל מסביר: מלך שנעול מאחורי שלושה רגלים בשורה השמינית הוא מטרה קלה למט שורה אחורית. מהלך אחד של צריח מסיים את המשחק!',
+        inspectExplanationHe: 'מלך שנעול מאחורי שלושה רגלים בשורה השמינית הוא מטרה קלה למט שורה אחורית. מהלך אחד של צריח מסיים את המשחק!',
         drills: [
           {
             id: 'tal-3-d1',
@@ -266,7 +267,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'c1', to: 'g5', who: 'me' },
           { from: 'e1', to: 'g1', who: 'me', faded: true },
         ],
-        inspectExplanationHe: 'טל מסביר: לפני כל מהלך שקט, סרוק 3 דברים: שחים, הכאות, איומים. אחרי שבדקת שאין איום מיידי, הצרח ופתח כלים.',
+        inspectExplanationHe: 'לפני כל מהלך שקט, סרוק 3 דברים: שחים, הכאות, איומים. אחרי שבדקת שאין איום מיידי, הצרח ופתח כלים.',
         drills: [
           {
             id: 'tal-4-d1',
@@ -329,7 +330,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'g1', to: 'f1', who: 'me' },
           { from: 'g6', to: 'f5', who: 'opp' },
         ],
-        inspectExplanationHe: 'קפבלנקה מסביר: כשאין מלכות על הלוח, המלך אינו צריך להתחבא. הצעד הראשון בסיום הוא להביא את המלך למרכז הלוח!',
+        inspectExplanationHe: 'בעמדה הזו כדאי לבדוק איך המלך יכול להתקרב למרכז ולתמוך ברגלים. לפני כל צעד בדוק אילו משבצות היריב תוקף.',
         drills: [
           {
             id: 'capa-1-d1',
@@ -380,7 +381,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'f7', to: 'g7', who: 'me' },
           { from: 'f7', to: 'f6', who: 'me', mistake: true },
         ],
-        inspectExplanationHe: 'קפבלנקה מסביר: המון משחקים מנצחים מסתיימים בתיקו מיותר בגלל פט. כשהיריב נשאר רק עם מלך — תן שח או השאר לו משבצת עד למט!',
+        inspectExplanationHe: 'כשהיריב נשאר עם מלך בלבד, בדוק אילו מסעים חוקיים יישארו לו. אם הוא לא בשח ואין לו מסע חוקי, זה פט.',
         drills: [
           {
             id: 'capa-2-d1',
@@ -427,7 +428,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
         inspectArrows: [
           { from: 'd3', to: 'd8', who: 'me' },
         ],
-        inspectExplanationHe: 'קפבלנקה מסביר: כשיש לך מלכה יתרה או צריח יתרה, כל החלפת כלים מורידה ליריב את הסיכוי לתרגיל נגדי ומקרבת אותך לניצחון בטוח.',
+        inspectExplanationHe: 'לפני החלפת כלים ביתרון חומרי, בדוק מה יישאר על הלוח והאם אפשר לממש את היתרון בסיום שיתקבל.',
         drills: [
           {
             id: 'capa-3-d1',
@@ -477,7 +478,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'b1', to: 'b7', who: 'me', faded: true },
           { from: 'g2', to: 'g1', who: 'me' },
         ],
-        inspectExplanationHe: 'קפבלנקה מסביר: צריח תמיד עובד הכי טוב מאחורי הרגלי החופשי — ככל שהרגלי מתקדם, הצריח רק נהיה אקטיבי יותר.',
+        inspectExplanationHe: 'בדוק האם הצבת הצריח מאחורי הרגלי החופשי תאפשר לו לתמוך ברגלי לאורך הטור.',
         drills: [
           {
             id: 'capa-4-d1',
@@ -540,7 +541,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'g7', to: 'g6', who: 'me', mistake: true },
           { from: 'h5', to: 'e5', who: 'opp' },
         ],
-        inspectExplanationHe: 'הבוט שלך מסביר: אחרי 2.Qh5 הטעות הכי נפוצה היא 2...g6?? שמפסידה מיד את e5 ואת הצריח ב-h8! קודם מגינים על e5 עם Nc6, ורק אחרי Bc4 משחקים g6.',
+        inspectExplanationHe: 'אחרי 2.Qh5 המלכה תוקפת את e5. בדוק איך לפתח פרש ולהגן על הרגלי באותו מסע.',
         drills: [
           {
             id: 'oren-1-d1',
@@ -591,7 +592,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'f1', to: 'c4', who: 'me' },
           { from: 'b1', to: 'a3', who: 'me', mistake: true },
         ],
-        inspectExplanationHe: 'הבוט שלך מסביר: בדאטה האישי שלך רואים לעיתים מהלכים צדדיים כמו Na3. פרש בשוליים שולט רק על 4 משבצות — לעומת Bc4 או Nc3 ששולטים במרכז.',
+        inspectExplanationHe: 'השווה את משבצות המרכז שפרש יכול לכסות מ־a3 ומ־c3.',
         drills: [
           {
             id: 'oren-2-d1',
@@ -642,7 +643,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'd7', to: 'd5', who: 'me' },
           { from: 'c4', to: 'f7', who: 'opp' },
         ],
-        inspectExplanationHe: 'הבוט שלך מסביר: כשהלבן תוקף את f7 עם Ng5 ו-Bc4, המהלך היחיד שחוסם את הרץ ופותח את המשחק הוא d5!',
+        inspectExplanationHe: 'כשהלבן תוקף את f7 עם פרש ורץ, בדוק אם אפשר לחסום את האלכסון של הרץ בעזרת רגלי.',
         drills: [
           {
             id: 'oren-3-d1',
@@ -692,7 +693,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
         inspectArrows: [
           { from: 'd2', to: 'd4', who: 'me' },
         ],
-        inspectExplanationHe: 'הבוט שלך מסביר: כשהיריב משחק מהלכי אגף איטיים כמו a6 או h6, אל תחקה אותו — כבוש מיד את המרכז עם d4 ופתח כלים!',
+        inspectExplanationHe: 'כשהיריב משחק מהלכי אגף איטיים כמו a6 או h6, אל תחקה אותו — כבוש מיד את המרכז עם d4 ופתח כלים!',
         drills: [
           {
             id: 'oren-4-d1',
@@ -755,7 +756,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'h2', to: 'h3', who: 'me' },
           { from: 'c1', to: 'e3', who: 'me', faded: true },
         ],
-        inspectExplanationHe: 'קרפוב מסביר: בלחץ זמן, אל תחפש קומבינציה של 6 מהלכים. שחק מהלך שמשפר עמדה, סוגר איומים ושומר על השעון (כמו Be3 או h3).',
+        inspectExplanationHe: 'בלחץ זמן, אל תחפש קומבינציה של 6 מהלכים. שחק מהלך שמשפר עמדה, סוגר איומים ושומר על השעון (כמו Be3 או h3).',
         drills: [
           {
             id: 'karpov-1-d1',
@@ -806,7 +807,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
           { from: 'd1', to: 'b3', who: 'me' },
           { from: 'd5', to: 'a2', who: 'opp' },
         ],
-        inspectExplanationHe: 'קרפוב מסביר: לפני התוכנית שלך, בדוק מה היריב מאיים. כאן Qb3 גם מגן על a2 וגם מכריח החלפת מלכות נוחה.',
+        inspectExplanationHe: 'לפני התוכנית שלך, בדוק מה היריב מאיים. כאן Qb3 גם מגן על a2 וגם מכריח החלפת מלכות נוחה.',
         drills: [
           {
             id: 'karpov-2-d1',
@@ -856,7 +857,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
         inspectArrows: [
           { from: 'f1', to: 'e1', who: 'me' },
         ],
-        inspectExplanationHe: 'קרפוב מסביר: רוב ההפסדים בטילט קורים לא בגלל הטעות הראשונה — אלא בגלל הפאניקה שבאה מהלך אחד אחריה. חזור לשפר את הכלי הכי פחות פעיל שלך.',
+        inspectExplanationHe: 'אחרי טעות, עצור ובדוק מה היריב מאיים לפני שתנסה להחזיר את החומר.',
         drills: [
           {
             id: 'karpov-3-d1',
@@ -906,7 +907,7 @@ const BASE_COURSES: Omit<BotCourse, 'priorityScore' | 'dnaReasonHe' | 'dnaMetric
         inspectArrows: [
           { from: 'c1', to: 'c8', who: 'me' },
         ],
-        inspectExplanationHe: 'קרפוב מסביר: כשיש לך רגלי חופשי וגם אפשרות להחליף צריחים בשח — קח את הנתיב הכי נקי שמכבה את כל האיומים של היריב.',
+        inspectExplanationHe: 'כשיש לך רגלי חופשי וגם אפשרות להחליף צריחים בשח — קח את הנתיב הכי נקי שמכבה את כל האיומים של היריב.',
         drills: [
           {
             id: 'karpov-4-d1',
@@ -1087,7 +1088,7 @@ function buildPersonalMistakeLesson(
   if (!accepted.includes(mistake.bestUci)) accepted.unshift(mistake.bestUci);
   const personalDrill: CourseDrill = {
     id: `personal-drill-${mistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
-    fen: mistake.fen,
+    fen: mistake.fen,originalUci:mistake.playedUci,
     playerSide: mistake.playerSide,
     promptHe: `מעמדה אמיתית במשחק שלך (${mistake.gameDate}): שיחקת ${mistake.playedSan || mistake.playedUci}. מצא את המהלך המדויק יותר!`,
     acceptedUci: accepted,
@@ -1106,7 +1107,7 @@ function buildPersonalMistakeLesson(
   const secondPractice: CourseDrill | undefined = secondMistake && validateFenAndMove(secondMistake.fen, secondMistake.bestUci, ChessCtor).legal
     ? {
       id: `personal-practice-${secondMistake.id.replace(/[^a-z0-9_-]/gi, '').slice(-14)}`,
-      fen: secondMistake.fen, playerSide: secondMistake.playerSide,
+      fen: secondMistake.fen,originalUci:secondMistake.playedUci, playerSide: secondMistake.playerSide,
       promptHe: `עמדת תרגול שנייה (${secondMistake.gameDate}): מצא מהלך חזק במקום ${secondMistake.playedSan || secondMistake.playedUci}.`,
       acceptedUci: (secondMistake.acceptedUci || [secondMistake.bestUci]).filter((uci, idx, all) => all.indexOf(uci) === idx && validateFenAndMove(secondMistake.fen, uci, ChessCtor).legal),
       successHe: `המהלך ${secondMistake.bestSan || secondMistake.bestUci} מתקן גם את הדוגמה השנייה.`,
@@ -1125,7 +1126,7 @@ function buildPersonalMistakeLesson(
       { from: playedFrom, to: playedTo, who: 'me', mistake: true },
       { from: bestFrom, to: bestTo, who: 'me' },
     ],
-    inspectExplanationHe: `${mistake.sourceLabelHe}. ${isRecurring ? `הדפוס הזה הופיע אצלך ${weaknessCount} פעמים ולכן סומן כחולשה חוזרת.` : 'זו טעות מתועדת מהמשחק שלך — תרגול מיידי מונע ממנה להפוך להרגל.'} ${TEACHER_CONTRIBUTION_HE[templateCourse.id] || ''}`,
+    inspectExplanationHe: `${mistake.sourceLabelHe}. ${isRecurring ? `הדפוס הזה הופיע אצלך ${weaknessCount} פעמים ולכן סומן כחולשה חוזרת.` : 'זו דוגמה אחת. השווה את החץ האדום במשחק לחלופה בירוק.'} ${TEACHER_CONTRIBUTION_HE[templateCourse.id] || ''}`,
     drills,
     sparringFen: mistake.fen,
     sparringGoalHe:
@@ -1234,12 +1235,12 @@ export function buildPersonalizedBotCourses(input: {
     if (c.id === 'hanging-pieces-tactics') {
       priorityScore = occurrenceCount > 0 ? 94 + Math.min(5, occurrenceCount) : blunderRate >= 6 ? 95 : totalGames > 0 ? 84 : 88;
       dnaReasonHe = isRecurring
-        ? `חולשה חוזרת ב-DNA (${occurrenceCount} טעויות כלים/טקטיקה במשחקים שלך) — טל בנה שיעור שפותח ישירות בעמדה שלך.`
+        ? `חולשה חוזרת ב-DNA (${occurrenceCount} טעויות כלים/טקטיקה במשחקים שלך) — השיעור מתחיל בעמדה מהמשחק שלך.`
         : matchingMistakes.length === 1
         ? `זוהתה טעות טקטית אמיתית במשחק שלך — השיעור הראשון נבנה ישירות סביבה.`
         : blunderRate > 0
         ? `זוהה ב-DNA: ${blunderRate.toFixed(1)} שגיאות גסות ל-100 מהלכים — טל מאמן אותך לעצור כלים תלויים.`
-        : 'אימון בסיס מומלץ: צמצום כלים תלויים ומזלגות מקפיץ דירוג הכי מהר.';
+        : 'אימון בסיס מומלץ: זיהוי כלים תלויים ומזלגות.';
       dnaMetricTagHe = isRecurring ? `חולשה חוזרת (${occurrenceCount})` : matchingMistakes.length === 1 ? 'מטעות במשחק שלך' : blunderRate > 0 ? `${blunderRate.toFixed(1)} בלנדרים/100` : 'אימון בסיס · טקטיקה';
     } else if (c.id === 'clock-calm-decisions') {
       priorityScore = tiltHigh || clockPressureHigh ? 93 : occurrenceCount > 0 ? 89 : 68;
@@ -1254,7 +1255,7 @@ export function buildPersonalizedBotCourses(input: {
     } else if (c.id === 'endgame-conversion') {
       priorityScore = occurrenceCount > 0 ? 92 + Math.min(4, occurrenceCount) : missRate >= 4 ? 88 : 78;
       dnaReasonHe = isRecurring
-        ? `חולשה חוזרת בסיומים (${occurrenceCount} מופעים במשחקים שלך) — קפבלנקה פותח ישירות מעמדת הסיום שלך.`
+        ? `חולשה חוזרת בסיומים (${occurrenceCount} מופעים במשחקים שלך) — השיעור מתחיל בעמדת סיום מהמשחק שלך.`
         : matchingMistakes.length === 1
         ? `זוהתה טעות סיום במשחק שלך — קפבלנקה בנה שיעור תיקון סביבה.`
         : missRate > 0

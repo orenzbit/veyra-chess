@@ -24,6 +24,7 @@ import { buildHeadlineStatistics, loadIncludeBullet, saveIncludeBullet } from '.
 import { BulletToggle, BulletExcludedNote, BulletOnlyEmptyState } from './stats-bullet-toggle.js';
 import { WeeklyProgressSection } from './weekly-progress-section.js';
 import { ChessClockPage } from './chess-clock.js';
+import {MateCourse} from './mate-course.js';
 import { PuzzlesPage, readBest as readPuzzleBest, writeBest as writePuzzleBest } from './puzzle-page.js';
 import { BlindfoldTrainingPage } from './blindfold-page.js';
 import { copyGameWithHistory } from './game-copy.js';
@@ -32,6 +33,7 @@ import { OpeningWinRateTable, AcplCard } from './stats-secondary-ui.js';
 import { startingGame, botAtLevel, botStartFromQuery } from './bot-start-position.js';
 import { OpeningTrapCard, OpeningTrapBanner, botTrapNotice, trapMoveMark } from './opening-trap-card.js';
 import { coreLines } from './opening-core.mjs';
+import { OpeningSession } from './opening-session.js';
 import { OpeningLearn } from './opening-learn.js';
 import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
 import { attachQuizBoardKeyboard } from './opening-board-input.js';
@@ -510,7 +512,8 @@ function OpeningBotPracticeCard({ op, line, userIsWhite, en, onStartPractice }){
   );
 }
 
-function OpeningsPage({user,onBack,onStartBotPractice}){
+function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
+  const [session,setSession]=useState(null);
   const en=getLang()==='en';
   const [data,setData]=useState([]); const [recs,setRecs]=useState({});
   const [prog,setProg]=useState(()=>mergeProgress(readLocalProgress(),{}));
@@ -543,14 +546,14 @@ function OpeningsPage({user,onBack,onStartBotPractice}){
   const userIsWhite=op?op.color==='w':true;
   function fenAt(n){const c=new Chess();for(let i=0;i<n&&i<moves.length;i++){try{c.move(moves[i]);}catch{break;}}return c.fen();}
   useEffect(()=>{
-    if(!boardRef.current||!op)return;
+    if(session||!boardRef.current||!op)return;
     if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(ply),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
     else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(ply),true);}
     const inputKey=op.id+(userIsWhite?'w':'b');
     if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,userIsWhite?COLOR.white:COLOR.black,Chess,hooks);
       kbDetach.current&&kbDetach.current();kbDetach.current=attachQuizBoardKeyboard(boardRef.current.parentElement,boardRef.current,Chess,{...hooks,isWhite:()=>boardHooks.current.white,en:()=>boardHooks.current.en});}
-  },[oi,li,ply,op&&op.id]);
-  useEffect(()=>{if(oi<0&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi]);
+  },[oi,li,ply,op&&op.id,session]);
+  useEffect(()=>{if((session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session]);
   // Opponent auto-plays in quiz mode
   useEffect(()=>{if(!quiz||!line)return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>setPly(p=>p+1),450);return()=>clearTimeout(t);},[quiz,ply,li,oi]);
   function isLearned(o,l){return !!prog.done?.[o.id+'/'+l.id];}
@@ -574,6 +577,10 @@ function OpeningsPage({user,onBack,onStartBotPractice}){
   function applyVerdict(ok){if(ok){setMsg('');setPly(ply+1);}else{setMist(mist+1);setMsg(en?'Not that move. Try again, or tap Hint.':'לא המהלך הזה. נסה שוב או לחץ על רמז.');}}
   boardHooks.current={state:()=>({active:quiz&&!!line&&ply<moves.length&&(ply%2===0)===userIsWhite,fen:fenAt(ply),expected:moves[ply]||''}),verdict:applyVerdict,reset:()=>boardObj.current&&boardObj.current.setPosition(fenAt(ply),true),white:userIsWhite,en};
   function hint(){if(!quiz||ply>=moves.length)return;setCheated(true);setMsg((en?'Hint: ':'רמז: ')+moves[ply]);}
+  const sicilian=data.find(o=>o.id==='sicilian');
+  const najdorf=sicilian?.lines.find(l=>l.id==='najdorf-variation');
+  if(session)return h(OpeningSession,{key:user?.id||'guest',op:session.op,line:session.line,Chess,owner:user?.id||'guest',
+    analyze:analyzePosition,exit:()=>setSession(null)});
   const totalDone=data.filter(o=>progressOf(o).done).length;
   const rec=op?(recs[op.name]||null):null;
   const generic={best:{he:'פתח מרכז, פתח כלים והצרח מוקדם; למד קודם את קו הליבה.',en:'Fight for the centre, develop and castle early; learn the main line first.'},study:{he:'למד קודם את קו הליבה (⭐) של הפתיחה.',en:'Learn the main starred line first.'}};
@@ -584,7 +591,7 @@ function OpeningsPage({user,onBack,onStartBotPractice}){
   const detail=!op?h('div',{className:'panel'},h('p',{className:'muted'},en?'Pick an opening to study. Learn its core lines (⭐, topped up to at least 6) to complete it.':'בחר פתיחה ללימוד. למד את הקווים המסומנים בכוכב כדי להשלים אותה.')):h('div',{className:'open-detail'},
     celebrate===op.id||(progressOf(op).done)?h('section',{className:'panel open-done'},h('h2',null,'✅ '+(en?`You completed ${op.name}!`:`סיימת את ${op.name}!`)),h('p',null,h('b',null,en?'Best response against it: ':'מה הכי טוב נגדה: '),en?R.best.en:R.best.he),h('p',null,h('b',null,en?'Study next: ':'ללמוד עכשיו: '),en?R.study.en:R.study.he),!rec&&h('small',{className:'muted'},en?'(General advice — no specific entry yet.)':'(עצה כללית — אין עדיין המלצה ייעודית.)')):null,
     h('div',{className:'panel'},h('p',{className:'muted'},op.oneLiner||''),h('div',{className:'open-lines'},lines.map((l,i)=>h('button',{key:l.id,className:'open-line'+(i===li?' selected':''),onClick:()=>startLine(i)},(isLearned(op,l)?'✓ ':'')+(l.star?'⭐ ':'')+l.name)))),
-    line&&h('div',{className:'panel'},h('h3',null,line.name),line.idea&&!learn&&h('p',{className:'muted'},line.idea),h('div',{className:'board-wrap open-board-wrap'},h('div',{ref:boardRef,className:'board'})),
+    line&&h('div',{className:'panel'},h('h3',null,line.name),!quiz&&h('button',{className:'primary','data-path':'line',onClick:()=>setSession({op,line})},en?'Guided decisions · Hebrew':'שיעור מודרך על הלוח'),line.idea&&!learn&&h('p',{className:'muted'},line.idea),h('div',{className:'board-wrap open-board-wrap'},h('div',{ref:boardRef,className:'board'})),
       h('div',{className:'row'},h('button',{disabled:quiz||ply<=0,onClick:()=>setPly(ply-1)},'◀'),h('span',{className:'muted'},`${ply}/${moves.length}`),h('button',{disabled:quiz||ply>=moves.length,onClick:()=>setPly(ply+1)},'▶'),!quiz?h('button',{className:'primary',onClick:startQuiz},en?'Practice this line':'תרגל את הקו'):h('button',{onClick:()=>{setQuiz(false);setPly(0);}},en?'Stop':'עצור'),!quiz&&h('button',{className:'open-learn-toggle','aria-pressed':learn,onClick:()=>{setLearn(!learn);setPly(0);}},learn?(en?'Close learn mode':'סגור מצב לימוד'):(en?'Learn this line':'למד את הקו'))),
       learn&&!quiz&&h(OpeningLearn,{op,line,ply,setPly,en}),
       ply>0&&h('p',{className:'muted'},moves.slice(0,ply).map((m,i)=>(i%2===0?`${i/2+1}. `:'')+m).join(' ')),
@@ -597,6 +604,9 @@ function OpeningsPage({user,onBack,onStartBotPractice}){
   );
   return h('div',{className:'app-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:en?'Openings':'פתיחות'}),h('div',{className:'top-actions'},h('span',{className:'stage-pill'},syncLabel),h('button',{onClick:onBack},en?'Back':'חזרה'))),
     h('main',{className:'content'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'OPENINGS'),h('h1',null,en?'Opening trainer':'מאמן פתיחות'),h('p',{className:'muted'},en?`Completed ${totalDone} of ${data.length} openings. An opening is complete when all its core lines (⭐, at least 6 per opening) are learned.`:`הושלמו ${totalDone} מתוך ${data.length} פתיחות. פתיחה נחשבת גמורה כשכל קווי הליבה שלה (⭐, לפחות 6) נלמדו.`))),
+      najdorf&&!quiz&&h('section',{className:'panel naj-entry'},
+        h('div',null,h('strong',null,en?'Sicilian · Najdorf':'סיציליאנית · ניידורף'),h('div',{className:'muted'},en?'Guided practice in Hebrew':'בחר צד, נסה המשכים והשווה למשחקי אליפות העולם')),
+        h('button',{className:'primary','data-path':'najdorf',onClick:()=>setSession({op:sicilian,line:najdorf})},en?'Guided lesson':'לשיעור ניידורף')),
       loadError&&h('div',{className:'panel',role:'alert'},h('p',null,en?'Could not load openings. Check your connection and try again.':'טעינת הפתיחות נכשלה. בדוק את החיבור ונסה שוב.'),h('button',{className:'primary',onClick:()=>setLoadTry(t=>t+1)},en?'Retry':'נסה שוב')),
       openingStreak.status!=='idle'&&h('section',{className:'panel','data-opening-streak':openingStreak.status,role:openingStreak.status==='error'?'alert':'status'},
         h('p',null,({
@@ -1874,7 +1884,7 @@ function App(){
    );
  }
  if(page==='clock') return h(ChessClockPage,{onBack:()=>setPage('review')});
- if(page==='openings'||page==='daily-openings') return h(OpeningsPage,{user:authUser,onBack:()=>setPage(page==='daily-openings'?'daily-streak':'review'),onStartBotPractice:({botId,opening,line,playerSide:side,minutes})=>{
+ if(page==='openings'||page==='daily-openings') return h(OpeningsPage,{user:authUser,analyzePosition,onBack:()=>setPage(page==='daily-openings'?'daily-streak':'review'),onStartBotPractice:({botId,opening,line,playerSide:side,minutes})=>{
   const targetBot=bots.find(b=>b.id===botId||b.slug===botId)||bots.find(b=>b.id==='tal')||bots[0];
   const botColor=side==='white'?'b':'w';
   const trainingBook=buildBotTrainingRepertoire(opening,line,botColor);
@@ -1896,7 +1906,7 @@ function App(){
  if(page==='botgame') return h(BotGame,{plusAnalysis:analyzePosition,onCoursePosition:botGameSource==='courses'?(game)=>updateEvolutionState(prev=>saveCourseGamePosition(prev, botStart, game, playerSide, selectedBot)):null,bot:selectedBot||bots[0]||{name:'Bot',elo:300},botIndex:(selectedBot?.isAdaptivePersonalBot||selectedBot?.isPublicOrenBot)?-1:bots.findIndex(b=>b.slug===selectedBot?.slug),sideChoice:playerSide,minutes:clockMinutes,start:botStart?.start,level:botStart?.level,coachDefault:botCoachDefault,microMission:activeMicroMission,onMicroMissionComplete:(stepId)=>handleToggleMicroStep(stepId,true),onGameFinished:({won,botIndex,pgn:gamePgn,moves,meta})=>{const saved=!!(authUser&&gamePgn&&moves);if(saved)saveGameToAccount(gamePgn,moves,meta);if(won&&!botStart&&botIndex>=0&&selectedBot?.slug)setDefeatedBots(recordDefeatedBot(selectedBot.slug));return {next:null,saved};},onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(reviewClocks(gamePgn,parsed.hist,dnaClockSeconds));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק הבוט נטען לסקירה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את משחק הבוט לסקירה.')}},backLabel:botGameSource==='openings'||botGameSource==='daily-openings'?'חזרה לפתיחות':'חזרה לבוטים',onBack:()=>setPage(botGameSource==='openings'||botGameSource==='daily-openings'?botGameSource:'bots'),returnOverride:botGameSource==='courses'?{label:'חזרה לקורסים',go:()=>{setCourseEntry('resume');setPage('courses');}}:botGameSource==='archive'?{label:'חזרה לארכיון',go:()=>setPage('archive')}:botGameSource==='adaptive'?{label:'חזרה ל-Adaptive',go:()=>setPage('adaptive')}:null});
 
  if(page==='analyze-yourself') return h(AnalyzeYourselfPage,{key:authUser?.id||'',archiveGames,authUser,onBack:()=>setPage('archive')});
- if(page==='courses') return h(BotCoursesPage,{key:authUser?.id||'guest',entry:courseEntry,onEntered:()=>setCourseEntry('list'),bots:orenBaselineProfile?[...bots,orenBaselineProfile]:bots,dnaReport,tiltReport:analyzeTiltAndClock(collectTiltClockGames(archiveGames,dnaReport,evolutionState?.learnedGames)),evolutionState:evolutionState?.userId===authUser?.id?evolutionState:null,authUser,isOffline:isBrowserOffline,analyzePosition,onBack:()=>setPage('archive'),onLaunchSparringBot:(teacher,fen,side)=>
+ if(page==='courses') return h(BotCoursesPage,{MateCourse,key:authUser?.id||'guest',entry:courseEntry,onEntered:()=>setCourseEntry('list'),bots:orenBaselineProfile?[...bots,orenBaselineProfile]:bots,dnaReport,tiltReport:analyzeTiltAndClock(collectTiltClockGames(archiveGames,dnaReport,evolutionState?.learnedGames)),evolutionState:evolutionState?.userId===authUser?.id?evolutionState:null,authUser,isOffline:isBrowserOffline,analyzePosition,onBack:()=>setPage('archive'),onLaunchSparringBot:(teacher,fen,side)=>
    launchCoursePractice({ evolutionState, userId:authUser?.id, monthlyOwnerId, courseLaunchContext, launchCustomBotGame },teacher,fen,side),onMicroStepComplete:()=>handleToggleMicroStep('course-step',true),onUpdateEvolutionState:updateEvolutionState,Brand:ProductBrand,LangButton:GlobalLanguageButton});
  if(page==='learn'&&learnEnabled) return h(LearnPage,{bots,progress:learnProgress,onProgress:setLearnProgress,dnaReport:dnaPlanEnabled?dnaReport:null,onPuzzles:()=>setPage('puzzles'),onDna:dnaPlanEnabled?openDnaPage:undefined,mistakes:mistakeReviewEnabled?mistakeReview:undefined,onMistakes:setMistakeReview,onBack:()=>setPage('archive'),Brand:ProductBrand,LangButton:GlobalLanguageButton});
  if(page==='daily-streak') return h(DailyStreakPage,{key:authUser?.id||'',userId:authUser?.id||'',onBack:()=>setPage('archive'),onPuzzles:()=>setPage('daily-puzzles'),onOpenings:()=>setPage('daily-openings'),Brand:ProductBrand,LangButton:GlobalLanguageButton});

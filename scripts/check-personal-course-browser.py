@@ -35,8 +35,24 @@ with sync_playwright() as p:
   drill=state['lessonSnapshot']['drills'][k]
   uc=drill['acceptedUci'][0]
   print('DRILL',k,uc,flush=True)
+  if k==0 and name=='better':
+   assert uc=='f4e5'
+   def move(u):
+    for sq in (u[:2],u[2:4]):
+     page.locator('svg.cm-chessboard rect[data-square="'+sq+'"]').first.click()
+   page.wait_for_timeout(350)
+   move('h2h3')
+   page.locator('[data-wrong-square="h3"]').wait_for()
+   page.get_by_role('button',name='נסה שוב מעמדת המקור').click()
+   assert not page.locator('.wrong-mark').count()
+   page.get_by_role('button',name='רמז 1 מתוך 2').click()
+   page.locator('[data-hint-square="f4"]').wait_for()
+   page.get_by_role('button',name='רמז 2 מתוך 2').click()
+   page.locator('.arrow-layer polygon').wait_for()
+   assert not page.locator('.hint-mark').count()
   for sq in (uc[:2],uc[2:4]):
    page.locator('svg.cm-chessboard rect[data-square="'+sq+'"]').first.click(force=True)
+  page.locator('[data-correct-square="'+uc[2:4]+'"]').wait_for(timeout=15000)
   page.locator('[data-course-next-drill]').click()
  print('sparring',page.locator('[data-evo-lesson-stage]').get_attribute('data-evo-lesson-stage'),page.locator('[data-evo-lesson-stage] button').all_text_contents(),flush=True)
  def getpin():

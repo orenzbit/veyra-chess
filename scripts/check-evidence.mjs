@@ -93,7 +93,7 @@ test('decision branches, legal counter and evidence failure',async()=>{
   const start=new Chess().fen(),target='e2e4';
   const mock=async()=>({bestScore:30,afterScore:22,whiteChanceBest:53,whiteChanceAfter:52,bestUci:target,afterBestUci:'e7e5'});
   const hints=decisionHints(Chess,start,target);
-  assert.equal(hints.length,3);assert.ok(!hints[0].includes('e4'));assert.ok(hints[2].includes('e4'));
+  assert.equal(hints.length,2);assert.match(hints[0],/רגלי.*e2/);assert.ok(!hints[0].includes('e4'));assert.ok(hints[1].includes('e4'));
   const good=await checkDecision(Chess,mock,start,target,target);
   assert.equal(good.kind,'correct');assert.equal(good.line,'e4 e5');
   assert.equal((await checkDecision(Chess,mock,start,'d2d4',target)).kind,'alternative');

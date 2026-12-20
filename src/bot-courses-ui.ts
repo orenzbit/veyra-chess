@@ -2,7 +2,9 @@
 // Clean lifecycle management for cm-chessboard (no moveInputAnimate errors when finishing a lesson!),
 // full support for bot-first sparring positions, 5-game follow-up display, and continuity preservation.
 
-import {checkDecision,decisionHints,MoveEntry} from './decision.js';
+import {MoveMark, type MoveMarks} from './move-mark.js';
+import {Owl} from './owl.js';
+import {DecisionLine,checkDecision,decisionHints,MoveEntry} from './decision.js';
 import {useLessonAudio} from './lesson-audio.js';
 import { drawBoardArrowsAligned, type BoardArrow } from './board-arrows.js';
 import type { TiltClockReport } from './dna-tilt-clock.js';
@@ -25,7 +27,7 @@ import {
 
 } from './bot-courses.js';
 
-export function CourseBoard({ fen, orientation, arrows, interactive, onUserMove }: {
+export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orientation, arrows, interactive, onUserMove }: MoveMarks & {
   fen: string;
   orientation: 'white' | 'black';
   arrows: BoardArrow[];
@@ -98,7 +100,8 @@ export function CourseBoard({ fen, orientation, arrows, interactive, onUserMove 
 
   return h('div', { className: 'evo-course-board-wrap' },
     h('div', { ref: boardElRef, className: 'board' }),
-    h('svg', { ref: svgRef, className: 'arrow-layer' })
+    h('svg', { ref: svgRef, className: 'arrow-layer' }),
+    h(MoveMark,{correctSquare,wrongSquare,hintSquare,orientation})
   );
 }
 
@@ -142,7 +145,7 @@ function CourseListView({ courses, activeCourse, progress, followUps, inProgress
             h('strong', null, course.titleHe),
             h('span', { className: 'evo-meta-pill' }, course.dnaMetricTagHe)
           ),
-          h('small', { className: 'muted' }, `${course.teacherNameHe} · ${st.done}/${st.total} שיעורים הושלמו`)
+          h('small', { className: 'muted' }, `${course.teacherNameHe} (הדמיה) · ${st.done}/${st.total} שיעורים הושלמו`)
         );
       })
     ),
@@ -150,7 +153,7 @@ function CourseListView({ courses, activeCourse, progress, followUps, inProgress
       h('div', { className: 'evo-card-top' },
         h('div', null,
           h('h2', null, activeCourse.titleHe),
-          h('p', { className: 'muted' }, `${activeCourse.teacherNameHe} · ${activeCourse.teacherContributionHe || activeCourse.teacherRoleHe}`)
+          h('p', { className: 'muted' }, `${activeCourse.teacherNameHe} (הדמיה) · ${activeCourse.teacherContributionHe || activeCourse.teacherRoleHe}`)
         ),
         h('span', { className: 'evo-meta-pill' }, activeCourse.dnaMetricTagHe)
       ),
@@ -216,11 +219,11 @@ function LessonStageControls({ stage, activeLesson, drillIdx, drillSolved, sparM
   if (stage === 'drills') {
     const drill = activeLesson.drills[drillIdx];
     return h('div', { className: 'evo-stage-actions' },
-      h('p', { className: 'muted' }, `תרגיל ${drillIdx + 1} מתוך ${activeLesson.drills.length}: ${drill?.promptHe || ''}`),
+      h('progress',{max:activeLesson.drills.length,value:drillIdx+Number(drillSolved),'aria-label':'תרגילים שהושלמו'}),
       drillSolved
         ? h('button', { className: 'primary', 'data-course-next-drill': 'true', onClick: onNextDrillOrSparring },
             drillIdx + 1 < activeLesson.drills.length ? 'לתרגיל הבא ←' : 'לשלב 3: מיני-ספארינג ←')
-        : h('small', { className: 'muted' }, 'בצע את המהלך הנכון על הלוח (אם תטעה, המאמן יעצור ויסביר).')
+        : null
     );
   }
   if (stage === 'sparring') {
@@ -243,15 +246,16 @@ function LessonStageControls({ stage, activeLesson, drillIdx, drillSolved, sparM
 
 function LessonWorkspaceView({
   activeCourse, activeLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
-  decisionControls, followUp, teacherBotObj, onBackToCourse, onDrillMove, onSparringMove, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot,
+  line, marked, hint, decisionControls, decision, reduced, followUp, teacherBotObj, onBackToCourse, onDrillMove, onSparringMove, onStartDrills, onNextDrillOrSparring, onLaunchSparringBot,
 }: any) {
   const h = (globalThis as any).React.createElement;
-  return h('section', { className: 'evo-lesson-workspace', 'data-evo-lesson-stage': stage },
+  React.useEffect(()=>{window.scrollTo(0,0);},[stage,drillIdx]);
+  return h('section', { className: 'evo-lesson-workspace'+(reduced?' still':''),'data-verdict':decision, 'data-evo-lesson-stage': stage },
     h('div', { className: 'evo-lesson-toolbar' },
-      h('button', { onClick: onBackToCourse }, '← חזרה לקורס'),
+      h('button', { className:'course-exit', onClick: onBackToCourse }, 'חזרה לקורס'),
       h('div', null,
-        h('strong', null, `${activeCourse.teacherPiece} ${activeLesson.titleHe}`),
-        h('small', { className: 'muted' }, `${activeCourse.teacherNameHe} · ${activeLesson.originBadgeHe || 'אימון בסיס'}`)
+        h('strong', null, `${activeCourse.teacherPiece} ${stage==='drills'&&activeLesson.originKind!=='base-training'?'תיקון מהמשחק שלך':activeLesson.titleHe}`),
+        h('small', { className: 'muted' }, `${activeCourse.teacherNameHe} (הדמיה) · ${activeLesson.originBadgeHe || 'אימון בסיס'}`)
       ),
       h('div', { className: 'evo-stage-pills' },
         h('span', { className: 'evo-stage-pill ' + (stage === 'inspect' ? 'active' : 'done') }, '1. עמדה וחצים'),
@@ -261,7 +265,9 @@ function LessonWorkspaceView({
     ),
     h('div', { className: 'evo-lesson-grid' },
       h(CourseBoard, {
-        fen: boardFen,
+        fen: boardFen, correctSquare:stage==='drills'?marked?.correctSquare:undefined,
+        wrongSquare:stage==='drills'?marked?.wrongSquare||(decision==='mistake'&&boardFen!==activeLesson.drills[drillIdx].fen?line[0]?.slice(2,4):undefined):undefined,
+        hintSquare:stage==='drills'&&decision==='question'&&hint===1?activeLesson.drills[drillIdx].acceptedUci[0].slice(0,2):undefined,
         orientation: stage === 'drills' ? activeLesson.drills[drillIdx].playerSide : activeLesson.playerSide,
         arrows,
         interactive: stage === 'drills' || stage === 'sparring',
@@ -269,8 +275,9 @@ function LessonWorkspaceView({
       }),
       h('aside', { className: 'evo-card evo-lesson-panel' },
         h('div', { className: 'evo-teacher-bubble', role: 'status', 'aria-live': 'polite' },
-          h('span', { className: 'evo-teacher-tag' }, `${activeCourse.teacherPiece} ${activeCourse.teacherNameHe}`),
-          h('p', null, feedback)
+          h(Owl,{kind:decision==='correct'?'best':decision,loading:decision==='checking',lang:'he'}),
+          h('div',null,h('span', { className: 'evo-teacher-tag' }, `${activeCourse.teacherPiece} ${activeCourse.teacherNameHe} (הדמיה)`),
+          h('p', null, feedback))
         ),
         stage==='drills'&&decisionControls,
         h(LessonStageControls, {
@@ -309,9 +316,11 @@ function CoursePageShell({ Brand, LangButton, onBack, isOffline, launchError, ca
 }
 
 export function BotCoursesPage({
+  MateCourse,
   bots, dnaReport, tiltReport, evolutionState, authUser, isOffline, onBack, entry, onEntered,
   onLaunchSparringBot, onMicroStepComplete, onUpdateEvolutionState, analyzePosition, Brand, LangButton,
 }: {
+  MateCourse?: typeof import('./mate-course.js').MateCourse;
   entry?: string; onEntered?: () => void; bots: any[]; dnaReport?: any; tiltReport?: TiltClockReport | null; evolutionState?: UserEvolutionState | null;
   authUser?: { id?: string } | null; isOffline?: boolean; onBack: () => void;
   onLaunchSparringBot?: (teacherBot: any, startFen: string, side: 'white' | 'black') => void;
@@ -345,6 +354,7 @@ export function BotCoursesPage({
     }),
     h('p',{role:'status'},filtered.length+' משחקי אימון. אפשר לשלב מסננים ולבחור נושא בהמשך. כשאין מספיק ראיות מוצג שיעור בסיס.'),
     filtering&&h('button',{onClick:()=>setFilter({color:'',opponent:'',opening:''})},'ניקוי מסננים'));
+  const [mateCourse,setMateCourse]=useState(false);
   const [localProgress, setLocalProgress] = useState(() => evolutionState?.courseProgress || loadCourseProgress(userId));
   const progress: CourseProgressMap = evolutionState?.courseProgress || localProgress;
   const followUps: LessonFollowUpTracker[] = evolutionState?.lessonFollowUps || [];
@@ -358,8 +368,10 @@ export function BotCoursesPage({
   const [arrows, setArrows] = useState([] as BoardArrow[]);
   const [feedback, setFeedback] = useState('');
   const audio=useLessonAudio();
+  const [line,setLine]=useState([]);
   const [decision,setDecision]=useState('question');
   const [hint,setHint]=useState(0);
+  const [marked,setMarked]=useState(null as {correctSquare?:string;wrongSquare?:string}|null);
   const [drillSolved, setDrillSolved] = useState(false);
   const [stats, setStats] = useState({ correct: 0, mistakes: 0 });
   const [sparMoves, setSparMoves] = useState(0);
@@ -382,7 +394,7 @@ export function BotCoursesPage({
 
   const openLesson = (lesson: CourseLesson) => {
     alternativeVerifyRef.current += 1;
-    setLockedLesson(lesson); setStage('inspect'); setDrillIdx(0); setBoardFen(lesson.inspectFen);
+    setMarked(null);setLockedLesson(lesson);setDecision('question');setLine([]);setStage('inspect'); setDrillIdx(0); setBoardFen(lesson.inspectFen);
     setArrows(lesson.inspectArrows); setFeedback(lesson.inspectExplanationHe); setDrillSolved(false);
     setStats({ correct: 0, mistakes: 0 }); setSparMoves(0); saveInProgress(lesson, 'inspect', 0, lesson.inspectFen,{drillSolved:false,stats:{correct:0,mistakes:0},sparMoves:0,courseBotGame:undefined});
   };
@@ -394,9 +406,13 @@ export function BotCoursesPage({
     if (!lesson) return;
     alternativeVerifyRef.current += 1;
     setActiveCourseId(snapshot.courseId); setLockedLesson(lesson); setStage(snapshot.stage);
-    setDrillIdx(snapshot.drillIdx); setBoardFen(snapshot.boardFen || lesson.inspectFen); setArrows([]);
+    setMarked(null);setDrillIdx(snapshot.drillIdx); setBoardFen(snapshot.boardFen || lesson.inspectFen); setArrows([]);
     const prior=snapshot.stage==='drills'?snapshot.decision:null;
-    setHint(prior?.hint||0);setDecision(prior?.kind||'question');
+    setLine(prior?.line||[]);setHint(Math.min(prior?.hint||0,2));
+    if(prior?.kind==='question'&&prior.hint>=2){
+      const [from,to]=lesson.drills[snapshot.drillIdx].bestArrow;
+      setArrows([{from,to,who:'me'}]);
+    }setDecision(prior?.kind||'question');
     setFeedback(prior?.feedback||(snapshot.stage==='drills'?lesson.drills[snapshot.drillIdx]?.promptHe:lesson.inspectExplanationHe)); setDrillSolved(Boolean(snapshot.drillSolved));
     setStats(snapshot.stats || { correct: 0, mistakes: 0 }); setSparMoves(snapshot.sparMoves || 0);
     sparBaselineMatRef.current = snapshot.baselineMaterial || 0;
@@ -411,8 +427,8 @@ export function BotCoursesPage({
   const openDrill = (index: number) => {
     if (!lockedLesson) return;
     const drill = lockedLesson.drills[index];
-    alternativeVerifyRef.current++;setHint(0);setDecision('question');
-    setStage('drills'); setDrillIdx(index); setBoardFen(drill.fen); setArrows([]); setFeedback(drill.promptHe); setDrillSolved(false);
+    alternativeVerifyRef.current++;setLine([]);setHint(0);setDecision('question');
+    setMarked(null);setStage('drills'); setDrillIdx(index); setBoardFen(drill.fen); setArrows([]); setFeedback(drill.promptHe); setDrillSolved(false);
     saveInProgress(lockedLesson, 'drills', index, drill.fen, {drillSolved:false,decision:undefined});
   };
 
@@ -426,20 +442,24 @@ export function BotCoursesPage({
     if (!result.legal) return false;
     const token = ++alternativeVerifyRef.current;
     setDecision('checking');setFeedback('בודק את המסע ואת התגובה…');
-    checkDecision(ChessCtor,analyzePosition,drill.fen,move,drill.acceptedUci[0]).then(d=>{
+    checkDecision(ChessCtor,analyzePosition,drill.fen,move,drill.acceptedUci[0],drill.originalUci).then(d=>{
       if(token!==alternativeVerifyRef.current)return;
       const correct=d.kind==='correct'||d.kind==='alternative';
       if(d.kind==='uncertain'||(!correct&&result.correct))throw Error('conflict');
       const updatedStats={correct:stats.correct+Number(correct),mistakes:stats.mistakes+Number(!correct)};
       const label=d.kind==='alternative'?'חלופה טובה':correct?'נכון':'טעות';
-      const message=label+' · '+d.line+' · '+d.text;
-      setBoardFen(d.move.fenAfter);setArrows([]);setFeedback(message);audio.cue(d.kind);
+      const message=label+' · '+d.text;
+      const sequence=[d.move.uci,...(d.reply?[d.reply.uci]:[])];
+      setMarked(correct?{correctSquare:d.move.to}:{wrongSquare:d.move.to});setBoardFen(d.move.fenAfter);setArrows([]);setFeedback(message);audio.cue(d.kind);
       const showReply=()=>{
         if(token!==alternativeVerifyRef.current)return;
-        setStats(updatedStats);setDecision(d.kind);setDrillSolved(correct);setBoardFen(d.fen);
-        saveInProgress(lockedLesson,'drills',drillIdx,d.fen,{stats:updatedStats,drillSolved:correct,decision:{kind:d.kind,feedback:message,hint}});
+        if(d.reply&&correct)setMarked(null);
+        const last=d.reply||d.move;
+        setArrows([{from:last.from,to:last.to,who:d.reply?'opp':'me'}]);
+        setLine(sequence);setStats(updatedStats);setDecision(d.kind);setDrillSolved(correct);setBoardFen(d.fen);
+        saveInProgress(lockedLesson,'drills',drillIdx,d.fen,{stats:updatedStats,drillSolved:correct,decision:{kind:d.kind,feedback:message,hint,line:sequence}});
       };
-      if(d.reply&&!audio.reduced)setTimeout(showReply,600);else showReply();
+      if(d.reply)setTimeout(showReply,800);else showReply();
     }).catch(()=>{
       if(token!==alternativeVerifyRef.current)return;
       setDecision('question');setFeedback('הבדיקה לא הכריעה. הניסיון לא נספר. אפשר לנסות שוב.');
@@ -453,13 +473,17 @@ export function BotCoursesPage({
     const message=hints[hint];
     if(!message)return;
     setHint(hint+1);setFeedback(message);
+    if(hint===1)setArrows([{from:currentDrill.bestArrow[0],to:currentDrill.bestArrow[1],who:'me'}]);
     saveInProgress(lockedLesson,'drills',drillIdx,currentDrill.fen,{decision:{kind:'question',feedback:message,hint:hint+1}});
   };
   const decisionControls=currentDrill&&h('div',{className:'evo-stage-actions'},
+    line.length>0&&h(DecisionLine,{Chess:ChessCtor,fen:currentDrill.fen,moves:line,shown:boardFen,onSelect:(f,m)=>{
+      setMarked(null);setBoardFen(f);setArrows(m?[{from:m.from,to:m.to,who:m.color===currentDrill.fen.split(' ')[1]?'me':'opp'}]:[]);
+    }}),
     h('small',null,'הצד שלך · '+(currentDrill.playerSide==='white'?'לבן':'שחור')),
     decision==='question'&&h(MoveEntry,{onMove:u=>handleDrillMove(u.slice(0,2),u.slice(2,4),u.slice(4))}),
-    decision==='question'&&h('button',{disabled:hint>=3,onClick:showHint},'רמז '+hint+'/3'),
-    decision==='mistake'&&h('button',{onClick:()=>openDrill(drillIdx)},'נסה שוב מעמדת המקור'),
+    decision==='question'&&h('button',{disabled:hint>=2,onClick:showHint},hint>=2?'הרמזים הוצגו':'רמז '+(hint+1)+' מתוך 2'),
+    decision==='mistake'&&h('button',{className:'primary',onClick:()=>openDrill(drillIdx)},'נסה שוב מעמדת המקור'),
     decision==='alternative'&&h('button',{onClick:()=>{
       const nextStats={...stats,correct:Math.max(0,stats.correct-1)};
       setStats(nextStats);openDrill(drillIdx);
@@ -512,13 +536,18 @@ export function BotCoursesPage({
   );
   return h(CoursePageShell, { Brand, LangButton, onBack, isOffline, launchError, canFinishPractice, onFinish: finishLesson },
       !lockedLesson
-        ? h(ReactObj.Fragment,null,filters,h(CourseListView, {
+        ? mateCourse?h(ReactObj.Fragment,null,
+            h('button',{className:'course-exit',onClick:()=>setMateCourse(false)},'חזרה לקורסים'),
+            h(MateCourse,{key:userId,userId}))
+          : h(ReactObj.Fragment,null,
+            MateCourse&&h('button',{className:'primary',onClick:()=>setMateCourse(true)},'קורס סיומים · מט ב־1 עד 5'),
+            filters,h(CourseListView, {
             courses, activeCourse, progress, followUps, inProgressLesson: evolutionState?.inProgressLesson || null,
             onSelectCourse: (id: string) => { setActiveCourseId(id); setLockedLesson(null); }, onOpenLesson: openLesson,
             onResume: resumeInProgress,
           }))
         : h(LessonWorkspaceView, {
-            decisionControls, activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
+            line,marked,hint,decisionControls,decision,reduced:audio.reduced, activeCourse, activeLesson: lockedLesson, stage, drillIdx, boardFen, arrows, feedback, drillSolved, sparMoves, stats,
             followUp: followUps.find(f => f.courseId === activeCourse?.id && f.lessonId === lockedLesson.id) || null,
             teacherBotObj, onBackToCourse: () => {alternativeVerifyRef.current++;setLockedLesson(null);}, onDrillMove: handleDrillMove, onSparringMove: handleSparringMove,
             onStartDrills: () => openDrill(0), onNextDrillOrSparring: nextDrillOrSparring, onLaunchSparringBot: onLaunchSparringBot && (async(teacher,fen,side)=>{setLaunchError('');try{await onLaunchSparringBot(teacher,pinned?.courseBotGame?.reachedFen || boardFen || fen,side);}catch{setLaunchError('טעינת גרסת האימון השמורה נכשלה. אפשר לנסות שוב.');}}),

@@ -37,7 +37,7 @@ def open_review(browser, width, height, destination="review"):
         return p
     p.locator('[data-home-destination="archive"]').first.click()
     p.locator('.vc-toggle').click()
-    btn=p.locator('[data-menu-page=review]')
+    btn=p.locator(f'[data-menu-page={destination}]')
     if not btn.is_visible(): btn.locator('..').locator('summary').click()
     btn.click()
     return p
@@ -95,3 +95,12 @@ if __name__=='__main__':
                 print(json.dumps(dict(width=w,game=g,runs=rows,ms={k:[round(statistics.median(x[k] for x in rows),2),round(max(x[k] for x in rows),2)] for k in ['elapsed','worker','residual','paint','asset','mockSave']})),flush=True)
             p.context.close()
         browser.close()
+
+def check_controls(page):
+    """Catch classic unstyled browser buttons on the screen under test."""
+    defaults=page.locator("button:visible,select:visible").evaluate_all("""els=>els.filter(el=>{
+      const css=getComputedStyle(el);
+      return css.borderStyle==='outset'||css.backgroundColor==='rgb(239, 239, 239)'||
+        css.backgroundColor==='rgb(107, 107, 107)';
+    }).map(el=>el.innerText.slice(0,50))""")
+    assert not defaults,defaults

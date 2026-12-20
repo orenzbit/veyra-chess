@@ -1,4 +1,5 @@
-import {checkDecision,decisionHints,MoveEntry} from '../decision.js';
+import {Owl} from "../owl.js";
+import {checkDecision,DecisionLine,decisionHints,MoveEntry} from '../decision.js';
 import {useLessonAudio} from '../lesson-audio.js';
 // "אימון אישי": practice kit of 15 puzzles built from the user's own mistakes, plus the DNA panel.
 import type { PuzzleDto } from './api.js';
@@ -74,7 +75,7 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
   const [saved]=useState(()=>kitId?data.readSession(kitId):null);
   const [idx, setIdx] = useState(saved?Math.min(saved.idx,kit.length):0);
   const [solved, setSolved] = useState(saved?.solved||0);
-  const [fb, setFb] = useState<{ kind: 'ok' | 'miss'; text: string } | null>(null);
+  const [fb, setFb] = useState<{ kind: 'ok' | 'miss'; text: string; wrongSquare?:string } | null>(null);
   const [misses, setMisses] = useState(0);
   const [locked, setLocked] = useState(false);
   const [hint, setHint] = useState(0);
@@ -84,6 +85,7 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
   const [practice,setPractice]=useState(false);
   const [auto,setAuto]=useState(false);
   const [detail,setDetail]=useState('');
+  const [line,setLine]=useState<string[]>([]);
   const [shown,setShown]=useState('');
   const audio=useLessonAudio();
   useEffect(()=>{
@@ -110,7 +112,7 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
   const cur = kit[idx] || null;
 
   function next() {
-    attempt.current++;setShown('');setDetail('');
+    attempt.current++;setLine([]);setShown('');setDetail('');
     clearTimeout(timer.current);
     answered.current = false; startedAt.current = Date.now();
     setFb(null); setHint(0); setLocked(false); setMisses(0); setIdx((i) => i + 1);
@@ -131,19 +133,19 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
         data.recordAttempt('regular',cur,{solved:ok,ms,move:uci,viaAlt:j.viaAlt});
       }
       answered.current=true;
-      setShown(d.move.fenAfter);
+      setLine([d.move.uci,...(d.reply?[d.reply.uci]:[])]);setShown(d.move.fenAfter);
       audio.cue(d.kind);
       if(d.reply)timer.current=setTimeout(()=>{
         if(token!==attempt.current)return;
         setShown(d.fen);audio.cue(d.reply.san.endsWith('+')?'check':d.reply.captured?'capture':'move');
-      },audio.reduced?0:650);
-      setDetail((d.kind==='alternative'?'חלופה טובה · ':'')+d.line+' · '+d.text+(consistent?'':' חלופה שאומתה מקומית, ללא דירוג.'));
+      },800);
+      setDetail((d.kind==='alternative'?'חלופה טובה · ':'')+d.text+(consistent?'':' חלופה שאומתה מקומית, ללא דירוג.'));
       if(ok){
         if(first)setSolved(n=>n+1);
         setFb({kind:'ok',text: j.viaAlt ? 'נכון! גם המהלך הזה עובד.' : 'נכון!'});
       }else{
         setMisses(n=>n+1);
-        setFb({kind:'miss',text: misses >= 1 ? 'לא מדויק. המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) : 'לא המהלך הזה. נסה שוב.'});
+        setFb({kind:'miss',wrongSquare:d.move.to,text: misses >= 1 ? 'לא מדויק. המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) : 'לא המהלך הזה. נסה שוב.'});
       }
     }).catch(()=>{
       if(token!==attempt.current)return;
@@ -151,8 +153,8 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
     });
     return 'wrong'; // Keep the immutable source until the async check returns.
   }
-  function retry() { setFb(null); setLocked(false); attempt.current++;clearTimeout(timer.current);setShown('');setDetail(''); }
-  function reveal() { if (cur) setFb({ kind: 'miss', text: 'המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) }); setMisses(2); }
+  function retry() { setFb(null); setLocked(false); setLine([]);attempt.current++;clearTimeout(timer.current);setShown('');setDetail(''); }
+  function reveal() { if(!cur)return;setLine([cur.solution[0]]);clearTimeout(timer.current);setShown(cur.fen);setDetail('בחר במסע כדי להציג את הפתרון על הלוח.'); if (cur) setFb({ kind: 'miss', text: 'המהלך הנכון: ' + sanFor(cur.fen, cur.solution[0]) }); setMisses(2); }
   function skip() { if (cur) next(); }
   async function removeCurrent() {
     if (!cur || cur.origin !== 'harvest') return;
@@ -183,28 +185,38 @@ export function PersonalView({ data, snap, analyzePosition }: { analyzePosition:
     : 'פאזל לדוגמה';
   const hintTxt=cur&&hint?decisionHints(Chess,cur.fen,cur.solution[0])[hint-1]:'';
   const unranked=practice||hint>0||answered.current;
-  return h('div', null, ...banners, header,
-    h('div', { className: 'botgame-layout' },
-      h(PuzzleBoard, { fen: shown||cur?.fen||'', orientation:cur?.fen.split(' ')[1], locked: locked || !cur, animate: !audio.reduced, onMove, label: 'לוח הפאזל' }),
-      h('aside', { className: 'coach-card bot-side-panel' },
-        h('div', { className: 'clocks' },
-          h('div', { className: 'clock-box active puzzle-stat' }, h('small', { className: 'muted' }, 'פאזל'), h('div', null, (idx + 1) + '/' + kit.length)),
-          h('div', { className: 'clock-box puzzle-stat' }, h('small', { className: 'muted' }, 'נכונים'), h('div', null, String(solved)))),
-        h('p', { className: 'muted puzzle-meta' }, cur ? 'תורך: ' + sideName(cur.fen) + ' • ' + (MOTIF_LABEL[cur.motif] || cur.motif) : '', h('br'), sourceLine),
-        h('strong',null,'מצא מסע ששומר על ההערכה הטובה ביותר.'),
-        h('label',null,h('input',{type:'checkbox',checked:practice,disabled:locked||!!hint||answered.current,onChange:e=>setPractice(e.target.checked)}),'אימון ללא דירוג'),
+  const prompt=cur.motif==='missed_mate'?'איך אפשר לתת מט? בדוק את משבצות המילוט.':cur.motif==='hanging_piece'?'איזה כלי נשאר בלי הגנה?':'מצא מסע ששומר על ההערכה הטובה ביותר.';
+  return h('div',{className:'personal-training'},...banners,
+    h('div',{className:'lesson-stage'+(audio.reduced?' still':'')},
+      h(PuzzleBoard,{correctSquare:fb?.kind==='ok'&&shown&&shown.split(' ')[1]!==cur.fen.split(' ')[1]?line[0]?.slice(2,4):undefined,
+        fen:shown||cur.fen,orientation:cur.fen.split(' ')[1],locked,animate:!audio.reduced,onMove,label:'לוח הפאזל',
+        wrongSquare:shown&&shown!==cur.fen?fb?.wrongSquare:undefined,
+        hintSquare:hint===1&&!locked?cur.solution[0].slice(0,2):undefined,
+        arrow:hint===2&&!locked?cur.solution[0]:shown===cur.fen?'':line[shown?.split(' ')[1]===cur.fen.split(' ')[1]?1:0]}),
+      h('aside',{className:'panel lesson-coach bot-side-panel'},
+        h('div',{className:'lesson-progress'},
+          h('span',{className:'puzzle-stat'},h('div',null,(idx+1)+'/'+kit.length),'פאזל'),
+          h('strong',null,'נכונים בניסיון ראשון · '+solved)),
+        h('progress',{value:idx+Number(fb?.kind==='ok'),max:kit.length,'aria-label':'התקדמות בסט'}),
+        h('div',{className:'muted puzzle-meta'},sideName(cur.fen)+' לשחק · '+(MOTIF_LABEL[cur.motif]||cur.motif)+' · '+sourceLine),
+        h('div',{className:'lesson-message',role:'status'},
+          h(Owl,{kind:fb?.kind==='ok'?'best':fb?'mistake':'book',loading:locked&&!fb,lang:'he'}),
+          h('div',{className:fb?'puzzle-feedback is-'+fb.kind:''},
+            h('strong',null,fb?fb.text:locked?'בודק…':prompt),
+            detail&&h('p',null,detail),hintTxt&&!fb&&h('p',{className:'puzzle-hint'},hintTxt))),
+        line.length>0&&h(DecisionLine,{Chess,fen:cur.fen,moves:line,shown,onSelect:f=>{
+          setAuto(false);clearTimeout(timer.current);setShown(f);
+        }}),
         h('small',null,unranked?'המשך התרגול ללא דירוג.':'מדורג · רק הניסיון הראשון נספר. טעות עלולה להוריד דירוג. רמז מבטל דירוג לחידה.'),
-        h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'המשך אוטומטי אחרי 6 שניות'),
-        audio.controls,
-        !locked&&h(MoveEntry,{onMove:uci=>onMove(uci)!=='illegal'}),
-        fb && h('div', { className: 'result-card puzzle-feedback is-' + fb.kind, role: 'status' }, h('h2', null, fb.text)),
-        detail&&h('p',{role:'status'},detail),
-        shown&&h('button',{onClick:()=>{clearTimeout(timer.current);setShown(cur.fen);}},'הצג עמדת מקור'),
-        hintTxt && h('p', { className: 'puzzle-hint' }, hintTxt),
-        h('div', { className: 'bot-side-actions' },
-          h('button', { onClick: () => {data.writeSession(kitId,idx,solved,true);setHint(v=>Math.min(3,v+1));}, disabled: !cur || hint >= 3 || locked }, hint === 0 ? 'רמז' : hint < 3 ? 'רמז נוסף' : 'אין רמזים נוספים'),
-          fb && h('button', { onClick: retry }, fb.kind==='miss'?'נסה שוב':'חזרה לתרגול מעמדת המקור'),
-          fb && fb.kind === 'miss' && misses < 2 && h('button', { onClick: reveal }, 'הצג פתרון'),
-          h('button', { className: 'primary', onClick: skip, disabled: !cur }, fb && fb.kind === 'ok' ? 'לפאזל הבא ←' : 'הפאזל הבא'),
-          cur && cur.origin === 'harvest' && h('button', { className: 'puzzle-remove', onClick: removeCurrent }, 'הסר פאזל זה')))));
+        h('div',{className:'lesson-actions'},
+          !locked&&h('button',{onClick:()=>{data.writeSession(kitId,idx,solved,true);setHint(v=>Math.min(2,v+1));},disabled:hint>=2},hint===0?'רמז':hint<2?'רמז נוסף':'אין רמזים נוספים'),
+          fb&&h('button',{className:fb.kind==='miss'?'primary':'',onClick:retry},fb.kind==='miss'?'נסה שוב':'תרגול חוזר'),
+          fb&&fb.kind==='miss'&&misses<2&&h('button',{ onClick: reveal }, 'הצג פתרון'),
+          h('button',{className:fb?.kind==='miss'?'':'primary',onClick:skip,disabled:locked&&!fb},fb?.kind==='ok'?'לפאזל הבא ←':'הפאזל הבא')),
+        h('div',{className:'lesson-options'},!locked&&h(MoveEntry,{onMove:uci=>onMove(uci)!=='illegal'}),
+          h('details',null,h('summary',null,'מצב אימון, צליל והמשך'),
+           h('label',null,h('input',{type:'checkbox',checked:practice,disabled:locked||!!hint||answered.current,onChange:e=>setPractice(e.target.checked)}),'אימון ללא דירוג'),
+           h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'המשך אוטומטי אחרי 6 שניות'),
+           audio.controls,cur.origin==='harvest'&&h('button',{className:'puzzle-remove',onClick:removeCurrent},'הסר פאזל זה'))))),
+    header);
 }
