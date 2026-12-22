@@ -1,0 +1,162 @@
+[
+  {
+    "number": 193,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "main",
+    "head": "codex/p306-read-repair",
+    "head_sha": "9900087be9680bc8a63dafd79252acbdcd8cbfea",
+    "base_sha": "19a5d95e4be454edfc44e484523df04592d2b866"
+  },
+  {
+    "number": 192,
+    "state": "open",
+    "merged": false,
+    "draft": false,
+    "base": "main",
+    "head": "bot-engine-legends",
+    "head_sha": "7a6f4ae49628f247239051daf8fdfb2d6bd1e614",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 173,
+    "state": "open",
+    "merged": false,
+    "draft": false,
+    "base": "main",
+    "head": "fix/connect-dna-to-personal-evolution-2026-12-01",
+    "head_sha": "bfc9f76973594ee0e810bd678cba09221a76ac4b",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 174,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "main",
+    "head": "fix/puzzles-from-confirmed-dna-report",
+    "head_sha": "0044d1b443b8244cfff4723883999fcab86f9c6f",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 181,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "main",
+    "head": "feature/veyra-ai-coach-foundation-2026-12-05",
+    "head_sha": "7dedd276eaad5b7fc198479f27798fd790e21f59",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 182,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "main",
+    "head": "feature/veyra-ai-provider-adapters-2026-12-05",
+    "head_sha": "0e15cf049bc10448eef9d4924d8a52d6f1c55645",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 183,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "main",
+    "head": "feature/veyra-ai-connections-2026-12-05",
+    "head_sha": "2891098188a7f58609f97e91f3b190a274e84595",
+    "base_sha": "9259c49c3fc474c50473ebdcfe1d8fa0b653494d"
+  },
+  {
+    "number": 184,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "feature/veyra-ai-connections-2026-12-05",
+    "head": "feature/veyra-ai-chat-memory-2026-12-05",
+    "head_sha": "1e784f0c6dc186870e049b1400200dec4871a346",
+    "base_sha": "2891098188a7f58609f97e91f3b190a274e84595"
+  },
+  {
+    "number": 186,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "feature/veyra-ai-chat-memory-2026-12-05",
+    "head": "feature/veyra-ai-coach-ui-v3-2026-12-05",
+    "head_sha": "77ae249c208995fb73e0f5bea2afc53c6370785e",
+    "base_sha": "1e784f0c6dc186870e049b1400200dec4871a346"
+  },
+  {
+    "number": 187,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "feature/veyra-ai-coach-ui-v3-2026-12-05",
+    "head": "feature/veyra-ai-privacy-gates-2026-12-06",
+    "head_sha": "b8b285ba355493c8ccee17c593e74bafdd7fe7f4",
+    "base_sha": "77ae249c208995fb73e0f5bea2afc53c6370785e"
+  },
+  {
+    "number": 188,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "feature/veyra-ai-privacy-gates-2026-12-06",
+    "head": "feature/veyra-ai-containment-2026-12-06",
+    "head_sha": "fee6e58ee6c9fc27566bf608bf8cf5967e701c43",
+    "base_sha": "b8b285ba355493c8ccee17c593e74bafdd7fe7f4"
+  },
+  {
+    "number": 190,
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "base": "feature/veyra-ai-containment-2026-12-06",
+    "head": "feature/veyra-ai-proactive-coach-v1-2026-12-06",
+    "head_sha": "d6f1e46d68fd2858212873d6eac8cfaa0acb91cd",
+    "base_sha": "fee6e58ee6c9fc27566bf608bf8cf5967e701c43"
+  },
+  {
+    "number": 168,
+    "state": "closed",
+    "merged": true,
+    "draft": false,
+    "base": "main",
+    "head": "feat/dna-courses-tilt-pastyou",
+    "head_sha": "bf71df97defda0a8dfb2a2e828baa17834455f53",
+    "base_sha": "e0ddb30e130ddef1e3d2efdb87194efb6f8b8f50"
+  },
+  {
+    "number": 169,
+    "state": "closed",
+    "merged": true,
+    "draft": false,
+    "base": "main",
+    "head": "feat/bot-groups-dialogue-strength",
+    "head_sha": "64a688a9cd04754ef0ada0849f4f628640d21f2f",
+    "base_sha": "8cc2b8b05bcb1d0e98aaa44b9b81b845aacc014f"
+  },
+  {
+    "number": 170,
+    "state": "closed",
+    "merged": true,
+    "draft": false,
+    "base": "main",
+    "head": "feat/dna-fast-scan-custom-counts",
+    "head_sha": "7c1e704eee15135211c223b50eb22cd5a021e386",
+    "base_sha": "99fb0bf8d0968c0fdfd1658b1876ba7e10d04c85"
+  },
+  {
+    "number": 171,
+    "state": "closed",
+    "merged": true,
+    "draft": false,
+    "base": "feat/dna-courses-tilt-pastyou",
+    "head": "feat/oren-personal-learning",
+    "head_sha": "963f5abfd2814ff7490f8c777f414993a1f2992d",
+    "base_sha": "d50bfa2aac6cd2aafa6fb24ce7c27f6c35884372"
+  }
+]

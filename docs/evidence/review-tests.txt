@@ -1,0 +1,141 @@
+Focused unit tests • node --test scripts/check-{learning-history,evidence,mate-path,teaching,practical-evidence,opening-path}.mjs
+✔ no phantom confirmation after a failed save or a mismatched report (1.151942ms)
+✔ cache validates schema, engine, played move and length (27.047391ms)
+✔ full FEN clock, coalescing and recovery after rejection (1.845686ms)
+✔ terminate rejects startup without waiting for timeout (1.235278ms)
+✔ account change stops queued requests and retry uses existing game records (1.473597ms)
+✔ bundled WASM counts plies down to actual checkmate on both sides (438.86194ms)
+✔ no distance from legacy sentinel, final mate or partial gaps (16.432187ms)
+✔ decision branches, legal counter and evidence failure (35.608363ms)
+✔ identity, game counts and holdout isolation (12.7172ms)
+✔ trap gate with synthetic scores, multiple defences, no intent from rank alone (181.131283ms)
+✔ enhanced bots respect terminal draws even with legal moves and search cap 4 (1.255439ms)
+✔ WASM excludes a routine recapture after 1.e4 a6 2.Bxa6 (124.10711ms)
+✔ spaced reviews respect time, retries and version isolation (3.564051ms)
+✔ corrupt or unwritable store never clobbers previous history (0.615917ms)
+✔ pacing requires 20 different puzzles and accounts for hints, time, theme and success (14.244617ms)
+✔ bounded history, sample uncertainty and priority by severity (50.379352ms)
+✔ r exact table integrity (1.622972ms)
+✔ q exact table integrity (0.296406ms)
+✔ mate in 1 against longest resistance (55.710116ms)
+✔ mate in 2 against longest resistance (94.964934ms)
+✔ mate in 3 against longest resistance (155.939659ms)
+✔ mate in 4 against longest resistance (199.49698ms)
+✔ mate in 5 against longest resistance (118.086363ms)
+✔ stalemate, illegal input and equivalent starts (2.114811ms)
+77 1822
+22 Set(10) {
+  'Be3',
+  'Bg5',
+  'Be2',
+  'Bc4',
+  'f4',
+  'h3',
+  'g3',
+  'Rg1',
+  'g4',
+  'f3'
+}
+✔ all selectable lines preserve their prefix and replay legally (101494.595577ms)
+✔ Najdorf includes long continuations for ten sixth moves, each step has two hints (6932.332557ms)
+✔ all counted replies are legal. A missing, corrupt or small sample is withheld (7004.097989ms)
+✔ all retained positions have legal counts, known provenance and the audited digest (439.111876ms)
+✔ synthetic scores and counts isolate the minimum evidence for a quiet bait (284.583299ms)
+✔ WASM agrees at two depths, accepts several defenses and rejects an ordinary opening (1195.310654ms)
+✔ different editorial questions with mute and rotation at game_start (13.375309ms)
+✔ different editorial questions with mute and rotation at check (0.538901ms)
+✔ enhanced search plays mate despite competing captures and style bonuses (285.315535ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120386.328195
+Integration / regression exit codes
+unit 0
+node scripts/check-bot-dialogue.mjs 0
+node scripts/check-move-class-style.mjs 0
+node scripts/check-puzzle-practice.mjs 0
+npm run check 0
+npm run check:evolution 0
+npm run check:puzzles 0
+Local browser • selected lines from successful runs with fixture services
+--- continue3
+PASS 1024 italian 2 menu, side, engine boundary
+PASS 1024 french 4 menu, side, engine boundary
+PASS 1024 london-system 1 menu, side, engine boundary
+PASS 1024 Old Benoni, 8 decisions, transfer, immutable source, resume
+PASS 390 italian 2 menu, side, engine boundary
+PASS 390 french 4 menu, side, engine boundary
+PASS 390 london-system 1 menu, side, engine boundary
+PASS 390 Old Benoni, 8 decisions, transfer, immutable source, resume
+--- opening-session-pr
+PASS 1024 board, keyboard-accessible hints, resume, correct, reply
+PASS 1024 sample, counter, retry
+PASS completion, transfer, return, non-Najdorf trainer and old board
+PASS 390 board, keyboard-accessible hints, resume, correct, reply
+PASS 390 sample, counter, retry
+--- learning-browser-pr
+PASS 1024 free analysis, undo, return, hints, independent practice, event
+PASS 1024 topic choice, fallback, manual override
+PASS 390 free analysis, undo, return, hints, independent practice, event
+PASS 390 topic choice, fallback, manual override
+--- decision-browser-pr
+PASS legal response, retry, graded hint and mate explanation
+PASS streak highlights only origin, then shows arrow
+PASS Rush feedback during existing lock and next board reset
+--- personal-course-browser-pr
+PASS isolated second account
+--- trap-browser-pr
+PASS 1024 positive and negative, navigation, two badges, correct source
+PASS 390 positive and negative, navigation, two badges, correct source
+--- fallback-pr
+PASS unavailable extension file keeps original lesson and hints
+PASS corrupt reply sample withheld, engine-only result identified
+Deterministic CSV archive replay + cmp
+{'archive': '3328542bf79be8aedc4766e498e8aae60bd30fc50f1a7b4cae61d348fb313aaf', 'parser': '1.11.2', 'source': 'chess-games-dataset', 'counts': Counter({'candidateRows': 1685524, 'recorded': 48685, 'inferred': 47909, 'csv': 1344, 'unique': 1287, 'eligible': 506}), 'excluded': Counter({'ambiguous promotion': 57}), 'sha256': '01b05f46edadbce426aa0590259aa998b582092f80abdd96b76b822cadc1b0d7', 'scope': 'Decisive games only. Unique legal sequences. Each position counted once per game. No ratings or clocks.'}
+PASS
+Initial extended opening coverage • check-all-openings.mjs
+{
+  openings: 77,
+  lines: 1822,
+  unique: 1251,
+  terminal: 2,
+  drills: 1249,
+  engine: 1227,
+  strategic: 22
+}
+✔ the generated extensions correspond to this repertoire and WASM engine (2.064655ms)
+✔ all opening selections lead to playable, explained continuations or a verified game end (212226.405067ms)
+✔ all legal checking moves qualify for a checking exercise, with no quiet false positives (4.830005ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212416.768675
+Final extended opening coverage after explanation changes • check-all-openings.mjs
+{
+  openings: 77,
+  lines: 1822,
+  unique: 1251,
+  terminal: 2,
+  drills: 1249,
+  engine: 1227,
+  strategic: 22
+}
+✔ the generated extensions correspond to this repertoire and WASM engine (1.884284ms)
+✔ all opening selections lead to playable, explained continuations or a verified game end (112517.060398ms)
+✔ all legal checking moves qualify for a checking exercise, with no quiet false positives (4.833531ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112639.066767

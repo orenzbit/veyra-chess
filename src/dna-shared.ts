@@ -60,3 +60,11 @@ export async function prepareDailyCache(games, reusable, fingerprint, request, i
   }
   return prepared;
 }
+
+// A 200 HTML login page or an unrelated acknowledgement must never commit a scan.
+export function confirmedDnaSave(response: any, reportId?: string) {
+  const data = response?.data;
+  if (!response?.ok || data?.ok !== true || data.saved !== true) return false;
+  return reportId ? data.reportId === reportId :
+    data.engineVersion === DNA_ENGINE_VERSION && data.analysisSchemaVersion === DNA_ANALYSIS_SCHEMA_VERSION;
+}

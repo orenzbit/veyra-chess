@@ -1,3 +1,5 @@
+import {MoveMark, type MoveMarks} from '../move-mark.js';
+import {drawBoardArrowsAligned} from '../board-arrows.js';
 // Shared puzzle board (cm-chessboard + the rules layer). Used by the personal-training and Rush views.
 // The board is created once; input always goes through refs so it sees the current puzzle.
 const Chess = (window as any).ChessLib.Chess;
@@ -30,7 +32,17 @@ export function sideName(fen: string): string { return fen.split(' ')[1] === 'w'
  * Props: fen (position), locked (ignore input), animate, onMove(uci) -> verdict.
  * 'correct' keeps the piece where it was dropped; 'wrong' / 'illegal' snap it back.
  */
-export function PuzzleBoard({ fen, locked, animate, onMove, label }: { fen: string; locked: boolean; animate: boolean; onMove: (uci: string) => Verdict; label?: string }) {
+export function PuzzleBoard({ correctSquare, wrongSquare, hintSquare, fen, orientation, locked, animate, onMove, label, arrow }: MoveMarks & { arrow?:string; fen: string; orientation?:string; locked: boolean; animate: boolean; onMove: (uci: string) => Verdict; label?: string }) {
+  const overlay=useRef<SVGSVGElement|null>(null);
+  useEffect(()=>{
+    const draw=()=>{
+      if(overlay.current&&hostRef.current)drawBoardArrowsAligned(overlay.current,hostRef.current,
+        arrow?[{from:arrow.slice(0,2),to:arrow.slice(2,4),who:orientation===fen.split(' ')[1]&&locked?'opp':'me'}]:[],
+        orientation==='b'?'black':'white');
+    };
+    const t=setTimeout(draw,40);window.addEventListener('resize',draw);
+    return ()=>{clearTimeout(t);window.removeEventListener('resize',draw);};
+  },[fen,arrow,orientation,locked]);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const boardRef = useRef<any>(null);
   const fenRef = useRef(fen);
@@ -67,12 +79,12 @@ export function PuzzleBoard({ fen, locked, animate, onMove, label }: { fen: stri
     const b = boardRef.current;
     if (!b) return;
     setPromo(null);
-    const want = fen.split(' ')[1] === 'w' ? COLOR.white : COLOR.black;
+    const want = (orientation || fen.split(' ')[1]) === 'w' ? COLOR.white : COLOR.black;
     try {
       b.setPosition(fen, animate);
       if (b.getOrientation() !== want) b.setOrientation(want, animate);
     } catch { /* board is being torn down */ }
-  }, [fen]);
+  }, [fen,orientation]);
 
   function choose(letter: string) {
     const p = promo; setPromo(null);
@@ -88,7 +100,8 @@ export function PuzzleBoard({ fen, locked, animate, onMove, label }: { fen: stri
 
   const white = fen.split(' ')[1] === 'w';
   return h('div', null,
-    h('div', { className: 'board-wrap bot-board-wrap' }, h('div', { ref: hostRef, className: 'board', role: 'img', 'aria-label': label || 'לוח שחמט', 'data-ready': locked ? 'false' : 'true' })),
+    h('div', { className: 'board-wrap bot-board-wrap' }, h('div', { ref: hostRef, className: 'board', role: 'img', 'aria-label': label || 'לוח שחמט', 'data-ready': locked ? 'false' : 'true' }),orientation&&h('svg',{ref:overlay,className:'arrow-layer','aria-hidden':true}),
+      h(MoveMark,{correctSquare,wrongSquare,hintSquare,orientation:(orientation||fen.split(' ')[1])==='b'?'black':'white'})),
     promo && h('div', { className: 'puzzle-promo' },
       h('span', { className: 'muted' }, 'בחר כלי להכתרה:'),
       ...PROMO_PIECES.map((pc) => h('button', { key: pc.letter, onClick: () => choose(pc.letter) }, (white ? pc.white : pc.black) + ' ' + pc.name)),

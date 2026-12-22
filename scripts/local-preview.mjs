@@ -31,6 +31,7 @@ const nowIso = () => new Date().toISOString();
 const isoDate = (d) => d.toISOString().slice(0, 10);
 const readJson = (path, fallback) => { try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return fallback; } };
 
+const dnaEngine='chessy-ai-fast-v2-depth16-node250000-scoring-2026-10-26';
 const store = {
   progress: {},
   appState: {},
@@ -227,9 +228,9 @@ async function api(req, res, url) {
     }
     case 'chess-dna': {
       if (method === 'GET' && action === 'latest') return send(res, 200, { ok: true, report: store.dnaReport ? { report_json: store.dnaReport, created_at: nowIso() } : null });
-      if (method === 'GET' && action === 'games') { const fps = String(q.get('fingerprints') || '').split(',').filter(Boolean); return send(res, 200, { ok: true, games: fps.filter((f) => store.dnaGames.has(f)).map((f) => ({ fingerprint: f, game_json: store.dnaGames.get(f) })) }); }
-      if (b.action === 'save-game' && b.fingerprint) { store.dnaGames.set(b.fingerprint, b.game?.analysis ?? b.game); return send(res, 200, { ok: true }); }
-      if (b.action === 'save-report' && b.report) { store.dnaReport = b.report; return send(res, 200, { ok: true, reportId: b.reportId || 'local-report' }); }
+      if (method === 'GET' && action === 'games') { const fps = String(q.get('fingerprints') || '').split(',').filter(Boolean); return send(res, 200, { ok: true, games: fps.filter((f) => store.dnaGames.has(f)).map((f) => ({ fingerprint: f, engine_version:dnaEngine, analysis_schema_version:2, game_json: store.dnaGames.get(f) })) }); }
+      if (b.action === 'save-game' && b.fingerprint) { store.dnaGames.set(b.fingerprint, b.game); return send(res, 200, { ok: true, saved:true, engineVersion:dnaEngine, analysisSchemaVersion:2 }); }
+      if (b.action === 'save-report' && b.report) { store.dnaReport = b.report; return send(res, 200, { ok: true, saved:true, reportId: b.reportId || 'local-report' }); }
       return send(res, 200, { ok: true });
     }
     case 'daily-streak': {

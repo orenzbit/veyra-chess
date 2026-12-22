@@ -71,6 +71,7 @@ function fixture(response, owner = 'account-a') {
     authUser: owner ? { id: owner } : null,
     dnaOwnerRef: { current: owner },
     dnaLoadRequestRef: { current: 0 },
+    dnaRunLockRef: { current: false },
     setPage: value => { state.page = value; },
     setDnaReport: value => { state.report = value; },
     setDnaError: value => { state.error = value; },

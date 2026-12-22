@@ -75,7 +75,11 @@ try {
     await page.screenshot({ path: OUT_DIR + '/' + game.id + '-summary.png', fullPage: true });
 
     // The review screen defaults to White as "me", so the first column is White and the second Black.
-    const number = text => Number(String(text).split(':').pop().trim());
+    const number = text => {
+      const match = /^(?:Accuracy:|אומדן ≈)\s*(\d+(?:\.\d+)?)$/.exec(String(text).trim());
+      assert.ok(match, game.id + ': unexpected summary statistic: ' + text);
+      return Number(match[1]);
+    };
     const got = {
       accuracy: { white: number(stats[0]), black: number(stats[2]) },
       rating: { white: number(stats[1]), black: number(stats[3]) },

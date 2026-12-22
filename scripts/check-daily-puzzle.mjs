@@ -108,7 +108,7 @@ const guardedPage = await readFile(join(root, 'src', 'puzzle-page.ts'), 'utf8');
 for (const token of [
   "syncDaily('initial')", "syncDaily('zone')", "syncDaily('rollover')", 'canAutoSwitchDaily(reason, board)', 'touchedRef.current = false;',
   "if (ev.type === 'moveInputStarted') { touchedRef.current = true; return true; }", 'touchedRef.current = true;\n    let c: any;',
-  'if (current && hintLevel < 3) { touchedRef.current = true;', 'touched: touchedRef.current', 'locked: lockedRef.current',
+  'if (current && hintLevel < 2) { touchedRef.current = true;', 'touched: touchedRef.current', 'locked: lockedRef.current',
 ]) assert.ok(guardedPage.replace(/\r\n/g, '\n').includes(token.replace(/\r\n/g, '\n')), 'puzzle-page.ts is missing: ' + token);
 
 // Wiring in the puzzles page: the streak tab starts on the daily puzzle with both labels and the solved state.

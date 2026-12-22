@@ -1,0 +1,138 @@
+--- final-build.log ---
+offline manifest: 208 files; sw.js stamped
+--- logic.post ---
+✔ no phantom confirmation after a failed save or a mismatched report (4.323423ms)
+✔ cache validates schema, engine, played move and length (31.973566ms)
+✔ full FEN clock, coalescing and recovery after rejection (4.319206ms)
+✔ terminate rejects startup without waiting for timeout (1.227757ms)
+✔ account change stops queued requests and retry uses existing game records (42.502072ms)
+✔ bundled WASM counts plies down to actual checkmate on both sides (707.889788ms)
+✔ no distance from legacy sentinel, final mate or partial gaps (3.714708ms)
+✔ decision branches, legal counter and evidence failure (89.97349ms)
+✔ identity, game counts and holdout isolation (16.927663ms)
+✔ trap gate with synthetic scores, multiple defences, no intent from rank alone (413.547163ms)
+✔ enhanced bots respect terminal draws even with legal moves and search cap 4 (1.655139ms)
+✔ WASM excludes a routine recapture after 1.e4 a6 2.Bxa6 (390.753317ms)
+✔ r exact table integrity (2.332518ms)
+✔ q exact table integrity (0.496727ms)
+✔ mate in 1 against longest resistance (206.524986ms)
+✔ mate in 2 against longest resistance (209.426535ms)
+✔ mate in 3 against longest resistance (242.028685ms)
+✔ mate in 4 against longest resistance (267.243675ms)
+✔ mate in 5 against longest resistance (194.506523ms)
+✔ stalemate, illegal input and equivalent starts (3.884814ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3847.930866
+--- paths2.log ---
+✔ all selectable lines preserve their prefix and replay legally (83086.744684ms)
+✔ Najdorf includes long continuations for ten sixth moves, each step has two hints (1602.772201ms)
+✔ all counted replies are legal. A missing, corrupt or small sample is withheld (4699.933839ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90372.566051
+--- mates.log ---
+q 144508 Counter({0: 199492, 5: 26164, 4: 19964, 3: 9064, 2: 5012, 1: 2448}) ccce628f830c78b869deffe2aada1708de58dd307d4f3ee0e34f1dadc434f985
+r 175168 Counter({0: 245356, 5: 4848, 2: 4676, 3: 3852, 4: 1900, 1: 1512}) fefa4161b27b783f13a7d21f7b6fe6a00074aa515cf1866d8300ca015958ead5
+--- decision-rerun.log ---
+PASS legal response, retry, graded hint and mate explanation
+PASS streak highlights only origin, then shows arrow
+PASS Rush feedback during existing lock and next board reset
+PASS
+--- opening-session.post ---
+PASS 1024 board, keyboard-accessible hints, resume, correct, reply
+engine טעות לפי החיפוש · Ne6
+
+אחרי 6. Ne6 הפרש תוקף את המלכה ב-d8. המנוע מציע 6… Bxe6 שלוכד את הפרש ב-e6, וכך הרץ תוקף את הרגלי ב-a2. הערכה ללבן לפני ואחרי המסע +0.91 ← -3.08.
+
+Ne6 Bxe6
+engine חלופה טובה לפי החיפוש · Bg5
+
+אחרי 6. Bg5 הרץ תוקף את הפרש ב-f6. המנוע מציע 6… Nbd7. הערכה ללבן לפני ואחרי המסע +0.91 ← +0.57.
+
+Bg5 Nbd7
+PASS 1024 sample, counter, retry
+application טעות לפי החיפוש
+
+לבן שיחק 7. f3 מ-f2 ל-f3. המנוע מציע 7… e5, וכך הרגלי תוקף את הפרש ב-d4. הערכה ללבן לפני ואחרי המסע +1.01 ← -0.07.
+
+f3 e5
+PASS completion, transfer, return, non-Najdorf trainer and old board
+PASS 390 board, keyboard-accessible hints, resume, correct, reply
+engine טעות לפי החיפוש · Ne6
+
+אחרי 6. Ne6 הפרש תוקף את המלכה ב-d8. המנוע מציע 6… Bxe6 שלוכד את הפרש ב-e6, וכך הרץ תוקף את הרגלי ב-a2. הערכה ללבן לפני ואחרי המסע +0.91 ← -3.08.
+
+Ne6 Bxe6
+engine חלופה טובה לפי החיפוש · Bg5
+
+אחרי 6. Bg5 הרץ תוקף את הפרש ב-f6. המנוע מציע 6… Nbd7. הערכה ללבן לפני ואחרי המסע +0.91 ← +0.57.
+
+Bg5 Nbd7
+PASS 390 sample, counter, retry
+--- mate-browser.post ---
+PASS 1024 demo, stalemate, retry, two hints, mate and alternate via keyboard
+PASS 1024 5 moves with replies, reload, new card
+PASS corrupt table rejected, retry
+PASS 390 demo, stalemate, retry, two hints, mate and alternate via keyboard
+PASS 390 5 moves with replies, reload, new card
+--- review-evidence.post ---
+1024 {'x': 570.84375, 'y': 198.171875, 'width': 318, 'height': 318}
+PASS 1024
+390 {'x': 27, 'y': 202.6875, 'width': 336, 'height': 336}
+PASS 390
+--- dna-retry.post ---
+PASS save failure preserved previous report and retry replaced it
+--- personal-course-browser.post ---
+DRILL 0 f4e5
+DRILL 1 e4d5
+RESULT {"scenario": "better", "baseline": [16, 30], "after": [1, 10], "improved": true}
+PASS isolated second account
+--- evolution-rebuild.log ---
+PASS: Tilt Radar splits exact >30m gaps AND separates 6 date-only losses across 6 calendar days
+PASS: Clock Radar binds [%clk] to exact move/color even when a move is missing its clock tag
+PASS: Connected DNA->Bot loop: Before->After diff, shared holdout, gate enforcement, idempotency & out-of-order safety
+PASS: Server evolution-state.mjs enforces owner-only public Oren publish, private user_id isolation & stale scan guard
+PASS: Hybrid Bot Courses inject real mistakes (<5 games vs recurring), fix all 3 bot-first sparring lessons & enforce real sparring goal
+PASS: Training modes (Blunder Rewind example badge, shallow Coach guard, real Micro-Loop completion) & 61-bot ladder integrity
+PASS: all 6/6 evolution feature checks verified.
+check-evolution-legacy-state: PASS
+--- check:board-assets.after ---
+PASS: official artwork identity, 12 pieces, all board surfaces and narrowly scoped license exception.
+--- npm run suite exit codes (first pass) ---
+check:puzzles 0
+check 0
+check:evolution 1
+check:access 0
+check:daily-streak 0
+check:mit-only 0
+check:board-assets 0
+check:coach-explain 0
+check:coach-review 0
+check:bot-worker 0
+check:review-determinism 0
+check:chess-dna 0
+check:dna-speed 0
+--- check:evolution after rebuilding, repeated on resume ---
+PASS: all 6/6 evolution feature checks verified.
+check-evolution-legacy-state: PASS
+--- check:chess-dna.after ---
+check-dna-puzzles: 12/12 PASS
+check-supabase-retry: 9/9 PASS
+--- check:dna-speed.after ---
+BENCHMARK (8 games, real Chessy MIT WASM):
+  Before (1 worker, no FEN cache):  34168 ms
+  Mobile (2 workers + FEN cache):   14879 ms (2.3x speedup, 37 FEN cache hits, 100% identical)
+  Desktop (4 workers + FEN cache):  14095 ms (2.42x speedup, 8 FEN cache hits, 100% identical)
+PASS: REAL Chessy MIT WASM Before vs After benchmark (Desktop 4w & Mobile 2w + FEN cache) is 100% bit-for-bit identical
+PASS: all 4/4 DNA speed & custom counts checks verified.

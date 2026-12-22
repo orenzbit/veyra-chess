@@ -36,7 +36,7 @@ function the(p: Piece | string) { return 'ה' + NAME[typeof p === 'string' ? p :
 // Hebrew verbs agree with the piece: the queen is feminine, every other piece masculine.
 function g(p: Piece | string, masc: string, fem: string) { return (typeof p === 'string' ? p : p.type) === 'q' ? fem : masc; }
 
-function readBoard(c: ChessLike): Board {
+export function readBoard(c: ChessLike): Board {
   const b: Board = new Map();
   for (const row of c.board()) for (const cell of row) if (cell) b.set(cell.square, { type: cell.type, color: cell.color });
   return b;
@@ -221,12 +221,16 @@ export function reviewMoveExplanation(Chess: ChessCtor, fen: string, playedUci: 
   if (result?.classification === 'book' && result.explanation) parts.push(result.explanation);
   if (reply) {
     const effect = moveEffect(Chess, reply);
-    parts.push(`המנוע מציע ${coachMoveLabel(reply)}${effect ? `, וכך ${effect}` : ''}.`);
+    const capture = reply.captured ? ` שלוכד את ${capturedPieceDescription(reply)}` : '';
+    parts.push(`המנוע מציע ${coachMoveLabel(reply)}${capture}${effect ? `, וכך ${effect}` : ''}.`);
   } else if (!result) parts.push('אין נתוני מנוע למסע הזה.');
   if (result?.bestUci && result.bestUci !== playedUci && ['mistake', 'inaccuracy', 'miss', 'blunder', 'brilliant'].includes(result.classification)) {
     const [alternative] = lineSteps(Chess, fen, [result.bestUci]);
     if (alternative) {
-      const effect = moveEffect(Chess, alternative);
+      const target=reply?.capturedSquare;
+      const board=readBoard(new Chess(alternative.fenAfter));
+      const supported=target && board.get(target)?.color===played.color && attacksFrom(board,alternative.to).includes(target);
+      const effect = supported ? `הכלי ב-${alternative.to} מגן על ${the(board.get(target))} ב-${target}` : moveEffect(Chess, alternative);
       parts.push(`במקום ${played.san} המנוע מעדיף ${alternative.san}${effect ? `, כי ${effect}` : ''}.`);
     }
   }

@@ -500,6 +500,22 @@ function buildCandidates(event: BoardDialogueEvent, voice: BotVoice): BilingualL
   }
 }
 
+// Veyra teaching prompts. Editorial questions for simulated coaches, not player quotations.
+const teaching: Record<string, [string,string,string,string]> = {
+  tal:['איזה מסע פיתוח יכול ליצור גם איום?','Which developing move could also make a threat?','שח. האם אפשר להשיב באיום נגדי?','Check. Can the reply create a counterthreat?'],
+  karpov:['איזו משבצת כדאי למנוע מהיריב לתפוס?','Which square would you deny your opponent?','שח. איזו הגנה מצמצמת גם את אפשרויות היריב?','Check. Which defense also limits the opponent’s options?'],
+  polgarj:['איך אפשר לפתח כלי ולשמור על היוזמה?','How can a piece develop while keeping the initiative?','שח. מי יכול לקחת את היוזמה אחרי התגובה?','Check. Who can take the initiative after the reply?'],
+  kasparov:['איזו דחיפת רגלי במרכז תפתח קו לרץ?','Which central pawn push opens a line for a bishop?','שח. איזה קו ייפתח אם המלך יזוז?','Check. Which line would a king move open?'],
+  capablanca:['איזה כלי הכי קל להכניס למשחק?','Which piece is easiest to bring into play?','שח. האם חילוף יכול לפשט את ההגנה?','Check. Could an exchange simplify the defense?'],
+  carlsen:['איך אפשר לשמור על שתי תוכניות פתוחות?','How can you keep two plans available?','שח. איזו תשובה תשאיר יותר אפשרויות להמשך?','Check. Which reply leaves more options for later?'],
+  anand:['בחר שני מסעים למרכז. מה ההבדל ביניהם?','Pick two central moves. What changes between them?','שח. כמה תשובות חוקיות יש לפני שבוחרים?','Check. How many legal replies can you count?'],
+  nakamura:['לפני שמזיזים כלי, מה תגובת היריב הראשונה שעולה בדעתך?','Before moving, what reply comes to mind first?','שח. מה קל לפספס בתגובה המהירה ביותר?','Check. What might the quickest reply overlook?'],
+  anderssen:['אילו אלכסונים כדאי לפתוח עבור הרצים?','Which diagonals would you open for the bishops?','שח. איזו משבצת מילוט עדיין פנויה ובטוחה?','Check. Is there a safe escape square?'],
+  fischer:['איזה מסע שולט במרכז ומכין את ההצרחה?','Which move controls the center and prepares castling?','שח. האם אפשר ללכוד את הכלי שנותן שח?','Check. Can the checking piece be captured?'],
+  marshall:['איזה מסע טבעי של היריב כדאי לבדוק לעומק?','Which natural reply deserves a closer look?','שח. מה המחיר של חסימה, אם היא אפשרית?','Check. If blocking is possible, what would it cost?'],
+  morphy:['כמה מסעי פיתוח נדרשים לפני הצרחה קצרה?','How much development is needed before castling short?','שח. האם אפשר לפתח כלי תוך כדי הגנה?','Check. Can a piece develop while defending?'],
+};
+
 export function selectDialogueBubble(
   bot: any,
   event: BoardDialogueEvent | null,
@@ -519,9 +535,13 @@ export function selectDialogueBubble(
   const candidates = buildCandidates(event, voice);
   if (!candidates.length) return { bubble: null, tracker };
 
+  const key=String(bot?.id||bot?.slug||'').toLowerCase();
+  const pair=Object.prototype.hasOwnProperty.call(teaching,key)?teaching[key]:null;
+  const offset:number=event.type==='game_start'?0:event.type==='check'?2:-1;
+  if(pair&&offset>=0)candidates.unshift({id:'lesson-'+key+'-'+event.type,he:pair[offset],en:pair[offset+1]});
   const fresh = candidates.filter((c) => !tracker.recentLineIds.includes(c.id));
   const pool = fresh.length ? fresh : candidates;
-  const pick = pool[Math.abs(event.ply) % pool.length];
+  const pick = pair&&offset>=0&&fresh.includes(candidates[0])?candidates[0]:pool[Math.abs(event.ply) % pool.length];
 
   const recentLineIds = [...tracker.recentLineIds, pick.id].slice(-MAX_RECENT_LINES);
   return {

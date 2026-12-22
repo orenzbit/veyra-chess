@@ -29,6 +29,9 @@ check('a corrupt score is clamped', safe(() => a.readSession('kit-1'))?.solved =
 mem.set(sessionKey ? sessionKey('user-a') : 'x', 'not json');
 check('unreadable storage is ignored', safe(() => a.readSession('kit-1')) === null);
 
+a.markPractice('kit-1','future');
+check('training protects a future puzzle after reload',make('user-a').isPractice('kit-1','future'));
+check('training is scoped to account, kit and puzzle',!make('user-b').isPractice('kit-1','future')&&!a.isPractice('kit-2','future')&&!a.isPractice('kit-1','different'));
 const onMove = view.slice(view.indexOf('function onMove('), view.indexOf('function retry('));
 check('a correct move does not jump to the next puzzle by itself', /verdict === 'correct'/.test(onMove) && !/setTimeout\(next/.test(onMove));
 check('a correct move says "נכון!"', /text: j\.viaAlt \? 'נכון! [^']*' : 'נכון!'/.test(onMove));

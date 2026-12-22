@@ -55,6 +55,24 @@ export class PuzzleData {
   writeSession(kitId: string, idx: number, solved: number, answered: boolean) {
     try { this.storage?.setItem(sessionKey(this.o.userId), JSON.stringify({ kitId, idx, solved, answered })); } catch { /* optional */ }
   }
+  // Training a later puzzle can reveal its answer before the rated queue gets there.
+  private practiced = new Set<string>();
+  isPractice(kitId:string,id:string) {
+    if(this.practiced.has(JSON.stringify([kitId,id])))return true;
+    try {
+      const row=JSON.parse(this.storage?.getItem(sessionKey(this.o.userId)+':practice')||'null');
+      return row?.kitId===kitId&&Array.isArray(row.ids)&&row.ids.includes(id);
+    } catch { return true; }
+  }
+  markPractice(kitId:string,id:string) {
+    this.practiced.add(JSON.stringify([kitId,id]));
+    const key=sessionKey(this.o.userId)+':practice';
+    try {
+      const row=JSON.parse(this.storage?.getItem(key)||'null');
+      const ids=row?.kitId===kitId&&Array.isArray(row.ids)?row.ids:[];
+      this.storage?.setItem(key,JSON.stringify({kitId,ids:[...new Set([...ids,id])]}));
+    } catch { /* Retain the in-memory exclusion even if storage fails. */ }
+  }
   private writeCache(s: PuzzleStateDto) { try { this.storage?.setItem(cacheKey(this.o.userId), JSON.stringify(s)); } catch { /* quota: the cache is optional */ } }
 
   /** Handles results every call can produce. Returns true when the result is usable. */

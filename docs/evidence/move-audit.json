@@ -1,0 +1,18 @@
+{
+  "archive": "3328542bf79be8aedc4766e498e8aae60bd30fc50f1a7b4cae61d348fb313aaf",
+  "counts": {
+    "candidateRows": 1685524,
+    "csv": 1344,
+    "eligible": 506,
+    "inferred": 47909,
+    "recorded": 48685,
+    "unique": 1287
+  },
+  "excluded": {
+    "ambiguous promotion": 57
+  },
+  "parser": "1.11.2",
+  "scope": "Decisive games only. Unique legal sequences. Each position counted once per game. No ratings or clocks.",
+  "sha256": "01b05f46edadbce426aa0590259aa998b582092f80abdd96b76b822cadc1b0d7",
+  "source": "chess-games-dataset"
+}

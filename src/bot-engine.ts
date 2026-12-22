@@ -394,17 +394,11 @@ function minimaxEnhanced(c: any, depth: number, alpha: number, beta: number, max
 
 function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: number, now: () => number, maxNodes: number) {
   const moves = c.moves({ verbose: true });
-  if (!moves.length) return { move: null, depth: 0, complete: true, nodes: 0, nodeCapped: false };
+  if (c.isDraw() || !moves.length) return { move: null, depth: 0, complete: true, nodes: 0, nodeCapped: false };
   const repertoire = preferredOpeningMoveTimed(c, bot, ChessCtor);
-  if (repertoire && moves.some((m) => m.from === repertoire.from && m.to === repertoire.to && m.promotion === repertoire.promotion)) {
-    return { move: repertoire, depth: 0, complete: true, nodes: 0, nodeCapped: false };
-  }
   const elo = bot?.elo || 300;
   const botSide = c.turn();
   const randRate = continuousRandomRate(elo);
-  if (randRate > 0 && Math.random() < randRate) {
-    return { move: moves[Math.floor(Math.random() * moves.length)], depth: 0, complete: true, nodes: 0, nodeCapped: false };
-  }
   const configuredDepth = elo >= 2400 ? 4 : elo >= 1700 ? 3 : elo >= 700 ? 2 : 1;
   const maxDepth = Math.max(1, Math.min(configuredDepth, Number(bot?.searchDepthCap) || 5));
   const noiseScale = continuousNoiseScale(elo);
@@ -412,8 +406,17 @@ function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: 
 
   orderMoves(moves);
   const roots = [];
-  let best = moves[0];
-  let bestScore = -Infinity;
+  // The book, randomness and style may break ties only inside the objective band.
+  const band = 45;
+  const pick = () => {
+    const top = Math.max(...roots.map(r=>r.total));
+    const eligible = roots.filter(r=>r.total >= top-(Math.abs(top)>=90000?0:band));
+    const book = eligible.find(({mv})=>repertoire && mv.from===repertoire.from && mv.to===repertoire.to && mv.promotion===repertoire.promotion);
+    if(book) return book.mv;
+    if(randRate>0 && Math.random()<randRate) return eligible[Math.floor(Math.random()*eligible.length)].mv;
+    const rank=r=>r.total+r.styleBonus+r.noise;
+    return eligible.reduce((a,b)=>rank(a)>=rank(b)?a:b).mv;
+  };
   const evalCtx = { deadlineAt, now, maxNodes, nodes: 0, capped: false };
   const search = (cc: any, depth: number, alpha: number, beta: number) =>
     minimaxEnhanced(cc, depth, alpha, beta, cc.turn() === 'w', ChessCtor, evalCtx, pstWeight);
@@ -429,11 +432,10 @@ function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: 
     roots.push(root);
     const baseEval = cc.isDraw() ? 0 : evaluatePositionalWhite(cc, pstWeight);
     const perspectiveScore = botSide === 'w' ? baseEval : -baseEval;
-    root.total = perspectiveScore + styleBonus + noise;
-    if (root.total > bestScore) { bestScore = root.total; best = mv; }
+    root.total = perspectiveScore;
   }
 
-  let completedMove = best;
+  let completedMove = pick();
   let completedDepth = 1;
   const originalOrder = roots.map((_, i) => i);
   const untimed = deadlineAt === Infinity;
@@ -442,19 +444,20 @@ function searchWithLimitsEnhanced(c: any, bot: any, ChessCtor: any, deadlineAt: 
     if (evalCtx.nodes >= maxNodes) { evalCtx.capped = true; break; }
     const order = depth === maxDepth ? originalOrder : [...originalOrder].sort((a, b) => (roots[b].total - roots[a].total) || (a - b));
     try {
-      best = moves[0];
-      bestScore = -Infinity;
+      let bestScore = -Infinity;
       for (const i of order) {
         if (now() >= deadlineAt) throw BOT_SEARCH_ABORT;
         const root = roots[i];
-        root.total = scoreRoot(root, depth - 1, bestScore, botSide, search);
-        if (root.total > bestScore) { bestScore = root.total; best = root.mv; }
+        // A cutoff bound cannot enter the band. Scores inside it use a full result.
+        const limit=bestScore-band-1;
+        root.total=botSide==='w'?search(root.cc,depth-1,limit,Infinity):-search(root.cc,depth-1,-Infinity,-limit);
+        bestScore=Math.max(bestScore,root.total);
       }
     } catch (error) {
       if (error === BOT_SEARCH_ABORT) break;
       throw error;
     }
-    completedMove = best;
+    completedMove = pick();
     completedDepth = depth;
   }
   return { move: completedMove, depth: completedDepth, complete: completedDepth === maxDepth, nodes: evalCtx.nodes, nodeCapped: evalCtx.capped };

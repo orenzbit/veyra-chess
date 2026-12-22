@@ -30,6 +30,8 @@ const PRECACHE_PATHS = [
   '/vendor/chessy-ai-fast.wasm',
   '/data/bots/index.json',
   '/data/repertoire.json',
+  '/data/move-replies.json',
+  '/data/mate-q.bin', '/data/mate-r.bin', '/data/championship-replies.json',
   '/data/openings.json',
   '/data/recommendations.json',
 ];

@@ -1,0 +1,291 @@
+{
+  "commit": "6b23e1010bc576aaf5128688ee816b510e6f41c9",
+  "parser": "1.11.2",
+  "usage": "audit only, no training or redistribution",
+  "policy": "Mainline only. Candidate identity by surname + initial, pending manual validation. Group exact first 8 plies by SHA256 mod 5 for prospective holdout. No split exported.",
+  "files": [
+    {
+      "path": "Anand.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "3f2aa841ebdfffb33ba81f3a46ab97987efb06d29b8b4cda635f35a2240c7f9a",
+      "years": [
+        1984,
+        2026
+      ],
+      "counts": {
+        "records": 4310,
+        "parsed": 4309,
+        "also_in_prior_files": 0,
+        "White": 2180,
+        "0-1": 829,
+        "candidate_train": 3673,
+        "Black": 2129,
+        "1-0": 1313,
+        "1/2-1/2": 2167,
+        "candidate_holdout": 634,
+        "short_excluded": 2,
+        "invalid_or_empty": 1
+      }
+    },
+    {
+      "path": "Anderssen.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "97927f56a2f85a01d66e2f747fc86aa61a1aaab3de45ffb8d44b3eee640cffc0",
+      "years": [
+        1844,
+        1878
+      ],
+      "counts": {
+        "records": 681,
+        "parsed": 681,
+        "also_in_prior_files": 1,
+        "Black": 364,
+        "1-0": 322,
+        "candidate_holdout": 220,
+        "candidate_train": 460,
+        "White": 317,
+        "0-1": 290,
+        "1/2-1/2": 68,
+        "other": 1,
+        "short_excluded": 1
+      }
+    },
+    {
+      "path": "Capablanca.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "fb5d46cd1ce78665b2d2ea3df03b5bbea72b6ddb643a0c930f66a686a8723a8a",
+      "years": [
+        1901,
+        1941
+      ],
+      "counts": {
+        "records": 597,
+        "parsed": 597,
+        "also_in_prior_files": 0,
+        "White": 308,
+        "0-1": 149,
+        "candidate_train": 467,
+        "Black": 289,
+        "1-0": 196,
+        "candidate_holdout": 130,
+        "1/2-1/2": 251,
+        "other": 1
+      }
+    },
+    {
+      "path": "Carlsen.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "ba4591237a43c27fa19a9b3539ba5ce136ea93b65a9800418865b1d0a8090853",
+      "years": [
+        2001,
+        2026
+      ],
+      "counts": {
+        "records": 7818,
+        "parsed": 7818,
+        "also_in_prior_files": 144,
+        "Black": 3860,
+        "1/2-1/2": 2344,
+        "candidate_train": 6504,
+        "White": 3958,
+        "0-1": 2395,
+        "1-0": 3079,
+        "candidate_holdout": 1311,
+        "short_excluded": 3
+      }
+    },
+    {
+      "path": "Fischer.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "1d8afba5a95ed42588e3714af173f8dcf2cd56e06c9814373aa773064e53edf3",
+      "years": [
+        1955,
+        1992
+      ],
+      "counts": {
+        "records": 827,
+        "parsed": 827,
+        "also_in_prior_files": 1,
+        "Black": 394,
+        "0-1": 242,
+        "candidate_train": 727,
+        "White": 433,
+        "1/2-1/2": 255,
+        "1-0": 330,
+        "candidate_holdout": 98,
+        "short_excluded": 2
+      }
+    },
+    {
+      "path": "Karpov.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "57586ab136c38ac02bf9b745a037533ffbad0aa252e4f667632a3e7b3bc91a13",
+      "years": [
+        1961,
+        2022
+      ],
+      "counts": {
+        "records": 3529,
+        "parsed": 3529,
+        "also_in_prior_files": 105,
+        "White": 1883,
+        "1-0": 1198,
+        "candidate_train": 3041,
+        "1/2-1/2": 1653,
+        "candidate_holdout": 485,
+        "Black": 1645,
+        "0-1": 666,
+        "short_excluded": 2,
+        "unresolved": 1,
+        "other": 11
+      }
+    },
+    {
+      "path": "Kasparov.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "02d021df5ea2b2896f89ec752eb0f9db8af61f2726a6d4e75a7bb1ced9aa9a80",
+      "years": [
+        1976,
+        2021
+      ],
+      "counts": {
+        "records": 2128,
+        "parsed": 2128,
+        "also_in_prior_files": 278,
+        "Black": 918,
+        "1-0": 857,
+        "candidate_train": 1785,
+        "White": 1210,
+        "1/2-1/2": 869,
+        "0-1": 401,
+        "candidate_holdout": 341,
+        "short_excluded": 2,
+        "other": 1
+      }
+    },
+    {
+      "path": "Marshall.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "07357fd22eec4d30ea0d3c95b27eec7cf1809f7987dda2d5cebbe4a6547af2b0",
+      "years": [
+        1899,
+        1941
+      ],
+      "counts": {
+        "records": 1027,
+        "parsed": 1027,
+        "also_in_prior_files": 52,
+        "White": 521,
+        "1/2-1/2": 352,
+        "candidate_holdout": 216,
+        "1-0": 392,
+        "candidate_train": 808,
+        "Black": 506,
+        "0-1": 283,
+        "short_excluded": 3
+      }
+    },
+    {
+      "path": "Morphy.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "9d439e0af24f1982dbbe8eb2f5156206983426e60cb52dee15ce7983a2c96af9",
+      "years": [
+        1848,
+        1866
+      ],
+      "counts": {
+        "records": 211,
+        "parsed": 211,
+        "also_in_prior_files": 17,
+        "White": 136,
+        "1-0": 135,
+        "candidate_train": 149,
+        "Black": 75,
+        "0-1": 58,
+        "candidate_holdout": 62,
+        "1/2-1/2": 18
+      }
+    },
+    {
+      "path": "Nakamura.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "3ff7a8eac999be668e8be72de7517b76b5634e94bac900b6bf59c3c1b4b709af",
+      "years": [
+        1997,
+        2026
+      ],
+      "counts": {
+        "records": 10220,
+        "parsed": 10219,
+        "also_in_prior_files": 523,
+        "Black": 5059,
+        "1-0": 4112,
+        "candidate_train": 8396,
+        "White": 5160,
+        "candidate_holdout": 1819,
+        "0-1": 3318,
+        "1/2-1/2": 2789,
+        "invalid_or_empty": 1,
+        "short_excluded": 4
+      }
+    },
+    {
+      "path": "PolgarJ.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "1206d56d5ed4ce665e17638cec9c6676a4cc761da4d3adda115b6f9e6fdf14c8",
+      "years": [
+        1987,
+        2014
+      ],
+      "counts": {
+        "records": 1825,
+        "parsed": 1825,
+        "also_in_prior_files": 160,
+        "White": 927,
+        "1/2-1/2": 676,
+        "candidate_train": 1556,
+        "Black": 898,
+        "1-0": 682,
+        "candidate_holdout": 267,
+        "0-1": 466,
+        "short_excluded": 2,
+        "other": 1
+      }
+    },
+    {
+      "path": "Tal.pgn",
+      "source": "repository only",
+      "license": "unverified",
+      "sha256": "da7d473f53ac933c3a14ca4aff872bc50fe64385234f3635094cc500c0b0ad59",
+      "years": [
+        1952,
+        1992
+      ],
+      "counts": {
+        "records": 2431,
+        "parsed": 2431,
+        "also_in_prior_files": 47,
+        "Black": 1198,
+        "0-1": 488,
+        "candidate_train": 1985,
+        "White": 1233,
+        "1-0": 767,
+        "1/2-1/2": 1175,
+        "candidate_holdout": 445,
+        "short_excluded": 1,
+        "other": 1
+      }
+    }
+  ]
+}
