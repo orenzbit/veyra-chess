@@ -5,8 +5,7 @@
 | `npm run check:bot-archive` | 35 passed, 0 failed (in-memory and PGlite; PGlite is one connection) |
 | `bash scripts/check-bot-version-archive-concurrency.sh` (non-root) | 5/5 rounds passed, local PostgreSQL 16, multiple connections |
 | `npm run build`, `npm run check` | passed |
-| `npm run check:release` | interrupted during `check:evolution` (long run); every earlier step had passed |
-| `check:evolution`, `check:dna-speed`, `check:private-monthly`, `check:private-monthly-site`, `check:bot-archive`, `check:offline-cache` | rerun separately, all passed |
+| `npm run check:release` (single full run on commit 3f3e791) | passed, exit 0 |
 | `bash scripts/check-supabase-migration.sh` | BLOCKED: postgres:17 image not reachable |
 
 ## Defects found in self-review and fixed
