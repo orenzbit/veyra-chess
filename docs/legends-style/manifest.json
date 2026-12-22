@@ -1,0 +1,574 @@
+{
+ "parser": "veyra-legends-pgn/1",
+ "use": "audit only: no training, no redistribution",
+ "canonicalId": "sha256(start FEN | full UCI mainline)",
+ "uniqueAcceptedGames": 34210,
+ "files": [
+  {
+   "id": "anand",
+   "file": "Anand.pgn",
+   "sha256": "3f2aa841ebdfffb33ba81f3a46ab97987efb06d29b8b4cda635f35a2240c7f9a",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 4310,
+   "accepted": 4257,
+   "rejected": {
+    "identity-team": 4,
+    "identity-conflict": 49
+   },
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 0
+   },
+   "nameVariants": {
+    "Anand, Viswanathan": 1325,
+    "Anand,V": 2931,
+    "Anand,V2": 1
+   },
+   "identityMatch": {
+    "full": 1325,
+    "initialOnly": 2932
+   },
+   "side": {
+    "w": 2158,
+    "b": 2099
+   },
+   "outcome": {
+    "win": 1486,
+    "loss": 620,
+    "draw": 2151,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 2556,
+    "fast": 1502,
+    "blindfold": 189,
+    "simul": 10
+   },
+   "years": {
+    "min": 1984,
+    "max": 2026,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "anderssen",
+   "file": "Anderssen.pgn",
+   "sha256": "97927f56a2f85a01d66e2f747fc86aa61a1aaab3de45ffb8d44b3eee640cffc0",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 681,
+   "accepted": 680,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 1
+   },
+   "nameVariants": {
+    "Anderssen, Adolf": 680
+   },
+   "identityMatch": {
+    "full": 680,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 316,
+    "b": 364
+   },
+   "outcome": {
+    "win": 348,
+    "loss": 264,
+    "draw": 67,
+    "unknown": 1
+   },
+   "speed": {
+    "unknown": 680
+   },
+   "years": {
+    "min": 1844,
+    "max": 1878,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "capablanca",
+   "file": "Capablanca.pgn",
+   "sha256": "fb5d46cd1ce78665b2d2ea3df03b5bbea72b6ddb643a0c930f66a686a8723a8a",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 597,
+   "accepted": 597,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 0
+   },
+   "nameVariants": {
+    "Capablanca, Jose Raul": 597
+   },
+   "identityMatch": {
+    "full": 597,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 308,
+    "b": 289
+   },
+   "outcome": {
+    "win": 301,
+    "loss": 44,
+    "draw": 251,
+    "unknown": 1
+   },
+   "speed": {
+    "unknown": 597
+   },
+   "years": {
+    "min": 1901,
+    "max": 1941,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "carlsen",
+   "file": "Carlsen.pgn",
+   "sha256": "ba4591237a43c27fa19a9b3539ba5ce136ea93b65a9800418865b1d0a8090853",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 7818,
+   "accepted": 7674,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 144
+   },
+   "nameVariants": {
+    "Carlsen,Magnus": 9,
+    "Carlsen,M": 7665
+   },
+   "identityMatch": {
+    "full": 9,
+    "initialOnly": 7665
+   },
+   "side": {
+    "w": 3886,
+    "b": 3788
+   },
+   "outcome": {
+    "win": 4245,
+    "loss": 1167,
+    "draw": 2262,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 2708,
+    "fast": 4884,
+    "blindfold": 80,
+    "simul": 2
+   },
+   "years": {
+    "min": 2001,
+    "max": 2026,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "fischer",
+   "file": "Fischer.pgn",
+   "sha256": "1d8afba5a95ed42588e3714af173f8dcf2cd56e06c9814373aa773064e53edf3",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 827,
+   "accepted": 826,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 1
+   },
+   "nameVariants": {
+    "Fischer, Robert James": 826
+   },
+   "identityMatch": {
+    "full": 826,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 432,
+    "b": 394
+   },
+   "outcome": {
+    "win": 480,
+    "loss": 91,
+    "draw": 255,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 784,
+    "fast": 42
+   },
+   "years": {
+    "min": 1955,
+    "max": 1992,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "karpov",
+   "file": "Karpov.pgn",
+   "sha256": "57586ab136c38ac02bf9b745a037533ffbad0aa252e4f667632a3e7b3bc91a13",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 3529,
+   "accepted": 3422,
+   "rejected": {
+    "identity-conflict": 1,
+    "identity-both-sides": 1
+   },
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 105
+   },
+   "nameVariants": {
+    "Karpov, Anatoly": 2392,
+    "Karpov,An": 235,
+    "Karpov,Ana": 795
+   },
+   "identityMatch": {
+    "full": 2392,
+    "initialOnly": 1030
+   },
+   "side": {
+    "w": 1828,
+    "b": 1594
+   },
+   "outcome": {
+    "win": 1355,
+    "loss": 456,
+    "draw": 1600,
+    "unknown": 11
+   },
+   "speed": {
+    "unknown": 2557,
+    "fast": 685,
+    "simul": 85,
+    "blindfold": 95
+   },
+   "years": {
+    "min": 1961,
+    "max": 2022,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "kasparov",
+   "file": "Kasparov.pgn",
+   "sha256": "02d021df5ea2b2896f89ec752eb0f9db8af61f2726a6d4e75a7bb1ced9aa9a80",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 2128,
+   "accepted": 1841,
+   "rejected": {
+    "identity-team": 1,
+    "identity-conflict": 8
+   },
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 278
+   },
+   "nameVariants": {
+    "Kasparov, Gary": 1332,
+    "Kasparov,G": 507,
+    "Kasparov, G.": 2
+   },
+   "identityMatch": {
+    "full": 1332,
+    "initialOnly": 509
+   },
+   "side": {
+    "w": 1065,
+    "b": 776
+   },
+   "outcome": {
+    "win": 1006,
+    "loss": 141,
+    "draw": 693,
+    "unknown": 1
+   },
+   "speed": {
+    "unknown": 1374,
+    "simul": 199,
+    "fast": 268
+   },
+   "years": {
+    "min": 1976,
+    "max": 2021,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "marshall",
+   "file": "Marshall.pgn",
+   "sha256": "07357fd22eec4d30ea0d3c95b27eec7cf1809f7987dda2d5cebbe4a6547af2b0",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 1027,
+   "accepted": 975,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 52
+   },
+   "nameVariants": {
+    "Marshall, Frank James": 975
+   },
+   "identityMatch": {
+    "full": 975,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 495,
+    "b": 480
+   },
+   "outcome": {
+    "win": 404,
+    "loss": 247,
+    "draw": 324,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 975
+   },
+   "years": {
+    "min": 1899,
+    "max": 1941,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "morphy",
+   "file": "Morphy.pgn",
+   "sha256": "9d439e0af24f1982dbbe8eb2f5156206983426e60cb52dee15ce7983a2c96af9",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 211,
+   "accepted": 194,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 17
+   },
+   "nameVariants": {
+    "Morphy, Paul ": 194
+   },
+   "identityMatch": {
+    "full": 194,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 127,
+    "b": 67
+   },
+   "outcome": {
+    "win": 158,
+    "loss": 20,
+    "draw": 16,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 194
+   },
+   "years": {
+    "min": 1848,
+    "max": 1866,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "nakamura",
+   "file": "Nakamura.pgn",
+   "sha256": "3ff7a8eac999be668e8be72de7517b76b5634e94bac900b6bf59c3c1b4b709af",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 10220,
+   "accepted": 9695,
+   "rejected": {
+    "identity-team": 2
+   },
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 523
+   },
+   "nameVariants": {
+    "Nakamura, Hikaru": 49,
+    "Nakamura,H": 656,
+    "Nakamura,Hi": 8990
+   },
+   "identityMatch": {
+    "full": 49,
+    "initialOnly": 9646
+   },
+   "side": {
+    "w": 4910,
+    "b": 4785
+   },
+   "outcome": {
+    "win": 5701,
+    "loss": 1456,
+    "draw": 2538,
+    "unknown": 0
+   },
+   "speed": {
+    "unknown": 2202,
+    "fast": 7477,
+    "blindfold": 16
+   },
+   "years": {
+    "min": 1997,
+    "max": 2026,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "polgarj",
+   "file": "PolgarJ.pgn",
+   "sha256": "1206d56d5ed4ce665e17638cec9c6676a4cc761da4d3adda115b6f9e6fdf14c8",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 1825,
+   "accepted": 1665,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 160
+   },
+   "nameVariants": {
+    "Polgar, Judit": 905,
+    "Polgar,Ju": 760
+   },
+   "identityMatch": {
+    "full": 905,
+    "initialOnly": 760
+   },
+   "side": {
+    "w": 850,
+    "b": 815
+   },
+   "outcome": {
+    "win": 641,
+    "loss": 403,
+    "draw": 620,
+    "unknown": 1
+   },
+   "speed": {
+    "unknown": 1298,
+    "fast": 313,
+    "blindfold": 54
+   },
+   "years": {
+    "min": 1987,
+    "max": 2014,
+    "unknown": 0
+   }
+  },
+  {
+   "id": "tal",
+   "file": "Tal.pgn",
+   "sha256": "da7d473f53ac933c3a14ca4aff872bc50fe64385234f3635094cc500c0b0ad59",
+   "source": "file committed in this repository; upstream origin unknown",
+   "rights": {
+    "licenseRef": null,
+    "analysis": "unverified",
+    "training": "unverified",
+    "distribution": "unverified"
+   },
+   "records": 2431,
+   "accepted": 2384,
+   "rejected": {},
+   "duplicates": {
+    "withinFile": 0,
+    "acrossFiles": 47
+   },
+   "nameVariants": {
+    "Tal, Mihail": 2384
+   },
+   "identityMatch": {
+    "full": 2384,
+    "initialOnly": 0
+   },
+   "side": {
+    "w": 1212,
+    "b": 1172
+   },
+   "outcome": {
+    "win": 976,
+    "loss": 264,
+    "draw": 1143,
+    "unknown": 1
+   },
+   "speed": {
+    "unknown": 2319,
+    "fast": 65
+   },
+   "years": {
+    "min": 1952,
+    "max": 1992,
+    "unknown": 0
+   }
+  }
+ ]
+}
