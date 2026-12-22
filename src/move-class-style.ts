@@ -107,7 +107,7 @@ export function moveClassBadgeHtml(key: string | null | undefined, options: Move
 }
 
 // Practical annotation only. It must never enter MOVE_CLASS_KEYS or change accuracy.
-const trickyGlyph = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
+const trickyGlyph = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+
   '<path fill="#fff" d="M4 4h4.7L8 15H4.8ZM6.4 17.1a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 1 1 0-4.4M11 0l.8 2.2L14 3l-2.2.8L11 6l-.8-2.2L8 3l2.2-.8Z"/>'+
   '<path d="M12.7 8.5a4.2 4.2 0 1 1 6.6 3.2Q17 13 17 14.3" '+STROKE+' stroke-width="3.7"/><circle cx="17" cy="19.3" r="2.2" fill="white"/></svg>';
 function trickyLabel(lang:MoveClassLang){
@@ -125,6 +125,7 @@ export function trickyBoardBadge(size:number,lang:MoveClassLang){
   badge.title=trickyLabel(lang);
   badge.setAttribute('aria-label',badge.title);
   badge.style.setProperty('--mcb-size',size+'px');
-  badge.innerHTML=trickyGlyph;
+  const icon=new DOMParser().parseFromString(trickyGlyph,'image/svg+xml').documentElement;
+  badge.appendChild(document.importNode(icon,true));
   return badge;
 }
