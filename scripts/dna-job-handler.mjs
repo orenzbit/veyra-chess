@@ -3,7 +3,8 @@ import {json,supabaseRequest} from '../netlify/functions/_lib.mjs';
 import {handler as dna} from '../netlify/functions/chess-dna.mjs';
 
 const issuer='https://token.actions.githubusercontent.com';
-const audience='https://bwondddbpifqxadzzchq.supabase.co/functions/v1/chess-dna-job';
+import {dnaJobUrl} from './dna-job-url.mjs';
+const audience=dnaJobUrl();
 const repo='orenzbit/veyra-chess';
 const ref='refs/heads/main';
 const ownerDigest='1d9c561897bc39f97830ce01be606cd25e51eccc2d60c3167df36393cff9a95d';
