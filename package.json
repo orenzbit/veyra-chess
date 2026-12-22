@@ -77,7 +77,11 @@
     "check:dna-speed": "node scripts/check-dna-speed-counts.mjs",
     "check:private-monthly": "node scripts/check-private-monthly.mjs",
     "private:monthly": "node scripts/private-monthly.mjs",
-    "check:private-monthly-site": "node scripts/check-private-monthly-site.mjs"
+    "check:private-monthly-site": "node scripts/check-private-monthly-site.mjs",
+    "check:legends-style": "node scripts/legends-style/check.mjs",
+    "legends-style:manifest": "node scripts/legends-style/build-manifest.mjs && node scripts/legends-style/build-manifest.mjs --merge",
+    "legends-style:generate": "for i in 0 1 2 3; do node scripts/legends-style/generate.mjs $i 24 || exit 1; done",
+    "legends-style:rounds": "tsc -p tsconfig.json && node scripts/legends-style/evaluate.mjs rounds"
   },
   "dependencies": {
     "js-chess-engine": "^2.4.6",

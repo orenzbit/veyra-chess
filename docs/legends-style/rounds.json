@@ -1,0 +1,375 @@
+{
+ "protocol": {
+  "primary": "mean over players of Top-1(own profile) - Top-1(population), validation, ply >= 20, choice positions",
+  "accept": "paired group bootstrap 95% CI lower bound of (candidate - previous) primary > 0",
+  "stop": "two consecutive rejected rounds, or five rounds",
+  "seed": 20261222,
+  "bootstrap": 1000
+ },
+ "data": "synthetic",
+ "split": {
+  "train": {
+   "games": 56,
+   "groups": 56,
+   "positions": 1157
+  },
+  "validation": {
+   "games": 20,
+   "groups": 20,
+   "positions": 396
+  },
+  "holdout": {
+   "games": 20,
+   "groups": 20,
+   "positions": 420
+  }
+ },
+ "rounds": [
+  {
+   "version": "v0",
+   "hypothesis": "one weight vector per player, strong shrinkage (lambda 5)",
+   "config": {
+    "lambda": 5,
+    "byPhase": false
+   },
+   "positions": 245,
+   "before": null,
+   "after": 0.0029117933723196883,
+   "deltaCI95": null,
+   "accepted": true
+  },
+  {
+   "version": "R1",
+   "hypothesis": "lambda 5 over-shrinks: lambda 1 raises the primary metric",
+   "config": {
+    "lambda": 1,
+    "byPhase": false
+   },
+   "positions": 245,
+   "before": 0.0029117933723196883,
+   "after": 0.01911549707602339,
+   "deltaCI95": [
+    0,
+    0.047266139657444015
+   ],
+   "accepted": false
+  },
+  {
+   "version": "R2",
+   "hypothesis": "preferences differ by phase: separate middlegame and endgame weights",
+   "config": {
+    "lambda": 5,
+    "byPhase": true
+   },
+   "positions": 245,
+   "before": 0.0029117933723196883,
+   "after": 0.02635233918128655,
+   "deltaCI95": [
+    -0.01726702974697371,
+    0.08845076492135315
+   ],
+   "accepted": false
+  }
+ ],
+ "frozen": {
+  "lambda": 5,
+  "byPhase": false
+ },
+ "validation": {
+  "all": {
+   "positions": 245,
+   "games": 19,
+   "coverage": 1,
+   "own": {
+    "top1": 0.1673469387755102,
+    "top3": 0.4530612244897959,
+    "nll": 2.4810957598556453
+   },
+   "population": {
+    "top1": 0.14489795918367346,
+    "top3": 0.3659863945578231,
+    "nll": 2.6146579284098705
+   },
+   "wrong": {
+    "top1": 0.1217687074829932,
+    "top3": 0.2938775510204082,
+    "nll": 2.7093091377067653
+   },
+   "noStyle": {
+    "top1": 0.11440633601678997,
+    "top3": 0.30079151073565447,
+    "nll": 2.609400882234596
+   }
+  },
+  "primary": 0.0029117933723196883,
+  "primaryCI95": [
+   -0.05258515815085158,
+   0.153931801473731
+  ],
+  "perPlayer": {
+   "synth-attack": {
+    "positions": 38,
+    "games": 3,
+    "coverage": 1,
+    "own": {
+     "top1": 0.25,
+     "top3": 0.5263157894736842,
+     "nll": 2.2646311703779594
+    },
+    "population": {
+     "top1": 0.27631578947368424,
+     "top3": 0.5657894736842105,
+     "nll": 2.443941944550506
+    },
+    "wrong": {
+     "top1": 0.14473684210526316,
+     "top3": 0.3684210526315789,
+     "nll": 2.705566174307043
+    },
+    "noStyle": {
+     "top1": 0.13801129845688553,
+     "top3": 0.335086526949604,
+     "nll": 2.6128865786079225
+    },
+    "ownMinusPopulationCI95": [
+     -0.2,
+     0.07142857142857142
+    ],
+    "ownMinusWrong": 0.10526315789473684
+   },
+   "synth-quiet": {
+    "positions": 45,
+    "games": 4,
+    "coverage": 1,
+    "own": {
+     "top1": 0.1111111111111111,
+     "top3": 0.4666666666666667,
+     "nll": 2.7020998293908605
+    },
+    "population": {
+     "top1": 0.13333333333333333,
+     "top3": 0.4,
+     "nll": 2.75328363203101
+    },
+    "wrong": {
+     "top1": 0.08888888888888889,
+     "top3": 0.24444444444444444,
+     "nll": 3.0047330153865395
+    },
+    "noStyle": {
+     "top1": 0.08940493691892082,
+     "top3": 0.2348814774234292,
+     "nll": 2.879087407273491
+    },
+    "ownMinusPopulationCI95": [
+     -0.12962962962962962,
+     0.20833333333333334
+    ],
+    "ownMinusWrong": 0.022222222222222223
+   },
+   "synth-trade": {
+    "positions": 108,
+    "games": 8,
+    "coverage": 1,
+    "own": {
+     "top1": 0.18981481481481483,
+     "top3": 0.5092592592592593,
+     "nll": 2.3408983875529965
+    },
+    "population": {
+     "top1": 0.1111111111111111,
+     "top3": 0.33487654320987653,
+     "nll": 2.547034016428072
+    },
+    "wrong": {
+     "top1": 0.10493827160493827,
+     "top3": 0.2962962962962963,
+     "nll": 2.4504342982046774
+    },
+    "noStyle": {
+     "top1": 0.12772754412149626,
+     "top3": 0.34151596569782244,
+     "nll": 2.4320553450552724
+    },
+    "ownMinusPopulationCI95": [
+     -0.013157894736842105,
+     0.1796116504854369
+    ],
+    "ownMinusWrong": 0.08487654320987656
+   },
+   "synth-null": {
+    "positions": 54,
+    "games": 4,
+    "coverage": 1,
+    "own": {
+     "top1": 0.1111111111111111,
+     "top3": 0.2777777777777778,
+     "nll": 2.7296473798510763
+    },
+    "population": {
+     "top1": 0.12962962962962962,
+     "top3": 0.25925925925925924,
+     "nll": 2.754517802812443
+    },
+    "wrong": {
+     "top1": 0.16666666666666666,
+     "top3": 0.2777777777777778,
+     "nll": 2.983506189185015
+    },
+    "noStyle": {
+     "top1": 0.09198751956071896,
+     "top3": 0.2501340986431706,
+     "nll": 2.7369002882796054
+    },
+    "ownMinusPopulationCI95": [
+     -0.06382978723404255,
+     0
+    ],
+    "ownMinusWrong": -0.05555555555555555
+   }
+  },
+  "color": {
+   "w": {
+    "positions": 102,
+    "games": 8,
+    "coverage": 1,
+    "own": {
+     "top1": 0.1568627450980392,
+     "top3": 0.45098039215686275,
+     "nll": 2.4163641939062086
+    },
+    "population": {
+     "top1": 0.1568627450980392,
+     "top3": 0.37418300653594777,
+     "nll": 2.5276283913525375
+    },
+    "wrong": {
+     "top1": 0.12091503267973856,
+     "top3": 0.3137254901960784,
+     "nll": 2.636644914322509
+    },
+    "noStyle": {
+     "top1": 0.12035476334287185,
+     "top3": 0.31204468218547854,
+     "nll": 2.5599759605223493
+    }
+   },
+   "b": {
+    "positions": 143,
+    "games": 11,
+    "coverage": 1,
+    "own": {
+     "top1": 0.17482517482517482,
+     "top3": 0.45454545454545453,
+     "nll": 2.5272679257776205
+    },
+    "population": {
+     "top1": 0.13636363636363635,
+     "top3": 0.36013986013986016,
+     "nll": 2.6767349408563605
+    },
+    "wrong": {
+     "top1": 0.12237762237762238,
+     "top3": 0.27972027972027974,
+     "nll": 2.7611395627780566
+    },
+    "noStyle": {
+     "top1": 0.11016340184014388,
+     "top3": 0.29276477305815735,
+     "nll": 2.6446550221971785
+    }
+   }
+  },
+  "phase": {
+   "middle": {
+    "positions": 245,
+    "games": 19,
+    "coverage": 1,
+    "own": {
+     "top1": 0.1673469387755102,
+     "top3": 0.4530612244897959,
+     "nll": 2.4810957598556453
+    },
+    "population": {
+     "top1": 0.14489795918367346,
+     "top3": 0.3659863945578231,
+     "nll": 2.6146579284098705
+    },
+    "wrong": {
+     "top1": 0.1217687074829932,
+     "top3": 0.2938775510204082,
+     "nll": 2.7093091377067653
+    },
+    "noStyle": {
+     "top1": 0.11440633601678997,
+     "top3": 0.30079151073565447,
+     "nll": 2.609400882234596
+    }
+   },
+   "end": {
+    "positions": 0,
+    "games": 0,
+    "coverage": null,
+    "own": {
+     "top1": null,
+     "top3": null,
+     "nll": null
+    },
+    "population": {
+     "top1": null,
+     "top3": null,
+     "nll": null
+    },
+    "wrong": {
+     "top1": null,
+     "top3": null,
+     "nll": null
+    },
+    "noStyle": {
+     "top1": null,
+     "top3": null,
+     "nll": null
+    }
+   }
+  },
+  "opening": {
+   "positions": 96,
+   "games": 19,
+   "coverage": 1,
+   "own": {
+    "top1": 0.21354166666666666,
+    "top3": 0.3802083333333333,
+    "nll": 2.431375009126474
+   },
+   "population": {
+    "top1": 0.1875,
+    "top3": 0.3645833333333333,
+    "nll": 2.5495286010346687
+   },
+   "wrong": {
+    "top1": 0.125,
+    "top3": 0.2986111111111111,
+    "nll": 2.6303587680055616
+   },
+   "noStyle": {
+    "top1": 0.13097183711088237,
+    "top3": 0.31999884466598044,
+    "nll": 2.5640543513375453
+   }
+  },
+  "forcedPositions": 2,
+  "singleCandidatePositions": 55
+ },
+ "existingBot": {
+  "top1PerSeed": [
+   0.0326530612244898,
+   0.04897959183673469,
+   0.036734693877551024,
+   0.024489795918367346,
+   0.02857142857142857
+  ],
+  "top1": 0.03428571428571429,
+  "positions": 245,
+  "depth": 1
+ }
+}
