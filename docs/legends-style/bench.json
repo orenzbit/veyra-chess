@@ -1,0 +1,37 @@
+{
+ "positions": 60,
+ "scorer": "research depth-2 ranking (material + 3-ply capture tail)",
+ "styled": {
+  "ms": {
+   "p50": 670,
+   "p95": 1504,
+   "max": 1810
+  },
+  "lossCp": {
+   "mean": 0.6666666666666666,
+   "p95": 10,
+   "n": 60
+  },
+  "illegal": 0,
+  "missedMate": 0,
+  "intoMate": 0,
+  "allowsMateInOne": 0
+ },
+ "existingElo2700Depth2": {
+  "ms": {
+   "p50": 207,
+   "p95": 367,
+   "max": 427
+  },
+  "lossCp": {
+   "mean": 36.333333333333336,
+   "p95": 220,
+   "n": 60
+  },
+  "illegal": 0,
+  "missedMate": 0,
+  "intoMate": 0,
+  "allowsMateInOne": 0
+ },
+ "peakRssMB": 149
+}
