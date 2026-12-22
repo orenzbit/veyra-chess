@@ -92,9 +92,10 @@ export async function run({now=Date.now(), owner, provider, username, remote, ar
   }
   return result;
 }
-const endpoint='https://bwondddbpifqxadzzchq.supabase.co/functions/v1/chess-dna-job';
+import {dnaJobUrl} from './dna-job-url.mjs';
 let token='', refresh=0;
 async function remote(query,body){
+  const endpoint=dnaJobUrl();
   if(Date.now()>=refresh){
     const url=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
     url.searchParams.set('audience',endpoint);

@@ -88,7 +88,13 @@ test('daily cache falls back offline',async()=>{
  const hits=await prepareDailyCache([{pgn:'a'}],[],x=>x,async()=>{throw Error('offline')},()=>true);
  assert.equal(hits.size,0);
 });
-test('job accepts only a valid signed main workflow identity',async()=>{
+test('job accepts only a valid signed main workflow identity',async t=>{
+ const previous=process.env.SUPABASE_URL;
+ process.env.SUPABASE_URL='https://test-project.supabase.co/';
+ t.after(()=>{
+   if(previous===undefined)delete process.env.SUPABASE_URL;
+   else process.env.SUPABASE_URL=previous;
+ });
  const {verifiedJob,handler}=await import('./dna-job-handler.mjs');
  const {generateKeyPairSync,sign}=await import('node:crypto');
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
@@ -96,7 +102,7 @@ test('job accepts only a valid signed main workflow identity',async()=>{
  const encode=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url');
  const now=Math.floor(Date.now()/1000);
  const mint=override=>{
-  const claims={iss:'https://token.actions.githubusercontent.com',aud:'https://bwondddbpifqxadzzchq.supabase.co/functions/v1/chess-dna-job',
+  const claims={iss:'https://token.actions.githubusercontent.com',aud:new URL('/functions/v1/chess-dna-job',process.env.SUPABASE_URL).href,
    repository:'orenzbit/veyra-chess',repository_id:'1413059363',repository_visibility:'public',
    ref:'refs/heads/main',workflow_ref:'orenzbit/veyra-chess/.github/workflows/background-analysis.yml@refs/heads/main',
    sub:'repo:orenzbit/veyra-chess:ref:refs/heads/main',event_name:'schedule',iat:now,exp:now+300,...override};
