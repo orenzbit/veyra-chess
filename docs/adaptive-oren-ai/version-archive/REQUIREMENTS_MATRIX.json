@@ -1,0 +1,99 @@
+[
+ {
+  "id": "BVA-01",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/schema.ts"
+  ],
+  "dependencies": [],
+  "acceptanceCriteria": "Every listed field typed and validated; unavailable values are null; no free text.",
+  "tests": "scripts/check-bot-version-archive.mjs: 06-09, 28-29, 38",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Private-string detection is limited (KI-04)."
+ },
+ {
+  "id": "BVA-02",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/archive.ts",
+   "src/bot-archive/repository.ts"
+  ],
+  "dependencies": [
+   "BVA-01",
+   "BVA-08"
+  ],
+  "acceptanceCriteria": "Append-only, idempotent, integrity checked on load, frozen copies, chronological listing.",
+  "tests": "scripts/check-bot-version-archive.mjs: 01-05, 31, 35, 40",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Immutability across processes needs the database adapter."
+ },
+ {
+  "id": "BVA-05",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/archive.ts"
+  ],
+  "dependencies": [
+   "BVA-02"
+  ],
+  "acceptanceCriteria": "Owner, integrity, compatibility, approval and block checks; history kept; structured result; current version kept on failure.",
+  "tests": "scripts/check-bot-version-archive.mjs: 10-24, 36-37",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Previously-active rule is enforced by the service, not by SQL."
+ },
+ {
+  "id": "BVA-06",
+  "status": "IMPLEMENTED",
+  "files": [
+   "src/bot-archive/archive.ts"
+  ],
+  "dependencies": [
+   "BVA-02"
+  ],
+  "acceptanceCriteria": "A game keeps its pinned artifact; new games use the new one; no substitution.",
+  "tests": "scripts/check-bot-version-archive.mjs: 25-27, 30",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Not wired into the app; exact move behavior not reproducible yet (KI-02)."
+ },
+ {
+  "id": "BVA-07",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/milestones.ts"
+  ],
+  "dependencies": [],
+  "acceptanceCriteria": "First bot, explicit preservation, measured improvement with minimum evidence, comparability and uncertainty.",
+  "tests": "scripts/check-bot-version-archive.mjs: 32-34",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Thresholds are unvalidated defaults; positions assumed independent (KI-07)."
+ },
+ {
+  "id": "BVA-08",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/repository.ts",
+   "supabase/proposals/bot-version-archive.sql",
+   "scripts/lib/bot-archive-pg-adapter.mjs"
+  ],
+  "dependencies": [],
+  "acceptanceCriteria": "Interface, in-memory adapter, local PostgreSQL proposal and adapter; nothing applied to a live database.",
+  "tests": "scripts/check-bot-version-archive.mjs: 01-27 on both adapters, PostgreSQL permissions, concurrency script",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "No production adapter."
+ },
+ {
+  "id": "BVA-09",
+  "status": "VERIFIED",
+  "files": [
+   "src/bot-archive/schema.ts",
+   "src/bot-archive/archive.ts"
+  ],
+  "dependencies": [
+   "BVA-01"
+  ],
+  "acceptanceCriteria": "Future schema refused, original bytes untouched, missing runtime dependencies fail explicitly.",
+  "tests": "scripts/check-bot-version-archive.mjs: 08, 30",
+  "evidence": "TEST_EVIDENCE.md",
+  "limitations": "Only schema 1 exists, so there is no migration function yet."
+ }
+]

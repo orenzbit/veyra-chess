@@ -1,0 +1,11 @@
+[
+ {"id":"KI-01","severity":"medium","issue":"Not integrated: no production adapter, migration, API or runtime declaration."},
+ {"id":"KI-02","severity":"medium","issue":"Exact historical move behavior cannot be restored until the app versions move selection, stores model bytes and seeds randomness."},
+ {"id":"KI-03","severity":"low","issue":"Compiled modules land in dist/src and are precached by the service worker although the app does not import them."},
+ {"id":"KI-04","severity":"low","issue":"Token validation blocks whitespace and emails but cannot detect every private string, e.g. a compact move list. Callers must not put personal data in references."},
+ {"id":"KI-05","severity":"low","issue":"Parent existence is checked by the service, not by the SQL insert function."},
+ {"id":"KI-06","severity":"low","issue":"list() and listArtifacts are unpaginated; 500 versions tested."},
+ {"id":"KI-07","severity":"low","issue":"Milestone intervals assume independent positions; positions cluster by game, so intervals are optimistic."},
+ {"id":"KI-08","severity":"low","issue":"SQL caps an artifact at 262144 characters; the in-memory adapter has no cap."},
+ {"id":"KI-09","severity":"info","issue":"Concurrency was run on local PostgreSQL 16; Docker postgres:17 was unreachable, so scripts/check-supabase-migration.sh was not run locally."}
+]
