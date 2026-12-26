@@ -36,7 +36,7 @@ import { OpeningTrapCard, OpeningTrapBanner, botTrapNotice, trapMoveMark } from 
 import { coreLines } from './opening-core.mjs';
 import { OpeningSession } from './opening-session.js';
 import { OpeningLearn } from './opening-learn.js';
-import { applyOpponentMove, applyVerdict as loopVerdict, createLoop, currentPly, decisionsLeft, earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint } from './opening-loop.js';
+import { applyOpponentMove, applyVerdict as loopVerdict, createLoop, currentPly, decisionsLeft, earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint, shouldReveal, stageDecisions } from './opening-loop.js';
 import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
 import { attachQuizBoardKeyboard, drawLoopMarkers } from './opening-board-input.js';
 import { createOpeningStreakClient, type OpeningStreakUpdate } from './opening-streak.js';
@@ -523,7 +523,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   const [oi,setOi]=useState(-1); const [li,setLi]=useState(0); const [ply,setPly]=useState(0);
   const [quiz,setQuiz]=useState(false); const [learn,setLearn]=useState(false); const [msg,setMsg]=useState('');
   const [mist,setMist]=useState(0); const [cheated,setCheated]=useState(false); const [celebrate,setCelebrate]=useState(null);
-  const [loop,setLoop]=useState(null); const [msgKind,setMsgKind]=useState(''); const [loopMark,setLoopMark]=useState(null); const loopFinished=useRef('');
+  const [loop,setLoop]=useState(null); const [msgKind,setMsgKind]=useState(''); const [understoodGate,setUnderstoodGate]=useState(false); const [loopMark,setLoopMark]=useState(null); const loopFinished=useRef('');
   const boardRef=useRef(null); const boardObj=useRef(null); const saveTimer=useRef(null); const loaded=useRef(false);
   const boardInput=useRef(''); const boardHooks=useRef({state:()=>({active:false,fen:'',expected:''}),verdict:(_ok:boolean)=>{},reset:()=>{},white:true,en:false}); const kbDetach=useRef(null);
   const [loadError,setLoadError]=useState(false); const [loadTry,setLoadTry]=useState(0);
@@ -550,7 +550,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   function fenAt(n){const c=new Chess();for(let i=0;i<n&&i<moves.length;i++){try{c.move(moves[i]);}catch{break;}}return c.fen();}
   useEffect(()=>{
     if(session||!boardRef.current||!op)return;
-    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(ply),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
+    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(ply),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
     else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(ply),true);}
     const inputKey=op.id+(userIsWhite?'w':'b');
     if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,userIsWhite?COLOR.white:COLOR.black,Chess,hooks);
@@ -560,17 +560,18 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   useEffect(()=>{if((session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session]);
   // Opponent auto-plays inside the unit loop (learn / practice / reconstruct). Review positions are
   // isolated decisions, so there is no opponent ply there.
-  useEffect(()=>{if(!quiz||!line||!loop)return;if(loop.stage==='review'||loop.stage==='complete')return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>{const next=applyOpponentMove(loop,moves.length);setLoop(next);setPly(currentPly(next,moves.length));stageMessage(next);},450);return()=>clearTimeout(t);},[quiz,ply,li,oi,loop]);
+  useEffect(()=>{if(!quiz||!line||!loop||understoodGate)return;if(loop.stage==='review'||loop.stage==='complete')return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>{const next=applyOpponentMove(loop,moves.length);setLoop(next);setPly(currentPly(next,moves.length));stageMessage(next);},450);return()=>clearTimeout(t);},[quiz,ply,li,oi,loop,understoodGate]);
   function isLearned(o,l){return !!prog.done?.[o.id+'/'+l.id];}
   function progressOf(o){const core=coreLines(o);const n=core.filter(l=>isLearned(o,l)).length;return {n,total:core.length,done:n===core.length};}
-  function startLine(i){setLi(i);setPly(0);setQuiz(false);setLoop(null);setMsg('');setMsgKind('');setMist(0);setCheated(false);}
+  function startLine(i){setLi(i);setPly(0);setQuiz(false);setLoop(null);setUnderstoodGate(false);setMsg('');setMsgKind('');setMist(0);setCheated(false);}
   function loopKey(){return 'veyra_opening_loop_v1:'+(user?.id||'guest')+':'+op.id+'/'+line.id;}
   function stageMessage(next){
     const names={learn:en?'Learn: play the shown move.':'למד: שחק את המסע המוצג.',practice:en?'Now practice without help — recall it.':'עכשיו תרגל בלי עזרה — זכור את המסע.',review:en?'Now review the hardest moves.':'עכשיו חוזרים על המסעים הקשים ביותר.',reconstruct:en?'Now reconstruct the whole line from the start.':'עכשיו שחזר את כל הקו מההתחלה.',complete:''};
-    if(next.lastEvent==='review'||next.lastEvent==='reconstruct'||next.lastEvent==='practice'){setMsg(names[next.stage]);setMsgKind('stage');}
+    if(next.lastEvent==='practice'){setUnderstoodGate(true);setMsg(en?'You saw the whole line. Ready to recall it?':'ראית את כל הקו. מוכן לזכור אותו בלי עזרה?');setMsgKind('stage');return;}
+    if(next.lastEvent==='review'||next.lastEvent==='reconstruct'){setMsg(names[next.stage]);setMsgKind('stage');}
   }
   function startQuiz(){
-    setLearn(false);setMist(0);setCheated(false);setMsgKind('');loopFinished.current='';
+    setLearn(false);setMist(0);setCheated(false);setMsgKind('');setUnderstoodGate(false);loopFinished.current='';
     let restored=null;
     try{const saved=JSON.parse(localStorage.getItem(loopKey())||'null');
       if(saved&&saved.total===moves.length&&saved.state&&saved.state.stage!=='complete'&&Array.isArray(saved.state.queue))restored=saved.state;}catch{}
@@ -596,6 +597,9 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     setMsgKind('complete');
   }
   useEffect(()=>{if(quiz&&line&&loop&&loop.stage==='complete')finishQuiz(loop);},[quiz,loop]);
+  // Unit focus: keep the board centred in view at unit start and every stage change, instead of
+  // leaving it cut off below the opening/line lists (which also collapse while a unit runs).
+  useEffect(()=>{if(!quiz||!loop)return;const t=setTimeout(()=>{try{const el=boardRef.current?.parentElement;const r=el?.getBoundingClientRect();if(el&&r&&(r.top<0||r.bottom>window.innerHeight))el.scrollIntoView({block:'center',behavior:'auto'});}catch{}},60);return()=>clearTimeout(t);},[quiz,loop&&loop.stage]);
   useEffect(()=>{
     if(!quiz||!loop||loop.stage!=='learn'||ply>=moves.length||(ply%2===0)!==userIsWhite)return;
     try{const legal=new Chess(fenAt(ply)).moves({verbose:true});
@@ -609,14 +613,21 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     const next=loopVerdict(loop,moves.length,ok);
     setLoop(next);setPly(currentPly(next,moves.length));setMist(next.wrongAttempts);setCheated(next.hintCost>0);
     if(!ok){
-      // Coach rule: visual first, one short sentence, then action. Never a lecture, never engine numbers.
-      const rawWhy=line.moves[ply]?.[1]||hintText(expected,1,en);
-      const why=String(rawWhy).split(/\s+/).slice(0,16).join(' ');
+      // Coach rule: a mistake must not give the answer away. Red marker on the played square and one
+      // short retry sentence only; the line move (text + green markers) reveals at hint 3 or after
+      // two failed tries at this decision, so graded hints keep their value.
       let squares={};try{const legal=new Chess(fenAt(ply)).moves({verbose:true});
         const exp=legal.find(m=>m.san.replace(/[+#!?]+$/,'')===String(expected).replace(/[+#!?]+$/,''));
-        const got=legal.find(m=>m.san===san);squares={from:exp?.from,to:exp?.to,wrongTo:got?.to};}catch{}
+        const got=legal.find(m=>m.san===san);
+        squares=shouldReveal(next)?{from:exp?.from,to:exp?.to,wrongTo:got?.to}:{wrongTo:got?.to};}catch{}
       setLoopMark(squares);
-      setMsg((en?'✗ Not ':'✗ לא ')+(san||'')+(en?' — play ':' — שחק ')+expected+'. '+why);
+      if(shouldReveal(next)){
+        const rawWhy=line.moves[ply]?.[1]||hintText(expected,1,en);
+        const why=String(rawWhy).split(/\s+/).slice(0,16).join(' ');
+        setMsg((en?'✗ Not ':'✗ לא ')+(san||'')+(en?' — play ':' — שחק ')+expected+'. '+why);
+      }else{
+        setMsg(en?'✗ Not that move — try again, or ask for a hint.':'✗ לא המסע הזה — נסה שוב, או בקש רמז.');
+      }
       setMsgKind('wrong');return;
     }
     setLoopMark(null);
@@ -624,12 +635,13 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     // Coach rule: silence on ordinary correct moves. The board advancing is the feedback.
     setMsg('');setMsgKind('');
   }
-  boardHooks.current={state:()=>({active:quiz&&!!line&&ply<moves.length&&(ply%2===0)===userIsWhite,fen:fenAt(ply),expected:moves[ply]||''}),verdict:applyVerdict,reset:()=>boardObj.current&&boardObj.current.setPosition(fenAt(ply),true),white:userIsWhite,en};
+  boardHooks.current={state:()=>({active:quiz&&!!line&&ply<moves.length&&(ply%2===0)===userIsWhite&&!understoodGate,fen:fenAt(ply),expected:moves[ply]||''}),verdict:applyVerdict,reset:()=>boardObj.current&&boardObj.current.setPosition(fenAt(ply),true),white:userIsWhite,en};
   function hint(){
     if(!quiz||!loop||ply>=moves.length||loop.stage==='learn')return;
     const next=requestHint(loop,moves.length);setLoop(next);setCheated(true);
-    let from='';try{const legal=new Chess(fenAt(ply)).moves({verbose:true});const hit=legal.find(m=>m.san.replace(/[+#!?]+$/,'')===String(moves[ply]).replace(/[+#!?]+$/,''));from=hit?.from||'';}catch{}
-    const idea=next.hintLevel===1&&line.moves[ply]?.[1]?line.moves[ply][1]:hintText(moves[ply],next.hintLevel,en,from);
+    let from='',to='';try{const legal=new Chess(fenAt(ply)).moves({verbose:true});const hit=legal.find(m=>m.san.replace(/[+#!?]+$/,'')===String(moves[ply]).replace(/[+#!?]+$/,''));from=hit?.from||'';to=hit?.to||'';}catch{}
+    const idea=next.hintLevel===1&&line.moves[ply]?.[1]?line.moves[ply][1]:hintText(moves[ply],next.hintLevel,en,from,to);
+    if(next.hintLevel>=3&&from&&to)setLoopMark({from,to});
     setMsg((en?'Hint ':'רמז ')+next.hintLevel+'/3: '+String(idea).split(/\s+/).slice(0,16).join(' '));setMsgKind('hint');
   }
   const sicilian=data.find(o=>o.id==='sicilian');
@@ -650,25 +662,39 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     h('div',{className:'open-loop-stages'},stageKeys.map((k,i)=>h('span',{key:k,className:'open-loop-stage'+(loop.stage===k?' active':stageKeys.indexOf(loop.stage)>i||loop.stage==='complete'?' done':'')},(i+1)+'. '+stageNames[i]))),
     h('progress',{className:'open-loop-progress',max:1,value:loopProgress(loop,moves.length,userIsWhite),'aria-label':en?'Unit progress':'התקדמות היחידה'}),
     h('div',{className:'open-loop-meta'},
-      h('span',null,loop.stage==='complete'?(en?'Unit complete':'היחידה הושלמה'):(en?decisionsLeft(loop,moves.length,userIsWhite)+' decisions left':decisionsLeft(loop,moves.length,userIsWhite)+' החלטות נשארו')),
+      h('span',null,userIsWhite?(en?'You play White — board from your side':'אתה משחק לבן — הלוח מהצד שלך'):(en?'You play Black — board from your side':'אתה משחק שחור — הלוח מהצד שלך')),
+      h('span',null,loop.stage==='complete'?(en?'Unit complete':'היחידה הושלמה'):(()=>{const d=stageDecisions(loop,moves.length,userIsWhite);return (en?'Decision ':'החלטה ')+Math.min(d.done+1,Math.max(d.total,1))+'/'+d.total+(en?' in this stage':' בשלב הזה');})()),
       h('span',null,(en?'Mistakes ':'טעויות ')+loop.wrongAttempts),
       h('span',null,(en?'Hint cost ':'עלות רמזים ')+loop.hintCost)),
+    loop.stage==='learn'&&h('div',{className:'open-loop-card'},
+      h('p',{className:'open-loop-card-title'},en?'First, watch the line: ':'קודם רואים את הקו: ',line.name),
+      line.idea&&h('p',{className:'muted'},line.idea),
+      h('p',{className:'open-loop-moves',dir:'ltr'},moves.map((m,i)=>(i%2===0?(i/2+1)+'. ':'')+m).join(' ')),
+      h('p',{className:'muted'},en?'Play each shown move on the board. Then confirm you understood, and recall it flashcard-style.':'שחק כל מסע מוצג על הלוח. אחר כך תאשר שהבנת, ותזכור אותו כמו כרטיסיות.')),
+    understoodGate&&h('div',{className:'open-loop-card open-understood',role:'status'},
+      h('p',{className:'open-loop-card-title'},en?'That is the line.':'זה הקו.'),
+      h('p',{className:'open-loop-moves',dir:'ltr'},moves.map((m,i)=>(i%2===0?(i/2+1)+'. ':'')+m).join(' ')),
+      h('button',{className:'primary open-understood-btn',onClick:()=>{setUnderstoodGate(false);setMsg(en?'Now practice without help — recall it.':'עכשיו תרגל בלי עזרה — זכור את המסע.');setMsgKind('stage');}},en?'Understood — start recall':'הבנתי — מתחילים לזכור')),
+    !understoodGate&&loop.stage!=='learn'&&loop.stage!=='complete'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('p',{className:'open-loop-prompt'},en?'Your move — recall the line.':'המסע שלך — זכור את הקו.'),
     loop.stage==='learn'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('p',{className:'open-loop-show'},en?'Play: ':'שחק: ',h('b',{dir:'ltr'},moves[ply]),line.moves[ply]?.[1]?h('span',{className:'muted'},' — '+line.moves[ply][1]):null),
+    loop.stage==='complete'&&h('div',{className:'open-loop-complete',role:'status'},
+      h('p',{className:'open-loop-complete-title'},'✓ '+(en?'Unit complete: ':'היחידה הושלמה: ')+line.name),
+      h('p',{className:'muted'},en?'Learned, recalled, hardest moves fixed, line reconstructed.':'למדת, זכרת בלי עזרה, תיקנת את המסעים הקשים ושחזרת את הקו.')),
     loop.stage==='complete'&&h('div',{className:'row open-loop-done'},
-      nextLine&&h('button',{className:'primary',onClick:()=>{startLine(lines.indexOf(nextLine));}},en?'Next: '+nextLine.name:'הבא בתור: '+nextLine.name),
+      nextLine&&h('button',{className:'primary open-loop-next',onClick:()=>{startLine(lines.indexOf(nextLine));}},en?'Next unit: '+nextLine.name:'היחידה הבאה: '+nextLine.name),
       h('button',{onClick:()=>{try{localStorage.removeItem(loopKey());}catch{} setLoop(null);setQuiz(false);setTimeout(startQuiz,0);}},en?'Repeat unit':'חזור על היחידה'),
       h('button',{onClick:()=>{setQuiz(false);setLoop(null);setPly(0);}},en?'Back to lines':'חזרה לקווים'))):null;
   const detail=!op?h('div',{className:'panel'},h('p',{className:'muted'},en?'Pick an opening to study. Learn its core lines (⭐, topped up to at least 6) to complete it.':'בחר פתיחה ללימוד. למד את הקווים המסומנים בכוכב כדי להשלים אותה.')):h('div',{className:'open-detail'},
     celebrate===op.id||(progressOf(op).done)?h('section',{className:'panel open-done'},h('h2',null,'✅ '+(en?`You completed ${op.name}!`:`סיימת את ${op.name}!`)),h('p',null,h('b',null,en?'Best response against it: ':'מה הכי טוב נגדה: '),en?R.best.en:R.best.he),h('p',null,h('b',null,en?'Study next: ':'ללמוד עכשיו: '),en?R.study.en:R.study.he),!rec&&h('small',{className:'muted'},en?'(General advice — no specific entry yet.)':'(עצה כללית — אין עדיין המלצה ייעודית.)')):null,
-    h('div',{className:'panel'},h('p',{className:'muted'},op.oneLiner||''),h('p',{className:'muted open-order-note'},en?'Recommended order first — every line stays open.':'הסדר המומלץ קודם — כל קו נשאר פתוח.'),h('div',{className:'open-lines'},recommendedOrder(lines).map(l=>{const i=lines.indexOf(l);const isNext=nextRecommended(lines,new Set(lines.filter(x=>isLearned(op,x)).map(x=>x.id)))?.id===l.id;return h('button',{key:l.id,className:'open-line'+(i===li?' selected':'')+(isNext?' next':''),onClick:()=>startLine(i)},(isLearned(op,l)?'✓ ':'')+(l.star?'⭐ ':'')+(isNext?'▶ ':'')+l.name);}))),
+    !quiz&&h('div',{className:'panel'},h('p',{className:'muted'},op.oneLiner||''),h('p',{className:'muted open-order-note'},en?'Recommended order first — every line stays open.':'הסדר המומלץ קודם — כל קו נשאר פתוח.'),h('div',{className:'open-lines'},recommendedOrder(lines).map(l=>{const i=lines.indexOf(l);const isNext=nextRecommended(lines,new Set(lines.filter(x=>isLearned(op,x)).map(x=>x.id)))?.id===l.id;return h('button',{key:l.id,className:'open-line'+(i===li?' selected':'')+(isNext?' next':''),onClick:()=>startLine(i)},(isLearned(op,l)?'✓ ':'')+(l.star?'⭐ ':'')+(isNext?'▶ ':'')+l.name);}))),
     line&&h('div',{className:'panel'},h('h3',null,line.name),!quiz&&h('button',{className:'primary','data-path':'line',onClick:()=>setSession({op,line})},en?'Guided decisions · Hebrew':'שיעור מודרך על הלוח'),line.idea&&!learn&&h('p',{className:'muted'},line.idea),loopPanel,h('div',{className:'board-wrap open-board-wrap'},h('div',{ref:boardRef,className:'board'})),
-      h('div',{className:'row'},h('button',{disabled:quiz||ply<=0,onClick:()=>setPly(ply-1)},'◀'),h('span',{className:'muted'},`${ply}/${moves.length}`),h('button',{disabled:quiz||ply>=moves.length,onClick:()=>setPly(ply+1)},'▶'),!quiz?h('button',{className:'primary',onClick:startQuiz},en?'Start unit: learn → practice → review → reconstruct':'התחל יחידה: למד ← תרגל ← חזור על הקשים ← שחזר'):h('button',{onClick:()=>{setQuiz(false);setLoop(null);setPly(0);}},en?'Stop':'עצור'),!quiz&&h('button',{className:'open-learn-toggle','aria-pressed':learn,onClick:()=>{setLearn(!learn);setPly(0);}},learn?(en?'Close learn mode':'סגור מצב לימוד'):(en?'Learn this line':'למד את הקו'))),
+      h('div',{className:'row'},h('button',{disabled:quiz||ply<=0,onClick:()=>setPly(ply-1)},'◀'),!quiz&&h('span',{className:'muted'},`${ply}/${moves.length}`),h('button',{disabled:quiz||ply>=moves.length,onClick:()=>setPly(ply+1)},'▶'),!quiz?h('button',{className:'primary',onClick:startQuiz},en?'Start unit: learn → practice → review → reconstruct':'התחל יחידה: למד ← תרגל ← חזור על הקשים ← שחזר'):h('button',{onClick:()=>{setQuiz(false);setLoop(null);setUnderstoodGate(false);setPly(0);}},en?'Stop':'עצור'),!quiz&&h('button',{className:'open-learn-toggle','aria-pressed':learn,onClick:()=>{setLearn(!learn);setPly(0);}},learn?(en?'Close learn mode':'סגור מצב לימוד'):(en?'Learn this line':'למד את הקו'))),
       learn&&!quiz&&h(OpeningLearn,{op,line,ply,setPly,en}),
-      ply>0&&h('p',{className:'muted'},moves.slice(0,ply).map((m,i)=>(i%2===0?`${i/2+1}. `:'')+m).join(' ')),
+      !quiz&&ply>0&&h('p',{className:'muted'},moves.slice(0,ply).map((m,i)=>(i%2===0?`${i/2+1}. `:'')+m).join(' ')),
       ply>0&&line.moves[ply-1]?.[1]&&!quiz&&!learn&&h('p',null,line.moves[ply-1][1]),
       quiz&&ply<moves.length&&(ply%2===0)===userIsWhite&&      h('p',{className:'muted'},en?'Move a piece on the board: drag it, or tap the piece and then the target square. Keyboard: arrows and Enter.':'הזז כלי על הלוח: גרור אותו, או הקש על הכלי ואז על משבצת היעד. במקלדת: חיצים ו-Enter.'),
-            quiz&&loop&&loop.stage!=='learn'&&loop.stage!=='complete'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('div',{className:'row'},h('button',{type:'button',onClick:hint},(en?'Hint ':'רמז ')+Math.min(3,loop.hintLevel+1)+'/3')),
-      msg&&h('p',{className:'open-msg '+msgKind,role:'status','aria-live':'polite'},msg),
+            quiz&&loop&&!understoodGate&&loop.stage!=='learn'&&loop.stage!=='complete'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('div',{className:'row'},h('button',{type:'button',onClick:hint},(en?'Hint ':'רמז ')+Math.min(3,loop.hintLevel+1)+'/3')),
+      (msg||quiz)&&h('p',{className:'open-msg '+msgKind+(msg?'':' open-msg-empty'),role:'status','aria-live':'polite'},msg||'\u00a0'),
       !isLearned(op,line)&&!quiz&&h('p',{className:'muted'},en?'One unit: learn it, recall it unaided, fix the hardest moves, then reconstruct the whole line.':'יחידה אחת: לומדים, זוכרים בלי עזרה, מתקנים את המסעים הקשים, ואז משחזרים את כל הקו.')),
     op&&(isLearned(op,line)||progressOf(op).done)&&h(OpeningBotPracticeCard,{op,line:isLearned(op,line)?line:null,userIsWhite,en,onStartPractice:onStartBotPractice})
   );
@@ -697,7 +723,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
         openingStreak.pending>0&&h('p',{className:'muted'},en?`${openingStreak.pending} pending; the server receipt date is used, not the offline completion date.`:`${openingStreak.pending} בהמתנה; התאריך שייספר הוא יום הקבלה בשרת, לא יום ההשלמה ללא חיבור.`),
         openingStreak.error&&openingStreak.status==='error'&&h('p',{className:'muted'},openingStreak.error),
         ['pending','error','disabled'].includes(openingStreak.status)&&h('button',{onClick:()=>{void openingStreakClient.current?.flush();}},en?'Retry verification':'נסה אימות שוב')),
-      h('div',{className:'open-grid'},list,detail)));
+      h('div',{className:'open-grid'+(quiz?' unit-active':'')},quiz?null:list,detail)));
 }
 
 function AccountPage({user,onLogout,onDeleted}){

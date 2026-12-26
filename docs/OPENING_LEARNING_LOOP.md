@@ -20,7 +20,7 @@ hardest-moves return, no reconstruction; guided lessons rich in Hebrew but uneve
 | "I always know what to do next" | One obvious next action; the stage name is the instruction. Choice load is near zero inside a unit. | Stage pills (למד / תרגל בלי עזרה / המסעים הקשים / שחזר) always visible; one primary action; the open line list stays outside the unit. |
 | Momentum | Short stages, each ending is a small win; progress bar moves at every boundary, not only at the end. | Progress is weighted across stages, so finishing Learn visibly moves the bar; decisions-left counter shrinks. |
 | Competence | First pass cannot fail (move shown), second pass proves recall. Success is earned in steps. | Learn shows the move and the learner plays it; Practice removes help; Reconstruction proves the whole line. |
-| Mistake safety | A wrong move is information, not punishment: immediate red/green, one short reason, forced correction, then the position returns later. | Wrong move never advances; message names the played move, the line move, and one why-sentence; the ply joins the hardest-moves queue. |
+| Mistake safety | A wrong move is information, not punishment: immediate red marker, forced correction, then the position returns later. | Wrong move never advances and does NOT reveal the answer: red marker + one retry sentence only. The line move (text + green markers) reveals at hint 3 or after two failed tries at that decision, so graded hints keep their value; the ply joins the hardest-moves queue. |
 | Memory effort that sticks | Retrieval practice (recalling beats re-reading) plus immediate feedback; failed items return sooner. | Unaided practice + hardest-moves review + full reconstruction; hint use also queues the position for review. |
 | Curiosity without overwhelm | A recommended path suggests what is next, while freedom remains. | Soft recommended order (starred core, then shorter lines) with a ▶ next marker; nothing is locked. |
 | Completion | A clear finish line and a named next step prevent the "now what?" drop. | Completion panel with next-line suggestion, repeat, or back to lines; learned mark only after a nearly clean reconstruction. |
@@ -35,10 +35,15 @@ spacing remains the existing mistake-review/streak systems' job.
 ## Implementation (generic, every opening)
 
 `src/opening-loop.ts` is a pure state machine driven only by a line's SAN list and the trained side:
-`learn → practice → review → reconstruct → complete`. A messy reconstruction loops through review once
+`learn (shown card) → "הבנתי" understood gate → practice → review → reconstruct → complete`. A messy reconstruction loops through review once
 more, then reconstructs again, so the unit always terminates. Graded hints cost 1/2/3
 (idea → piece/area → move) and queue the position for review. `scripts/check-opening-loop.mjs` sweeps
 all 77 repertoire openings / 1,822 lines through the loop and verifies mistakes reach review.
+
+Flow as the owner described it: first the line is shown as a card (name, idea, full move list) and
+the learner plays each shown move; then a prominent **הבנתי** ("understood") button gates entry to
+flashcard-style recall — practice, hardest moves and reconstruction run as one focused card (lists
+collapsed, board centred, one prompt, one progress bar), not buried in the line list.
 
 The openings page (`src/main.ts`) wires the loop to the existing board input, so drag, tap and keyboard
 moves share one verdict path. Unit state persists locally per user/opening/line and resumes where the
@@ -54,6 +59,10 @@ are unchanged. The learned mark now requires completing the unit with a nearly c
 - No personalization from imported games; that needs data, permissions and privacy design.
 - Guided lessons (`src/opening-session.ts`) remain a separate, richer path; unifying their feedback
   with the unit loop is a follow-up, not a prerequisite.
+- Line list / opening names i18n and grouping remain as-is (follow-up); during a unit the lists collapse
+  and the board scrolls into view so the unit is the whole screen.
+- Promotion in the unit uses a plain visible picker (only for a legal promotion; Escape/backdrop/cancel
+  closes it). The vendor dialog could stay invisible in a pending state while blocking board input.
 
 ## Illustration / visual language (observed vs Veyra)
 
@@ -68,8 +77,9 @@ reason, hints, counters, championship details and transfer challenge — several
 with the board, descriptions in English inside a Hebrew UI.
 
 Veyra loop visual rules implemented: stage pills + one progress bar above the board; in Learn, green
-origin frame + target circle on the board and one "שחק: <move>" line; on a mistake, red filled target
-for the played move against green origin/target for the line move; feedback sentence under the board;
+origin frame + target circle on the board and one "שחק: <move>" line; on a mistake, only a red filled
+target for the played move (green line-move markers appear only when the answer is revealed: hint 3 or
+two failed tries); feedback sentence under the board;
 nothing else speaks during the unit. Markers use the vendored cm-chessboard Markers extension with
 auto-markers disabled, so exactly one idea is drawn at a time.
 
@@ -102,6 +112,8 @@ action, no lecture, no engine numbers by default, silence when things go right.
 6. Praise sparingly: stage completion and unit completion only.
 7. Hebrew first in Hebrew UI; SAN notation stays Latin; no English description inside the unit.
 8. Hints are graded and costed (idea → piece/area → move), never a free full answer or full analysis.
+   A mistake alone never reveals the move — otherwise hints 1–2 are worthless. Hint 1 uses the line
+   note when present, else an area-specific idea; hint 2 names the piece, its square and the area.
 9. What is NOT shown is a feature: no counters shouting, no samples, no challenges inside the unit.
 
 Follow-up flagged for PR: apply the same rules to the guided lesson coach and the wider coach panels

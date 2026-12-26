@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   applyOpponentMove, applyVerdict, createLoop, currentPly, decisionPlies, decisionsLeft,
-  earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint,
+  earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint, shouldReveal, stageDecisions,
 } from '../src/opening-loop.ts';
 
 let passed = 0;
@@ -143,6 +143,38 @@ test('every repertoire opening and line can enter and finish the loop', () => {
     }
   }
   console.log(`  loop sweep: ${openings.length} openings, ${linesChecked} lines`);
+});
+
+test('mistake does not reveal the answer until hint 3 or two failed tries', () => {
+  let s = { ...createLoop(10, false), stage: 'practice', ply: 1 };
+  assert.equal(shouldReveal(s), false);
+  s = applyVerdict(s, 10, false);
+  assert.equal(s.attemptsAtPly, 1);
+  assert.equal(shouldReveal(s), false, 'first mistake: retry only, no answer');
+  s = applyVerdict(s, 10, false);
+  assert.equal(shouldReveal(s), true, 'second failed try reveals');
+  let h = { ...createLoop(10, false), stage: 'practice', ply: 1 };
+  h = requestHint(requestHint(h, 10), 10);
+  assert.equal(shouldReveal(h), false, 'hint 2 still hides the move');
+  h = requestHint(h, 10);
+  assert.equal(shouldReveal(h), true, 'hint 3 is the reveal');
+  assert.equal(shouldReveal(createLoop(10, false)), true, 'learn stage already shows the move');
+  // attempts reset when the decision is finally played
+  s = applyVerdict(s, 10, true);
+  assert.equal(s.attemptsAtPly, 0);
+});
+
+test('hints 1 and 2 differ and name the area; stage counter counts decisions', () => {
+  const h1 = hintText('Nf3', 1, false, 'g1', 'f3');
+  const h2 = hintText('Nf3', 2, false, 'g1', 'f3');
+  assert.notEqual(h1, h2);
+  assert.match(h1, /אגף המלך/);
+  assert.match(h2, /פרש.*g1.*אגף המלך/);
+  assert.ok(!h1.includes('Nf3') && !h2.includes('Nf3'), 'hints 1-2 never name the move');
+  let s = { ...createLoop(16, false), stage: 'practice', ply: 5 };
+  assert.deepEqual(stageDecisions(s, 16, false), { done: 2, total: 8 });
+  s = { ...s, stage: 'review', queue: [3], mistakes: [3, 5], helped: [] };
+  assert.deepEqual(stageDecisions(s, 16, false), { done: 1, total: 2 });
 });
 
 console.log(`opening-loop: ${passed} checks passed`);

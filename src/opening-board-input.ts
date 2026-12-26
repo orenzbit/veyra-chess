@@ -19,8 +19,9 @@ export interface QuizBoardHooks {
 /** cm-chessboard extensions for the openings board: the promotion dialog, when the vendored extension has loaded. */
 export function openingBoardExtensions(): Array<{ class: unknown; props?: unknown }> {
   const out: Array<{ class: unknown; props?: unknown }> = [];
-  const dialog = (window as any).CmPromotionDialog;
-  if (dialog) out.push({ class: dialog });
+  // No vendor promotion dialog here: it can sit in a never-shown "displayRequested" state (waiting on a
+  // board animation task), invisible yet blocking all move input, with no Escape handler registered yet.
+  // Legal promotions use our own visible picker below (showPromotionDialog), which always renders.
   const markers = (window as any).CmMarkers;
   // No auto-markers: the loop draws exactly one idea at a time (green line move, red mistake).
   if (markers) out.push({ class: markers, props: { autoMarkers: null } });
@@ -195,11 +196,72 @@ export function attachQuizBoardKeyboard(wrap: HTMLElement, boardEl: HTMLElement,
   };
 }
 
+
+const PROMOTION_GLYPHS: Record<string, [string, string]> = {
+  q: ['\u2655', '\u265B'], r: ['\u2656', '\u265C'], b: ['\u2657', '\u265D'], n: ['\u2658', '\u265E'],
+};
+
+/**
+ * Visible promotion picker, shown only for a legal promotion move. Plain DOM overlay with four real
+ * buttons; Escape, the cancel button, or clicking the backdrop closes it and resets the board, so it
+ * can never leave input blocked invisibly. Callback mirrors the vendor result shape (pieceSelected).
+ */
+export function showPromotionDialog(board: any, color: string, callback: (result: any) => void): void {
+  const host: HTMLElement | null = board?.context || board?.view?.svg?.parentElement || null;
+  if (!host) { callback({ type: 'pieceSelected', piece: color + 'q' }); return; }
+  const wrap = host.parentElement || host;
+  wrap.querySelector('.open-promotion-picker')?.remove();
+  if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+  const overlay = document.createElement('div');
+  overlay.className = 'open-promotion-picker';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Choose promotion piece');
+  const box = document.createElement('div');
+  box.className = 'open-promotion-box';
+  const title = document.createElement('p');
+  title.textContent = 'בחר כלי הכתרה · Choose promotion piece';
+  box.append(title);
+  const row = document.createElement('div');
+  row.className = 'open-promotion-row';
+  let done = false;
+  const finish = (result: any) => {
+    if (done) return; done = true;
+    document.removeEventListener('keydown', onKey, true);
+    overlay.remove();
+    callback(result);
+  };
+  const onKey = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); finish({ type: 'canceled' }); }
+  };
+  for (const piece of ['q', 'r', 'b', 'n']) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'open-promotion-btn';
+    btn.dataset.piece = color + piece;
+    btn.setAttribute('aria-label', 'Promote to ' + piece);
+    btn.textContent = PROMOTION_GLYPHS[piece][color === 'w' ? 0 : 1];
+    btn.addEventListener('click', () => finish({ type: 'pieceSelected', piece: color + piece }));
+    row.append(btn);
+  }
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'open-promotion-cancel';
+  cancel.textContent = 'ביטול · Cancel';
+  cancel.addEventListener('click', () => finish({ type: 'canceled' }));
+  overlay.addEventListener('pointerdown', (ev) => { if (ev.target === overlay) finish({ type: 'canceled' }); });
+  document.addEventListener('keydown', onKey, true);
+  box.append(row, cancel);
+  overlay.append(box);
+  wrap.append(overlay);
+  (row.firstElementChild as HTMLElement | null)?.focus();
+}
+
 /** (Re)enables drag/click input for the trained side. Safe to call again when the opening or colour changes. */
 export function enableQuizBoardInput(board: any, color: unknown, Chess: QuizChessCtor, hooks: QuizBoardHooks): void {
   try { board.disableMoveInput(); } catch { /* not enabled yet */ }
   board.enableMoveInput((ev: any) => {
-    if (ev.type === 'moveInputStarted') return hooks.getState().active && !(board.isPromotionDialogShown && board.isPromotionDialogShown());
+    if (ev.type === 'moveInputStarted') return hooks.getState().active && !document.querySelector('.open-promotion-picker');
     if (ev.type !== 'validateMoveInput') return true;
     const state = hooks.getState();
     if (!state.active) return false;
@@ -212,8 +274,7 @@ export function enableQuizBoardInput(board: any, color: unknown, Chess: QuizChes
     if (!legal.length) return false; // an illegal drop is not an answer: no mistake is counted
     if (!legal[0].promotion) return judge(Chess, hooks, ev.squareFrom, ev.squareTo, undefined);
     if (ev.promotion) return judge(Chess, hooks, ev.squareFrom, ev.squareTo, String(ev.promotion).toLowerCase());
-    if (!board.showPromotionDialog) return judge(Chess, hooks, ev.squareFrom, ev.squareTo, 'q'); // dialog extension missing: queen
-    board.showPromotionDialog(ev.squareTo, legal[0].color, (result: any) => {
+    showPromotionDialog(board, legal[0].color, (result: any) => {
       if (result && result.type === 'pieceSelected' && result.piece) {
         if (judge(Chess, hooks, ev.squareFrom, ev.squareTo, String(result.piece).charAt(1).toLowerCase())) return;
       }
