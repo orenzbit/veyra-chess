@@ -211,5 +211,47 @@ test('immersive openings board, gate position and repeat explanation are wired',
   assert.match(main, /open-loop-repeat/);
 });
 
+test('no blank-board flash: orientation guarded, markers split from position', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  const vendor = readFileSync('public/vendor/cm-chessboard/src/Chessboard.js', 'utf8');
+  const input = readFileSync('public/vendor/cm-chessboard/src/view/VisualMoveInput.js', 'utf8');
+  const css = readFileSync('public/styles.css', 'utf8');
+  // Vendor: same-colour setOrientation is a no-op (no turn animation / empty redraw).
+  assert.match(vendor, /if \(color === this\.state\.orientation\) return/);
+  // Openings effect guards orientation and skips redundant setPosition.
+  assert.match(main, /getOrientation\(\)!==orientation/);
+  assert.match(main, /getPosition\(\)!==fen/);
+  // Position effect must not depend on loopMark; markers have their own effect.
+  assert.ok(!/\},\[oi,li,boardPly,op&&op\.id,session,loopMark\]\)/.test(main), 'position effect must not re-run on marker changes');
+  assert.match(main, /drawLoopMarkers\(boardObj\.current,loopMark\);\},\[loopMark,oi,li\]\)/);
+  // Drag ghost moves by transform only, coalesced per frame.
+  assert.match(input, /translate3d/);
+  assert.match(input, /will-change: transform/);
+  // Board sizing uses svh so mobile chrome show/hide never rescales the board.
+  assert.match(css, /\.open-board-wrap\{width:min\(100%,92vw,max\(320px,calc\(100svh/);
+});
+
+test('click-click, upright pieces, coordinates inside squares, no scroll jump', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+  const input = readFileSync('src/opening-board-input.ts', 'utf8');
+  const css = readFileSync('public/styles.css', 'utf8');
+  const view = readFileSync('public/vendor/cm-chessboard/src/view/ChessboardView.js', 'utf8');
+  const drag = readFileSync('public/vendor/cm-chessboard/src/view/VisualMoveInput.js', 'utf8');
+  // Click move must not be moved twice (vendor completion + position effect).
+  assert.match(input, /ev\.animate = false/);
+  // Drag ghost is position:fixed, so it follows client (not page) coordinates.
+  assert.ok(!drag.includes('moveDraggablePiece(pageX'), 'ghost must use client coords');
+  // Coordinates sit inside corner squares, readable size.
+  assert.match(view, /scalingY \* 13/);
+  assert.match(view, /text-anchor/);
+  // Boards LTR/upright inside the RTL shell; no rotation anywhere on pieces.
+  assert.match(css, /\.open-board-wrap,\.bot-board-wrap[^}]*direction:ltr/);
+  assert.ok(!/\.piece\{[^}]*rotate/.test(css), 'pieces must never be rotated');
+  // Unit never scroll-jumps; bot board large with coordinates.
+  assert.ok(!/scrollIntoView\(\{block:'center'/.test(main.split('No scrollIntoView')[1]?.split('useEffect')[0] || ''), 'no unit scroll jump');
+  assert.match(css, /\.bot-board-wrap\{width:min\(100%,94vw/);
+  assert.ok((main.match(/showCoordinates:true/g) || []).length >= 3, 'openings+bot+review coordinates');
+});
+
 console.log(`opening-loop: ${passed} checks passed`);
 if (process.exitCode) process.exit(process.exitCode);

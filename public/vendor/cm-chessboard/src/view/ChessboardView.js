@@ -230,11 +230,13 @@ export class ChessboardView {
             let y = this.height - this.scalingY * 3.5
             let cssClass = "coordinate file"
             if (inline) {
-                x = x + this.scalingX * 15.5
+                // inside the bottom-right corner of the bottom-row square, clear of the piece
+                x = this.borderSize + (file + 1) * this.squareWidth - this.scalingX * 2.5
+                y = this.height - this.scalingY * 2.5
                 cssClass += file % 2 ? " white" : " black"
             }
             const textElement = Svg.addElement(this.coordinatesGroup, "text", {
-                class: cssClass, x: x, y: y, style: `font-size: ${this.scalingY * 10}px`
+                class: cssClass, x: x, y: y, style: `font-size: ${this.scalingY * 13}px`, "text-anchor": inline ? "end" : "start"
             })
             if (this.chessboard.state.orientation === COLOR.white) {
                 textElement.textContent = String.fromCharCode(97 + file)
@@ -248,16 +250,12 @@ export class ChessboardView {
             let cssClass = "coordinate rank"
             if (inline) {
                 cssClass += rank % 2 ? " black" : " white"
-                if (this.chessboard.props.style.borderType === BORDER_TYPE.frame) {
-                    x = x + this.scalingX * 10
-                    y = y - this.scalingY * 15
-                } else {
-                    x = x + this.scalingX * 2
-                    y = y - this.scalingY * 15
-                }
+                // inside the top-left corner of the left-column square, clear of the piece
+                x = this.borderSize + this.scalingX * 2.5
+                y = this.borderSize + rank * this.squareHeight + this.scalingY * 13
             }
             const textElement = Svg.addElement(this.coordinatesGroup, "text", {
-                class: cssClass, x: x, y: y, style: `font-size: ${this.scalingY * 10}px`
+                class: cssClass, x: x, y: y, style: `font-size: ${this.scalingY * 13}px`
             })
             if (this.chessboard.state.orientation === COLOR.white) {
                 textElement.textContent = "" + (8 - rank)

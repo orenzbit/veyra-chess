@@ -195,7 +195,7 @@ function BotGame({bot,botIndex,sideChoice,minutes,start,level,plusAnalysis=null,
   const botColor=playerSide==='white'?'b':'w';
 
   useEffect(()=>{
-    const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:playerSide==='white'?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'},animationDuration:280}});
+    const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:playerSide==='white'?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:280}});
     boardObj.current=b;
     const input=(ev)=>{
       const currentGame=gameRef.current;
@@ -232,7 +232,7 @@ function BotGame({bot,botIndex,sideChoice,minutes,start,level,plusAnalysis=null,
     h('main',{className:'main botgame-page','data-bot-cap':bot.searchDepthCap||'','data-playing-bot':bot.id||bot.slug,'data-playing-fen':game.fen()},
       h('div',{className:'botgame-top'},
         h('div',{className:'botgame-identity'},
-          h('div',null,h('b',null,bot.isOrenPlus || bot.id?.startsWith('oren-private-') ? bot.name : `${bot.name} • ${bot.elo} Elo`),h('span',{className:'muted'},` ${bot.flavor||''}`),h('small',{className:'bot-origin'},`הדמיית שחמט · ${bot.era||''} · ${bot.region||''}`)),
+          h('div',{className:'botgame-name-block'},h('b',{className:'botgame-name',dir:'auto'},bot.isOrenPlus || bot.id?.startsWith('oren-private-') ? bot.name : `${bot.name} • ${bot.elo} Elo`),bot.flavor&&h('span',{className:'muted botgame-flavor',dir:'auto'},bot.flavor),h('small',{className:'bot-origin'},`הדמיית שחמט · ${bot.era||''} · ${bot.region||''}`)),
           h('div',{className:'bot-speech-row'},
             h('div',{className:'bot-speech-bubble'+(dialogueMuted?' muted-bubble':''),'data-event':bubble?.eventType||'',role:'status','aria-live':'polite'},
               h('span',{className:'bot-speech-icon','aria-hidden':true},bot.piece||'♟'),
@@ -551,19 +551,30 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   // While the הבנתי gate is up the board keeps the final line position for visual memory;
   // it resets to the start only after the learner confirms and recall begins.
   const boardPly=understoodGate?moves.length:ply;
+  const prevBoardPly=useRef(0);
   useEffect(()=>{
     if(session||!boardRef.current||!op)return;
-    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(boardPly),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
-    else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(boardPly),true);}
+    const orientation=userIsWhite?COLOR.white:COLOR.black; const fen=fenAt(boardPly);
+    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fen,orientation,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:240},extensions:openingBoardExtensions()});}
+    else{
+      // Never re-set the same orientation: the vendor turn animation redraws an empty
+      // board for a frame or two, which read as pieces vanishing after every move.
+      if(boardObj.current.getOrientation()!==orientation)boardObj.current.setOrientation(orientation,false);
+      // One clean slide forward; instant snap for stage resets / stepping backward.
+      const forward=boardPly>prevBoardPly.current&&boardPly-prevBoardPly.current<=2;
+      if(boardObj.current.getPosition()!==fen)boardObj.current.setPosition(fen,forward);
+    }
+    prevBoardPly.current=boardPly;
     const inputKey=op.id+(userIsWhite?'w':'b');
-    if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,userIsWhite?COLOR.white:COLOR.black,Chess,hooks);
+    if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,orientation,Chess,hooks);
       kbDetach.current&&kbDetach.current();kbDetach.current=attachQuizBoardKeyboard(boardRef.current.parentElement,boardRef.current,Chess,{...hooks,isWhite:()=>boardHooks.current.white,en:()=>boardHooks.current.en});}
-    drawLoopMarkers(boardObj.current,loopMark);
-  },[oi,li,ply,boardPly,op&&op.id,session,loopMark]);
+  },[oi,li,boardPly,op&&op.id,session]);
+  // Markers redraw on their own: a hint/mistake marker must never re-set the position.
+  useEffect(()=>{if(boardObj.current)drawLoopMarkers(boardObj.current,loopMark);},[loopMark,oi,li]);
   useEffect(()=>{if((session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session]);
   // Opponent auto-plays inside the unit loop (learn / practice / reconstruct). Review positions are
   // isolated decisions, so there is no opponent ply there.
-  useEffect(()=>{if(!quiz||!line||!loop||understoodGate)return;if(loop.stage==='review'||loop.stage==='complete')return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>{const next=applyOpponentMove(loop,moves.length);setLoop(next);setPly(currentPly(next,moves.length));stageMessage(next);},450);return()=>clearTimeout(t);},[quiz,ply,li,oi,loop,understoodGate]);
+  useEffect(()=>{if(!quiz||!line||!loop||understoodGate)return;if(loop.stage==='review'||loop.stage==='complete')return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>{const next=applyOpponentMove(loop,moves.length);setLoop(next);setPly(currentPly(next,moves.length));stageMessage(next);},350);return()=>clearTimeout(t);},[quiz,ply,li,oi,loop,understoodGate]);
   function isLearned(o,l){return !!prog.done?.[o.id+'/'+l.id];}
   function progressOf(o){const core=coreLines(o);const n=core.filter(l=>isLearned(o,l)).length;return {n,total:core.length,done:n===core.length};}
   function startLine(i){setLi(i);setPly(0);setQuiz(false);setLoop(null);setUnderstoodGate(false);setMsg('');setMsgKind('');setMist(0);setCheated(false);}
@@ -602,9 +613,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     setMsgKind('complete');
   }
   useEffect(()=>{if(quiz&&line&&loop&&loop.stage==='complete')finishQuiz(loop);},[quiz,loop]);
-  // Unit focus: keep the board centred in view at unit start and every stage change, instead of
-  // leaving it cut off below the opening/line lists (which also collapse while a unit runs).
-  useEffect(()=>{if(!quiz||!loop)return;const t=setTimeout(()=>{try{const el=boardRef.current?.parentElement;const r=el?.getBoundingClientRect();if(el&&r&&(r.top<0||r.bottom>window.innerHeight))el.scrollIntoView({block:'center',behavior:'auto'});}catch{}},60);return()=>clearTimeout(t);},[quiz,loop&&loop.stage]);
+  // No scrollIntoView: the unit fits the viewport (svh board sizing), scrolling only cut the board top.
   useEffect(()=>{
     if(!quiz||!loop||loop.stage!=='learn'||ply>=moves.length||(ply%2===0)!==userIsWhite)return;
     try{const legal=new Chess(fenAt(ply)).moves({verbose:true});
@@ -1002,7 +1011,7 @@ function App(){
 
  useEffect(()=>{
    if(page!=='review'||!boardRef.current || boardObj.current) return;
-   const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:COLOR.white,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'},animationDuration:280}});
+   const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:COLOR.white,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:280}});
    boardObj.current=b;
    b.enableMoveInput((ev)=>{
      const currentGame=gameRef.current;

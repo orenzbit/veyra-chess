@@ -102,6 +102,7 @@ export class Chessboard {
     }
 
     async setOrientation(color, animated = false) {
+        if (color === this.state.orientation) return // same colour: no turn animation, no empty-board redraw
         const position = this.state.position.clone()
         if (this.boardTurning) {
             console.warn("setOrientation is only once in queue allowed")

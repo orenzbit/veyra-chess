@@ -223,7 +223,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .bot-mute-btn:hover{background:var(--canvas-parchment)}
 .botgame-turn{white-space:nowrap;font-weight:600}
 .botgame-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
-.bot-board-wrap{width:100%;max-width:min(820px,calc(100vh - 210px))}
+.bot-board-wrap{width:min(100%,94vw,max(320px,calc(100svh - 190px)),860px);max-width:860px;direction:ltr}
 .bot-side-panel{min-height:320px}
 .clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .clock-box{background:var(--canvas-parchment);border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:18px;text-align:center;font-size:var(--fs-title3);font-variant-numeric:tabular-nums;font-weight:700}
@@ -320,7 +320,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .open-lines{display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto}
 .open-line{border-radius:999px;padding:6px 14px;background:var(--canvas-parchment);color:var(--ink);cursor:pointer}
 .open-line.selected{background:var(--primary);color:var(--on-primary)}
-.open-board-wrap{width:min(100%,92vw,max(320px,calc(100vh - 235px)),840px);max-width:840px;aspect-ratio:1/1;flex:none;margin-inline:auto;transition:none}
+.open-board-wrap{width:min(100%,92vw,max(320px,calc(100svh - 235px)),840px);max-width:840px;aspect-ratio:1/1;flex:none;margin-inline:auto;transition:none}
 html{scrollbar-gutter:stable}
 .open-board-wrap .board,.open-board-wrap .cm-chessboard{width:100%;height:auto;aspect-ratio:1/1}
 .open-board-wrap svg{display:block;width:100%;height:auto;aspect-ratio:1/1}
@@ -1890,9 +1890,9 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .open-detail{gap:10px;min-width:0}
 .open-detail>.panel{padding:12px}
 .open-detail h3{margin:2px 0 8px}
-.open-board-wrap{width:min(100%,92vw,max(320px,calc(100vh - 235px)),840px);max-width:840px;padding:6px;border-radius:14px;touch-action:none}
+.open-board-wrap{width:min(100%,92vw,max(320px,calc(100svh - 235px)),840px);max-width:840px;padding:6px;border-radius:14px;touch-action:none}
 .open-grid.unit-active .open-detail{max-width:960px}
-.open-grid.unit-active .open-board-wrap{width:min(100%,94vw,max(320px,calc(100vh - 215px)),860px)}
+.open-grid.unit-active .open-board-wrap{width:min(100%,94vw,max(320px,calc(100svh - 215px)),860px)}
 .open-loop{max-width:min(100%,860px);min-height:0;margin:6px auto;padding:10px;gap:7px}
 .open-loop-card{padding:10px}
 .open-loop-card p{margin:5px 0 0}
@@ -1902,15 +1902,34 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .opening-studio{width:min(1560px,100%);padding:10px}
 .lesson-stage{align-items:start}
 .lesson-position{min-width:0}
-.lesson-position .evo-course-board-wrap{width:min(100%,94vw,max(320px,calc(100vh - 130px)));touch-action:none}
+.lesson-position .evo-course-board-wrap{width:min(100%,94vw,max(320px,calc(100svh - 130px)));touch-action:none}
 @media(max-width:760px){
  .openings-content{width:calc(100% - 8px);padding-top:6px}
  .openings-hero{padding:10px 12px}
  .open-grid{grid-template-columns:minmax(0,1fr)}
  .open-list{max-height:180px}
  .open-detail>.panel{padding:8px}
- .open-board-wrap{width:min(100%,96vw,max(300px,calc(100vh - 250px)));padding:4px}
- .open-grid.unit-active .open-board-wrap{width:min(100%,97vw,max(300px,calc(100vh - 225px)))}
+ .open-board-wrap{width:min(100%,96vw,max(300px,calc(100svh - 250px)));padding:4px}
+ .open-grid.unit-active .open-board-wrap{width:min(100%,97vw,max(300px,calc(100svh - 225px)))}
  .opening-studio{padding:6px;max-width:none}
- .lesson-position{align-self:center;width:min(97vw,max(300px,calc(100vh - 240px)))}
+ .lesson-position{align-self:center;width:min(97vw,max(300px,calc(100svh - 240px)))}
 }
+
+/* Boards are always LTR and pieces upright, whatever the page direction (RTL shell). */
+.open-board-wrap,.bot-board-wrap,.lesson-position .evo-course-board-wrap,.board-wrap{direction:ltr}
+.cm-chessboard .piece{transform-origin:center}
+.open-board-wrap .coordinates,.bot-board-wrap .coordinates,.lesson-position .coordinates{pointer-events:none}
+.bot-board-wrap .coordinates .coordinate{font-size:clamp(11px,2.4vw,17px)!important;font-weight:800;opacity:1;paint-order:stroke;stroke:rgba(0,0,0,.38);stroke-width:.45px}
+
+/* Bot header: name/flavour/origin stack and wrap; never one stretched line or side-pushed coach box. */
+.botgame-top{max-width:100%;overflow-x:clip}
+.botgame-identity{min-width:0;max-width:100%}
+.botgame-name-block{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:72ch}
+.botgame-name{unicode-bidi:isolate;overflow-wrap:anywhere;line-height:1.25}
+.botgame-flavor{unicode-bidi:plaintext;overflow-wrap:anywhere;line-height:1.45;white-space:normal}
+.botgame-identity .bot-origin{display:block;overflow-wrap:anywhere;line-height:1.4}
+.bot-speech-row{flex-wrap:wrap;min-width:0;max-width:100%}
+.bot-speech-bubble{min-width:0;max-width:min(640px,100%);flex:1 1 260px}
+.bot-quip{min-width:0;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.botgame-turn{white-space:normal}
+@media(max-width:760px){.botgame-top{flex-direction:column;gap:10px}.botgame-identity{width:100%}.bot-speech-bubble{flex-basis:100%}}

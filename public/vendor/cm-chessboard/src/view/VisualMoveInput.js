@@ -272,7 +272,7 @@ export class VisualMoveInput {
         this.draggablePiece.classList.add("cm-chessboard-draggable-piece")
         this.draggablePiece.setAttribute("width", this.view.squareWidth)
         this.draggablePiece.setAttribute("height", this.view.squareHeight)
-        this.draggablePiece.setAttribute("style", "pointer-events: none")
+        this.draggablePiece.setAttribute("style", "pointer-events: none; position: fixed; left: 0; top: 0; will-change: transform; z-index: 9999")
         this.draggablePiece.name = pieceName
         const spriteUrl = this.chessboard.props.assetsCache ? "" : this.view.getSpriteUrl()
         const piece = Svg.addElement(this.draggablePiece, "use", {
@@ -285,8 +285,15 @@ export class VisualMoveInput {
     }
 
     moveDraggablePiece(x, y) {
-        this.draggablePiece.setAttribute("style",
-            `pointer-events: none; position: absolute; left: ${x - (this.view.squareHeight / 2)}px; top: ${y - (this.view.squareHeight / 2)}px`)
+        // transform-only ghost movement (no layout), coalesced to one paint per frame
+        this.dragPoint = {x, y}
+        if (this.dragRaf) return
+        this.dragRaf = requestAnimationFrame(() => {
+            this.dragRaf = null
+            if (!this.draggablePiece || !this.dragPoint) return
+            const half = this.view.squareHeight / 2
+            this.draggablePiece.style.transform = `translate3d(${this.dragPoint.x - half}px, ${this.dragPoint.y - half}px, 0)`
+        })
     }
 
     onPointerDown(e) {
@@ -391,7 +398,7 @@ export class VisualMoveInput {
                     this.setMoveInputState(MOVE_INPUT_STATE.dragTo, {square: this.fromSquare, piece: this.movedPiece})
                 }
                 if (this.view.chessboard.state.inputEnabled()) {
-                    this.moveDraggablePiece(pageX, pageY)
+                    this.moveDraggablePiece(clientX, clientY)
                 }
             }
         } else if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo || this.moveInputState === MOVE_INPUT_STATE.clickTo) {
@@ -410,7 +417,7 @@ export class VisualMoveInput {
             }
 
             if (this.view.chessboard.state.inputEnabled() && (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo)) {
-                this.moveDraggablePiece(pageX, pageY)
+                this.moveDraggablePiece(clientX, clientY)
             }
         }
     }

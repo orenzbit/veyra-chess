@@ -263,6 +263,7 @@ export function enableQuizBoardInput(board: any, color: unknown, Chess: QuizChes
   board.enableMoveInput((ev: any) => {
     if (ev.type === 'moveInputStarted') return hooks.getState().active && !document.querySelector('.open-promotion-picker');
     if (ev.type !== 'validateMoveInput') return true;
+    ev.animate = false; // the position effect slides the piece once; vendor movePiece would move it again
     const state = hooks.getState();
     if (!state.active) return false;
     let legal: Array<{ promotion?: string; color: string }>;
