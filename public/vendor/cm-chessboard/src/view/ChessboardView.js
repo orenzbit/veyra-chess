@@ -183,6 +183,7 @@ export class ChessboardView {
         this.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.beforeRedrawBoard)
         this.redrawSquares()
         this.drawCoordinates()
+        if (this.visualMoveInput) this.visualMoveInput.redrawLegalHints()
         this.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.afterRedrawBoard)
         this.visualizeInputState()
     }
@@ -370,6 +371,7 @@ export class ChessboardView {
     }
 
     disableMoveInput() {
+        if (this.visualMoveInput) this.visualMoveInput.clearLegalHints()
         this.chessboard.state.inputWhiteEnabled = false
         this.chessboard.state.inputBlackEnabled = false
         this.chessboard.state.moveInputCallback = null
@@ -390,6 +392,8 @@ export class ChessboardView {
         if (this.chessboard.state.moveInputCallback) {
             data.moveInputCallbackResult = this.chessboard.state.moveInputCallback(data)
         }
+        // Boards may attach exact legal destinations (event.legalMoves) for dots/rings.
+        this.legalMoveHints = Array.isArray(data.legalMoves) ? data.legalMoves : null
         this.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.moveInput, data)
         return data.moveInputCallbackResult
     }

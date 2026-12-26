@@ -64,6 +64,10 @@ export class VisualMoveInput {
         this.fromSquare = null
         this.toSquare = null
         this.movedPiece = null
+        this.legalHints = null
+        this.hoverSquare = null
+        this.grabOffset = {x: 0, y: 0}
+        this.lastPointer = null
 
         this.setMoveInputState(MOVE_INPUT_STATE.waitForInputStart)
     }
@@ -103,6 +107,81 @@ export class VisualMoveInput {
         this.chessboard.state.moveInputProcess.resolve()
     }
 
+    // Legal-move dots/rings, drawn for every board that enables move input.
+    // Exact moves come from the board's handler (event.legalMoves in
+    // moveInputStarted, captured by the view); the fallback derives them from
+    // the board position + piece colour via the rules layer when present.
+    fallbackLegalHints(square) {
+        try {
+            const Chess = globalThis.ChessLib && globalThis.ChessLib.Chess
+            const piece = this.chessboard.getPiece(square)
+            if (!Chess || !piece) return []
+            const fen = `${this.chessboard.getPosition()} ${piece.substring(0, 1)} - - 0 1`
+            return new Chess(fen).moves({square, verbose: true}).map(m => ({to: m.to, captured: m.captured}))
+        } catch { return [] }
+    }
+
+    drawLegalHints(square) {
+        this.clearLegalHints()
+        const provided = this.view.legalMoveHints
+        const raw = Array.isArray(provided) ? provided : this.fallbackLegalHints(square)
+        const seen = new Set()
+        const hints = []
+        for (const m of raw || []) {
+            const to = typeof m === "string" ? m : m && m.to
+            if (!to || seen.has(to)) continue
+            seen.add(to)
+            hints.push({to, captured: !!(m && (m.captured || this.chessboard.getPiece(to)))})
+        }
+        this.legalHints = {from: square, hints}
+        this.redrawLegalHints()
+    }
+
+    redrawLegalHints() {
+        if (!this.legalHints) return
+        if (this.hintsGroup) Svg.removeElement(this.hintsGroup)
+        const group = Svg.addElement(this.view.interactiveTopLayer, "g", {class: "legal-move-hints", "aria-hidden": "true"})
+        this.hintsGroup = group
+        const sw = this.view.squareWidth, sh = this.view.squareHeight
+        const origin = this.view.squareToPoint(this.legalHints.from)
+        Svg.addElement(group, "rect", {class: "legal-origin", x: origin.x, y: origin.y, width: sw, height: sh})
+        if (this.hoverSquare && this.hoverSquare !== this.legalHints.from &&
+            this.legalHints.hints.some(h => h.to === this.hoverSquare)) {
+            const hp = this.view.squareToPoint(this.hoverSquare)
+            Svg.addElement(group, "rect", {class: "legal-hover", x: hp.x, y: hp.y, width: sw, height: sh})
+        }
+        for (const hint of this.legalHints.hints) {
+            const pt = this.view.squareToPoint(hint.to)
+            const cx = pt.x + sw / 2, cy = pt.y + sh / 2
+            if (hint.captured) {
+                Svg.addElement(group, "circle", {class: "legal-ring", cx, cy, r: sw * 0.46,
+                    "stroke-width": Math.max(2, sw * 0.07)})
+            } else {
+                Svg.addElement(group, "circle", {class: "legal-dot", cx, cy, r: sw * 0.14})
+            }
+        }
+    }
+
+    setHoverSquare(square) {
+        if (square === this.hoverSquare) return
+        this.hoverSquare = square
+        if (this.legalHints) this.redrawLegalHints()
+    }
+
+    clearLegalHints() {
+        this.legalHints = null
+        this.hoverSquare = null
+        if (this.hintsGroup) { Svg.removeElement(this.hintsGroup); this.hintsGroup = null }
+    }
+
+    squareCenterClient(square) {
+        const rect = this.view.svg.getBoundingClientRect()
+        const pt = this.view.squareToPoint(square)
+        const scaleX = rect.width / this.view.width, scaleY = rect.height / this.view.height
+        return {x: rect.left + (pt.x + this.view.squareWidth / 2) * scaleX,
+                y: rect.top + (pt.y + this.view.squareHeight / 2) * scaleY}
+    }
+
     setMoveInputState(newState, params = undefined) {
         const prevState = this.moveInputState
         this.moveInputState = newState
@@ -132,6 +211,12 @@ export class VisualMoveInput {
                 this.toSquare = null
                 this.movedPiece = params.piece
                 this.startPoint = params.point
+                this.lastPointer = params.point
+                // Preserve where inside the square the piece was grabbed, so the
+                // drag ghost starts exactly over the piece: zero jump at drag start.
+                const center = this.squareCenterClient(params.square)
+                this.grabOffset = {x: params.point.x - center.x, y: params.point.y - center.y}
+                this.drawLegalHints(params.square)
                 if (!this.pointerMoveListener && !this.pointerUpListener) {
                     if (params.type === "mousedown") {
                         this.pointerMoveListener = this.onPointerMove.bind(this)
@@ -143,7 +228,7 @@ export class VisualMoveInput {
                     } else if (params.type === "touchstart") {
                         this.pointerMoveListener = this.onPointerMove.bind(this)
                         this.pointerMoveListener.type = "touchmove"
-                        addEventListener("touchmove", this.pointerMoveListener)
+                        addEventListener("touchmove", this.pointerMoveListener, {passive: false})
                         this.pointerUpListener = this.onPointerUp.bind(this)
                         this.pointerUpListener.type = "touchend"
                         addEventListener("touchend", this.pointerUpListener)
@@ -204,6 +289,7 @@ export class VisualMoveInput {
                     throw new Error("moveInputState")
                 }
                 this.toSquare = params.square
+                this.clearLegalHints()
                 // if the move was already validated, don't trigger the validator again so possible user side effects run once at most
                 const validated = params.validated !== undefined ? 
                     params.validated : this.validateMoveInputCallback(this.fromSquare, this.toSquare)
@@ -211,10 +297,18 @@ export class VisualMoveInput {
                     // A click move always completes with its own animation, unless the
                     // validator opted out via `event.animate = false` (see ChessboardView).
                     const animate = prevState === MOVE_INPUT_STATE.clickTo && this.chessboard.state.moveInputAnimate !== false
-                    this.chessboard.movePiece(this.fromSquare, this.toSquare, animate).then(() => {
+                    const settle = this.draggablePiece ? this.animateGhostTo(this.squareCenterClient(this.toSquare), 90) : Promise.resolve()
+                    Promise.all([this.chessboard.movePiece(this.fromSquare, this.toSquare, animate), settle]).then(() => {
                         if (prevState === MOVE_INPUT_STATE.clickTo) {
                             this.view.setPieceVisibility(this.toSquare, true)
                         }
+                        this.setMoveInputState(MOVE_INPUT_STATE.reset)
+                    })
+                } else if (this.draggablePiece) {
+                    // Illegal drop: glide back to the origin square, then restore.
+                    const from = this.fromSquare
+                    this.animateGhostTo(this.squareCenterClient(from), 170).then(() => {
+                        this.view.setPieceVisibility(from, true)
                         this.setMoveInputState(MOVE_INPUT_STATE.reset)
                     })
                 } else {
@@ -224,6 +318,7 @@ export class VisualMoveInput {
                 break
 
             case MOVE_INPUT_STATE.reset:
+                this.clearLegalHints()
                 if (this.fromSquare && !this.toSquare && this.movedPiece) {
                     this.chessboard.state.position.setPiece(this.fromSquare, this.movedPiece)
                 }
@@ -272,7 +367,7 @@ export class VisualMoveInput {
         this.draggablePiece.classList.add("cm-chessboard-draggable-piece")
         this.draggablePiece.setAttribute("width", this.view.squareWidth)
         this.draggablePiece.setAttribute("height", this.view.squareHeight)
-        this.draggablePiece.setAttribute("style", "pointer-events: none; position: fixed; left: 0; top: 0; will-change: transform; z-index: 9999")
+        this.draggablePiece.setAttribute("style", "pointer-events: none; position: fixed; left: 0; top: 0; will-change: transform; transform-origin: center; z-index: 9999; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))")
         this.draggablePiece.name = pieceName
         const spriteUrl = this.chessboard.props.assetsCache ? "" : this.view.getSpriteUrl()
         const piece = Svg.addElement(this.draggablePiece, "use", {
@@ -282,6 +377,39 @@ export class VisualMoveInput {
         const transformScale = (this.draggablePiece.createSVGTransform())
         transformScale.setScale(scaling, scaling)
         piece.transform.baseVal.appendItem(transformScale)
+        // Start exactly where the piece sits (grab offset preserved), never at 0,0.
+        if (this.lastPointer) this.placeGhost(this.lastPointer.x, this.lastPointer.y, false)
+    }
+
+    placeGhost(x, y, lifted = true) {
+        if (!this.draggablePiece) return
+        const half = this.view.squareHeight / 2
+        const cx = x - this.grabOffset.x, cy = y - this.grabOffset.y
+        this.ghostCenter = {x: cx, y: cy}
+        this.draggablePiece.style.transform =
+            `translate3d(${cx - half}px, ${cy - half}px, 0) scale(${lifted ? 1.08 : 1})`
+    }
+
+    // Smooth glide of the ghost to a square centre (drop settle / snap-back).
+    animateGhostTo(center, duration) {
+        if (!this.draggablePiece || !this.ghostCenter) return Promise.resolve()
+        const ghost = this.draggablePiece
+        const from = {...this.ghostCenter}
+        const half = this.view.squareHeight / 2
+        return new Promise(resolve => {
+            const t0 = performance.now()
+            const step = (now) => {
+                if (this.draggablePiece !== ghost) { resolve(); return }
+                const k = Math.min(1, (now - t0) / duration)
+                const e = 1 - Math.pow(1 - k, 3) // ease-out cubic
+                const cx = from.x + (center.x - from.x) * e
+                const cy = from.y + (center.y - from.y) * e
+                this.ghostCenter = {x: cx, y: cy}
+                ghost.style.transform = `translate3d(${cx - half}px, ${cy - half}px, 0) scale(${1.08 - 0.08 * e})`
+                if (k < 1) requestAnimationFrame(step); else resolve()
+            }
+            requestAnimationFrame(step)
+        })
     }
 
     moveDraggablePiece(x, y) {
@@ -291,8 +419,7 @@ export class VisualMoveInput {
         this.dragRaf = requestAnimationFrame(() => {
             this.dragRaf = null
             if (!this.draggablePiece || !this.dragPoint) return
-            const half = this.view.squareHeight / 2
-            this.draggablePiece.style.transform = `translate3d(${this.dragPoint.x - half}px, ${this.dragPoint.y - half}px, 0)`
+            this.placeGhost(this.dragPoint.x, this.dragPoint.y, true)
         })
     }
 
@@ -375,6 +502,7 @@ export class VisualMoveInput {
     }
 
     onPointerMove(e) {
+        if (e.type === "touchmove" && this.isDragging()) e.preventDefault()
         let pageX, pageY, clientX, clientY
         if (e.type === "mousemove") {
             clientX = e.clientX
@@ -387,6 +515,7 @@ export class VisualMoveInput {
             pageX = e.touches[0].pageX
             pageY = e.touches[0].pageY
         }
+        this.lastPointer = {x: clientX, y: clientY}
         if (this.moveInputState === MOVE_INPUT_STATE.pieceClickedThreshold || this.moveInputState === MOVE_INPUT_STATE.secondClickThreshold) {
             if (Math.abs(this.startPoint.x - clientX) > DRAG_THRESHOLD || Math.abs(this.startPoint.y - clientY) > DRAG_THRESHOLD) {
                 if (this.moveInputState === MOVE_INPUT_STATE.secondClickThreshold) {
@@ -403,6 +532,7 @@ export class VisualMoveInput {
             }
         } else if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo || this.moveInputState === MOVE_INPUT_STATE.clickTo) {
             const square = this.squareAt(clientX, clientY)
+            this.setHoverSquare(square)
             if (square) {
                 if (square !== this.fromSquare && square !== this.toSquare) {
                     this.toSquare = square
@@ -432,9 +562,12 @@ export class VisualMoveInput {
                 if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo) {
                     if (this.fromSquare === square) {
                         this.chessboard.state.position.setPiece(this.fromSquare, this.movedPiece)
-                        this.view.setPieceVisibility(this.fromSquare)
+                        const from = this.fromSquare
                         this.moveInputCanceledCallback(square, null, MOVE_CANCELED_REASON.draggedBack)
-                        this.setMoveInputState(MOVE_INPUT_STATE.reset)
+                        this.animateGhostTo(this.squareCenterClient(from), 150).then(() => {
+                            this.view.setPieceVisibility(from)
+                            this.setMoveInputState(MOVE_INPUT_STATE.reset)
+                        })
                     } else {
                         this.setMoveInputState(MOVE_INPUT_STATE.moveDone, {square: square})
                     }
@@ -446,10 +579,17 @@ export class VisualMoveInput {
                 }
             } else {
                 // Dropped outside the board: an input miss, never a judged move.
-                this.view.redrawPieces()
                 const moveStartSquare = this.fromSquare
-                this.setMoveInputState(MOVE_INPUT_STATE.reset)
                 this.moveInputCanceledCallback(moveStartSquare, null, MOVE_CANCELED_REASON.movedOutOfBoard)
+                if (this.draggablePiece && moveStartSquare) {
+                    this.animateGhostTo(this.squareCenterClient(moveStartSquare), 170).then(() => {
+                        this.view.redrawPieces()
+                        this.setMoveInputState(MOVE_INPUT_STATE.reset)
+                    })
+                } else {
+                    this.view.redrawPieces()
+                    this.setMoveInputState(MOVE_INPUT_STATE.reset)
+                }
             }
         }
     }

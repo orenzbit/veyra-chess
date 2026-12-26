@@ -5,6 +5,7 @@ import {drawBoardArrowsAligned} from './board-arrows.js';
 import {MateCourse} from './mate-course.js';
 import {MoveMark} from './move-mark.js';
 import { judge } from './puzzle/board-view.js';
+import { legalMoveHints } from './legal-move-hints.js';
 import type { PuzzleRecord } from './puzzle/repo.js';
 import { createPuzzleApi } from './puzzle/api.js';
 import { PuzzleData } from './puzzle/data.js';
@@ -374,14 +375,14 @@ function StreakView({ userId = '' }: { userId?: string }) {
       orientation: COLOR.white,
       responsive: true,
       assetsUrl: '/vendor/cm-chessboard/',
-      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 280 },
+      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 260 },
     });
     boardObj.current = b;
     // Colour is not restricted here; the rules check enforces the side to move.
     b.enableMoveInput((ev: any) => {
       const cur = currentRef.current;
       if (!cur || lockedRef.current) return false;
-      if (ev.type === 'moveInputStarted') { touchedRef.current = true; return true; }
+      if (ev.type === 'moveInputStarted') { touchedRef.current = true; ev.legalMoves = legalMoveHints(Chess, cur.fen, ev.squareFrom); return true; }
       if (ev.type !== 'validateMoveInput') return true;
       // A pawn reaching the last rank needs a promotion piece: ask the player.
       try {

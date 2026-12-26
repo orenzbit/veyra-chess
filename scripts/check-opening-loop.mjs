@@ -253,5 +253,46 @@ test('click-click, upright pieces, coordinates inside squares, no scroll jump', 
   assert.ok((main.match(/showCoordinates:true/g) || []).length >= 3, 'openings+bot+review coordinates');
 });
 
+test('legal-move dots/rings everywhere + smooth grab-offset drag', () => {
+  const drag = readFileSync('public/vendor/cm-chessboard/src/view/VisualMoveInput.js', 'utf8');
+  const view = readFileSync('public/vendor/cm-chessboard/src/view/ChessboardView.js', 'utf8');
+  const css = readFileSync('public/vendor/cm-chessboard/chessboard.css', 'utf8');
+  // Dots for empty legal squares, rings for captures, origin + hover highlight.
+  assert.match(drag, /legal-dot/); assert.match(drag, /legal-ring/);
+  assert.match(drag, /legal-origin/); assert.match(drag, /legal-hover/);
+  assert.match(drag, /clearLegalHints/);
+  assert.match(view, /data\.legalMoves/);
+  assert.match(css, /\.legal-move-hints \.legal-dot/);
+  assert.match(css, /touch-action: none/);
+  // Every movable board supplies exact legal moves from its own position.
+  for (const f of ['src/opening-board-input.ts','src/main.ts','src/bot-courses-ui.ts','src/learn-page.ts','src/puzzle-page.ts','src/puzzle/board-view.ts']) {
+    assert.match(readFileSync(f, 'utf8'), /ev\.legalMoves = legalMoveHints|ev\.legalMoves=legalMoveHints/, f + ' supplies legalMoves');
+  }
+  // Zero jump at drag start: grab offset preserved, ghost placed before first move.
+  assert.match(drag, /grabOffset = \{x: params\.point\.x - center\.x/);
+  assert.match(drag, /placeGhost\(this\.lastPointer\.x/);
+  assert.match(drag, /x - this\.grabOffset\.x/);
+  // Smooth settle + snap-back glides, lifted scale/shadow.
+  assert.match(drag, /animateGhostTo\(this\.squareCenterClient\(this\.toSquare\), 90\)/);
+  assert.match(drag, /animateGhostTo\(this\.squareCenterClient\(from\), 170\)/);
+  assert.match(drag, /drop-shadow/);
+  assert.match(drag, /scale\(\$\{lifted \? 1\.08 : 1\}\)/);
+});
+
+test('opponent move is one constant ease-out slide, no teleport/flash', () => {
+  const q = readFileSync('public/vendor/cm-chessboard/src/view/PositionAnimationsQueue.js', 'utf8');
+  assert.ok(!q.includes('duration / (1 + Math.pow'), 'queue must not shrink animation duration');
+  assert.match(q, /1 - Math\.pow\(1 - t, 3\)/, 'ease-out cubic');
+  assert.ok(!q.includes('progress > 0.99'), 'no early snap to final frame');
+  assert.match(q, /animatedItem\.captured = true/, 'captured piece hidden at slide start');
+  assert.ok(!/new PositionsAnimation\(this\.chessboard\.view,\s*positionFrom, positionTo, animated \? duration : 0/.test(q), 'non-animated is instant, not a fade');
+  // Guided board animates opponent replies instead of teleporting.
+  const guided = readFileSync('src/bot-courses-ui.ts', 'utf8');
+  assert.match(guided, /setPosition\(fen, true\)/);
+  assert.match(guided, /animationDuration: 260/);
+  // Openings opponent delay is one consistent beat after the learner settles.
+  assert.match(readFileSync('src/main.ts', 'utf8'), /applyOpponentMove\(loop,moves\.length\).*\},350\)/s);
+});
+
 console.log(`opening-loop: ${passed} checks passed`);
 if (process.exitCode) process.exit(process.exitCode);

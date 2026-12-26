@@ -38,6 +38,7 @@ import { OpeningSession } from './opening-session.js';
 import { OpeningLearn } from './opening-learn.js';
 import { applyOpponentMove, applyVerdict as loopVerdict, createLoop, currentPly, decisionsLeft, earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint, shouldReveal, stageDecisions } from './opening-loop.js';
 import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
+import { legalMoveHints } from './legal-move-hints.js';
 import { attachQuizBoardKeyboard, drawLoopMarkers } from './opening-board-input.js';
 import { createOpeningStreakClient, type OpeningStreakUpdate } from './opening-streak.js';
 import { DailyStreakPage } from './daily-streak-page.js';
@@ -195,12 +196,12 @@ function BotGame({bot,botIndex,sideChoice,minutes,start,level,plusAnalysis=null,
   const botColor=playerSide==='white'?'b':'w';
 
   useEffect(()=>{
-    const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:playerSide==='white'?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:280}});
+    const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:playerSide==='white'?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:260}});
     boardObj.current=b;
     const input=(ev)=>{
       const currentGame=gameRef.current;
       if(resultRef.current||thinkingRef.current)return false;
-      if(ev.type==='moveInputStarted') return currentGame.turn()===(playerSide==='white'?'w':'b');
+      if(ev.type==='moveInputStarted'){ ev.legalMoves=legalMoveHints(Chess,currentGame.fen(),ev.squareFrom); return currentGame.turn()===(playerSide==='white'?'w':'b'); }
       if(ev.type==='validateMoveInput'){
         return handleBotValidateMove(currentGame,ev.squareFrom,ev.squareTo,ev.promotion);
       }
@@ -555,7 +556,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   useEffect(()=>{
     if(session||!boardRef.current||!op)return;
     const orientation=userIsWhite?COLOR.white:COLOR.black; const fen=fenAt(boardPly);
-    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fen,orientation,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:240},extensions:openingBoardExtensions()});}
+    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fen,orientation,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:260},extensions:openingBoardExtensions()});}
     else{
       // Never re-set the same orientation: the vendor turn animation redraws an empty
       // board for a frame or two, which read as pieces vanishing after every move.
@@ -1011,11 +1012,12 @@ function App(){
 
  useEffect(()=>{
    if(page!=='review'||!boardRef.current || boardObj.current) return;
-   const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:COLOR.white,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:280}});
+   const b=new Chessboard(boardRef.current,{position:game.fen(),orientation:COLOR.white,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:260}});
    boardObj.current=b;
    b.enableMoveInput((ev)=>{
      const currentGame=gameRef.current;
      if(ev.type==='moveInputStarted'){
+       ev.legalMoves=legalMoveHints(Chess,currentGame.fen(),ev.squareFrom);
        return currentGame.get(ev.squareFrom)!=null;
      }
      if(ev.type==='validateMoveInput'){

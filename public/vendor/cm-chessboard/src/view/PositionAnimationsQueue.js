@@ -148,7 +148,8 @@ export class PositionsAnimation {
         const animatedElements = []
         changes.forEach((change) => {
             const animatedItem = {
-                type: change.type
+                type: change.type,
+                change: change
             }
             switch (change.type) {
                 case CHANGE_TYPE.move:
@@ -163,6 +164,12 @@ export class PositionsAnimation {
                     break
                 case CHANGE_TYPE.disappear:
                     animatedItem.element = this.view.getPieceElement(Position.indexToSquare(change.atIndex))
+                    // A captured piece (a move lands on its square) vanishes at slide
+                    // start instead of fading through the capturing piece.
+                    if (changes.some(c => c.type === CHANGE_TYPE.move && c.toIndex === change.atIndex)) {
+                        animatedItem.captured = true
+                        if (animatedItem.element) animatedItem.element.style.opacity = 0
+                    }
                     break
             }
             animatedElements.push(animatedItem)
@@ -178,26 +185,10 @@ export class PositionsAnimation {
             this.startTime = time
         }
         const timeDiff = time - this.startTime
-        if (timeDiff <= this.duration) {
+        const t = this.duration > 0 ? Math.min(1, timeDiff / this.duration) : 1
+        const progress = 1 - Math.pow(1 - t, 3) // ease-out cubic: fast start, soft settle
+        if (t < 1) {
             this.frameHandle = requestAnimationFrame(this.animationStep.bind(this))
-        } else {
-            cancelAnimationFrame(this.frameHandle)
-            this.animatedElements.forEach((animatedItem) => {
-                if (animatedItem.type === CHANGE_TYPE.disappear) {
-                    Svg.removeElement(animatedItem.element)
-                }
-            })
-            this.view.positionsAnimationTask.resolve()
-            this.view.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.animation, {
-                type: ANIMATION_EVENT_TYPE.end
-            })
-            this.callback()
-            return
-        }
-        const t = Math.min(1, timeDiff / this.duration)
-        let progress = t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t // easeInOut
-        if (isNaN(progress) || progress > 0.99) {
-            progress = 1
         }
         this.animatedElements.forEach((animatedItem) => {
             if (animatedItem.element) {
@@ -225,6 +216,26 @@ export class PositionsAnimation {
             type: ANIMATION_EVENT_TYPE.frame,
             progress: progress
         })
+        if (t >= 1) {
+            // Final frame applied above at progress 1: settle in place, no full
+            // redrawPieces (which recreated every piece and flashed).
+            this.animatedElements.forEach((animatedItem) => {
+                if (!animatedItem.element) return
+                if (animatedItem.type === CHANGE_TYPE.disappear) {
+                    Svg.removeElement(animatedItem.element)
+                } else if (animatedItem.type === CHANGE_TYPE.move) {
+                    animatedItem.element.setAttribute("data-square", Position.indexToSquare(animatedItem.change.toIndex))
+                    animatedItem.element.removeAttribute("visibility")
+                } else if (animatedItem.type === CHANGE_TYPE.appear) {
+                    animatedItem.element.style.opacity = 1
+                }
+            })
+            this.view.positionsAnimationTask.resolve()
+            this.view.chessboard.state.invokeExtensionPoints(EXTENSION_POINT.animation, {
+                type: ANIMATION_EVENT_TYPE.end
+            })
+            this.callback()
+        }
     }
 
     static squareDistance(index1, index2) {
@@ -252,18 +263,18 @@ export class PositionAnimationsQueue extends PromiseQueue {
             return super.enqueue(() => Promise.resolve())
         } else {
             return super.enqueue(() => new Promise((resolve) => {
-                let duration = animated ? this.chessboard.props.style.animationDuration : 0
-                if (this.queue.length > 0) {
-                    duration = duration / (1 + Math.pow(this.queue.length / 5, 2))
+                if (!animated) {
+                    // Instant reset: one synchronous redraw, no fade/flash frames.
+                    if (this.chessboard.view) this.chessboard.view.redrawPieces(positionTo.squares)
+                    resolve()
+                    return
                 }
+                // Constant duration: never shrink when queued, so every opponent
+                // slide takes the same time and speed.
+                const duration = this.chessboard.props.style.animationDuration || 260
                 new PositionsAnimation(this.chessboard.view,
-                    positionFrom, positionTo, animated ? duration : 0,
-                    () => {
-                        if (this.chessboard.view) { // if destroyed, no view anymore
-                            this.chessboard.view.redrawPieces(positionTo.squares)
-                        }
-                        resolve()
-                    }
+                    positionFrom, positionTo, duration,
+                    () => resolve()
                 )
             }))
         }
@@ -272,10 +283,7 @@ export class PositionAnimationsQueue extends PromiseQueue {
     async enqueueTurnBoard(position, color, animated) {
         return super.enqueue(() => new Promise((resolve) => {
             const emptyPosition = new Position(FEN.empty)
-            let duration = animated ? this.chessboard.props.style.animationDuration : 0
-            if(this.queue.length > 0) {
-                duration = duration / (1 + Math.pow(this.queue.length / 5, 2))
-            }
+            const duration = animated ? (this.chessboard.props.style.animationDuration || 260) : 0
             new PositionsAnimation(this.chessboard.view,
                 position, emptyPosition, animated ? duration : 0,
                 () => {

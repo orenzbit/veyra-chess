@@ -5,6 +5,7 @@ import { getLang } from './i18n.js';
 import { buildCourses, nodeStates, nextPlannedNode, endgameResult, type CourseId, type PathNode, type PlanStep } from './learning-path.js';
 import { learnStreak, localDateKey, recordNodeDone, DAILY_GOAL, type LearnProgress } from './learn-progress.js';
 import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
+import { legalMoveHints } from './legal-move-hints.js';
 import { chooseBotMoveAsync } from './bot-worker-client.js';
 import { botNow } from './bot-time.js';
 import { endgameBotId, DEFAULT_ENDGAME_LEVEL, ENDGAMES } from './endgames.js';
@@ -29,7 +30,7 @@ function LearnBoard({ fen, white, arrows, onReady }: { fen: string; white: boole
   useEffect(() => {
     const { Chessboard, COLOR, BORDER_TYPE } = Lib();
     board.current = new Chessboard(ref.current, { position: fen, orientation: white ? COLOR.white : COLOR.black, responsive: true, assetsUrl: '/vendor/cm-chessboard/',
-      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 }, extensions: openingBoardExtensions() });
+      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 260 }, extensions: openingBoardExtensions() });
     onReady && onReady(board.current);
     return () => { try { board.current.destroy(); } catch {} board.current = null; };
   }, [white]);
@@ -121,7 +122,7 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
     } catch { if (!live.current.dead) setMsg(t('הבוט לא ענה. נסה שוב.', 'The bot did not answer. Try again.')); } finally { if (!live.current.dead) setWorking(false); }
   }
   const ready = (board: any) => { boardRef.current = board; board.enableMoveInput((ev: any) => {
-    if (ev.type === 'moveInputStarted') return !live.current.busy && !live.current.over;
+    if (ev.type === 'moveInputStarted') { ev.legalMoves = legalMoveHints(Chess(), live.current.fen, ev.squareFrom); return !live.current.busy && !live.current.over; }
     if (ev.type !== 'validateMoveInput') return true;
     const g = new (Chess())(live.current.fen); let mv = null;
     const legal = g.moves({ verbose: true }).find((m: any) => m.from === ev.squareFrom && m.to === ev.squareTo);

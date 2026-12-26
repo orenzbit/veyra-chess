@@ -316,3 +316,12 @@
   outline-offset: 2px; }
 
 /*# sourceMappingURL=chessboard.css.map */
+/* Legal-move dots/rings + drag feel (all boards) */
+.cm-chessboard { touch-action: none; }
+.cm-chessboard .board.input-enabled .square { cursor: grab; }
+.cm-chessboard .legal-move-hints { pointer-events: none; }
+.cm-chessboard .legal-move-hints .legal-origin { fill: rgba(255, 213, 79, 0.45); }
+.cm-chessboard .legal-move-hints .legal-hover { fill: rgba(255, 213, 79, 0.55); }
+.cm-chessboard .legal-move-hints .legal-dot { fill: rgba(20, 60, 30, 0.32); }
+.cm-chessboard .legal-move-hints .legal-ring { fill: none; stroke: rgba(20, 60, 30, 0.38); }
+.cm-chessboard-draggable-piece { cursor: grabbing; }

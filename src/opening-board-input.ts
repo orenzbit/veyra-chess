@@ -1,6 +1,7 @@
 // Board move input for the opening quiz. The user drags or clicks a move on the board; it is turned into SAN and judged by
 // quizMoveMatches, the same matcher as the typed-move field, so correct/incorrect, hints, completion and the streak behave the same.
 import { quizMoveMatches, type QuizChessCtor } from './opening-quiz.js';
+import { legalMoveHints } from './legal-move-hints.js';
 
 export interface QuizBoardState {
   active: boolean; // quiz running and it is the trained side's turn
@@ -261,7 +262,7 @@ export function showPromotionDialog(board: any, color: string, callback: (result
 export function enableQuizBoardInput(board: any, color: unknown, Chess: QuizChessCtor, hooks: QuizBoardHooks): void {
   try { board.disableMoveInput(); } catch { /* not enabled yet */ }
   board.enableMoveInput((ev: any) => {
-    if (ev.type === 'moveInputStarted') return hooks.getState().active && !document.querySelector('.open-promotion-picker');
+    if (ev.type === 'moveInputStarted') { const st = hooks.getState(); if (st.active) ev.legalMoves = legalMoveHints(Chess, st.fen, ev.squareFrom); return st.active && !document.querySelector('.open-promotion-picker'); }
     if (ev.type !== 'validateMoveInput') return true;
     ev.animate = false; // the position effect slides the piece once; vendor movePiece would move it again
     const state = hooks.getState();

@@ -8,6 +8,7 @@ import {Owl} from './owl.js';
 import {DecisionLine,checkDecision,decisionHints,MoveEntry} from './decision.js';
 import {useLessonAudio} from './lesson-audio.js';
 import { drawBoardArrowsAligned, type BoardArrow } from './board-arrows.js';
+import { legalMoveHints } from './legal-move-hints.js';
 import type { TiltClockReport } from './dna-tilt-clock.js';
 import type { InProgressLessonSnapshot, LessonFollowUpTracker, UserEvolutionState } from './evolution-store.js';
 import {
@@ -44,8 +45,10 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
   const boardRef = useRef(null);
   const onMoveRef = useRef(onUserMove);
   const interactiveRef = useRef(interactive);
+  const fenRef = useRef(fen);
   onMoveRef.current = onUserMove;
   interactiveRef.current = interactive;
+  fenRef.current = fen;
 
   // Keep the Chessboard instance mounted across stage transitions (e.g. sparring -> done)
   // and gate move input via interactiveRef so cm-chessboard never crashes in moveInputAnimate!
@@ -58,12 +61,12 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
       orientation: orientation === 'black' ? COLOR.black : COLOR.white,
       responsive: true,
       assetsUrl: '/vendor/cm-chessboard/',
-      style: { borderType: BORDER_TYPE.none, cssClass: 'default', showCoordinates: Boolean(showCoordinates), pieces: { file: 'pieces/standard.svg' }, animationDuration: 180 },
+      style: { borderType: BORDER_TYPE.none, cssClass: 'default', showCoordinates: Boolean(showCoordinates), pieces: { file: 'pieces/standard.svg' }, animationDuration: 260 },
     });
     boardRef.current = b;
     b.enableMoveInput((ev: any) => {
       if (!interactiveRef.current) return false;
-      if (ev.type === 'moveInputStarted') return true;
+      if (ev.type === 'moveInputStarted') { ev.legalMoves = legalMoveHints((globalThis as any).ChessLib.Chess, fenRef.current, ev.squareFrom); return true; }
       if (ev.type === 'validateMoveInput') {
         return Boolean(onMoveRef.current?.(ev.squareFrom, ev.squareTo));
       }
@@ -83,7 +86,7 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
     // Defer setPosition slightly past synchronous validateMoveInput return so cm-chessboard
     // completes its internal drop animation cleanly without racing moveInputAnimate.
     const timer = setTimeout(() => {
-      try { boardRef.current?.setPosition(fen, false); } catch {}
+      try { boardRef.current?.setPosition(fen, true); } catch {}
     }, 20);
     return () => clearTimeout(timer);
   }, [fen]);
