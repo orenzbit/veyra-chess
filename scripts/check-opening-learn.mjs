@@ -132,7 +132,7 @@ await test('board input routes through quizMoveMatches and only the trained side
   assert.match(mainSource, /extensions:openingBoardExtensions\(\)/);
   assert.match(mainSource, /active:quiz&&!!line&&ply<moves\.length&&\(ply%2===0\)===userIsWhite/, 'active only in the quiz, on the trained side\'s turn');
   // board moves are the only quiz input; they share one verdict handler, so mistakes, hints and completion behave the same
-  assert.match(mainSource, /function applyVerdict\(ok\)\{/);
+  assert.match(mainSource, /function applyVerdict\(ok,san\)\{/, 'one shared verdict handler judges board moves');
   assert.match(mainSource, /verdict:applyVerdict/);
   assert.ok(!/placeholder:en\?'Your move \(e\.g\. Nf3\)'/.test(mainSource), 'the typed-move field is removed: moves are played on the board only');
   assert.ok(!/function submit\(e\)/.test(mainSource), 'no typed-move submit handler remains');
@@ -163,7 +163,7 @@ await test('learn mode never marks a line learned and never posts to the streak'
   // markLearned stays reachable only from finishQuiz (quiz completion)
   const calls = mainSource.match(/markLearned\(\)/g) || [];
   assert.equal(calls.length, 2, 'markLearned is defined once and called once (finishQuiz)');
-  assert.match(mainSource, /function finishQuiz\(\)\{\s*if\(mist<=2&&!cheated\)\{markLearned\(\)/);
+  assert.match(mainSource, /function finishQuiz\(done\)\{[\s\S]*?if\(earnsLearnedMark\(done\)\)\{markLearned\(\)/, 'learned mark only after a completed unit with a nearly clean reconstruction');
 });
 
 await test('learn mode has Hebrew and English strings for its controls', () => {

@@ -1,0 +1,149 @@
+// Check of the generic opening unit loop (src/opening-loop.ts).
+// Verifies stage transitions, forced correction, the hardest-moves queue, graded hints, reconstruction
+// looping back through review exactly once, completion, recommended order, and that EVERY repertoire
+// opening/line can enter and finish the loop data-driven (no per-opening handcrafting).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  applyOpponentMove, applyVerdict, createLoop, currentPly, decisionPlies, decisionsLeft,
+  earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint,
+} from '../src/opening-loop.ts';
+
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed += 1; console.log(`ok - ${name}`); }
+  catch (error) { console.error(`FAIL - ${name}\n  ${error.message}`); process.exitCode = 1; }
+}
+
+// Play a whole unit perfectly: opponent plies auto-advance, user plies are correct.
+function playPerfect(total, userIsWhite, state = createLoop(total, userIsWhite)) {
+  let guard = 0;
+  while (state.stage !== 'complete' && guard++ < 10000) {
+    state = isUserTurn(state, total, userIsWhite) ? applyVerdict(state, total, true) : applyOpponentMove(state, total);
+  }
+  assert.equal(state.stage, 'complete', 'unit must terminate');
+  return state;
+}
+
+test('perfect play walks learn -> practice -> reconstruct -> complete (no review needed)', () => {
+  const stages = [];
+  let s = createLoop(16, false); // Black to move on odd plies, like the Najdorf line
+  let guard = 0;
+  while (s.stage !== 'complete' && guard++ < 1000) {
+    if (stages.at(-1) !== s.stage) stages.push(s.stage);
+    s = isUserTurn(s, 16, false) ? applyVerdict(s, 16, true) : applyOpponentMove(s, 16);
+  }
+  assert.deepEqual(stages, ['learn', 'practice', 'reconstruct']);
+  assert.equal(s.wrongAttempts, 0);
+  assert.ok(earnsLearnedMark(s));
+  assert.equal(loopProgress(s, 16, false), 1);
+});
+
+test('wrong move never advances and joins the hardest-moves queue', () => {
+  let s = createLoop(10, true);
+  s = playPerfect(10, true, { ...s, stage: 'practice', ply: 0 });
+  // redo manually: practice with a mistake at ply 2
+  s = { ...createLoop(10, true), stage: 'practice', ply: 0 };
+  s = applyVerdict(s, 10, true); // ply 0 correct
+  s = applyOpponentMove(s, 10); // ply 1 opponent
+  assert.equal(currentPly(s, 10), 2);
+  s = applyVerdict(s, 10, false);
+  assert.equal(currentPly(s, 10), 2, 'forced correction: still on the same ply');
+  assert.deepEqual(s.mistakes, [2]);
+  assert.equal(s.wrongAttempts, 1);
+  s = applyVerdict(s, 10, true);
+  while (s.stage === 'practice') s = isUserTurn(s, 10, true) ? applyVerdict(s, 10, true) : applyOpponentMove(s, 10);
+  assert.equal(s.stage, 'review');
+  assert.deepEqual(s.queue, [2]);
+  assert.equal(decisionsLeft(s, 10, true), 1);
+  s = applyVerdict(s, 10, false); // still hard: stays in queue
+  assert.deepEqual(s.queue, [2]);
+  s = applyVerdict(s, 10, true);
+  assert.equal(s.stage, 'reconstruct');
+  s = playPerfect(10, true, s);
+  assert.equal(s.stage, 'complete');
+});
+
+test('graded hints cost more each level, mark the position helped, and cap at the move', () => {
+  let s = { ...createLoop(8, true), stage: 'practice', ply: 0 };
+  s = requestHint(s, 8); assert.equal(s.hintLevel, 1); assert.equal(s.hintCost, 1);
+  s = requestHint(s, 8); assert.equal(s.hintLevel, 2); assert.equal(s.hintCost, 3);
+  s = requestHint(s, 8); assert.equal(s.hintLevel, 3); assert.equal(s.hintCost, 6);
+  s = requestHint(s, 8); assert.equal(s.hintLevel, 3); assert.equal(s.hintCost, 6, 'no cost past level 3');
+  assert.deepEqual(s.helped, [0]);
+  assert.match(hintText('Nf3', 1, false), /כלי קל/);
+  assert.match(hintText('Nf3', 2, false, 'g1'), /פרש.*g1/);
+  assert.match(hintText('Nf3', 3, true), /Nf3/);
+  assert.match(hintText('O-O', 1, true), /castle/i);
+  assert.match(hintText('exd5', 1, false), /לכידה/);
+  // hints are not sold during learn (the move is already shown)
+  const learn = createLoop(8, true);
+  assert.equal(requestHint(learn, 8).hintCost, 0);
+});
+
+test('messy reconstruction loops through review once, then completes', () => {
+  let s = { ...createLoop(6, true), stage: 'reconstruct', ply: 0, reconstructPass: 1 };
+  s = applyVerdict(s, 6, false); // mistake at ply 0 in reconstruction
+  s = playPerfect(6, true, s);
+  // playPerfect drives through review + second reconstruct; the pass counter proves the loop happened
+  assert.equal(s.reconstructPass, 2);
+  assert.equal(s.stage, 'complete');
+});
+
+test('progress moves forward at every stage boundary', () => {
+  const total = 12;
+  const learn = createLoop(total, false);
+  const practice = { ...learn, stage: 'practice' };
+  const review = { ...learn, stage: 'review', queue: [3], mistakes: [3] };
+  const reconstruct = { ...learn, stage: 'reconstruct' };
+  const values = [learn, practice, review, reconstruct].map((s) => loopProgress(s, total, false));
+  for (let i = 1; i < values.length; i++) assert.ok(values[i] > values[i - 1], `progress ${values}`);
+});
+
+test('recommended order is soft: starred first, shorter next, nothing removed', () => {
+  const lines = [
+    { id: 'long', name: 'Long', moves: [1, 2, 3, 4, 5] },
+    { id: 'core', name: 'Core', star: true, moves: [1, 2, 3, 4, 5, 6] },
+    { id: 'short', name: 'Short', moves: [1, 2] },
+  ];
+  assert.deepEqual(recommendedOrder(lines).map((l) => l.id), ['core', 'short', 'long']);
+  assert.equal(nextRecommended(lines, new Set(['core'])).id, 'short');
+  assert.equal(nextRecommended(lines, new Set(['core', 'short', 'long'])), null);
+  assert.equal(nextRecommended(lines, new Set(), 'core').id, 'short');
+});
+
+test('every repertoire opening and line can enter and finish the loop', () => {
+  const openings = JSON.parse(readFileSync('public/data/repertoire.json', 'utf8'));
+  assert.ok(openings.length >= 70, `expected the full repertoire, got ${openings.length} openings`);
+  let linesChecked = 0;
+  for (const op of openings) {
+    const userIsWhite = op.color === 'w';
+    assert.ok(op.lines.length > 0, `${op.id}: no lines`);
+    for (const line of op.lines) {
+      const total = line.moves.length;
+      assert.ok(total > 0, `${op.id}/${line.id}: empty line`);
+      assert.ok(decisionPlies(total, userIsWhite).length > 0 || total === 1, `${op.id}/${line.id}: no decisions`);
+      const done = playPerfect(total, userIsWhite);
+      assert.equal(done.stage, 'complete', `${op.id}/${line.id}`);
+      // a mistake at the first decision must surface in review for every line that has one
+      const first = decisionPlies(total, userIsWhite)[0];
+      if (first !== undefined) {
+        let s = { ...createLoop(total, userIsWhite), stage: 'practice', ply: 0 };
+        let guard = 0;
+        while (s.stage === 'practice' && guard++ < 10000) {
+          if (isUserTurn(s, total, userIsWhite)) {
+            if (currentPly(s, total) === first) s = applyVerdict(s, total, false);
+            s = applyVerdict(s, total, true);
+          } else s = applyOpponentMove(s, total);
+        }
+        assert.equal(s.stage, 'review', `${op.id}/${line.id}: mistake must reach review`);
+        assert.ok(s.queue.includes(first), `${op.id}/${line.id}: review queue must contain ply ${first}`);
+      }
+      linesChecked += 1;
+    }
+  }
+  console.log(`  loop sweep: ${openings.length} openings, ${linesChecked} lines`);
+});
+
+console.log(`opening-loop: ${passed} checks passed`);
+if (process.exitCode) process.exit(process.exitCode);
