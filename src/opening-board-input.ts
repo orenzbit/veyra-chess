@@ -17,9 +17,28 @@ export interface QuizBoardHooks {
 }
 
 /** cm-chessboard extensions for the openings board: the promotion dialog, when the vendored extension has loaded. */
-export function openingBoardExtensions(): Array<{ class: unknown }> {
+export function openingBoardExtensions(): Array<{ class: unknown; props?: unknown }> {
+  const out: Array<{ class: unknown; props?: unknown }> = [];
   const dialog = (window as any).CmPromotionDialog;
-  return dialog ? [{ class: dialog }] : [];
+  if (dialog) out.push({ class: dialog });
+  const markers = (window as any).CmMarkers;
+  // No auto-markers: the loop draws exactly one idea at a time (green line move, red mistake).
+  if (markers) out.push({ class: markers, props: { autoMarkers: null } });
+  return out;
+}
+
+/** Draw the loop's single visual idea: green origin/target for the line move, red target for a mistake. */
+export function drawLoopMarkers(board: any, mark: { from?: string; to?: string; wrongTo?: string } | null): void {
+  try {
+    if (!board?.addMarker || !board?.removeMarkers) return;
+    const type = (window as any).CmMarkerType;
+    if (!type) return;
+    board.removeMarkers();
+    if (!mark) return;
+    if (mark.from) board.addMarker(type.framePrimary, mark.from);
+    if (mark.to) board.addMarker(type.circlePrimary, mark.to);
+    if (mark.wrongTo) board.addMarker(type.circleDangerFilled, mark.wrongTo);
+  } catch { /* markers are decoration; never break input */ }
 }
 
 function judge(Chess: QuizChessCtor, hooks: QuizBoardHooks, from: string, to: string, promotion: string | undefined): boolean {
