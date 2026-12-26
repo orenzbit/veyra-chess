@@ -8,6 +8,7 @@ import {
   applyOpponentMove, applyVerdict, createLoop, currentPly, decisionPlies, decisionsLeft,
   earnsLearnedMark, hintText, isUserTurn, loopProgress, nextRecommended, recommendedOrder, requestHint, shouldReveal, stageDecisions,
 } from '../src/opening-loop.ts';
+import { squareFromPoint } from '../public/vendor/cm-chessboard/src/view/VisualMoveInput.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -175,6 +176,39 @@ test('hints 1 and 2 differ and name the area; stage counter counts decisions', (
   assert.deepEqual(stageDecisions(s, 16, false), { done: 2, total: 8 });
   s = { ...s, stage: 'review', queue: [3], mistakes: [3, 5], helped: [] };
   assert.deepEqual(stageDecisions(s, 16, false), { done: 1, total: 2 });
+});
+
+
+test('board hit-testing maps pointer coordinates to squares, both orientations', () => {
+  const rect = { left: 100, top: 50, width: 480, height: 480 }; // 60px squares
+  // Black orientation (Najdorf): h-file on the left, rank 1 on top.
+  assert.equal(squareFromPoint(rect, 100 + 30, 50 + 30, 'b'), 'h1');
+  assert.equal(squareFromPoint(rect, 100 + 7 * 60 + 30, 50 + 7 * 60 + 30, 'b'), 'a8');
+  // cxd4 as Black: c5 -> d4 must land exactly, capture square included.
+  assert.equal(squareFromPoint(rect, 100 + 5 * 60 + 30, 50 + 4 * 60 + 30, 'b'), 'c5');
+  assert.equal(squareFromPoint(rect, 100 + 4 * 60 + 30, 50 + 3 * 60 + 30, 'b'), 'd4');
+  // White orientation, and a stretched rect still maps by proportion.
+  assert.equal(squareFromPoint(rect, 100 + 30, 50 + 30, 'w'), 'a8');
+  assert.equal(squareFromPoint({ left: 0, top: 0, width: 240, height: 480 }, 15, 30, 'w'), 'a8');
+  // Outside the board is an input miss (null), never a judged move.
+  assert.equal(squareFromPoint(rect, 99, 200, 'b'), null);
+  assert.equal(squareFromPoint(rect, 200, 50 + 481, 'b'), null);
+  // Frame border is excluded from the playable area.
+  assert.equal(squareFromPoint(rect, 100 + 19, 50 + 30, 'w', 0.04), null);
+  assert.equal(squareFromPoint(rect, 100 + 25, 50 + 30, 'w', 0.04), 'a8');
+});
+
+test('immersive openings board, gate position and repeat explanation are wired', () => {
+  const css = readFileSync('public/styles.css', 'utf8');
+  const main = readFileSync('src/main.ts', 'utf8');
+  assert.match(css, /\.open-board-wrap\{width:min\(100%,92vw/);
+  assert.match(css, /\.openings-shell:has\(\.open-grid\.unit-active\) \.openings-hero\{display:none\}/);
+  assert.match(css, /\.coordinates \.coordinate[^}]*font-size:clamp\(11px/);
+  assert.match(css, /\.board\{width:100%;height:auto;aspect-ratio:1\/1/);
+  assert.ok(!css.includes('.open-board-wrap{width:min(520px'), 'unit board must not be capped at 520px');
+  assert.match(main, /const boardPly=understoodGate\?moves\.length:ply/);
+  assert.match(main, /השחזור עוד לא היה נקי/);
+  assert.match(main, /open-loop-repeat/);
 });
 
 console.log(`opening-loop: ${passed} checks passed`);

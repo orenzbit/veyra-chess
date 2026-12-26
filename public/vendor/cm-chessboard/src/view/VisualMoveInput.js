@@ -31,6 +31,30 @@ export const MOVE_CANCELED_REASON = {
 
 const DRAG_THRESHOLD = 4
 
+
+/**
+ * Map a pointer position to a board square from the rendered board rectangle.
+ * Hit-testing by coordinates (not by e.target) keeps drag/click reliable when the
+ * pointer is over a piece, marker or coordinate label, and when the SVG has been
+ * resized: the square is where the pointer visibly is. `borderFraction` is the
+ * frame border as a fraction of the board width (0 for borderless boards).
+ * Returns null outside the playable area.
+ */
+export function squareFromPoint(rect, clientX, clientY, orientation, borderFraction = 0) {
+    if (!rect || !rect.width || !rect.height) return null
+    const borderX = rect.width * borderFraction
+    const borderY = rect.height * borderFraction
+    const innerWidth = rect.width - 2 * borderX
+    const innerHeight = rect.height - 2 * borderY
+    if (innerWidth <= 0 || innerHeight <= 0) return null
+    const col = Math.floor((clientX - rect.left - borderX) / innerWidth * 8)
+    const row = Math.floor((clientY - rect.top - borderY) / innerHeight * 8)
+    if (col < 0 || col > 7 || row < 0 || row > 7) return null
+    const file = orientation === "b" ? 7 - col : col
+    const rank = orientation === "b" ? row + 1 : 8 - row
+    return "abcdefgh"[file] + rank
+}
+
 export class VisualMoveInput {
 
     constructor(view) {
@@ -42,6 +66,12 @@ export class VisualMoveInput {
         this.movedPiece = null
 
         this.setMoveInputState(MOVE_INPUT_STATE.waitForInputStart)
+    }
+
+    squareAt(clientX, clientY) {
+        const rect = this.view.svg.getBoundingClientRect()
+        const borderFraction = this.view.width ? (this.view.borderSize || 0) / this.view.width : 0
+        return squareFromPoint(rect, clientX, clientY, this.chessboard.state.orientation, borderFraction)
     }
 
     moveInputStartedCallback(square) {
@@ -263,8 +293,9 @@ export class VisualMoveInput {
         if (!(e.type === "mousedown" && e.button === 0 || e.type === "touchstart")) {
             return
         }
-        const square = e.target.getAttribute("data-square")
-        if (!square) { // pointer on square
+        const downPoint = e.type === "mousedown" ? {x: e.clientX, y: e.clientY} : {x: e.touches[0].clientX, y: e.touches[0].clientY}
+        const square = this.squareAt(downPoint.x, downPoint.y)
+        if (!square) { // pointer outside the playable board area
             return
         }
         const pieceName = this.chessboard.getPiece(square)
@@ -337,19 +368,17 @@ export class VisualMoveInput {
     }
 
     onPointerMove(e) {
-        let pageX, pageY, clientX, clientY, target
+        let pageX, pageY, clientX, clientY
         if (e.type === "mousemove") {
             clientX = e.clientX
             clientY = e.clientY
             pageX = e.pageX
             pageY = e.pageY
-            target = e.target
         } else if (e.type === "touchmove") {
             clientX = e.touches[0].clientX
             clientY = e.touches[0].clientY
             pageX = e.touches[0].pageX
             pageY = e.touches[0].pageY
-            target = document.elementFromPoint(clientX, clientY)
         }
         if (this.moveInputState === MOVE_INPUT_STATE.pieceClickedThreshold || this.moveInputState === MOVE_INPUT_STATE.secondClickThreshold) {
             if (Math.abs(this.startPoint.x - clientX) > DRAG_THRESHOLD || Math.abs(this.startPoint.y - clientY) > DRAG_THRESHOLD) {
@@ -366,8 +395,8 @@ export class VisualMoveInput {
                 }
             }
         } else if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo || this.moveInputState === MOVE_INPUT_STATE.clickTo) {
-            if (target && target.getAttribute && target.parentElement === this.view.boardGroup) {
-                const square = target.getAttribute("data-square")
+            const square = this.squareAt(clientX, clientY)
+            if (square) {
                 if (square !== this.fromSquare && square !== this.toSquare) {
                     this.toSquare = square
                     this.movingOverSquareCallback(this.fromSquare, this.toSquare)
@@ -387,15 +416,11 @@ export class VisualMoveInput {
     }
 
     onPointerUp(e) {
-        let target
-        if (e.type === "mouseup") {
-            target = e.target
-        } else if (e.type === "touchend") {
-            target = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY)
-        }
-        if (target && target.getAttribute) {
-            const square = target.getAttribute("data-square")
-
+        const upPoint = e.type === "mouseup"
+            ? {x: e.clientX, y: e.clientY}
+            : {x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY}
+        const square = this.squareAt(upPoint.x, upPoint.y)
+        {
             if (square) {
                 if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo) {
                     if (this.fromSquare === square) {
@@ -413,14 +438,12 @@ export class VisualMoveInput {
                     this.moveInputCanceledCallback(square, null, MOVE_CANCELED_REASON.secondClick)
                 }
             } else {
+                // Dropped outside the board: an input miss, never a judged move.
                 this.view.redrawPieces()
                 const moveStartSquare = this.fromSquare
                 this.setMoveInputState(MOVE_INPUT_STATE.reset)
                 this.moveInputCanceledCallback(moveStartSquare, null, MOVE_CANCELED_REASON.movedOutOfBoard)
             }
-        } else {
-            this.view.redrawPieces()
-            this.setMoveInputState(MOVE_INPUT_STATE.reset)
         }
     }
 

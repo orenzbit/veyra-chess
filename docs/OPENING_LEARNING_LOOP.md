@@ -127,3 +127,24 @@ Pilot line for parent browser validation: Sicilian Defence → ⭐ Najdorf (5…
 Hardest moves, Reconstruct, completion/next. The generic engine already sweeps all 77 openings /
 1,822 lines in checks, but the feeling must be validated on the pilot first; parent browser feedback
 drives at most two improvement iterations before the rules are declared final for all openings.
+
+## Iteration 3 — immersive board + reliable input
+
+Browser play-test of iteration 2 found the unit board ~240px with invisible coordinates,
+unreliable drag/click (visually correct captures such as cxd4 not advancing), and vertical
+stretch outside the unit. Root causes: stacked paddings (content gutter + panel 24px + board
+wrap 24px) plus a 520px cap and a 300px reserved loop panel shrank the board on narrow
+screens; coordinate font-size was set inline from board scale (~7px) overriding CSS; and
+vendor move input hit-tested via `e.target`'s `data-square`, so pointers over pieces/markers
+or a resized SVG could resolve to the wrong square or none.
+
+Fixes: every openings view (browse/learn/unit/guided lesson) uses a large square board —
+`min(92–97vw, 100vh − controls, 840–860px)`, vh not dvh so mobile chrome never rescales it —
+with compact controls, secondary/collapsed lists, hero hidden during a unit, and coordinates
+at clamp(11px, 2.4vw, 17px) with a contrasting stroke (h→a / 1→8 from Black's side). Boards
+are square everywhere (`aspect-ratio:1/1`, height auto, no stretch from grid/flex parents).
+Vendor input now maps pointer coordinates through the rendered board rectangle
+(`squareFromPoint`, unit-tested both orientations incl. cxd4 and out-of-board = input miss,
+never a judged mistake). The הבנתי gate keeps the final line position on screen; the board
+resets only after confirmation. A dirty reconstruction explains in Hebrew why it loops back
+through hardest moves before reconstructing again.

@@ -207,7 +207,7 @@ function PathBoard({storage,steps,start,jump,Chess,analyze,side,naj,sample,index
  const restart=()=>{go(start);setState(fresh(start));};
  return h('div',{className:'lesson-stage'+(audio.reduced?' still':''),'data-ply':ply,'data-state':feedback?.kind||(done?'done':mine?'question':'reply')},
    h('section',{className:'lesson-position','data-fen':shown},
-    h(CourseBoard,{fen:shown,correctSquare:correct?move.to:undefined,
+    h(CourseBoard,{showCoordinates:true,fen:shown,correctSquare:correct?move.to:undefined,
       wrongSquare:feedback?.kind==='mistake'?feedback.move.to:undefined,
       hintSquare:ready&&hint===1&&!point?move.from:undefined,orientation:side==='w'?'white':'black',arrows,interactive:ready,
       onUserMove:(a,b)=>{submit(a+b+(new Chess(fen).get(a)?.type==='p'&&/[18]$/.test(b)?'q':''));return false;}})),
@@ -281,7 +281,7 @@ function TransferBoard({task,Chess,fen,back}){
  }
  return h('div',{className:'lesson-stage'+(audio.reduced?' still':''),'data-state':'transfer'},
    h('section',{className:'lesson-position','data-fen':answer?.after||fen},
-    h(CourseBoard,{fen:answer?.after||fen,orientation:side==='w'?'white':'black',
+    h(CourseBoard,{showCoordinates:true,fen:answer?.after||fen,orientation:side==='w'?'white':'black',
      correctSquare:ok?answer.to:undefined,wrongSquare:answer&&!ok?answer.to:undefined,
      hintSquare:!answer&&hint===1?target.from:undefined,
      arrows:!answer&&hint===2?[{from:target.from,to:target.to,who:'me'}]:[],interactive:!answer,

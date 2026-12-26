@@ -548,15 +548,18 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   const op=data[oi]; const lines=op?op.lines:[]; const line=lines[li]; const moves=line?line.moves.map(m=>m[0]):[];
   const userIsWhite=op?op.color==='w':true;
   function fenAt(n){const c=new Chess();for(let i=0;i<n&&i<moves.length;i++){try{c.move(moves[i]);}catch{break;}}return c.fen();}
+  // While the הבנתי gate is up the board keeps the final line position for visual memory;
+  // it resets to the start only after the learner confirms and recall begins.
+  const boardPly=understoodGate?moves.length:ply;
   useEffect(()=>{
     if(session||!boardRef.current||!op)return;
-    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(ply),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
-    else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(ply),true);}
+    if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(boardPly),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',showCoordinates:true,pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
+    else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(boardPly),true);}
     const inputKey=op.id+(userIsWhite?'w':'b');
     if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,userIsWhite?COLOR.white:COLOR.black,Chess,hooks);
       kbDetach.current&&kbDetach.current();kbDetach.current=attachQuizBoardKeyboard(boardRef.current.parentElement,boardRef.current,Chess,{...hooks,isWhite:()=>boardHooks.current.white,en:()=>boardHooks.current.en});}
     drawLoopMarkers(boardObj.current,loopMark);
-  },[oi,li,ply,op&&op.id,session,loopMark]);
+  },[oi,li,ply,boardPly,op&&op.id,session,loopMark]);
   useEffect(()=>{if((session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session]);
   // Opponent auto-plays inside the unit loop (learn / practice / reconstruct). Review positions are
   // isolated decisions, so there is no opponent ply there.
@@ -568,6 +571,8 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   function stageMessage(next){
     const names={learn:en?'Learn: play the shown move.':'למד: שחק את המסע המוצג.',practice:en?'Now practice without help — recall it.':'עכשיו תרגל בלי עזרה — זכור את המסע.',review:en?'Now review the hardest moves.':'עכשיו חוזרים על המסעים הקשים ביותר.',reconstruct:en?'Now reconstruct the whole line from the start.':'עכשיו שחזר את כל הקו מההתחלה.',complete:''};
     if(next.lastEvent==='practice'){setUnderstoodGate(true);setMsg(en?'You saw the whole line. Ready to recall it?':'ראית את כל הקו. מוכן לזכור אותו בלי עזרה?');setMsgKind('stage');return;}
+    if(next.lastEvent==='review'&&next.reconstructPass>1){setMsg(en?'That reconstruction was not clean yet — first fix the moves you missed, then reconstruct the whole line again.':'השחזור עוד לא היה נקי — קודם מתקנים את המסעים שטעית בהם, ואז משחזרים שוב את כל הקו.');setMsgKind('stage');return;}
+    if(next.lastEvent==='reconstruct'&&next.reconstructPass>1){setMsg(en?'Now reconstruct the whole line again from the start to close the unit.':'עכשיו שחזר שוב את כל הקו מההתחלה כדי לסגור את היחידה.');setMsgKind('stage');return;}
     if(next.lastEvent==='review'||next.lastEvent==='reconstruct'){setMsg(names[next.stage]);setMsgKind('stage');}
   }
   function startQuiz(){
@@ -666,6 +671,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
       h('span',null,loop.stage==='complete'?(en?'Unit complete':'היחידה הושלמה'):(()=>{const d=stageDecisions(loop,moves.length,userIsWhite);return (en?'Decision ':'החלטה ')+Math.min(d.done+1,Math.max(d.total,1))+'/'+d.total+(en?' in this stage':' בשלב הזה');})()),
       h('span',null,(en?'Mistakes ':'טעויות ')+loop.wrongAttempts),
       h('span',null,(en?'Hint cost ':'עלות רמזים ')+loop.hintCost)),
+    loop.reconstructPass>1&&(loop.stage==='review'||loop.stage==='reconstruct')&&h('p',{className:'open-loop-repeat',role:'status'},loop.stage==='review'?(en?'Repeating because the reconstruction had mistakes: fix these moves first.':'חוזרים כי בשחזור היו טעויות: קודם מתקנים את המסעים האלה.'):(en?'Second reconstruction: play the whole line cleanly from the start.':'שחזור שני: שחק את כל הקו נקי מההתחלה.')),
     loop.stage==='learn'&&h('div',{className:'open-loop-card'},
       h('p',{className:'open-loop-card-title'},en?'First, watch the line: ':'קודם רואים את הקו: ',line.name),
       line.idea&&h('p',{className:'muted'},line.idea),
@@ -674,7 +680,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
     understoodGate&&h('div',{className:'open-loop-card open-understood',role:'status'},
       h('p',{className:'open-loop-card-title'},en?'That is the line.':'זה הקו.'),
       h('p',{className:'open-loop-moves',dir:'ltr'},moves.map((m,i)=>(i%2===0?(i/2+1)+'. ':'')+m).join(' ')),
-      h('button',{className:'primary open-understood-btn',onClick:()=>{setUnderstoodGate(false);setMsg(en?'Now practice without help — recall it.':'עכשיו תרגל בלי עזרה — זכור את המסע.');setMsgKind('stage');}},en?'Understood — start recall':'הבנתי — מתחילים לזכור')),
+      h('button',{className:'primary open-understood-btn',onClick:()=>{setUnderstoodGate(false);setPly(0);setLoopMark(null);setMsg(en?'Now practice without help — recall it.':'עכשיו תרגל בלי עזרה — זכור את המסע.');setMsgKind('stage');}},en?'Understood — start recall':'הבנתי — מתחילים לזכור')),
     !understoodGate&&loop.stage!=='learn'&&loop.stage!=='complete'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('p',{className:'open-loop-prompt'},en?'Your move — recall the line.':'המסע שלך — זכור את הקו.'),
     loop.stage==='learn'&&ply<moves.length&&(ply%2===0)===userIsWhite&&h('p',{className:'open-loop-show'},en?'Play: ':'שחק: ',h('b',{dir:'ltr'},moves[ply]),line.moves[ply]?.[1]?h('span',{className:'muted'},' — '+line.moves[ply][1]):null),
     loop.stage==='complete'&&h('div',{className:'open-loop-complete',role:'status'},
@@ -698,8 +704,8 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
       !isLearned(op,line)&&!quiz&&h('p',{className:'muted'},en?'One unit: learn it, recall it unaided, fix the hardest moves, then reconstruct the whole line.':'יחידה אחת: לומדים, זוכרים בלי עזרה, מתקנים את המסעים הקשים, ואז משחזרים את כל הקו.')),
     op&&(isLearned(op,line)||progressOf(op).done)&&h(OpeningBotPracticeCard,{op,line:isLearned(op,line)?line:null,userIsWhite,en,onStartPractice:onStartBotPractice})
   );
-  return h('div',{className:'app-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:en?'Openings':'פתיחות'}),h('div',{className:'top-actions'},h('span',{className:'stage-pill'},syncLabel),h('button',{onClick:onBack},en?'Back':'חזרה'))),
-    h('main',{className:'content'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'OPENINGS'),h('h1',null,en?'Opening trainer':'מאמן פתיחות'),h('p',{className:'muted'},en?`Completed ${totalDone} of ${data.length} openings. An opening is complete when all its core lines (⭐, at least 6 per opening) are learned.`:`הושלמו ${totalDone} מתוך ${data.length} פתיחות. פתיחה נחשבת גמורה כשכל קווי הליבה שלה (⭐, לפחות 6) נלמדו.`))),
+  return h('div',{className:'app-shell openings-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:en?'Openings':'פתיחות'}),h('div',{className:'top-actions'},h('span',{className:'stage-pill'},syncLabel),h('button',{onClick:onBack},en?'Back':'חזרה'))),
+    h('main',{className:'content openings-content'},h('section',{className:'hero-row openings-hero'},h('div',null,h('span',{className:'eyebrow'},'OPENINGS'),h('h1',null,en?'Opening trainer':'מאמן פתיחות'),h('p',{className:'muted'},en?`Completed ${totalDone} of ${data.length} openings. An opening is complete when all its core lines (⭐, at least 6 per opening) are learned.`:`הושלמו ${totalDone} מתוך ${data.length} פתיחות. פתיחה נחשבת גמורה כשכל קווי הליבה שלה (⭐, לפחות 6) נלמדו.`))),
       data.length>0&&!quiz&&h('section',{className:'panel naj-entry'},
         h('div',null,h('strong',null,en?'Guided opening lessons · Hebrew':'שיעורים מודרכים בכל פתיחה'),
           h('div',{className:'muted'},en?'Choose a variation and play through the continuation.':'בחר פתיחה ווריאציה, תרגל את שני הצדדים ופתור אתגר בעמדת הסיום. ההתקדמות בשיעור נשמרת במכשיר.')),

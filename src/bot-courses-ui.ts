@@ -28,12 +28,13 @@ import {
 
 } from './bot-courses.js';
 
-export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orientation, arrows, interactive, onUserMove }: MoveMarks & {
+export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orientation, arrows, interactive, onUserMove, showCoordinates }: MoveMarks & {
   fen: string;
   orientation: 'white' | 'black';
   arrows: BoardArrow[];
   interactive: boolean;
   onUserMove?: (from: string, to: string) => boolean;
+  showCoordinates?: boolean;
 }) {
   const ReactObj = (globalThis as any).React;
   const h = ReactObj.createElement;
@@ -57,7 +58,7 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
       orientation: orientation === 'black' ? COLOR.black : COLOR.white,
       responsive: true,
       assetsUrl: '/vendor/cm-chessboard/',
-      style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 180 },
+      style: { borderType: BORDER_TYPE.none, cssClass: 'default', showCoordinates: Boolean(showCoordinates), pieces: { file: 'pieces/standard.svg' }, animationDuration: 180 },
     });
     boardRef.current = b;
     b.enableMoveInput((ev: any) => {
