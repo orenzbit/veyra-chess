@@ -9,21 +9,22 @@ const styles = `
 .vstudy .vcell[data-target]::after { content:""; position:absolute; inset:33%; border-radius:50%; background:#16392959 }
 .vstudy .vcell[data-target][data-capture]::after { inset:1%; background:none; border:.86cqw solid #15322665 }
 .vstudy button.vcell:focus-visible { outline:3px solid #104ba6; outline-offset:-3px; z-index:2 }
-.vstudy img.vpiece { position:absolute; inset:0; width:100%; height:100%; max-width:none; pointer-events:none; -webkit-user-drag:none; object-fit:contain }
+.vstudy svg.vpiece { position:absolute; inset:0; width:100%; height:100%; max-width:none; pointer-events:none; -webkit-user-drag:none }
 .vstudy .vcell span { position:absolute; font:bold clamp(10px,1.95cqw,15px)/1 system-ui; pointer-events:none }
 .vstudy .vcell .vrank { top:3%; left:4% }
 .vstudy .vcell .vfile { bottom:3%; right:4% }
 .vstudy svg.vmarks { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3 }
-.vstudy img.vfloat { width:12.5%; height:12.5%; z-index:5; transform:translate(-50%,-50%) }
+.vstudy svg.vfloat { width:12.5%; height:12.5%; z-index:5; transform:translate(-50%,-50%) }
 .vstudy .vpromo { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0006; z-index:6; gap:.5cqw }
 .vstudy .vpromo button { background:white; color:#161d25; width:16%; aspect-ratio:1; padding:0; min-width:0; font-size:5cqw }
-.vstudy .vpromo img { width:100%; height:100% }
+.vstudy .vpromo svg { width:100%; height:100% }
 @keyframes vstudy-slide { from { transform:translate(var(--vx),var(--vy)) } to { transform:translate(0,0) } }
-@media (prefers-reduced-motion:no-preference) { .vstudy img.vslide { animation:vstudy-slide 245ms cubic-bezier(.22,.68,.31,1); z-index:2 } }
+@media (prefers-reduced-motion:no-preference) { .vstudy svg.vslide { animation:vstudy-slide 245ms cubic-bezier(.22,.68,.31,1); z-index:2 } }
 `;
 const files = 'abcdefgh';
 const names = { p:'רגלי', k:'מלך', q:'מלכה', b:'רץ', n:'פרש', r:'צריח' };
-const src = (piece:string) => '/assets/pieces/prmi/' + piece + '.svg';
+// Match the original Veyra game and analysis boards for every piece state.
+const pieceSprite = '/vendor/cm-chessboard/pieces/standard.svg';
 function point(square:string, black:boolean) {
   const x = files.indexOf(square[0]), y = 8-Number(square[1]);
   return black ? [7-x,7-y] : [x,y];
@@ -40,6 +41,10 @@ export function StudyBoard({Chess,fen,black,onMove,disabled,arrow,wrong,last,ani
 
 function Position({Chess,fen,black,onMove,disabled,arrow,wrong,last,animate}:any) {
   const {createElement:h,useState,useRef,useMemo,useEffect} = (globalThis as any).React;
+  function drawPiece(code:string, props = {}){
+    return h('svg',{viewBox:'0 0 40 40','aria-hidden':true,focusable:'false',...props},
+      code && h('use',{href:pieceSprite+'#'+code}));
+  }
   const [selected,select]=useState('');
   const [floating,float]=useState('');
   const [promo,promote]=useState('');
@@ -129,17 +134,17 @@ function Position({Chess,fen,black,onMove,disabled,arrow,wrong,last,animate}:any
         const a=x+delta[0],b=y+delta[1];
         if(a>=0&&a<8&&b>=0&&b<8)board.current.querySelectorAll('.vcell')[b*8+a].focus();
       }},
-      piece&&h('img',{className:'vpiece'+(slide?' vslide':''),src:src(piece),alt:'',draggable:false,
+      piece&&drawPiece(piece,{className:'vpiece'+(slide?' vslide':''),
         style:{visibility:floating===sq?'hidden':'visible','--vx':(sx-x)*100+'%','--vy':(sy-y)*100+'%'}}),
       x===0&&h('span',{className:'vrank'},sq[1]),y===7&&h('span',{className:'vfile'},sq[0]));
   });
   return h('div',{className:'vstudy',ref:board,role:'group','aria-label':'לוח שחמט',onKeyDown:(e:any)=>{if(e.key==='Escape')cancel();}},
     h('style',null,styles),cells,
     h('svg',{className:'vmarks',viewBox:'0 0 8 8','aria-hidden':true},mark(wrong,'#cc302b'),mark(arrow,'#168440')),
-    h('img',{ref:ghost,className:'vpiece vfloat',alt:'',src:floating?src(pieces[floating]):undefined,style:{display:floating?'block':'none'}}),
+    drawPiece(pieces[floating],{ref:ghost,className:'vpiece vfloat',style:{display:floating?'block':'none'}}),
     promo&&h('div',{className:'vpromo',role:'dialog','aria-label':'בחירת כלי להכתרה'},
       ...['q','r','b','n'].filter(t=>destinations(promo.slice(0,2),promo.slice(2)).some((m:any)=>m.promotion===t))
         .map(t=>h('button',{type:'button',key:t,autoFocus:t==='q','aria-label':names[t],onClick:()=>{if(!disabled){cancel();onMove(promo+t);}}},
-          h('img',{src:src(turn+t),alt:''}))),
+          drawPiece(turn+t))),
       h('button',{type:'button','aria-label':'ביטול',onClick:cancel},'×')));
 }
