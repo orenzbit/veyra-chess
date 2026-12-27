@@ -1,0 +1,140 @@
+[
+ {
+  "name": "json_parses",
+  "checked": 38,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "position_required_fields",
+  "checked": 443,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "position_replay_from_source_game",
+  "checked": 443,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "unique_position_ids",
+  "checked": 443,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "unique_fens",
+  "checked": 443,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "no_holdout_or_blind_positions",
+  "checked": 443,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "references_resolve",
+  "checked": 154,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "exam_isolated_from_practice",
+  "checked": 10,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "lesson_moves_legal",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "no_empty_files",
+  "checked": 74,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "rules_have_positions",
+  "checked": 14,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "diagnostic_resolves_and_no_exam_items",
+  "checked": 12,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concepts_at_least_120",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_required_fields",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "unique_concept_id",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "unique_name_he",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "unique_name_en",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_dependencies_exist",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_graph_acyclic",
+  "checked": 134,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_example_replay_from_source_game",
+  "checked": 83,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_example_matches_detector",
+  "checked": 83,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_example_no_holdout_blind_or_exam",
+  "checked": 83,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "concept_exercises_resolve_and_no_exam_items",
+  "checked": 275,
+  "failed": 0,
+  "examples": []
+ }
+]

@@ -1,0 +1,166 @@
+{
+ "lessons": [
+  {
+   "lesson_id": "les-tal-01",
+   "version": "2.0",
+   "player_id": "tal",
+   "unit": "Piece Sacrifices",
+   "title_he": "לפתוח קו: בוטביניק – טל, 1960, משחק 6",
+   "title_en": "Opening a line: Botvinnik – Tal, 1960, game 6",
+   "source": {
+    "game_id": "cc0tal-4c11c8b7aaad9d69",
+    "source": "brianerdelyi/ChessPGN@d5931a52",
+    "source_license": "CC0-1.0",
+    "start_ply": 42,
+    "game_line_uci": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1",
+     "f4f3",
+     "b1b2",
+     "f3e2"
+    ]
+   },
+   "goal_he": "לפני הצעת חומר: לומר מה היא פותחת, מה היא תוקפת, ומה התשובה הטובה ביותר של היריב.",
+   "goal_en": "Before offering material, say what it opens, what it attacks and what the best reply is.",
+   "measurable_goal": "בשתי עמדות העברה: לבחור מסע ולנקוב בתשובה הטובה של היריב, בלי רמזים.",
+   "prerequisites": [
+    "מזלג",
+    "אלכסון פתוח",
+    "ערך הכלים"
+   ],
+   "core_idea_he": "הקרבה מעשית יכולה להיות שווה פחות מהמסע השקט לפי המנוע, ועדיין להציב ליריב בעיות קשות.",
+   "core_idea_en": "A practical sacrifice can score below a quiet move by the engine and still set hard problems.",
+   "explanation_short_he": "טל נתן פרש כדי לפתוח את האלכסון של הרץ ב־g7. לפי Chessy זה לא היה המסע הטוב ביותר. בהמשך בוטביניק טעה.",
+   "explanation_short_en": "Tal gave a knight to open the g7 bishop. Chessy says it was not the best move. Botvinnik later erred.",
+   "explanation_deep_he": "במסע 21 Chessy מעדיף 21...Nf6. אחרי 21...Nf4 22.gxf4 exf4 יש ללבן 23.a3, ששומר יתרון ברור יותר מ־23.Bd2 שבמשחק. אחרי 23.Bd2 Qxb2 24.Rab1 f3, התשובה 25.Rxb2 שבמשחק נותנת לשחור יתרון, ואילו 25.Bxf3 הייתה משאירה ללבן יתרון קל.",
+   "explanation_deep_en": "At move 21 Chessy prefers 21...Nf6. After 21...Nf4 22.gxf4 exf4, 23.a3 keeps more for White than the game move 23.Bd2. After 23.Bd2 Qxb2 24.Rab1 f3, the game move 25.Rxb2 favours Black, while 25.Bxf3 would have left White slightly better.",
+   "demo_position": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+   "exercises": [
+    {
+     "exercise_id": "les-tal-01-d1",
+     "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+     "side_to_move": "black",
+     "question_he": "איך פותחים את האלכסון, ובאיזה מחיר?",
+     "question_en": "How can the diagonal be opened, and at what price?",
+     "game_move": {
+      "uci": "h5f4",
+      "san": "Nf4"
+     },
+     "verdict": "ENGINE_DISPUTES",
+     "feedback_he": "המסע של המשחק. הוא מציב בעיות, אבל המנוע מעדיף Nf6 השקט. שתי התשובות מתקבלות.",
+     "feedback_en": "The game move. It sets problems, but the engine prefers the quiet Nf6. Both answers are accepted.",
+     "alternatives": [
+      {
+       "uci": "h5f6",
+       "san": "Nf6"
+      }
+     ],
+     "engine": {
+      "best": "h5f6",
+      "scores_white_cp": {
+       "h5f4": 151,
+       "h5f6": 40
+      },
+      "node_limit": 4000000
+     }
+    },
+    {
+     "exercise_id": "les-tal-01-d2",
+     "fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N4P/PP1BQPBK/R1R5 b - - 1 23",
+     "side_to_move": "black",
+     "question_he": "על מה לוחצים עכשיו?",
+     "question_en": "What do you pressure now?",
+     "game_move": {
+      "uci": "b4b2",
+      "san": "Qxb2"
+     },
+     "verdict": "ENGINE_AGREES",
+     "feedback_he": "נכון. המלכה מחזירה רגלי ונכנסת לעומק.",
+     "feedback_en": "Correct. The queen wins back a pawn and gets in deep.",
+     "alternatives": [
+      {
+       "uci": "g7e5",
+       "san": "Be5"
+      }
+     ],
+     "engine": {
+      "best": "b4b2",
+      "scores_white_cp": {
+       "b4b2": -3,
+       "g7e5": 35,
+       "f4f3": 88
+      },
+      "node_limit": 4000000
+     }
+    },
+    {
+     "exercise_id": "les-tal-01-d3",
+     "fen": "2r3k1/pp4bp/3p2p1/3P1b2/2r2p2/2N4P/Pq1BQPBK/1RR5 b - - 1 24",
+     "side_to_move": "black",
+     "question_he": "המלכה מותקפת. חייבים להזיז אותה?",
+     "question_en": "Your queen is attacked. Must it move?",
+     "game_move": {
+      "uci": "f4f3",
+      "san": "f3"
+     },
+     "verdict": "ENGINE_UNCLEAR",
+     "feedback_he": "f3 מאיים על שני כלים. גם Bxb1 טוב, ולפי המנוע לפחות באותה מידה.",
+     "feedback_en": "f3 threatens two pieces. Bxb1 is also good, at least as good by the engine.",
+     "alternatives": [
+      {
+       "uci": "f5b1",
+       "san": "Bxb1"
+      }
+     ],
+     "engine": {
+      "best": "f5b1",
+      "scores_white_cp": {
+       "f4f3": 71,
+       "f5b1": 41
+      },
+      "node_limit": 4000000
+     }
+    }
+   ],
+   "typical_mistakes_he": [
+    "להקריב בלי לבדוק את התשובה החזקה ביותר",
+    "להניח שמה שעבד במשחק היה נכון",
+    "להזיז כלי מותקף בלי לחפש איום נגדי"
+   ],
+   "owl_he": [
+    "מה זה פותח?",
+    "מה התשובה הכי חזקה שלו?",
+    "גם מהלך שניצח יכול להיות טעות."
+   ],
+   "owl_en": [
+    "What does it open?",
+    "What is the strongest reply?",
+    "A winning game can still contain a bad move."
+   ],
+   "independent_practice": {
+    "fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N1B2P/PP2QPBK/R1R5 w - - 0 23",
+    "side": "white",
+    "instruction_he": "שחק את לבן במסע 23 נגד הבוט. מצא דרך לשמור את החומר.",
+    "instruction_en": "Play White at move 23 against the bot and find a way to keep the material."
+   },
+   "mastery_test": {
+    "items": "exams.json interim",
+    "pass_criteria_he": "לפחות 80% בלי רמזים"
+   },
+   "related": [
+    "positions.json: categories sacrifice_engine_ok, apparent_offer_tactically_covered"
+   ],
+   "review_after_days": [
+    1,
+    7,
+    21
+   ],
+   "status": "DRAFT: engine-checked (shallow engine), not tested on learners",
+   "supersedes": "research/legend-style-v1/lessons/tal.json (its note on 25.Rxb2 was misleading; its source file licence was unverified)"
+  }
+ ]
+}

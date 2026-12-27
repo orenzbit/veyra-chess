@@ -1,0 +1,15 @@
+{
+ "decision": "no third scheduler: reuse the two that exist",
+ "schedulers": [
+  {
+   "used_for": "Tal exercises and lessons",
+   "code": "src/learning-history.ts record()",
+   "behaviour": "mistake, hint or not-first => 1 day; otherwise interval*2+1, max 30 days; no growth when solved before due"
+  },
+  {
+   "used_for": "the learner's own game mistakes",
+   "code": "src/mistake-review.ts",
+   "behaviour": "1, 3, 7 days then retired; failure or hint => day 1"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "scenarios": [
+  {
+   "name": "one mistake in one game is not a weakness",
+   "rule": "R01",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "7 of 7 is still below the minimum sample",
+   "rule": "R01",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "3 of 8 does not fire",
+   "rule": "R01",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "5 of 8 fires",
+   "rule": "R01",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "missing data is not zero",
+   "rule": "R01",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "zero errors never fires",
+   "rule": "R02",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "sacrifice rule needs 12 items",
+   "rule": "R05",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "pacing up needs 20 attempts",
+   "rule": "R10",
+   "expected": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "pacing up fires at 20",
+   "rule": "R10",
+   "expected": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "single game mistake goes to the queue only",
+   "rule": "R12",
+   "expected": true,
+   "got": true,
+   "ok": true
+  }
+ ],
+ "false_alarm_game_rules": [
+  {
+   "true_error_rate": 0.1,
+   "checked_once_at_8_pct": 0,
+   "rechecked_8_to_30_pct": 0.1,
+   "rechecked_8_to_100_pct": 0.1
+  },
+  {
+   "true_error_rate": 0.2,
+   "checked_once_at_8_pct": 1,
+   "rechecked_8_to_30_pct": 1.6,
+   "rechecked_8_to_100_pct": 1.7
+  },
+  {
+   "true_error_rate": 0.3,
+   "checked_once_at_8_pct": 5.8,
+   "rechecked_8_to_30_pct": 13,
+   "rechecked_8_to_100_pct": 19.3
+  }
+ ]
+}

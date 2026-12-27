@@ -1,0 +1,95 @@
+{
+ "player_id": "tal",
+ "traits": [
+  {
+   "feature_id": "tal.capture",
+   "name": "הכאה כשאפשר",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.18,
+    "ratio": 1.01,
+    "z": 0.71
+   }
+  },
+  {
+   "feature_id": "tal.check",
+   "name": "שח כשאפשר",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.44,
+    "ratio": 1.03,
+    "z": 0.94
+   }
+  },
+  {
+   "feature_id": "tal.sacrifice_kept",
+   "name": "הקרבה שנשארת אחרי 4 חצאי־מסעים",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.03,
+    "ratio": 1.03,
+    "z": 0.46
+   }
+  },
+  {
+   "feature_id": "tal.pawn_break",
+   "name": "פריצת רגלים",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.32,
+    "ratio": 1.04,
+    "z": 1.6
+   }
+  },
+  {
+   "feature_id": "tal.storm",
+   "name": "סערת רגלים בהצרחות הפוכות",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.75,
+    "ratio": 1.06,
+    "z": 0.65
+   }
+  },
+  {
+   "feature_id": "tal.develop",
+   "name": "פיתוח עד מסע 15",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": -0.07,
+    "ratio": 1,
+    "z": -0.24
+   }
+  },
+  {
+   "feature_id": "tal.retreat",
+   "name": "נסיגת כלי",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": -0.67,
+    "ratio": 0.96,
+    "z": -2.82
+   }
+  },
+  {
+   "feature_id": "tal.king_center",
+   "name": "מלך למרכז בסיום",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.03,
+    "ratio": 1,
+    "z": 0.05
+   }
+  },
+  {
+   "feature_id": "tal.rook_open",
+   "name": "צריח לטור פתוח",
+   "status_reason": "לא מבדיל את טל מיריביו באותם משחקים (נדחה כמאפיין ייחודי, לא כטענה שטל לא עשה זאת).",
+   "effect_size": {
+    "difference_pp": 0.96,
+    "ratio": 1.09,
+    "z": 2.91
+   }
+  }
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "player_id": "tal",
+ "sources": [
+  {
+   "id": "veyra-tal-pgn",
+   "license": "UNVERIFIED",
+   "used_for": "v1 aggregate measurements only"
+  },
+  {
+   "id": "chesspgn-tal-cc0",
+   "license": "CC0-1.0",
+   "used_for": "positions, model games, engine checks"
+  }
+ ],
+ "measurements": [
+  {
+   "feature_id": "tal.capture",
+   "sample_size": {
+    "games": 2094,
+    "opportunities": 41536,
+    "selections": 7749
+   },
+   "player_frequency_pct": 18.66,
+   "comparison_frequency_pct": 18.48,
+   "z": 0.71,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.check",
+   "sample_size": {
+    "games": 1907,
+    "opportunities": 25429,
+    "selections": 3351
+   },
+   "player_frequency_pct": 13.18,
+   "comparison_frequency_pct": 12.74,
+   "z": 0.94,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.queen_trade",
+   "sample_size": {
+    "games": 683,
+    "opportunities": 1021,
+    "selections": 294
+   },
+   "player_frequency_pct": 28.8,
+   "comparison_frequency_pct": 37.99,
+   "z": -3.64,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.piece_trade",
+   "sample_size": {
+    "games": 1933,
+    "opportunities": 10565,
+    "selections": 2309
+   },
+   "player_frequency_pct": 21.86,
+   "comparison_frequency_pct": 25.03,
+   "z": -4.61,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.offer",
+   "sample_size": {
+    "games": 2101,
+    "opportunities": 47427,
+    "selections": 2047
+   },
+   "player_frequency_pct": 4.32,
+   "comparison_frequency_pct": 3.52,
+   "z": 5.52,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.sacrifice_kept",
+   "sample_size": {
+    "games": 2101,
+    "opportunities": 47427,
+    "selections": 457
+   },
+   "player_frequency_pct": 0.96,
+   "comparison_frequency_pct": 0.93,
+   "z": 0.46,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.pawn_break",
+   "sample_size": {
+    "games": 2067,
+    "opportunities": 35050,
+    "selections": 2850
+   },
+   "player_frequency_pct": 8.13,
+   "comparison_frequency_pct": 7.81,
+   "z": 1.6,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.castle",
+   "sample_size": {
+    "games": 962,
+    "opportunities": 2781,
+    "selections": 818
+   },
+   "player_frequency_pct": 29.41,
+   "comparison_frequency_pct": 24.51,
+   "z": 3.9,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.storm",
+   "sample_size": {
+    "games": 351,
+    "opportunities": 3095,
+    "selections": 381
+   },
+   "player_frequency_pct": 12.31,
+   "comparison_frequency_pct": 11.56,
+   "z": 0.65,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.develop",
+   "sample_size": {
+    "games": 2113,
+    "opportunities": 23613,
+    "selections": 7780
+   },
+   "player_frequency_pct": 32.95,
+   "comparison_frequency_pct": 33.02,
+   "z": -0.24,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.into_half",
+   "sample_size": {
+    "games": 2101,
+    "opportunities": 41124,
+    "selections": 6674
+   },
+   "player_frequency_pct": 16.23,
+   "comparison_frequency_pct": 14.4,
+   "z": 7.34,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.retreat",
+   "sample_size": {
+    "games": 2101,
+    "opportunities": 46087,
+    "selections": 7795
+   },
+   "player_frequency_pct": 16.91,
+   "comparison_frequency_pct": 17.58,
+   "z": -2.82,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.king_center",
+   "sample_size": {
+    "games": 848,
+    "opportunities": 7477,
+    "selections": 1141
+   },
+   "player_frequency_pct": 15.26,
+   "comparison_frequency_pct": 15.23,
+   "z": 0.05,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  },
+  {
+   "feature_id": "tal.rook_open",
+   "sample_size": {
+    "games": 1742,
+    "opportunities": 20070,
+    "selections": 2287
+   },
+   "player_frequency_pct": 11.4,
+   "comparison_frequency_pct": 10.43,
+   "z": 2.91,
+   "from": "research/legend-style-v1/evidence/claims.json"
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "veyra position",
+ "type": "object",
+ "required": [
+  "position_id",
+  "player_id",
+  "game_id",
+  "source",
+  "source_license",
+  "event",
+  "year",
+  "white",
+  "black",
+  "result",
+  "ply",
+  "fen",
+  "side_to_move",
+  "played_move_san",
+  "played_move_uci",
+  "engine_best_san",
+  "engine_best_uci",
+  "pedagogical_move_uci",
+  "candidate_moves",
+  "verified_solutions",
+  "alternative_lines",
+  "categories",
+  "motifs",
+  "strategic_themes",
+  "teaching_objective",
+  "difficulty",
+  "prerequisites",
+  "common_mistakes",
+  "question_he",
+  "question_en",
+  "hint_he",
+  "hint_en",
+  "explanation_he",
+  "explanation_en",
+  "owl_short_he",
+  "owl_short_en",
+  "text_status",
+  "historical_context",
+  "validation_status",
+  "engine_validation",
+  "confidence",
+  "dataset_split"
+ ],
+ "properties": {
+  "position_id": {
+   "type": "string"
+  },
+  "player_id": {
+   "type": "string"
+  },
+  "game_id": {
+   "type": "string"
+  },
+  "source": {
+   "type": "string"
+  },
+  "source_license": {
+   "type": "string"
+  },
+  "event": {
+   "type": "string"
+  },
+  "year": {
+   "type": [
+    "null",
+    "number"
+   ]
+  },
+  "white": {
+   "type": "string"
+  },
+  "black": {
+   "type": "string"
+  },
+  "result": {
+   "type": "string"
+  },
+  "ply": {
+   "type": "number"
+  },
+  "fen": {
+   "type": "string"
+  },
+  "side_to_move": {
+   "type": "string"
+  },
+  "played_move_san": {
+   "type": "string"
+  },
+  "played_move_uci": {
+   "type": "string"
+  },
+  "engine_best_san": {
+   "type": "string"
+  },
+  "engine_best_uci": {
+   "type": "string"
+  },
+  "pedagogical_move_uci": {
+   "type": [
+    "null",
+    "string"
+   ]
+  },
+  "candidate_moves": {
+   "type": "array"
+  },
+  "verified_solutions": {
+   "type": "array"
+  },
+  "alternative_lines": {
+   "type": "array"
+  },
+  "categories": {
+   "type": "array"
+  },
+  "motifs": {
+   "type": "array"
+  },
+  "strategic_themes": {
+   "type": "array"
+  },
+  "teaching_objective": {
+   "type": "string"
+  },
+  "difficulty": {
+   "type": "object"
+  },
+  "prerequisites": {
+   "type": "array"
+  },
+  "common_mistakes": {
+   "type": "array"
+  },
+  "question_he": {
+   "type": "string"
+  },
+  "question_en": {
+   "type": "string"
+  },
+  "hint_he": {
+   "type": "string"
+  },
+  "hint_en": {
+   "type": "string"
+  },
+  "explanation_he": {
+   "type": "string"
+  },
+  "explanation_en": {
+   "type": "string"
+  },
+  "owl_short_he": {
+   "type": "string"
+  },
+  "owl_short_en": {
+   "type": "string"
+  },
+  "text_status": {
+   "type": "string"
+  },
+  "historical_context": {
+   "type": "string"
+  },
+  "validation_status": {
+   "type": "string"
+  },
+  "engine_validation": {
+   "type": "object"
+  },
+  "confidence": {
+   "type": "string"
+  },
+  "dataset_split": {
+   "type": "string"
+  }
+ }
+}

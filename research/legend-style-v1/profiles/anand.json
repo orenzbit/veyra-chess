@@ -1,0 +1,1631 @@
+{
+ "player": "anand",
+ "scope": "תיאור מחקרי בלבד; זכויות אימון לא הוכחו",
+ "data": {
+  "records": {
+   "holdout": 425,
+   "train": 2238,
+   "separate_fast": 1336,
+   "holdout_leak_removed": 51,
+   "separate_simul": 33,
+   "separate_blindfold": 171,
+   "too_short": 3,
+   "unattributed": 53
+  },
+  "train_games_main": 2238,
+  "years_p10_p90": [
+   1988,
+   2019
+  ],
+  "median_year": 2002,
+  "decisions": {
+   "plies": 145276,
+   "forced": 507,
+   "check": 5372,
+   "recapture": 14623,
+   "theory": 28489,
+   "free": 96285
+  }
+ },
+ "engine_evaluation": "BLOCKED",
+ "thinking_time": "לא ידוע",
+ "claims": [
+  {
+   "feature": "capture",
+   "label": "יש הכאה חוקית → הוכה כלי",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2234,
+   "opportunities": 49923,
+   "selections": 8950,
+   "rate": 0.1793,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 49865,
+    "rate": 0.1728
+   },
+   "diff": 0.0064,
+   "ci95": [
+    0.002,
+    0.0109
+   ],
+   "z": 2.84,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.1782,
+    "z": 0.33
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0053,
+     "z": 1.77,
+     "opportunities": 26159
+    },
+    "black": {
+     "diff": 0.0077,
+     "z": 2.27,
+     "opportunities": 23764
+    },
+    "draws": {
+     "diff": 0.0023,
+     "z": 0.71,
+     "opportunities": 23849
+    },
+    "early": {
+     "diff": 0.0077,
+     "z": 2.44,
+     "opportunities": 26139
+    },
+    "late": {
+     "diff": 0.0052,
+     "z": 1.59,
+     "opportunities": 23784
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 2876,
+     "rate": 0.1335,
+     "opp": 0.1251
+    },
+    "middlegame": {
+     "n": 35253,
+     "rate": 0.1771,
+     "opp": 0.1716
+    },
+    "endgame": {
+     "n": 11794,
+     "rate": 0.197,
+     "opp": 0.1881
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 2439,
+     "rate": 0.1661,
+     "opp": 0.177
+    },
+    "level": {
+     "n": 45385,
+     "rate": 0.1689,
+     "opp": 0.1609
+    },
+    "behind": {
+     "n": 2099,
+     "rate": 0.4183,
+     "opp": 0.3302
+    }
+   },
+   "fast_games": {
+    "opportunities": 31802,
+    "rate": 0.1877
+   },
+   "evidence": null
+  },
+  {
+   "feature": "check",
+   "label": "יש שח חוקי → ניתן שח",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2123,
+   "opportunities": 29226,
+   "selections": 3525,
+   "rate": 0.1206,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 27707,
+    "rate": 0.1111
+   },
+   "diff": 0.0096,
+   "ci95": [
+    0.0022,
+    0.0169
+   ],
+   "z": 2.54,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.131,
+    "z": -2.11
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0079,
+     "z": 1.53,
+     "opportunities": 15771
+    },
+    "black": {
+     "diff": 0.0117,
+     "z": 2.12,
+     "opportunities": 13455
+    },
+    "draws": {
+     "diff": 0.0018,
+     "z": 0.34,
+     "opportunities": 13478
+    },
+    "early": {
+     "diff": 0.0127,
+     "z": 2.41,
+     "opportunities": 15064
+    },
+    "late": {
+     "diff": 0.0065,
+     "z": 1.22,
+     "opportunities": 14162
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 962,
+     "rate": 0.0489,
+     "opp": 0.0373
+    },
+    "middlegame": {
+     "n": 16517,
+     "rate": 0.0845,
+     "opp": 0.0797
+    },
+    "endgame": {
+     "n": 11747,
+     "rate": 0.1773,
+     "opp": 0.165
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 2414,
+     "rate": 0.1595,
+     "opp": 0.1588
+    },
+    "level": {
+     "n": 25055,
+     "rate": 0.1064,
+     "opp": 0.0954
+    },
+    "behind": {
+     "n": 1757,
+     "rate": 0.2692,
+     "opp": 0.2205
+    }
+   },
+   "fast_games": {
+    "opportunities": 18491,
+    "rate": 0.1203
+   },
+   "evidence": null
+  },
+  {
+   "feature": "queen_trade",
+   "label": "אפשר להכות מלכה במלכה → הוכתה",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 725,
+   "opportunities": 1068,
+   "selections": 376,
+   "rate": 0.3521,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 1085,
+    "rate": 0.3456
+   },
+   "diff": 0.0064,
+   "ci95": [
+    -0.038,
+    0.0509
+   ],
+   "z": 0.28,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj"
+    ],
+    "rate": 0.3168,
+    "z": 1.84
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0535,
+     "z": -1.54,
+     "opportunities": 525
+    },
+    "black": {
+     "diff": 0.0538,
+     "z": 1.8,
+     "opportunities": 543
+    },
+    "draws": {
+     "diff": 0.0454,
+     "z": 1.39,
+     "opportunities": 565
+    },
+    "early": {
+     "diff": -0.0092,
+     "z": -0.29,
+     "opportunities": 584
+    },
+    "late": {
+     "diff": 0.027,
+     "z": 0.83,
+     "opportunities": 484
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 21,
+     "rate": 0.2381,
+     "opp": 0.35
+    },
+    "middlegame": {
+     "n": 941,
+     "rate": 0.3709,
+     "opp": 0.3604
+    },
+    "endgame": {
+     "n": 106,
+     "rate": 0.2075,
+     "opp": 0.1868
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 29,
+     "rate": 0.6207,
+     "opp": 0.4762
+    },
+    "level": {
+     "n": 964,
+     "rate": 0.3496,
+     "opp": 0.3634
+    },
+    "behind": {
+     "n": 75,
+     "rate": 0.28,
+     "opp": 0.1429
+    }
+   },
+   "fast_games": {
+    "opportunities": 708,
+    "rate": 0.3644
+   },
+   "evidence": null
+  },
+  {
+   "feature": "piece_trade",
+   "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2104,
+   "opportunities": 11426,
+   "selections": 2768,
+   "rate": 0.2423,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 11153,
+    "rate": 0.2492
+   },
+   "diff": -0.0069,
+   "ci95": [
+    -0.02,
+    0.0062
+   ],
+   "z": -1.03,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.2235,
+    "z": 3.21
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0325,
+     "z": -3.48,
+     "opportunities": 5948
+    },
+    "black": {
+     "diff": 0.0193,
+     "z": 2.03,
+     "opportunities": 5478
+    },
+    "draws": {
+     "diff": 0,
+     "z": 0,
+     "opportunities": 5729
+    },
+    "early": {
+     "diff": -0.0133,
+     "z": -1.47,
+     "opportunities": 6151
+    },
+    "late": {
+     "diff": 0.0013,
+     "z": 0.13,
+     "opportunities": 5275
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 969,
+     "rate": 0.1692,
+     "opp": 0.1769
+    },
+    "middlegame": {
+     "n": 9074,
+     "rate": 0.2453,
+     "opp": 0.2477
+    },
+    "endgame": {
+     "n": 1383,
+     "rate": 0.2733,
+     "opp": 0.3144
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 238,
+     "rate": 0.2731,
+     "opp": 0.2483
+    },
+    "level": {
+     "n": 10805,
+     "rate": 0.2388,
+     "opp": 0.2472
+    },
+    "behind": {
+     "n": 383,
+     "rate": 0.3211,
+     "opp": 0.2823
+    }
+   },
+   "fast_games": {
+    "opportunities": 6897,
+    "rate": 0.2726
+   },
+   "evidence": null
+  },
+  {
+   "feature": "offer",
+   "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2235,
+   "opportunities": 58475,
+   "selections": 1665,
+   "rate": 0.0285,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 57924,
+    "rate": 0.0295
+   },
+   "diff": -0.001,
+   "ci95": [
+    -0.0031,
+    0.0011
+   ],
+   "z": -0.9,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.032,
+    "z": -1.96
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0021,
+     "z": -1.39,
+     "opportunities": 30216
+    },
+    "black": {
+     "diff": 0.0002,
+     "z": 0.12,
+     "opportunities": 28259
+    },
+    "draws": {
+     "diff": -0.0012,
+     "z": -0.89,
+     "opportunities": 28252
+    },
+    "early": {
+     "diff": -0.0015,
+     "z": -0.95,
+     "opportunities": 30298
+    },
+    "late": {
+     "diff": -0.0005,
+     "z": -0.31,
+     "opportunities": 28177
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 3122,
+     "rate": 0.0138,
+     "opp": 0.0119
+    },
+    "middlegame": {
+     "n": 37349,
+     "rate": 0.0356,
+     "opp": 0.0371
+    },
+    "endgame": {
+     "n": 18004,
+     "rate": 0.0163,
+     "opp": 0.0164
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 3425,
+     "rate": 0.0972,
+     "opp": 0.1453
+    },
+    "level": {
+     "n": 52516,
+     "rate": 0.0236,
+     "opp": 0.0241
+    },
+    "behind": {
+     "n": 2534,
+     "rate": 0.0363,
+     "opp": 0.0466
+    }
+   },
+   "fast_games": {
+    "opportunities": 37810,
+    "rate": 0.0242
+   },
+   "evidence": null
+  },
+  {
+   "feature": "sacrifice_kept",
+   "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "era_pool"
+   ],
+   "games": 2235,
+   "opportunities": 58475,
+   "selections": 364,
+   "rate": 0.0062,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 57924,
+    "rate": 0.0073
+   },
+   "diff": -0.0011,
+   "ci95": [
+    -0.002,
+    -0.0002
+   ],
+   "z": -2.37,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.0066,
+    "z": -0.67
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0017,
+     "z": -2.67,
+     "opportunities": 30216
+    },
+    "black": {
+     "diff": -0.0005,
+     "z": -0.68,
+     "opportunities": 28259
+    },
+    "draws": {
+     "diff": -0.0004,
+     "z": -0.73,
+     "opportunities": 28252
+    },
+    "early": {
+     "diff": -0.0022,
+     "z": -3.27,
+     "opportunities": 30298
+    },
+    "late": {
+     "diff": 0.0001,
+     "z": 0.13,
+     "opportunities": 28177
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 3122,
+     "rate": 0.0026,
+     "opp": 0.0019
+    },
+    "middlegame": {
+     "n": 37349,
+     "rate": 0.008,
+     "opp": 0.0095
+    },
+    "endgame": {
+     "n": 18004,
+     "rate": 0.0031,
+     "opp": 0.0037
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 3425,
+     "rate": 0.0432,
+     "opp": 0.0763
+    },
+    "level": {
+     "n": 52516,
+     "rate": 0.0039,
+     "opp": 0.0049
+    },
+    "behind": {
+     "n": 2534,
+     "rate": 0.0047,
+     "opp": 0.008
+    }
+   },
+   "fast_games": {
+    "opportunities": 37810,
+    "rate": 0.0052
+   },
+   "evidence": {
+    "direction": "בוחר פחות",
+    "supporting": [
+     {
+      "game_id": "7f091a1859c4b8d7",
+      "file": "Anand.pgn",
+      "index": 3641,
+      "white": "Anand,V",
+      "black": "Mamedyarov,S",
+      "date": "2019.01.20",
+      "event": "81st Tata Steel GpA",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 10,
+      "ply": 19,
+      "fen_before": "r1bq1rk1/pp3ppp/2n1p1n1/2bpP3/8/P2B1N2/1PPN1PPP/R1BQ1RK1 w - - 7 10",
+      "move": "b4",
+      "continuation": [
+       "Bb6",
+       "Bxg6",
+       "fxg6",
+       "Nb3",
+       "Bd7",
+       "Re1"
+      ]
+     },
+     {
+      "game_id": "869d38b40aebb5c8",
+      "file": "Anand.pgn",
+      "index": 1056,
+      "white": "Anand, Viswanathan",
+      "black": "Karpov, Anatoly",
+      "date": "1997.??.??",
+      "event": "Chess Classics f",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "w",
+      "move_number": 16,
+      "ply": 31,
+      "fen_before": "3r1rk1/ppq1bppp/2p1pn2/6B1/3P4/2PN3P/PP2QPP1/R2R2K1 w - - 7 16",
+      "move": "Bf4",
+      "continuation": [
+       "Bd6",
+       "Be3",
+       "Be7",
+       "Bf4",
+       "Qa5",
+       "Ne5"
+      ]
+     },
+     {
+      "game_id": "50afe4f24493fcc6",
+      "file": "Anand.pgn",
+      "index": 3933,
+      "white": "Anand,V",
+      "black": "Heimann,An",
+      "date": "2021.10.16",
+      "event": "Bundesliga 2019-20",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 29,
+      "ply": 57,
+      "fen_before": "3r1bk1/2pr2pp/bp3pq1/p1pPp3/P1N1Pn1P/1PP1NPB1/2QR2P1/3R2K1 w - - 1 29",
+      "move": "Kh2",
+      "continuation": [
+       "Qf7",
+       "Bf2",
+       "Bd6",
+       "g3",
+       "Ng6",
+       "Nxd6"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "712d7379e5146bff",
+      "file": "Anand.pgn",
+      "index": 2525,
+      "white": "Anand,V",
+      "black": "Kempinski,R",
+      "date": "2010.02.28",
+      "event": "Bundesliga 2009-10",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 25,
+      "ply": 49,
+      "fen_before": "1rb3rk/6pp/p3p1B1/2p1q3/P7/8/1PP2QPP/3R1R1K w - - 2 25",
+      "move": "Bxh7",
+      "continuation": [
+       "Kxh7",
+       "Qh4+",
+       "Kg6",
+       "Rd3",
+       "Qh5",
+       "Rg3+"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "pawn_break",
+   "label": "יש מסע רגלי שתוקף רגלי → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2217,
+   "opportunities": 43557,
+   "selections": 3459,
+   "rate": 0.0794,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 42418,
+    "rate": 0.0815
+   },
+   "diff": -0.0021,
+   "ci95": [
+    -0.0057,
+    0.0015
+   ],
+   "z": -1.15,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.0838,
+    "z": -1.88
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.002,
+     "z": -0.8,
+     "opportunities": 22794
+    },
+    "black": {
+     "diff": -0.0022,
+     "z": -0.83,
+     "opportunities": 20763
+    },
+    "draws": {
+     "diff": 0.0008,
+     "z": 0.31,
+     "opportunities": 21022
+    },
+    "early": {
+     "diff": -0.0027,
+     "z": -1.13,
+     "opportunities": 22921
+    },
+    "late": {
+     "diff": -0.0014,
+     "z": -0.5,
+     "opportunities": 20636
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 2731,
+     "rate": 0.1036,
+     "opp": 0.0804
+    },
+    "middlegame": {
+     "n": 29782,
+     "rate": 0.0809,
+     "opp": 0.0857
+    },
+    "endgame": {
+     "n": 11044,
+     "rate": 0.0694,
+     "opp": 0.0705
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1829,
+     "rate": 0.0569,
+     "opp": 0.0579
+    },
+    "level": {
+     "n": 40269,
+     "rate": 0.0807,
+     "opp": 0.0829
+    },
+    "behind": {
+     "n": 1459,
+     "rate": 0.0713,
+     "opp": 0.0677
+    }
+   },
+   "fast_games": {
+    "opportunities": 28535,
+    "rate": 0.0822
+   },
+   "evidence": null
+  },
+  {
+   "feature": "castle",
+   "label": "הצרחה חוקית → בוצעה עכשיו",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 1087,
+   "opportunities": 3251,
+   "selections": 898,
+   "rate": 0.2762,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 3829,
+    "rate": 0.2531
+   },
+   "diff": 0.0232,
+   "ci95": [
+    -0.0004,
+    0.0467
+   ],
+   "z": 1.93,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.2355,
+    "z": 3.5
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.061,
+     "z": 3.61,
+     "opportunities": 1500
+    },
+    "black": {
+     "diff": -0.0263,
+     "z": -1.52,
+     "opportunities": 1751
+    },
+    "draws": {
+     "diff": 0.0136,
+     "z": 0.82,
+     "opportunities": 1672
+    },
+    "early": {
+     "diff": 0.0553,
+     "z": 3.25,
+     "opportunities": 1689
+    },
+    "late": {
+     "diff": -0.0144,
+     "z": -0.84,
+     "opportunities": 1562
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 946,
+     "rate": 0.3457,
+     "opp": 0.3213
+    },
+    "middlegame": {
+     "n": 2272,
+     "rate": 0.2496,
+     "opp": 0.2294
+    },
+    "endgame": {
+     "n": 33,
+     "rate": 0.1212,
+     "opp": 0.1351
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 48,
+     "rate": 0.25,
+     "opp": 0.2449
+    },
+    "level": {
+     "n": 3155,
+     "rate": 0.2802,
+     "opp": 0.2538
+    },
+    "behind": {
+     "n": 48,
+     "rate": 0.0417,
+     "opp": 0.2083
+    }
+   },
+   "fast_games": {
+    "opportunities": 1772,
+    "rate": 0.2895
+   },
+   "evidence": null
+  },
+  {
+   "feature": "storm",
+   "label": "הצרחות בצדדים הפוכים ויש קידום רגלי אל מלך היריב → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 428,
+   "opportunities": 4928,
+   "selections": 606,
+   "rate": 0.123,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 4694,
+    "rate": 0.128
+   },
+   "diff": -0.0051,
+   "ci95": [
+    -0.022,
+    0.0119
+   ],
+   "z": -0.59,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.1076,
+    "z": 2.04
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0174,
+     "z": 1.74,
+     "opportunities": 3223
+    },
+    "black": {
+     "diff": -0.0473,
+     "z": -3.12,
+     "opportunities": 1705
+    },
+    "draws": {
+     "diff": -0.0301,
+     "z": -2.26,
+     "opportunities": 1873
+    },
+    "early": {
+     "diff": -0.0038,
+     "z": -0.33,
+     "opportunities": 2785
+    },
+    "late": {
+     "diff": -0.0068,
+     "z": -0.53,
+     "opportunities": 2143
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 39,
+     "rate": 0.3077,
+     "opp": 0.1967
+    },
+    "middlegame": {
+     "n": 3563,
+     "rate": 0.133,
+     "opp": 0.1337
+    },
+    "endgame": {
+     "n": 1326,
+     "rate": 0.0905,
+     "opp": 0.1068
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 383,
+     "rate": 0.0809,
+     "opp": 0.0611
+    },
+    "level": {
+     "n": 4380,
+     "rate": 0.1285,
+     "opp": 0.1313
+    },
+    "behind": {
+     "n": 165,
+     "rate": 0.0727,
+     "opp": 0.1134
+    }
+   },
+   "fast_games": {
+    "opportunities": 2911,
+    "rate": 0.1257
+   },
+   "evidence": null
+  },
+  {
+   "feature": "develop",
+   "label": "עד מסע 15, יש קל בשורת הבית שאפשר לפתח → פותח",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2238,
+   "opportunities": 25936,
+   "selections": 8174,
+   "rate": 0.3152,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 25609,
+    "rate": 0.3232
+   },
+   "diff": -0.008,
+   "ci95": [
+    -0.0138,
+    -0.0023
+   ],
+   "z": -2.72,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.3183,
+    "z": -0.91
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0246,
+     "z": -6.09,
+     "opportunities": 13536
+    },
+    "black": {
+     "diff": 0.0099,
+     "z": 2.34,
+     "opportunities": 12400
+    },
+    "draws": {
+     "diff": -0.0087,
+     "z": -2.14,
+     "opportunities": 13968
+    },
+    "early": {
+     "diff": -0.0082,
+     "z": -2.05,
+     "opportunities": 13683
+    },
+    "late": {
+     "diff": -0.0078,
+     "z": -1.8,
+     "opportunities": 12253
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 21433,
+     "rate": 0.3238,
+     "opp": 0.3351
+    },
+    "middlegame": {
+     "n": 4503,
+     "rate": 0.274,
+     "opp": 0.2683
+    },
+    "endgame": null
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 44,
+     "rate": 0.2727,
+     "opp": 0.1
+    },
+    "level": {
+     "n": 6699,
+     "rate": 0.2871,
+     "opp": 0.2824
+    },
+    "behind": {
+     "n": 68,
+     "rate": 0.1324,
+     "opp": 0.1207
+    }
+   },
+   "fast_games": {
+    "opportunities": 15439,
+    "rate": 0.3224
+   },
+   "evidence": null
+  },
+  {
+   "feature": "into_half",
+   "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2235,
+   "opportunities": 50604,
+   "selections": 7395,
+   "rate": 0.1461,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 49892,
+    "rate": 0.143
+   },
+   "diff": 0.0031,
+   "ci95": [
+    -0.0011,
+    0.0074
+   ],
+   "z": 1.44,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.1503,
+    "z": -1.43
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0148,
+     "z": 4.97,
+     "opportunities": 26432
+    },
+    "black": {
+     "diff": -0.0091,
+     "z": -2.92,
+     "opportunities": 24172
+    },
+    "draws": {
+     "diff": -0.003,
+     "z": -1.01,
+     "opportunities": 24315
+    },
+    "early": {
+     "diff": 0.0045,
+     "z": 1.52,
+     "opportunities": 26498
+    },
+    "late": {
+     "diff": 0.0016,
+     "z": 0.51,
+     "opportunities": 24106
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 3103,
+     "rate": 0.0777,
+     "opp": 0.0904
+    },
+    "middlegame": {
+     "n": 36076,
+     "rate": 0.1442,
+     "opp": 0.1418
+    },
+    "endgame": {
+     "n": 11425,
+     "rate": 0.1709,
+     "opp": 0.1615
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 2493,
+     "rate": 0.1508,
+     "opp": 0.1575
+    },
+    "level": {
+     "n": 46256,
+     "rate": 0.1416,
+     "opp": 0.1372
+    },
+    "behind": {
+     "n": 1855,
+     "rate": 0.2518,
+     "opp": 0.2237
+    }
+   },
+   "fast_games": {
+    "opportunities": 31973,
+    "rate": 0.1498
+   },
+   "evidence": null
+  },
+  {
+   "feature": "retreat",
+   "label": "כלי יכול לסגת → נסוג",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 2235,
+   "opportunities": 56770,
+   "selections": 10070,
+   "rate": 0.1774,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 56033,
+    "rate": 0.1743
+   },
+   "diff": 0.003,
+   "ci95": [
+    -0.0012,
+    0.0073
+   ],
+   "z": 1.4,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.1724,
+    "z": 1.78
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0079,
+     "z": 2.6,
+     "opportunities": 29456
+    },
+    "black": {
+     "diff": -0.0022,
+     "z": -0.69,
+     "opportunities": 27314
+    },
+    "draws": {
+     "diff": 0.0045,
+     "z": 1.44,
+     "opportunities": 27261
+    },
+    "early": {
+     "diff": 0.0066,
+     "z": 2.22,
+     "opportunities": 29501
+    },
+    "late": {
+     "diff": -0.0008,
+     "z": -0.26,
+     "opportunities": 27269
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 3082,
+     "rate": 0.0951,
+     "opp": 0.1049
+    },
+    "middlegame": {
+     "n": 36995,
+     "rate": 0.1733,
+     "opp": 0.1673
+    },
+    "endgame": {
+     "n": 16693,
+     "rate": 0.2016,
+     "opp": 0.2035
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 3260,
+     "rate": 0.2178,
+     "opp": 0.2236
+    },
+    "level": {
+     "n": 51136,
+     "rate": 0.1747,
+     "opp": 0.1714
+    },
+    "behind": {
+     "n": 2374,
+     "rate": 0.1803,
+     "opp": 0.191
+    }
+   },
+   "fast_games": {
+    "opportunities": 36302,
+    "rate": 0.1746
+   },
+   "evidence": null
+  },
+  {
+   "feature": "king_center",
+   "label": "סיום: מלך יכול להתקרב למרכז → התקרב",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 1067,
+   "opportunities": 9976,
+   "selections": 1453,
+   "rate": 0.1456,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 9932,
+    "rate": 0.1562
+   },
+   "diff": -0.0105,
+   "ci95": [
+    -0.0209,
+    -0.0002
+   ],
+   "z": -1.99,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.15,
+    "z": -0.64
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0012,
+     "z": -0.16,
+     "opportunities": 4668
+    },
+    "black": {
+     "diff": -0.0191,
+     "z": -2.6,
+     "opportunities": 5308
+    },
+    "draws": {
+     "diff": -0.0148,
+     "z": -1.95,
+     "opportunities": 5176
+    },
+    "early": {
+     "diff": -0.0195,
+     "z": -2.66,
+     "opportunities": 4801
+    },
+    "late": {
+     "diff": -0.0021,
+     "z": -0.28,
+     "opportunities": 5175
+    }
+   },
+   "phase": {
+    "opening": null,
+    "middlegame": null,
+    "endgame": {
+     "n": 9976,
+     "rate": 0.1456,
+     "opp": 0.1562
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1172,
+     "rate": 0.1374,
+     "opp": 0.1547
+    },
+    "level": {
+     "n": 8158,
+     "rate": 0.1478,
+     "opp": 0.1624
+    },
+    "behind": {
+     "n": 646,
+     "rate": 0.1331,
+     "opp": 0.1166
+    }
+   },
+   "fast_games": {
+    "opportunities": 7046,
+    "rate": 0.1538
+   },
+   "evidence": null
+  },
+  {
+   "feature": "rook_open",
+   "label": "צריח יכול לעבור לטור פתוח → עבר",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 1966,
+   "opportunities": 26122,
+   "selections": 2735,
+   "rate": 0.1047,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 25766,
+    "rate": 0.1027
+   },
+   "diff": 0.002,
+   "ci95": [
+    -0.0034,
+    0.0074
+   ],
+   "z": 0.72,
+   "era_control": {
+    "players": [
+     "carlsen",
+     "fischer",
+     "karpov",
+     "kasparov",
+     "nakamura",
+     "polgarj",
+     "tal"
+    ],
+    "rate": 0.1097,
+    "z": -1.08
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0042,
+     "z": -1.1,
+     "opportunities": 12885
+    },
+    "black": {
+     "diff": 0.008,
+     "z": 2.02,
+     "opportunities": 13237
+    },
+    "draws": {
+     "diff": 0.0046,
+     "z": 1.11,
+     "opportunities": 12691
+    },
+    "early": {
+     "diff": 0.0005,
+     "z": 0.12,
+     "opportunities": 12746
+    },
+    "late": {
+     "diff": 0.0034,
+     "z": 0.86,
+     "opportunities": 13376
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 142,
+     "rate": 0.1549,
+     "opp": 0.1278
+    },
+    "middlegame": {
+     "n": 15098,
+     "rate": 0.0985,
+     "opp": 0.1034
+    },
+    "endgame": {
+     "n": 10882,
+     "rate": 0.1127,
+     "opp": 0.1015
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 2187,
+     "rate": 0.086,
+     "opp": 0.0992
+    },
+    "level": {
+     "n": 22479,
+     "rate": 0.1074,
+     "opp": 0.1043
+    },
+    "behind": {
+     "n": 1456,
+     "rate": 0.0907,
+     "opp": 0.0904
+    }
+   },
+   "fast_games": {
+    "opportunities": 16152,
+    "rate": 0.1103
+   },
+   "evidence": null
+  }
+ ],
+ "structures_at_move_20": {
+  "iqp": {
+   "player": {
+    "games": 2076,
+    "rate": 0.0718
+   },
+   "opponent": {
+    "games": 2076,
+    "rate": 0.0795
+   }
+  },
+  "queens_off": {
+   "player": {
+    "games": 2076,
+    "rate": 0.1647
+   },
+   "opponent": {
+    "games": 2076,
+    "rate": 0.1647
+   }
+  },
+  "opposite_castling": {
+   "player": {
+    "games": 2238,
+    "rate": 0.126
+   },
+   "opponent": {
+    "games": 2238,
+    "rate": 0.126
+   }
+  }
+ },
+ "conversion": {
+  "definition": "יתרון חומר 2+ שנשמר 6 חצאי־מסעים; זכייה של הצד המוביל",
+  "player": {
+   "games": 378,
+   "wins": 258
+  },
+  "opponents": {
+   "games": 216,
+   "wins": 69
+  }
+ },
+ "repertoire": {
+  "white": {
+   "games": 1131,
+   "top": [
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 311
+    },
+    {
+     "moves": "e4 c5 Nf3 d6",
+     "games": 163
+    },
+    {
+     "moves": "e4 c5 Nf3 Nc6",
+     "games": 117
+    },
+    {
+     "moves": "e4 e6 d4 d5",
+     "games": 93
+    },
+    {
+     "moves": "e4 e5 Nf3 Nf6",
+     "games": 68
+    }
+   ]
+  },
+  "black": {
+   "games": 1107,
+   "top": [
+    {
+     "moves": "d4 Nf6 c4 e6",
+     "games": 211
+    },
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 154
+    },
+    {
+     "moves": "e4 c5 Nf3 d6",
+     "games": 107
+    },
+    {
+     "moves": "d4 d5 c4 c6",
+     "games": 78
+    },
+    {
+     "moves": "e4 c6 d4 d5",
+     "games": 45
+    }
+   ]
+  }
+ }
+}

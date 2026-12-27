@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "veyra player",
+ "type": "object",
+ "required": [
+  "player_id",
+  "name",
+  "profile_version",
+  "source_license",
+  "verified",
+  "partially_supported",
+  "hypotheses",
+  "rejected",
+  "insufficient_data",
+  "product_use"
+ ],
+ "properties": {
+  "player_id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "profile_version": {
+   "type": "string"
+  },
+  "source_license": {
+   "type": "string"
+  },
+  "verified": {
+   "type": "array"
+  },
+  "partially_supported": {
+   "type": "array"
+  },
+  "hypotheses": {
+   "type": "array"
+  },
+  "rejected": {
+   "type": "array"
+  },
+  "insufficient_data": {
+   "type": "array"
+  },
+  "product_use": {
+   "type": "string"
+  }
+ }
+}

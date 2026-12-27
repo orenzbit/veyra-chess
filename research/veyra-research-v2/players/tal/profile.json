@@ -1,0 +1,47 @@
+{
+ "player_id": "tal",
+ "name": "Mikhail Tal",
+ "profile_version": "2.0-draft",
+ "source_license": "UNVERIFIED (aggregates), CC0 (positions)",
+ "verified": [],
+ "partially_supported": [
+  "tal.offer"
+ ],
+ "hypotheses": [
+  "tal.queen_trade",
+  "tal.piece_trade",
+  "tal.castle",
+  "tal.into_half"
+ ],
+ "rejected": [
+  "tal.capture",
+  "tal.check",
+  "tal.sacrifice_kept",
+  "tal.pawn_break",
+  "tal.storm",
+  "tal.develop",
+  "tal.retreat",
+  "tal.king_center",
+  "tal.rook_open"
+ ],
+ "insufficient_data": [
+  "tal.topic.01",
+  "tal.topic.02",
+  "tal.topic.03",
+  "tal.topic.04",
+  "tal.topic.05",
+  "tal.topic.06",
+  "tal.topic.07",
+  "tal.topic.08",
+  "tal.topic.09",
+  "tal.topic.10",
+  "tal.topic.11",
+  "tal.topic.12",
+  "tal.topic.13",
+  "tal.topic.14",
+  "tal.topic.15",
+  "tal.topic.16",
+  "tal.topic.17"
+ ],
+ "product_use": "BLOCKED for measured traits until the owner decides on licensing"
+}

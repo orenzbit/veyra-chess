@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "veyra lesson",
+ "type": "object",
+ "required": [
+  "lesson_id",
+  "version",
+  "player_id",
+  "unit",
+  "title_he",
+  "title_en",
+  "source",
+  "goal_he",
+  "goal_en",
+  "measurable_goal",
+  "prerequisites",
+  "core_idea_he",
+  "core_idea_en",
+  "explanation_short_he",
+  "explanation_short_en",
+  "explanation_deep_he",
+  "explanation_deep_en",
+  "demo_position",
+  "exercises",
+  "typical_mistakes_he",
+  "owl_he",
+  "owl_en",
+  "independent_practice",
+  "mastery_test",
+  "related",
+  "review_after_days",
+  "status",
+  "supersedes"
+ ],
+ "properties": {
+  "lesson_id": {
+   "type": "string"
+  },
+  "version": {
+   "type": "string"
+  },
+  "player_id": {
+   "type": "string"
+  },
+  "unit": {
+   "type": "string"
+  },
+  "title_he": {
+   "type": "string"
+  },
+  "title_en": {
+   "type": "string"
+  },
+  "source": {
+   "type": "object"
+  },
+  "goal_he": {
+   "type": "string"
+  },
+  "goal_en": {
+   "type": "string"
+  },
+  "measurable_goal": {
+   "type": "string"
+  },
+  "prerequisites": {
+   "type": "array"
+  },
+  "core_idea_he": {
+   "type": "string"
+  },
+  "core_idea_en": {
+   "type": "string"
+  },
+  "explanation_short_he": {
+   "type": "string"
+  },
+  "explanation_short_en": {
+   "type": "string"
+  },
+  "explanation_deep_he": {
+   "type": "string"
+  },
+  "explanation_deep_en": {
+   "type": "string"
+  },
+  "demo_position": {
+   "type": "string"
+  },
+  "exercises": {
+   "type": "array"
+  },
+  "typical_mistakes_he": {
+   "type": "array"
+  },
+  "owl_he": {
+   "type": "array"
+  },
+  "owl_en": {
+   "type": "array"
+  },
+  "independent_practice": {
+   "type": "object"
+  },
+  "mastery_test": {
+   "type": "object"
+  },
+  "related": {
+   "type": "array"
+  },
+  "review_after_days": {
+   "type": "array"
+  },
+  "status": {
+   "type": "string"
+  },
+  "supersedes": {
+   "type": "string"
+  }
+ }
+}

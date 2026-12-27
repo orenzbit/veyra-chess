@@ -1,0 +1,140 @@
+source,version,bytes,event_records,role,usage_rights
+Anand.pgn,sha256:3f2aa841ebdfffb3,2847186,4310,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Anderssen.pgn,sha256:97927f56a2f85a01,411393,681,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Capablanca.pgn,sha256:fb5d46cd1ce78665,385341,597,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Carlsen.pgn,sha256:ba4591237a43c27f,5732853,7818,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Fischer.pgn,sha256:1d8afba5a95ed425,550330,827,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Karpov.pgn,sha256:57586ab136c38ac0,2386235,3529,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Kasparov.pgn,sha256:02d021df5ea2b289,1350234,2128,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Marshall.pgn,sha256:07357fd22eec4d30,693137,1027,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Morphy.pgn,sha256:9d439e0af24f1982,118884,211,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Nakamura.pgn,sha256:3ff7a8eac999be66,7774589,10220,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+PolgarJ.pgn,sha256:1206d56d5ed4ce66,1277519,1825,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+Tal.pgn,sha256:da7d473f53ac933c,1455126,2431,historical_legend (analyzed),unverified: upstream origin not recorded; no redistribution assumed
+data-src/masters-notes.json,sha256:5bba01be6c7770d5,19065,,embedded_dataset (not training data),unverified
+data-src/opening-explanations/pilot.json,sha256:bcf43b173af65af3,41816,,embedded_dataset (not training data),unverified
+data-src/openings-batches/A1-italian-fourknights.txt,sha256:5f80ab84d9051615,3286,,embedded_dataset (not training data),unverified
+data-src/openings-batches/A2-spanish.txt,sha256:ffe03cb6921ce7de,7836,,embedded_dataset (not training data),unverified
+data-src/openings-batches/A3-scotch-russian-vienna.txt,sha256:fd53b277480d4b2a,2840,,embedded_dataset (not training data),unverified
+data-src/openings-batches/A4-kg-philidor-others.txt,sha256:f06ff89e4ef746d6,3896,,embedded_dataset (not training data),unverified
+data-src/openings-batches/B1-sicilian-main.txt,sha256:2ad82223969b9d9f,5227,,embedded_dataset (not training data),unverified
+data-src/openings-batches/B2-sicilian-others.txt,sha256:bf521ef709da811c,5365,,embedded_dataset (not training data),unverified
+data-src/openings-batches/B3-french-caro.txt,sha256:4f07d24d76f29ea7,6782,,embedded_dataset (not training data),unverified
+data-src/openings-batches/B4-pirc-modern-alekhine-scand.txt,sha256:e6b0c273c96f119e,3903,,embedded_dataset (not training data),unverified
+data-src/openings-batches/C1-qg-slav.txt,sha256:856b948861c70dac,3382,,embedded_dataset (not training data),unverified
+data-src/openings-batches/C2-d4-systems.txt,sha256:3b615fb49d7a061a,4339,,embedded_dataset (not training data),unverified
+data-src/openings-batches/D1-indians-1.txt,sha256:300bfefbd89d0fa6,5189,,embedded_dataset (not training data),unverified
+data-src/openings-batches/D2-catalan-benoni-dutch.txt,sha256:a7cf92c3c52bf21d,2405,,embedded_dataset (not training data),unverified
+data-src/openings-batches/E1-flank.txt,sha256:ee4e7ade4f12a66d,2284,,embedded_dataset (not training data),unverified
+data-src/openings-batches/G1-gap-fill.txt,sha256:e79f5138e1fd3652,3536,,embedded_dataset (not training data),unverified
+data-src/openings-batches/G2-aliases.txt,sha256:f2dc2d527d5f1f69,188,,embedded_dataset (not training data),unverified
+data-src/openings-name-aliases.json,sha256:3059730919005648,1576,,embedded_dataset (not training data),unverified
+data-src/openings-request-names.json,sha256:963bd59393e64298,12523,,embedded_dataset (not training data),unverified
+data-src/veyra-openings.txt,sha256:a2de73c59f23c4f2,92780,,embedded_dataset (not training data),unverified
+data/experiment/100_games.pgn,sha256:4627cd2271dc52d2,77365,100,experiment (not analyzed),unverified
+data/puzzle-seed.json,sha256:1e18cf15d877fdbb,15052,,embedded_dataset (not training data),unverified
+data/repertoire/albin-counter-gambit.js,sha256:7ebb7e89f84879a4,3570,,embedded_dataset (not training data),unverified
+data/repertoire/alekhine-defense.js,sha256:b7c527265744d379,8715,,embedded_dataset (not training data),unverified
+data/repertoire/alien.js,sha256:073f7c5974b964ba,2321,,embedded_dataset (not training data),unverified
+data/repertoire/baltic-defense.js,sha256:fa9e36bdb482ce73,1842,,embedded_dataset (not training data),unverified
+data/repertoire/barnes-opening.js,sha256:9921e308e886deae,1871,,embedded_dataset (not training data),unverified
+data/repertoire/bdg.js,sha256:05f60aa9cc43562c,12964,,embedded_dataset (not training data),unverified
+data/repertoire/benko-gambit.js,sha256:9d7029c93b071d2b,2028,,embedded_dataset (not training data),unverified
+data/repertoire/benoni.js,sha256:a05a36b60f70719a,8116,,embedded_dataset (not training data),unverified
+data/repertoire/bird-s-opening.js,sha256:a9f4e941a549a98d,3056,,embedded_dataset (not training data),unverified
+data/repertoire/bishop-s-opening.js,sha256:170ec283fb2113ad,5945,,embedded_dataset (not training data),unverified
+data/repertoire/black-knights-tango.js,sha256:37242c4be59af628,1378,,embedded_dataset (not training data),unverified
+data/repertoire/bogo-indian-defense.js,sha256:6be5a4980ec4d335,3485,,embedded_dataset (not training data),unverified
+data/repertoire/borg-defense.js,sha256:eb2bd64a8af637bf,2487,,embedded_dataset (not training data),unverified
+data/repertoire/budapest.js,sha256:f7d13f356ad0ecbe,6115,,embedded_dataset (not training data),unverified
+data/repertoire/carokann.js,sha256:32e3004641c52e96,18189,,embedded_dataset (not training data),unverified
+data/repertoire/catalan-opening.js,sha256:0cc3bed754f42d9f,4627,,embedded_dataset (not training data),unverified
+data/repertoire/center-game.js,sha256:37184936ab0cda72,4782,,embedded_dataset (not training data),unverified
+data/repertoire/chigorin-defense.js,sha256:4c4eacbe224cbf9b,2216,,embedded_dataset (not training data),unverified
+data/repertoire/colle-system.js,sha256:3f0f462bfe8c0a05,3604,,embedded_dataset (not training data),unverified
+data/repertoire/damiano-defense.js,sha256:9fd186540b97ce17,2525,,embedded_dataset (not training data),unverified
+data/repertoire/danish-gambit.js,sha256:d9040b42ef516c51,1771,,embedded_dataset (not training data),unverified
+data/repertoire/dutch-defense.js,sha256:e450656af1f2c177,4238,,embedded_dataset (not training data),unverified
+data/repertoire/elephant-gambit.js,sha256:05b02617d0744b48,2039,,embedded_dataset (not training data),unverified
+data/repertoire/english-defense.js,sha256:0e4b5facedbbfeeb,2097,,embedded_dataset (not training data),unverified
+data/repertoire/english-opening.js,sha256:1bfccbc6dcf52905,3915,,embedded_dataset (not training data),unverified
+data/repertoire/englund-gambit.js,sha256:b659350315e264cc,4103,,embedded_dataset (not training data),unverified
+data/repertoire/four-knights-game.js,sha256:769822aaea245cd4,6970,,embedded_dataset (not training data),unverified
+data/repertoire/french.js,sha256:4f382a310ce7808a,28677,,embedded_dataset (not training data),unverified
+data/repertoire/goring-gambit.js,sha256:e183f7e8bc44d2f0,1780,,embedded_dataset (not training data),unverified
+data/repertoire/grunfeld-defense.js,sha256:25e0f7a093dbcf60,6498,,embedded_dataset (not training data),unverified
+data/repertoire/hedgehog-system.js,sha256:906603fec814e497,2127,,embedded_dataset (not training data),unverified
+data/repertoire/index.js,sha256:2e6cbba7fbf165cc,7022,,embedded_dataset (not training data),unverified
+data/repertoire/irregular-openings.js,sha256:8ae500dc63c29f02,4941,,embedded_dataset (not training data),unverified
+data/repertoire/italian.js,sha256:ee14d74456afb910,19609,,embedded_dataset (not training data),unverified
+data/repertoire/jobava.js,sha256:4b3d1fc3fdf34371,4113,,embedded_dataset (not training data),unverified
+data/repertoire/king-s-gambit.js,sha256:fc1f0f6a5c44ccf8,11066,,embedded_dataset (not training data),unverified
+data/repertoire/king-s-indian-attack.js,sha256:1c946c33b36db3b9,3642,,embedded_dataset (not training data),unverified
+data/repertoire/king-s-indian-defense.js,sha256:ea231f44bf620c69,10986,,embedded_dataset (not training data),unverified
+data/repertoire/latvian-gambit.js,sha256:fa8b0360c7dd13c8,3151,,embedded_dataset (not training data),unverified
+data/repertoire/lion-defense.js,sha256:4483253d3a22b428,1439,,embedded_dataset (not training data),unverified
+data/repertoire/london-system.js,sha256:04c656d1cae9138f,7801,,embedded_dataset (not training data),unverified
+data/repertoire/modern-defense.js,sha256:9d2e130977dd164e,6143,,embedded_dataset (not training data),unverified
+data/repertoire/nimzo-indian-defense.js,sha256:442d7658a32bf5df,8062,,embedded_dataset (not training data),unverified
+data/repertoire/nimzo-larsen-attack.js,sha256:82ff0dda3f80b2f6,2376,,embedded_dataset (not training data),unverified
+data/repertoire/nimzowitsch-defense.js,sha256:eb14c3e6cb95721b,7488,,embedded_dataset (not training data),unverified
+data/repertoire/old-benoni-defense.js,sha256:71f629adde9c1d85,712,,embedded_dataset (not training data),unverified
+data/repertoire/old-indian-defense.js,sha256:69a6e503b508699e,3413,,embedded_dataset (not training data),unverified
+data/repertoire/oldbenoni.js,sha256:5ea0d0665ec8c90d,4119,,embedded_dataset (not training data),unverified
+data/repertoire/owen-s-defense.js,sha256:39c31210743329ac,2767,,embedded_dataset (not training data),unverified
+data/repertoire/petrov-defense.js,sha256:559df0ca5c038185,8041,,embedded_dataset (not training data),unverified
+data/repertoire/philidor-defense.js,sha256:688e2b14c41d0c31,5299,,embedded_dataset (not training data),unverified
+data/repertoire/pirc-defense.js,sha256:d9167fb3886de9ed,7768,,embedded_dataset (not training data),unverified
+data/repertoire/ponziani-opening.js,sha256:2908a71591a49497,3110,,embedded_dataset (not training data),unverified
+data/repertoire/pterodactyl-defense.js,sha256:e068fa71b20a675a,2271,,embedded_dataset (not training data),unverified
+data/repertoire/qg.js,sha256:7e69e2455e4990cf,6981,,embedded_dataset (not training data),unverified
+data/repertoire/queen-s-gambit-accepted.js,sha256:6a61d78706a3002e,4190,,embedded_dataset (not training data),unverified
+data/repertoire/queen-s-gambit-declined.js,sha256:0009efc25a27b0b9,8857,,embedded_dataset (not training data),unverified
+data/repertoire/queen-s-indian-defense.js,sha256:80da5d3b45fad9f0,6420,,embedded_dataset (not training data),unverified
+data/repertoire/rat-defense.js,sha256:11b76af56253e4ba,2858,,embedded_dataset (not training data),unverified
+data/repertoire/reti-opening.js,sha256:8de75308f40ce152,3023,,embedded_dataset (not training data),unverified
+data/repertoire/richter-veresov-attack.js,sha256:4ff48b39258bb2d9,4282,,embedded_dataset (not training data),unverified
+data/repertoire/ruylopez.js,sha256:b11bf9692ab785c7,35710,,embedded_dataset (not training data),unverified
+data/repertoire/scandinavian-defense.js,sha256:dc7cff5abb760019,7101,,embedded_dataset (not training data),unverified
+data/repertoire/scholar-s-mate-defense.js,sha256:3916bb5953ca6983,1555,,embedded_dataset (not training data),unverified
+data/repertoire/scotch-game.js,sha256:48ce8c9d30e780b3,8689,,embedded_dataset (not training data),unverified
+data/repertoire/scotchgambit.js,sha256:1ff51d70a7963a9a,6738,,embedded_dataset (not training data),unverified
+data/repertoire/semi-slav-defense.js,sha256:3ac016a60b731807,10862,,embedded_dataset (not training data),unverified
+data/repertoire/sicilian.js,sha256:11ad75b626885d74,57328,,embedded_dataset (not training data),unverified
+data/repertoire/slav-defense.js,sha256:d5874b1540a3f75c,7317,,embedded_dataset (not training data),unverified
+data/repertoire/st-george-defense.js,sha256:b3ee26a1c885f2fd,1689,,embedded_dataset (not training data),unverified
+data/repertoire/stonewall-attack.js,sha256:8e0be12ac9ac0bef,1799,,embedded_dataset (not training data),unverified
+data/repertoire/three-knights-game.js,sha256:22c591570ec6dee4,3272,,embedded_dataset (not training data),unverified
+data/repertoire/torre-attack.js,sha256:2448d4a4407c853d,4189,,embedded_dataset (not training data),unverified
+data/repertoire/trompowsky-attack.js,sha256:20cfe9d31d52de8c,3523,,embedded_dataset (not training data),unverified
+data/repertoire/van-geet-opening.js,sha256:f00884d68a65a80e,2114,,embedded_dataset (not training data),unverified
+data/repertoire/vienna-game.js,sha256:29e4d8282daa1c8e,6794,,embedded_dataset (not training data),unverified
+data/repertoire/viennagambit.js,sha256:29fc280247df68f2,4092,,embedded_dataset (not training data),unverified
+data/repertoire/zukertort-opening.js,sha256:337d1fc04bf5680d,1369,,embedded_dataset (not training data),unverified
+games_review_system_improvement/100_games.pgn,sha256:4627cd2271dc52d2,77365,100,experiment (not analyzed),unverified
+orenzbit-2025-06.pgn,sha256:c5f3dbac84b2024f,10515,4,personal (not analyzed),unverified
+orenzbit-2025-09.pgn,sha256:df233d3db2d5acbe,4934,4,personal (not analyzed),unverified
+orenzbit-2025-11.pgn,sha256:add29386115e2c9e,32253,29,personal (not analyzed),unverified
+orenzbit-2025-12.pgn,sha256:dda573f21f6687d7,7610,5,personal (not analyzed),unverified
+orenzbit-2026-01.pgn,sha256:55ed6b1df84a84b2,15250,8,personal (not analyzed),unverified
+orenzbit-2026-02.pgn,sha256:3dd4c35c4e8551eb,2842,1,personal (not analyzed),unverified
+orenzbit-2026-03.pgn,sha256:3cecf54acbe55096,982,1,personal (not analyzed),unverified
+orenzbit-2026-04 (1).pgn,sha256:f87fba77998b36b3,154390,69,personal (not analyzed),unverified
+orenzbit-2026-04.pgn,sha256:f87fba77998b36b3,154390,69,personal (not analyzed),unverified
+orenzbit-2026-05.pgn,sha256:276cf430ddd722b7,450285,253,personal (not analyzed),unverified
+orenzbit-2026-06.pgn,sha256:c897de30acb15db4,581408,277,personal (not analyzed),unverified
+orenzbit-2026-07.pgn,sha256:1ea217dc4fbffc8d,694825,342,personal (not analyzed),unverified
+orenzbit-2026-08.pgn,sha256:99be2a65e32e16e5,552099,259,personal (not analyzed),unverified
+orenzbit-2026-09.pgn,sha256:0cd561f435adf29b,823635,397,personal (not analyzed),unverified
+orenzbit-2026-10.pgn,sha256:2bf12c76a3e11376,599119,310,personal (not analyzed),unverified
+public/data/championship-replies.json,sha256:97bfd6bd448946c4,51164,,embedded_dataset (not training data),unverified
+public/data/move-replies.json,sha256:01b05f46edadbce4,54943,,embedded_dataset (not training data),unverified
+public/data/openings.json,sha256:826d45920221753a,479506,,embedded_dataset (not training data),unverified
+public/data/repertoire.json,sha256:045ec78e1c99a6f7,454236,,embedded_dataset (not training data),unverified
+public/download/tabia-windows-connector.zip,sha256:50dd52e15f645664,11363,,"archive (software, listed only)",unverified
+scripts/build-repertoire.mjs,sha256:bfa67a47fd44423d,9297,,embedded_dataset (not training data),unverified
+scripts/fixtures/puzzles/blunder_black.pgn,sha256:55a049cd82b87e88,1040,1,test_fixture (not analyzed),unverified
+scripts/fixtures/puzzles/blunder_time.pgn,sha256:abfb508ba31fefbf,1183,1,test_fixture (not analyzed),unverified
+scripts/fixtures/puzzles/blunder_white.pgn,sha256:431e1d33953fa629,1045,1,test_fixture (not analyzed),unverified
+scripts/fixtures/puzzles/clean.pgn,sha256:fd8e4b4dd8187ead,950,1,test_fixture (not analyzed),unverified
+scripts/fixtures/review-benchmark/synthetic135.pgn,sha256:d6d00237111b1bec,909,1,test_fixture (not analyzed),unverified

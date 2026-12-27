@@ -1,0 +1,1966 @@
+{
+ "anand": {
+  "player": "anand",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 1131,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 311
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 163
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 117
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 93
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 68
+     }
+    ]
+   },
+   "black": {
+    "games": 1107,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 211
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 154
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 107
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 78
+     },
+     {
+      "moves": "e4 c6 d4 d5",
+      "games": 45
+     }
+    ]
+   }
+  },
+  "note_he": "נתונים לא מספיקים לסגנון ייחודי. להציע קורס \"משחקים לדוגמה\" לפי רפרטואר בלבד.",
+  "chapters": []
+ },
+ "anderssen": {
+  "player": "anderssen",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 279,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 134
+     },
+     {
+      "moves": "e4 e5 f4 exf4",
+      "games": 74
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 19
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 8
+     },
+     {
+      "moves": "e4 e5 f4 Bc5",
+      "games": 6
+     }
+    ]
+   },
+   "black": {
+    "games": 319,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 156
+     },
+     {
+      "moves": "e4 e5 f4 exf4",
+      "games": 75
+     },
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 12
+     },
+     {
+      "moves": "e4 e5 Nc3 Bc5",
+      "games": 8
+     },
+     {
+      "moves": "e4 c5 Nc3 e6",
+      "games": 8
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "e1be59c13ba11f81",
+      "file": "Anderssen.pgn",
+      "record_index": 558,
+      "move_number": 42,
+      "fen_before": "5k2/5p2/2p2n1N/4q3/2Qp3r/1r4P1/6KP/1B1R4 b - - 4 42",
+      "move": "Rxh2+"
+     },
+     {
+      "game_id": "e7a2e7e8e539abfd",
+      "file": "Anderssen.pgn",
+      "record_index": 183,
+      "move_number": 34,
+      "fen_before": "8/1k3p2/2p2n1p/1p3Pp1/4P3/2qN3P/r1B2QP1/6K1 w - - 2 34",
+      "move": "Nc5+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "b7afd75c503d1e4d",
+      "file": "Anderssen.pgn",
+      "record_index": 414,
+      "move_number": 32,
+      "fen_before": "r4Nk1/5pp1/p2p1n2/q2b1B2/1p6/7Q/P4PPP/4R1K1 w - - 4 32",
+      "move": "Nd7"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "offer",
+    "finding": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק מה הצעת חומר קונה ומה התשובה של היריב",
+    "source_positions": [
+     {
+      "game_id": "7f39ed22b8e2b920",
+      "file": "Anderssen.pgn",
+      "record_index": 575,
+      "move_number": 40,
+      "fen_before": "8/4r2p/p5k1/4n1pR/4R3/P6P/1P3PP1/6K1 w - - 4 40",
+      "move": "Rxg5+"
+     },
+     {
+      "game_id": "3868dd7fdb6ccd84",
+      "file": "Anderssen.pgn",
+      "record_index": 679,
+      "move_number": 32,
+      "fen_before": "5rk1/p2b2pp/8/1p1p2N1/3P1bPn/1P2R2P/P2N4/2R3K1 w - - 0 32",
+      "move": "Re7"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "a238512beea62afa",
+      "file": "Anderssen.pgn",
+      "record_index": 365,
+      "move_number": 20,
+      "fen_before": "5r2/1p3pkp/1qnp2p1/1b2pP2/1P1pP3/3P2P1/r1PQN1BP/1R3R1K b - - 0 20",
+      "move": "f6"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "king_center",
+    "finding": "סיום: מלך יכול להתקרב למרכז → התקרב",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "להחליט מתי המלך בסיום צריך להתקרב למרכז",
+    "source_positions": [
+     {
+      "game_id": "5ffca2476b7d5ca5",
+      "file": "Anderssen.pgn",
+      "record_index": 668,
+      "move_number": 45,
+      "fen_before": "6k1/8/4n1p1/3pP2p/pbrP3P/4P1K1/1B3N2/3R4 w - - 0 45",
+      "move": "Ra1"
+     },
+     {
+      "game_id": "9061617ba22b8133",
+      "file": "Anderssen.pgn",
+      "record_index": 596,
+      "move_number": 60,
+      "fen_before": "r4bR1/2k5/4BPn1/3p4/1p2b3/1P6/1KPB4/8 b - - 5 60",
+      "move": "d4"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "57d482776d5970ff",
+      "file": "Anderssen.pgn",
+      "record_index": 479,
+      "move_number": 27,
+      "fen_before": "r4b2/pppknB1p/3p1B2/5bPP/5p2/3P4/PPP3K1/4R3 w - - 1 27",
+      "move": "Kf3"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "capablanca": {
+  "player": "capablanca",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 265,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 48
+     },
+     {
+      "moves": "d4 d5 c4 e6",
+      "games": 35
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 32
+     },
+     {
+      "moves": "d4 d5 Nf3 Nf6",
+      "games": 16
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 12
+     }
+    ]
+   },
+   "black": {
+    "games": 253,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 53
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 52
+     },
+     {
+      "moves": "d4 d5 c4 e6",
+      "games": 16
+     },
+     {
+      "moves": "d4 d5 Nf3 Nf6",
+      "games": 15
+     },
+     {
+      "moves": "d4 Nf6 Nf3 e6",
+      "games": 13
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "capture",
+    "finding": "יש הכאה חוקית → הוכה כלי",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "להשוות בין הכאה מיידית לבין השארת המתח",
+    "source_positions": [
+     {
+      "game_id": "acc2c1323f5f4f75",
+      "file": "Capablanca.pgn",
+      "record_index": 431,
+      "move_number": 17,
+      "fen_before": "2rq1rk1/1b1nbppp/p3p3/1p1n2B1/1P6/2N1PN2/P3BPPP/1QRR2K1 w - - 3 17",
+      "move": "Nxd5"
+     },
+     {
+      "game_id": "48ee8fa3127a4110",
+      "file": "Capablanca.pgn",
+      "record_index": 222,
+      "move_number": 14,
+      "fen_before": "r1b2rk1/p2nqppp/Bp2p3/2p5/3P4/3QPN2/PP3PPP/2R2RK1 b - - 1 14",
+      "move": "Bxa6"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "00c501b32bc0b965",
+      "file": "Capablanca.pgn",
+      "record_index": 282,
+      "move_number": 17,
+      "fen_before": "r3r1k1/1b2bpp1/pq2pn1p/1pn1B3/8/P1N1PN2/BPQ2PPP/2RR2K1 b - - 3 17",
+      "move": "Rac8"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "c337970ac857a8a8",
+      "file": "Capablanca.pgn",
+      "record_index": 117,
+      "move_number": 25,
+      "fen_before": "4r1k1/Q4ppp/3p4/2p1r3/6q1/2P1B3/PP1R1P1P/4RK2 b - - 2 25",
+      "move": "Qh3+"
+     },
+     {
+      "game_id": "b6196fdd1f0eb085",
+      "file": "Capablanca.pgn",
+      "record_index": 556,
+      "move_number": 51,
+      "fen_before": "1R6/8/8/8/5k2/P3p3/1P2K3/3r4 b - - 5 51",
+      "move": "Rd2+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "695004bc7a189cfd",
+      "file": "Capablanca.pgn",
+      "record_index": 382,
+      "move_number": 49,
+      "fen_before": "8/4kp2/5p2/r6p/2B5/4KPP1/8/8 b - - 7 49",
+      "move": "Rc5"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "a1ca406fdbf19617",
+      "file": "Capablanca.pgn",
+      "record_index": 392,
+      "move_number": 13,
+      "fen_before": "r3kb1r/ppqn2pp/2p1bp2/4n3/P1N2B2/2N3P1/1P2PPBP/R2Q1RK1 w kq - 2 13",
+      "move": "Nxe5"
+     },
+     {
+      "game_id": "7c5e5f8d715505c7",
+      "file": "Capablanca.pgn",
+      "record_index": 541,
+      "move_number": 65,
+      "fen_before": "8/7p/5k2/8/4bPP1/5NK1/8/8 w - - 4 65",
+      "move": "Ne5"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "90829c945bbe5b07",
+      "file": "Capablanca.pgn",
+      "record_index": 295,
+      "move_number": 54,
+      "fen_before": "8/5p2/4b2k/3p1p1P/1bp2P2/4PNN1/1P3K2/8 w - - 1 54",
+      "move": "Ke2"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 4,
+    "feature": "retreat",
+    "finding": "כלי יכול לסגת → נסוג",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "להשוות בין נסיגה לבין שמירה על הפעילות",
+    "source_positions": [
+     {
+      "game_id": "0ea420c2f995048b",
+      "file": "Capablanca.pgn",
+      "record_index": 355,
+      "move_number": 13,
+      "fen_before": "r4rk1/1ppnqp1p/p2p1npB/8/4P3/2N5/PPP2PPP/R2Q1RK1 b - - 1 13",
+      "move": "Rfe8"
+     },
+     {
+      "game_id": "cbed9e1ef35e27c5",
+      "file": "Capablanca.pgn",
+      "record_index": 291,
+      "move_number": 18,
+      "fen_before": "r2q1rk1/4npp1/pp2p2p/8/1P1Nb3/P3P3/4BPPP/2RQ1RK1 w - - 0 18",
+      "move": "Bf3"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "d94016ff08c8c8e2",
+      "file": "Capablanca.pgn",
+      "record_index": 306,
+      "move_number": 36,
+      "fen_before": "3rk3/p5p1/n3p1Np/1p2P2P/1P3K2/P7/3nN1P1/2R5 b - - 9 36",
+      "move": "Nc4"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "carlsen": {
+  "player": "carlsen",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 1274,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 231
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 201
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 102
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 61
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 59
+     }
+    ]
+   },
+   "black": {
+    "games": 1211,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 249
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 201
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 108
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 72
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 69
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "f3a332c5df2e2f99",
+      "file": "Carlsen.pgn",
+      "record_index": 2933,
+      "move_number": 26,
+      "fen_before": "r2r4/pp2pk2/2p1q1p1/4Bb1p/2P2P2/1P4QP/P3B1P1/4R1K1 b - - 3 26",
+      "move": "Rd2"
+     },
+     {
+      "game_id": "d13891b61c598d8e",
+      "file": "Carlsen.pgn",
+      "record_index": 1344,
+      "move_number": 13,
+      "fen_before": "rn3rk1/p3bppp/1p2p3/q1p5/1P1P1B2/P2QPN2/4KPPP/R6R b - - 0 13",
+      "move": "Qa4"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "91d0b555dea193ac",
+      "file": "Carlsen.pgn",
+      "record_index": 375,
+      "move_number": 42,
+      "fen_before": "8/4k3/2b3pp/1p2p3/1P2Pp2/8/4BPPP/6K1 w - - 0 42",
+      "move": "f3"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "fischer": {
+  "player": "fischer",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 328,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 100
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 46
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 42
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 26
+     },
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 16
+     }
+    ]
+   },
+   "black": {
+    "games": 332,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 79
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 75
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 32
+     },
+     {
+      "moves": "Nf3 Nf6 c4 g6",
+      "games": 11
+     },
+     {
+      "moves": "Nf3 Nf6 g3 g6",
+      "games": 11
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "a45e03b247a3698f",
+      "file": "Fischer.pgn",
+      "record_index": 592,
+      "move_number": 39,
+      "fen_before": "b3k2r/1q4p1/p2p4/1p1N2Q1/4P3/P7/1PR4P/1K6 w - - 3 39",
+      "move": "Rc8+"
+     },
+     {
+      "game_id": "cf41ce8af6e32fdb",
+      "file": "Fischer.pgn",
+      "record_index": 345,
+      "move_number": 56,
+      "fen_before": "8/p5k1/1pB5/1P4q1/3PQ1pp/P5r1/8/5N1K b - - 3 56",
+      "move": "Rh3+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "093c2bf3e328485a",
+      "file": "Fischer.pgn",
+      "record_index": 646,
+      "move_number": 22,
+      "fen_before": "3rr1k1/2qnn1p1/p3p2p/1p2pN2/2p1P3/2P4P/PPB1QPP1/R3R1K1 w - - 0 22",
+      "move": "Ne3"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "f53abc11fbe75fb3",
+      "file": "Fischer.pgn",
+      "record_index": 525,
+      "move_number": 44,
+      "fen_before": "4k3/4n2p/2bp4/2pn1p2/2Bq1P2/6NP/Q2B2PK/8 b - - 8 44",
+      "move": "Ne3"
+     },
+     {
+      "game_id": "41d35fb2b59318a0",
+      "file": "Fischer.pgn",
+      "record_index": 789,
+      "move_number": 25,
+      "fen_before": "2r3k1/pp2pp2/3p1np1/4q3/4PQ2/1P2R2P/P5P1/5R1K b - - 1 25",
+      "move": "Qxf4"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "5f1fcb53898c9367",
+      "file": "Fischer.pgn",
+      "record_index": 787,
+      "move_number": 14,
+      "fen_before": "2kr3r/1bq1bpQp/p2ppn2/1p6/3NPP2/2NB4/PPP3PP/2KRR3 b - - 0 14",
+      "move": "Rdf8"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "karpov": {
+  "player": "karpov",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 1170,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 208
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 124
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 86
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 80
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 65
+     }
+    ]
+   },
+   "black": {
+    "games": 1083,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 309
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 149
+     },
+     {
+      "moves": "e4 c6 d4 d5",
+      "games": 146
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 62
+     },
+     {
+      "moves": "d4 Nf6 Nf3 e6",
+      "games": 40
+     }
+    ]
+   }
+  },
+  "note_he": "קורס סגנון עם ממצא אחד לפחות שעומד.",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "offer",
+    "finding": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+    "evidence_level": "ממצא שעבר את הסף ושרד (לפחות חלקית) ניסיון הפרכה",
+    "direction": "avoid",
+    "learning_goal_he": "לבדוק מה הצעת חומר קונה ומה התשובה של היריב",
+    "source_positions": [
+     {
+      "game_id": "c50ca9ec14b9c9a7",
+      "file": "Karpov.pgn",
+      "record_index": 2677,
+      "move_number": 35,
+      "fen_before": "3r1k2/p2b1p1p/5Bp1/2bB4/2N5/3P4/P1P2PPP/4K3 b - - 0 35",
+      "move": "Re8+"
+     },
+     {
+      "game_id": "f842e7d317573106",
+      "file": "Karpov.pgn",
+      "record_index": 225,
+      "move_number": 13,
+      "fen_before": "r1bq1rk1/pp2bppp/2n1p3/1B6/4N3/P1B1P3/1P3PPP/R2QK2R b KQ - 5 13",
+      "move": "a6"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "d8c0dbfdfb44f234",
+      "file": "Karpov.pgn",
+      "record_index": 173,
+      "move_number": 25,
+      "fen_before": "3r1r1k/ppq3b1/3n3p/2pNp1p1/2P1B3/1P1PB1P1/P2Q3P/R6K b - - 5 25",
+      "move": "Nxe4"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "castle",
+    "finding": "הצרחה חוקית → בוצעה עכשיו",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "לתזמן הצרחה לפי איומים ולא מהרגל",
+    "source_positions": [
+     {
+      "game_id": "e4582ccf85ddbbb7",
+      "file": "Karpov.pgn",
+      "record_index": 2974,
+      "move_number": 12,
+      "fen_before": "rn1q1rk1/pp2pp1p/6p1/3P4/2Bb4/2N2Q2/PP3PPP/R3K2R w KQ - 0 12",
+      "move": "Rd1"
+     },
+     {
+      "game_id": "c1a7088a7904bfa2",
+      "file": "Karpov.pgn",
+      "record_index": 2455,
+      "move_number": 16,
+      "fen_before": "2rqr1k1/pbpn1pp1/1p2p2p/1P1n4/3P4/P1Q1PP1N/5BPP/R3KB1R w KQ - 0 16",
+      "move": "Qb2"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "b431d37549d7faeb",
+      "file": "Karpov.pgn",
+      "record_index": 2126,
+      "move_number": 9,
+      "fen_before": "r1bqk2r/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQ1RK1 b kq - 3 9",
+      "move": "O-O"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "rook_open",
+    "finding": "צריח יכול לעבור לטור פתוח → עבר",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "להחליט לאיזה טור הצריח שייך",
+    "source_positions": [
+     {
+      "game_id": "71522b334e264790",
+      "file": "Karpov.pgn",
+      "record_index": 2822,
+      "move_number": 28,
+      "fen_before": "4r1k1/5p1p/1qPp2p1/1p5n/1R2r3/3QB2P/5PP1/1R4K1 w - - 1 28",
+      "move": "Rc1"
+     },
+     {
+      "game_id": "4a1a46183c7e9bea",
+      "file": "Karpov.pgn",
+      "record_index": 3288,
+      "move_number": 56,
+      "fen_before": "8/1R6/1Pp2pk1/2rp3p/6pP/3K2P1/5P2/8 w - - 0 56",
+      "move": "Rc7"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "ecabcab55cdda07e",
+      "file": "Karpov.pgn",
+      "record_index": 1559,
+      "move_number": 65,
+      "fen_before": "8/8/8/8/6p1/5p2/2r1k2P/1R4K1 b - - 3 65",
+      "move": "Ra2"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "kasparov": {
+  "player": "kasparov",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 633,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 142
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 81
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 36
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 29
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 27
+     }
+    ]
+   },
+   "black": {
+    "games": 638,
+    "top": [
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 139
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 123
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 37
+     },
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 33
+     },
+     {
+      "moves": "Nf3 d5 d4 Nf6",
+      "games": 30
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "2d1a2b152f5b1dd0",
+      "file": "Kasparov.pgn",
+      "record_index": 404,
+      "move_number": 39,
+      "fen_before": "5k2/pp1b4/3N1pp1/3P4/2p5/q1P1QP2/5KP1/8 w - - 0 39",
+      "move": "Qh6+"
+     },
+     {
+      "game_id": "fe80d156cd5e20ae",
+      "file": "Kasparov.pgn",
+      "record_index": 67,
+      "move_number": 59,
+      "fen_before": "8/8/6k1/3R4/5KP1/b2N4/2r5/8 b - - 16 59",
+      "move": "Rc4+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "98e2fb117713b192",
+      "file": "Kasparov.pgn",
+      "record_index": 1873,
+      "move_number": 52,
+      "fen_before": "1r6/8/4B2k/p5R1/n2B1P1p/8/2b5/6K1 w - - 5 52",
+      "move": "Bf7"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "piece_trade",
+    "finding": "יש הכאה שווה (קל/צריח) → בוצעה",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "לבחור אם לחלף כלי או לשמור עליו",
+    "source_positions": [
+     {
+      "game_id": "94bc8cdfa331e827",
+      "file": "Kasparov.pgn",
+      "record_index": 1295,
+      "move_number": 28,
+      "fen_before": "2r1n1k1/1p3ppp/p3b3/4p1P1/Pq1rP3/1PNRQB2/2PR3P/7K b - - 4 28",
+      "move": "Qc5"
+     },
+     {
+      "game_id": "f0692efe41f2b6e5",
+      "file": "Kasparov.pgn",
+      "record_index": 1524,
+      "move_number": 18,
+      "fen_before": "r1r3k1/pb1p1ppp/1q2p3/3n4/3Q4/1B3P2/PPP3PP/R1BR2K1 w - - 4 18",
+      "move": "Qxb6"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "500a17a96bcf0aa7",
+      "file": "Kasparov.pgn",
+      "record_index": 135,
+      "move_number": 14,
+      "fen_before": "r2q1rk1/1p2bppp/1np1pn2/p7/P2Pb2N/1QN1P3/1P2BPPP/R1B2RK1 w - - 8 14",
+      "move": "Nxe4"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "61f641a3579ef9e8",
+      "file": "Kasparov.pgn",
+      "record_index": 1539,
+      "move_number": 49,
+      "fen_before": "8/4r3/p4k2/1b5p/3K2pN/8/1R4PP/8 b - - 31 49",
+      "move": "Re2"
+     },
+     {
+      "game_id": "b0dd08512de54d3c",
+      "file": "Kasparov.pgn",
+      "record_index": 1019,
+      "move_number": 17,
+      "fen_before": "3rk2r/1pp2p2/pbp1bpn1/8/4P2p/6N1/PPP1BPPP/R1B2RK1 w k - 0 17",
+      "move": "Nf5"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "30947fe2c9d9ee80",
+      "file": "Kasparov.pgn",
+      "record_index": 1618,
+      "move_number": 26,
+      "fen_before": "2r3k1/2q2ppp/p2bp1P1/7P/nP2b3/3P3Q/P3N3/K1BR3R b - - 0 26",
+      "move": "Bxh1"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "marshall": {
+  "player": "marshall",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 455,
+    "top": [
+     {
+      "moves": "d4 d5 c4 e6",
+      "games": 154
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 23
+     },
+     {
+      "moves": "d4 Nf6 Nf3 e6",
+      "games": 22
+     },
+     {
+      "moves": "e4 e5 f4 exf4",
+      "games": 19
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 17
+     }
+    ]
+   },
+   "black": {
+    "games": 460,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 91
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 79
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 32
+     },
+     {
+      "moves": "d4 d5 Nf3 c5",
+      "games": 24
+     },
+     {
+      "moves": "d4 d5 Nf3 Nf6",
+      "games": 17
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "c404fc9fe68dee69",
+      "file": "Marshall.pgn",
+      "record_index": 742,
+      "move_number": 27,
+      "fen_before": "r1k3r1/p6R/1p6/3p4/3Pp1b1/6P1/PP1B3P/5RK1 w - - 1 27",
+      "move": "Rc1+"
+     },
+     {
+      "game_id": "b6cbbc32ad54a0b1",
+      "file": "Marshall.pgn",
+      "record_index": 371,
+      "move_number": 9,
+      "fen_before": "r1b1k2r/ppp2p1p/2n1pp2/3q4/3P4/2Q2N2/PPP2PPP/R3KB1R b KQkq - 2 9",
+      "move": "Qe4+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "4b660d3c268d6da4",
+      "file": "Marshall.pgn",
+      "record_index": 873,
+      "move_number": 43,
+      "fen_before": "2r4k/q4Bp1/3Q3p/8/1P2b3/7P/3R1PP1/6K1 w - - 1 43",
+      "move": "Be6"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "dfafde824c4b5283",
+      "file": "Marshall.pgn",
+      "record_index": 717,
+      "move_number": 17,
+      "fen_before": "2r1k2r/pp1b1ppp/4p3/n5B1/q2Pp3/P1P1PN2/Q4PPP/1RR3K1 w k - 0 17",
+      "move": "Ne5"
+     },
+     {
+      "game_id": "64004fdbead2f448",
+      "file": "Marshall.pgn",
+      "record_index": 51,
+      "move_number": 50,
+      "fen_before": "8/1p6/3k2n1/1P2b3/4K1P1/PB6/3B4/8 b - - 0 50",
+      "move": "Bb2"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "64806558a4b9dcb2",
+      "file": "Marshall.pgn",
+      "record_index": 68,
+      "move_number": 19,
+      "fen_before": "r6r/ppb1qk1p/2p1pnp1/8/4PP2/1Q2B1PB/PP5P/R4RK1 w - - 1 19",
+      "move": "f5"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "rook_open",
+    "finding": "צריח יכול לעבור לטור פתוח → עבר",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "להחליט לאיזה טור הצריח שייך",
+    "source_positions": [
+     {
+      "game_id": "6a5227d0d6b6c8a8",
+      "file": "Marshall.pgn",
+      "record_index": 257,
+      "move_number": 16,
+      "fen_before": "rnbk3r/5Qpp/2p2n2/p7/5P2/2NB4/PPP1N1qP/R2KB3 b - - 1 16",
+      "move": "Re8"
+     },
+     {
+      "game_id": "2a9d758768091dc2",
+      "file": "Marshall.pgn",
+      "record_index": 955,
+      "move_number": 28,
+      "fen_before": "6k1/pp3ppp/2p5/4r3/8/1P2P2P/P4PP1/2R3K1 w - - 0 28",
+      "move": "Rd1"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "3ab8302509bcc140",
+      "file": "Marshall.pgn",
+      "record_index": 943,
+      "move_number": 38,
+      "fen_before": "3r3k/2p3pp/3n4/5p2/BP1BbP2/2P3q1/P2R2P1/2KQ4 b - - 2 38",
+      "move": "Qxf4"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "morphy": {
+  "player": "morphy",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 84,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 32
+     },
+     {
+      "moves": "e4 e5 f4 exf4",
+      "games": 15
+     },
+     {
+      "moves": "e4 e5 Nf3 d6",
+      "games": 8
+     },
+     {
+      "moves": "e4 e5 f4 Bc5",
+      "games": 4
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 4
+     }
+    ]
+   },
+   "black": {
+    "games": 65,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 35
+     },
+     {
+      "moves": "e4 e5 f4 exf4",
+      "games": 7
+     },
+     {
+      "moves": "e4 e5 Nf3 d6",
+      "games": 7
+     },
+     {
+      "moves": "e4 e5 Nf3 Nf6",
+      "games": 3
+     },
+     {
+      "moves": "d4 d5 c4 e6",
+      "games": 2
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "check",
+    "finding": "יש שח חוקי → ניתן שח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לשאול מה השח משיג לפני שנותנים אותו",
+    "source_positions": [
+     {
+      "game_id": "b45e893094515da8",
+      "file": "Morphy.pgn",
+      "record_index": 33,
+      "move_number": 32,
+      "fen_before": "2q4k/2P3pp/p2Q4/1p2pp2/8/7P/P4PP1/6K1 w - - 1 32",
+      "move": "Qd8+"
+     },
+     {
+      "game_id": "f1bab4242f03c737",
+      "file": "Morphy.pgn",
+      "record_index": 98,
+      "move_number": 39,
+      "fen_before": "5Qnk/4R1p1/p6p/1p6/8/1q4PP/5P2/6K1 b - - 4 39",
+      "move": "Qd1+"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "f390786aee2dfe42",
+      "file": "Morphy.pgn",
+      "record_index": 194,
+      "move_number": 31,
+      "fen_before": "R7/1pp1k3/2qp1npQ/p7/P2bP1P1/5P2/1P4K1/R7 w - - 2 31",
+      "move": "Rc1"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "develop",
+    "finding": "עד מסע 15, יש קל בשורת הבית שאפשר לפתח → פותח",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לפתח לפני שפותחים במבצעים",
+    "source_positions": [],
+    "comparison_positions": [],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "e0f63c5d53e1a999",
+      "file": "Morphy.pgn",
+      "record_index": 19,
+      "move_number": 27,
+      "fen_before": "r1b5/2pp1pk1/pq4n1/1p2P3/4NPp1/1BP1R1Pr/P1Q5/4R1K1 w - - 4 27",
+      "move": "Bxf7"
+     },
+     {
+      "game_id": "31e8f9bf2f5a276a",
+      "file": "Morphy.pgn",
+      "record_index": 78,
+      "move_number": 49,
+      "fen_before": "8/p2bk3/8/2p1P3/2p5/P1K2Bp1/8/8 w - - 1 49",
+      "move": "Bd5"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "0ac9a24663f1d6cb",
+      "file": "Morphy.pgn",
+      "record_index": 161,
+      "move_number": 10,
+      "fen_before": "rnb1k1nr/ppp2ppp/8/2q5/8/5N2/P1PBBPPP/R2QK2R w KQkq - 2 10",
+      "move": "Rb1"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "nakamura": {
+  "player": "nakamura",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 1051,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 139
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 131
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 72
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 59
+     },
+     {
+      "moves": "d4 d5 c4 c6",
+      "games": 50
+     }
+    ]
+   },
+   "black": {
+    "games": 1040,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 159
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 130
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 111
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 83
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 37
+     }
+    ]
+   }
+  },
+  "note_he": "קורס סגנון עם ממצא אחד לפחות שעומד.",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "king_center",
+    "finding": "סיום: מלך יכול להתקרב למרכז → התקרב",
+    "evidence_level": "ממצא שעבר את הסף ושרד (לפחות חלקית) ניסיון הפרכה",
+    "direction": "avoid",
+    "learning_goal_he": "להחליט מתי המלך בסיום צריך להתקרב למרכז",
+    "source_positions": [
+     {
+      "game_id": "b9e0df2903870f8b",
+      "file": "Nakamura.pgn",
+      "record_index": 692,
+      "move_number": 64,
+      "fen_before": "3R4/2P5/5k2/KP6/2r2p2/6p1/8/8 w - - 6 64",
+      "move": "b6"
+     },
+     {
+      "game_id": "d6eb425abc77abcf",
+      "file": "Nakamura.pgn",
+      "record_index": 4375,
+      "move_number": 39,
+      "fen_before": "2R5/6kp/3b2p1/2p2p2/1nNnP3/4B1P1/5PKP/8 b - - 4 39",
+      "move": "Be7"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "ddb031cf58572be3",
+      "file": "Nakamura.pgn",
+      "record_index": 1408,
+      "move_number": 22,
+      "fen_before": "1r4k1/3r1pb1/6pp/1pRP4/p2p4/5N2/PP2KPPP/7R w - - 2 22",
+      "move": "Kd3"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "polgarj": {
+  "player": "polgarj",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 611,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 146
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 105
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 79
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 61
+     },
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 49
+     }
+    ]
+   },
+   "black": {
+    "games": 612,
+    "top": [
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 100
+     },
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 89
+     },
+     {
+      "moves": "d4 Nf6 c4 g6",
+      "games": 76
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 63
+     },
+     {
+      "moves": "d4 Nf6 Nf3 g6",
+      "games": 44
+     }
+    ]
+   }
+  },
+  "note_he": "כל הפרקים הם השערות. להציג כ\"משחקים לדוגמה\", לא כ\"ככה חשב השחקן\".",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "queen_trade",
+    "finding": "אפשר להכות מלכה במלכה → הוכתה",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "להחליט מתי חילוף מלכות משרת אותך",
+    "source_positions": [
+     {
+      "game_id": "6db3dfa35c3aa98b",
+      "file": "PolgarJ.pgn",
+      "record_index": 52,
+      "move_number": 32,
+      "fen_before": "8/p4pkp/1p3bp1/3r1q2/1B3P2/1P2p1P1/P1Q1P1KP/2R5 b - - 11 32",
+      "move": "Qe6"
+     },
+     {
+      "game_id": "d10db253c6acefcc",
+      "file": "PolgarJ.pgn",
+      "record_index": 402,
+      "move_number": 26,
+      "fen_before": "5rk1/pb1n2b1/2p1p1r1/2p2q2/N1PpQ1N1/1P1P1P2/P2B2P1/2R1R1K1 b - - 2 26",
+      "move": "Qh5"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "f13e3046ed996fab",
+      "file": "PolgarJ.pgn",
+      "record_index": 1419,
+      "move_number": 26,
+      "fen_before": "6k1/p4p2/1p3q2/4Q2p/3r1P2/4R3/PP3P1P/6K1 b - - 1 26",
+      "move": "Qxe5"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "piece_trade",
+    "finding": "יש הכאה שווה (קל/צריח) → בוצעה",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "לבחור אם לחלף כלי או לשמור עליו",
+    "source_positions": [
+     {
+      "game_id": "18f700eeaaa0de2b",
+      "file": "PolgarJ.pgn",
+      "record_index": 1205,
+      "move_number": 34,
+      "fen_before": "3r4/p3kpp1/7p/8/P2b4/1Bp3P1/PrR2P1P/3R1K2 b - - 9 34",
+      "move": "Be5"
+     },
+     {
+      "game_id": "80f200aa6774b490",
+      "file": "PolgarJ.pgn",
+      "record_index": 961,
+      "move_number": 33,
+      "fen_before": "8/1r3p2/3kp3/5p1p/R4Pr1/1P4R1/2P4P/2K5 w - - 1 33",
+      "move": "Kd2"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "521eb96c33406297",
+      "file": "PolgarJ.pgn",
+      "record_index": 991,
+      "move_number": 33,
+      "fen_before": "6k1/1bq2p2/3b2pp/1p2p1n1/1Pp1P1P1/2P5/2B1QPP1/r1B1RNK1 w - - 0 33",
+      "move": "Bxg5"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "castle",
+    "finding": "הצרחה חוקית → בוצעה עכשיו",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "לתזמן הצרחה לפי איומים ולא מהרגל",
+    "source_positions": [
+     {
+      "game_id": "a5a0cb0e684ffabd",
+      "file": "PolgarJ.pgn",
+      "record_index": 957,
+      "move_number": 17,
+      "fen_before": "r3k2r/1b1p1ppp/pq1bp1n1/7Q/4P3/3B4/NPPB1PPP/R3R1K1 b kq - 4 17",
+      "move": "Be5"
+     },
+     {
+      "game_id": "b82724719fd1977e",
+      "file": "PolgarJ.pgn",
+      "record_index": 1239,
+      "move_number": 17,
+      "fen_before": "r3kb1r/1p1b1pp1/p3p2p/4B3/2P5/3B4/PP3PPP/R3K2R w KQkq - 1 17",
+      "move": "Be4"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "261bb621629581cb",
+      "file": "PolgarJ.pgn",
+      "record_index": 1213,
+      "move_number": 9,
+      "fen_before": "rn1qk2r/pbp1bppp/1p2p3/8/3PP3/P1P2N2/2Q2PPP/R1B1KB1R b KQkq - 0 9",
+      "move": "O-O"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ },
+ "tal": {
+  "player": "tal",
+  "coach": "owl",
+  "status": "PLAN_ONLY",
+  "repertoire_first_moves": {
+   "white": {
+    "games": 1072,
+    "top": [
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 205
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 111
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 69
+     },
+     {
+      "moves": "e4 e6 d4 d5",
+      "games": 63
+     },
+     {
+      "moves": "e4 c6 d4 d5",
+      "games": 56
+     }
+    ]
+   },
+   "black": {
+    "games": 1041,
+    "top": [
+     {
+      "moves": "d4 Nf6 c4 e6",
+      "games": 123
+     },
+     {
+      "moves": "e4 c5 Nf3 d6",
+      "games": 108
+     },
+     {
+      "moves": "e4 c5 Nf3 e6",
+      "games": 88
+     },
+     {
+      "moves": "e4 e5 Nf3 Nc6",
+      "games": 54
+     },
+     {
+      "moves": "e4 c5 Nf3 Nc6",
+      "games": 48
+     }
+    ]
+   }
+  },
+  "note_he": "קורס סגנון עם ממצא אחד לפחות שעומד.",
+  "chapters": [
+   {
+    "order": 1,
+    "feature": "queen_trade",
+    "finding": "אפשר להכות מלכה במלכה → הוכתה",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "להחליט מתי חילוף מלכות משרת אותך",
+    "source_positions": [
+     {
+      "game_id": "8e9c0aad9ea859aa",
+      "file": "Tal.pgn",
+      "record_index": 384,
+      "move_number": 23,
+      "fen_before": "4r1k1/ppp3bp/1n2qr2/2B1np2/8/1QN5/PP2B1PP/R4RK1 w - - 0 23",
+      "move": "Bh5"
+     },
+     {
+      "game_id": "451ea47732df91f0",
+      "file": "Tal.pgn",
+      "record_index": 1244,
+      "move_number": 12,
+      "fen_before": "r2q1rk1/pp2bppp/2n2n2/4pR2/4P3/2N1B3/PPP1B1PP/R2Q2K1 b - - 0 12",
+      "move": "Qa5"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "350df3842824ec3b",
+      "file": "Tal.pgn",
+      "record_index": 723,
+      "move_number": 23,
+      "fen_before": "3rn1k1/1p3rbp/2pp1pp1/3b3P/2q1NB2/6P1/PPQ1PPB1/R2R2K1 w - - 1 23",
+      "move": "Qxc4"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 2,
+    "feature": "piece_trade",
+    "finding": "יש הכאה שווה (קל/צריח) → בוצעה",
+    "evidence_level": "השערה בלבד",
+    "direction": "avoid",
+    "learning_goal_he": "לבחור אם לחלף כלי או לשמור עליו",
+    "source_positions": [
+     {
+      "game_id": "774acbf8c2611eae",
+      "file": "Tal.pgn",
+      "record_index": 1713,
+      "move_number": 18,
+      "fen_before": "r3k2r/2qn1pb1/p5pp/3bp3/PB5Q/3B1N2/1PP3PP/R4R1K b kq - 0 18",
+      "move": "Nc5"
+     },
+     {
+      "game_id": "b2b0d99fc5bae60e",
+      "file": "Tal.pgn",
+      "record_index": 2103,
+      "move_number": 9,
+      "fen_before": "r1b1k2r/ppp2pp1/2n2q1p/3p4/Qb1P4/2N1PN2/PP3PPP/R3KB1R b KQkq - 0 9",
+      "move": "O-O"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "372dfa8e95fa59b3",
+      "file": "Tal.pgn",
+      "record_index": 982,
+      "move_number": 37,
+      "fen_before": "8/nbrB1pk1/5np1/1p4N1/3BP3/2P4P/8/4R2K w - - 1 37",
+      "move": "Bxa7"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 3,
+    "feature": "offer",
+    "finding": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+    "evidence_level": "ממצא שעבר את הסף ושרד (לפחות חלקית) ניסיון הפרכה",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק מה הצעת חומר קונה ומה התשובה של היריב",
+    "source_positions": [
+     {
+      "game_id": "53e0cc9642cb2860",
+      "file": "Tal.pgn",
+      "record_index": 501,
+      "move_number": 20,
+      "fen_before": "1r2r1nk/1bqn1p1p/pp1pN1p1/5Pb1/P7/2N4R/1PP1Q1BP/R1B4K b - - 1 20",
+      "move": "Bxc1"
+     },
+     {
+      "game_id": "cc984a756c6d4447",
+      "file": "Tal.pgn",
+      "record_index": 897,
+      "move_number": 72,
+      "fen_before": "2b2qk1/5rb1/2r2p1p/p2Np1P1/PpPpPp1P/1P1B3R/7R/1K5Q w - - 1 72",
+      "move": "g6"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "eedb68c3120feaa0",
+      "file": "Tal.pgn",
+      "record_index": 7,
+      "move_number": 20,
+      "fen_before": "r4qk1/1p1nb2p/2pp4/p1P1p2p/1n1PN3/6P1/PPQ2P2/R1BR2K1 w - - 1 20",
+      "move": "Qb3+"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 4,
+    "feature": "castle",
+    "finding": "הצרחה חוקית → בוצעה עכשיו",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לתזמן הצרחה לפי איומים ולא מהרגל",
+    "source_positions": [
+     {
+      "game_id": "45ea44c567892ed6",
+      "file": "Tal.pgn",
+      "record_index": 1856,
+      "move_number": 13,
+      "fen_before": "rq2k2r/p2p1pp1/1p3n1p/2bPp3/4P3/8/PP1BQPPP/R3KB1R w KQkq - 1 13",
+      "move": "O-O-O"
+     },
+     {
+      "game_id": "ee36a27abcf57f06",
+      "file": "Tal.pgn",
+      "record_index": 1883,
+      "move_number": 20,
+      "fen_before": "2r2rk1/p3p2p/1q2p1p1/8/4n3/P1P1P3/Q3NPPP/3RK2R w K - 1 20",
+      "move": "O-O"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "bd38ed95d854929b",
+      "file": "Tal.pgn",
+      "record_index": 324,
+      "move_number": 10,
+      "fen_before": "rn1qk2r/pbp2p2/1p1pp2p/6p1/1bPPn3/2N1PNB1/PPQ2PPP/R3KB1R w KQkq - 0 10",
+      "move": "Bd3"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   },
+   {
+    "order": 5,
+    "feature": "into_half",
+    "finding": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+    "evidence_level": "השערה בלבד",
+    "direction": "prefer",
+    "learning_goal_he": "לבדוק אם חדירה לחצי היריב נתמכת",
+    "source_positions": [
+     {
+      "game_id": "b831330e1769f6c4",
+      "file": "Tal.pgn",
+      "record_index": 1001,
+      "move_number": 41,
+      "fen_before": "4r1k1/6r1/1p1q2p1/p1bPnPB1/P6R/2P1p2Q/1P2N3/3R3K w - - 2 41",
+      "move": "Rh8+"
+     },
+     {
+      "game_id": "98b261d9458343a7",
+      "file": "Tal.pgn",
+      "record_index": 245,
+      "move_number": 32,
+      "fen_before": "2b2k2/p5pp/1pN1pbn1/5p2/3B4/PP2P1P1/5PBP/5K2 b - - 6 32",
+      "move": "Bxd4"
+     }
+    ],
+    "comparison_positions": [
+     {
+      "game_id": "aea48525bbf7143f",
+      "file": "Tal.pgn",
+      "record_index": 358,
+      "move_number": 16,
+      "fen_before": "r1br2k1/pp1nqpb1/3p3p/2pP2p1/P1N5/2N1P1P1/1P2BPP1/R2Q1RK1 b - - 0 16",
+      "move": "Ne5"
+     }
+    ],
+    "independent_test": {
+     "status": "NOT_BUILT",
+     "rule_he": "8 עמדות ממשחקי אימון שלא מופיעות כאן, חצי שבהן ההעדפה מתאימה וחצי שלא; תשובות בקובץ נפרד, מאומתות בחיפוש או במנוע מאושר"
+    },
+    "review_he": "אחרי יום ואחרי שבוע, עמדה אחת מהפרק בלי רמזים"
+   }
+  ]
+ }
+}

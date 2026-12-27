@@ -1,0 +1,11 @@
+{
+ "current": {
+  "field": "positions.json difficulty.level (1-5)",
+  "formula": "min(5, 1 + shallow engine missed it + quiet move + offer + has a single solution)",
+  "status": "UNCALIBRATED"
+ },
+ "calibration_plan": {
+  "min_first_attempts_per_position": 30,
+  "replace_with": "observed clean rate: >=80% level 1, 65-79 level 2, 50-64 level 3, 35-49 level 4, <35 level 5"
+ }
+}

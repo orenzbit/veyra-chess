@@ -1,0 +1,30 @@
+{
+ "levels": [
+  {
+   "id": "seen",
+   "requires": "at least 1 attempt"
+  },
+  {
+   "id": "practising",
+   "requires": "at least 5 distinct first attempts"
+  },
+  {
+   "id": "mastered",
+   "requires": {
+    "distinct_first_attempts": 10,
+    "clean_wilson_low_pct": 60,
+    "delayed_recheck_days": 7,
+    "delayed_recheck_clean": "3 of 4 unseen positions"
+   }
+  },
+  {
+   "id": "needs_review",
+   "requires": "delayed recheck failed, or a game rule R01-R04 fires again"
+  }
+ ],
+ "clean_attempt": "first attempt, kind correct or alternative, hint = 0",
+ "exam": {
+  "pass_pct": 80,
+  "note": "exams.json currently has 5 items each: pass = 4 of 5; too small to certify mastery"
+ }
+}

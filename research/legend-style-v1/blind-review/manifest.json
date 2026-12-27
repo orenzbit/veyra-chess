@@ -1,0 +1,57 @@
+{
+ "status": "NOT_RUN",
+ "total": 4586,
+ "per_player": {
+  "anand": {
+   "positions": 400,
+   "games": 178
+  },
+  "anderssen": {
+   "positions": 400,
+   "games": 66
+  },
+  "capablanca": {
+   "positions": 400,
+   "games": 52
+  },
+  "carlsen": {
+   "positions": 400,
+   "games": 188
+  },
+  "fischer": {
+   "positions": 400,
+   "games": 73
+  },
+  "karpov": {
+   "positions": 400,
+   "games": 182
+  },
+  "kasparov": {
+   "positions": 400,
+   "games": 101
+  },
+  "marshall": {
+   "positions": 400,
+   "games": 91
+  },
+  "morphy": {
+   "positions": 186,
+   "games": 16
+  },
+  "nakamura": {
+   "positions": 400,
+   "games": 172
+  },
+  "polgarj": {
+   "positions": 400,
+   "games": 117
+  },
+  "tal": {
+   "positions": 400,
+   "games": 173
+  }
+ },
+ "exposed_profile_positions_excluded": 288,
+ "positions_sha256": "08cdc96b551bc5db4fd1aa4c2ee22a883430d19f5b1cda358c2bb2df63c9fdd5",
+ "answers_sha256": "2c630c2ebd6331b0b4529896d3c06656dce66d7f9c88731c3898865b26c37178"
+}
