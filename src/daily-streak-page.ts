@@ -19,7 +19,11 @@ export function DailyStreakPage({ userId, onBack, onPuzzles, onOpenings, Brand, 
   const [timezoneStatus, setTimezoneStatus] = useState<'idle' | 'saving' | 'error'>('idle');
   const timezoneRequest = useRef<AbortController | null>(null);
   const text = (he: string, en: string) => language === 'he' ? he : en;
-  const refresh = () => setRevision(value => value + 1);
+  const refresh = () => {
+    // Invalidate the previous queue snapshot in the same render as the refresh.
+    setResult({ kind: userId ? 'loading' : 'signed-out' });
+    setRevision(value => value + 1);
+  };
   useEffect(() => {
     const changeLanguage = () => setLanguage(getLang());
     window.addEventListener('tabia-language-change', changeLanguage);

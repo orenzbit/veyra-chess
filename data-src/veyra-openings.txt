@@ -1205,3 +1205,17 @@ Caro-Kann Defense: Fantasy Variation, Qxd4 | e4 c6 d4 d5 f3 e6 Nc3 Nf6 Bd3 dxe4 
 Caro-Kann Defense: Fantasy Variation, Qxd4 Nf3 | e4 c6 d4 d5 f3 e6 Nc3 Nf6 Bd3 dxe4 fxe4 Qxd4 Nf3 Qb6
 Scandinavian Defense: Icelandic Gambit, Bb4 | e4 d5 exd5 Nf6 c4 e6 dxe6 Bxe6 Nc3 Nc6 Nf3 Bb4
 Scandinavian Defense: Icelandic Gambit, Qe7 | e4 d5 exd5 Nf6 c4 e6 dxe6 Bxe6 d4 Bb4+ Bd2 Bxd2+ Qxd2 Qe7
+
+# Dragon workshop v1. Original Veyra lines under MIT, see docs/features/muse/DragonStatus.md.
+Sicilian Defense: Dragon Variation, Yugoslav rook lift | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 h4 Nc4 Bxc4 Rxc4
+Sicilian Defense: Dragon Variation, Yugoslav king shelter | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4 Bd7 O-O-O Rc8 Bb3 Ne5 Kb1 Nc4 Qe2 Nxe3 Qxe3
+Sicilian Defense: Dragon Variation, Yugoslav central exchange | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5 exd5 Nxd5 Nxc6 bxc6 Bd4
+Sicilian Defense: Dragon Variation, Yugoslav queen tempo | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 O-O-O d5 Nxc6 bxc6 exd5 cxd5 Nxd5 Nxd5 Qxd5
+Sicilian Defense: Dragon Variation, Classical open file | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be2 Bg7 O-O O-O Be3 Nc6 Nxc6 bxc6 Qd2 Be6
+Sicilian Defense: Dragon Variation, Classical bishop chase | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be2 Bg7 O-O O-O Be3 Nc6 Qd2 Ng4 Bxg4 Bxg4
+Sicilian Defense: Dragon Variation, Classical centre | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be2 Bg7 O-O O-O Re1 Nc6 Bf1 Bd7
+Sicilian Defense: Dragon Variation, Levenfish pawn wedge | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 f4 Bg7 e5 dxe5 fxe5 Ng4 Bb5+ Bd7 Qxg4
+Sicilian Defense: Dragon Variation, Levenfish pin | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 f4 Nc6 Bb5 Bd7 Bxc6 bxc6 O-O Bg7
+Sicilian Defense: Dragon Variation, Levenfish development | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 f4 Nc6 Be3 Bg7 Be2 O-O O-O Bd7
+Sicilian Defense: Dragon Variation, Fianchetto file | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 g3 Bg7 Bg2 O-O O-O Nc6 Nde2 Bd7 h3 Rc8
+Sicilian Defense: Dragon Variation, Fianchetto knight trade | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 g3 Bg7 Bg2 O-O O-O Nc6 Nxc6 bxc6 e5 dxe5

@@ -34,6 +34,7 @@ import { OpeningWinRateTable, AcplCard } from './stats-secondary-ui.js';
 import { startingGame, botAtLevel, botStartFromQuery } from './bot-start-position.js';
 import { OpeningTrapCard, OpeningTrapBanner, botTrapNotice, trapMoveMark } from './opening-trap-card.js';
 import { coreLines } from './opening-core.mjs';
+import { OpeningStudy } from './opening-study.js';
 import { OpeningSession } from './opening-session.js';
 import { OpeningLearn } from './opening-learn.js';
 import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
@@ -514,6 +515,9 @@ function OpeningBotPracticeCard({ op, line, userIsWhite, en, onStartPractice }){
 }
 
 function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
+  const [library,setLibrary]=useState(false);
+  const [catalogPage,setCatalogPage]=useState(0);
+  const [linePage,setLinePage]=useState(0);
   const [session,setSession]=useState(null);
   const en=getLang()==='en';
   const [data,setData]=useState([]); const [recs,setRecs]=useState({});
@@ -547,14 +551,14 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   const userIsWhite=op?op.color==='w':true;
   function fenAt(n){const c=new Chess();for(let i=0;i<n&&i<moves.length;i++){try{c.move(moves[i]);}catch{break;}}return c.fen();}
   useEffect(()=>{
-    if(session||!boardRef.current||!op)return;
+    if(!library||session||!boardRef.current||!op)return;
     if(!boardObj.current){boardObj.current=new Chessboard(boardRef.current,{position:fenAt(ply),orientation:userIsWhite?COLOR.white:COLOR.black,responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'},animationDuration:200},extensions:openingBoardExtensions()});}
     else{boardObj.current.setOrientation(userIsWhite?COLOR.white:COLOR.black);boardObj.current.setPosition(fenAt(ply),true);}
     const inputKey=op.id+(userIsWhite?'w':'b');
     if(boardInput.current!==inputKey){boardInput.current=inputKey;const hooks={getState:()=>boardHooks.current.state(),onVerdict:(ok)=>boardHooks.current.verdict(ok),resetBoard:()=>boardHooks.current.reset()};enableQuizBoardInput(boardObj.current,userIsWhite?COLOR.white:COLOR.black,Chess,hooks);
       kbDetach.current&&kbDetach.current();kbDetach.current=attachQuizBoardKeyboard(boardRef.current.parentElement,boardRef.current,Chess,{...hooks,isWhite:()=>boardHooks.current.white,en:()=>boardHooks.current.en});}
-  },[oi,li,ply,op&&op.id,session]);
-  useEffect(()=>{if((session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session]);
+  },[oi,li,ply,op&&op.id,session,library]);
+  useEffect(()=>{if((!library||session||oi<0)&&boardObj.current){try{boardObj.current.destroy();}catch{}boardObj.current=null;boardInput.current='';kbDetach.current&&kbDetach.current();kbDetach.current=null;}},[oi,session,library]);
   // Opponent auto-plays in quiz mode
   useEffect(()=>{if(!quiz||!line)return;if(ply>=moves.length)return;const mineNow=(ply%2===0)===userIsWhite;if(mineNow)return;const t=setTimeout(()=>setPly(p=>p+1),450);return()=>clearTimeout(t);},[quiz,ply,li,oi]);
   function isLearned(o,l){return !!prog.done?.[o.id+'/'+l.id];}
@@ -562,6 +566,9 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   function startLine(i){setLi(i);setPly(0);setQuiz(false);setMsg('');setMist(0);setCheated(false);}
   function startQuiz(){setLearn(false);setPly(0);setQuiz(true);setMist(0);setCheated(false);setMsg('');}
   function markLearned(){
+    return completeOpening(op,line);
+  }
+  function completeOpening(op,line){
     const done={...(prog.done||{}),[op.id+'/'+line.id]:Date.now()}; const next={...prog,done};
     const was=progressOf(op).done; const core=coreLines(op); const now=core.every(l=>done[op.id+'/'+l.id]);
     if(now&&!was){
@@ -582,16 +589,27 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
   const najdorf=sicilian?.lines.find(l=>l.id==='najdorf-variation');
   if(session)return h(OpeningSession,{key:user?.id||'guest',op:session.op,line:session.line,Chess,owner:user?.id||'guest',
     analyze:analyzePosition,exit:()=>setSession(null)});
+  if(!library){
+    if(loadError)return h('main',{className:'st-app',dir:'rtl'},h('p',null,'לא הצלחנו לטעון את הפתיחות.'),h('button',{onClick:()=>setLoadTry(loadTry+1)},'ניסיון נוסף'),h('button',{onClick:onBack},'חזרה'));
+    if(!data.length)return h('main',{className:'st-app',dir:'rtl',role:'status'},'מכינים את הלוח…');
+    return h(OpeningStudy,{key:user?.id||'guest',data,Chess,owner:user?.id||'guest',done:prog.done||{},complete:completeOpening,exit:onBack,library:(courseId,lineId)=>{
+      const i=data.findIndex(o=>o.id===courseId);
+      const j=i<0?0:Math.max(0,data[i].lines.findIndex(l=>l.id===lineId));
+      setOi(i);setCatalogPage(Math.max(0,Math.floor(i/10)));setLinePage(Math.floor(j/10));
+      startLine(j);setLearn(false);setCelebrate(null);setLibrary(true);
+    }});
+  }
   const totalDone=data.filter(o=>progressOf(o).done).length;
   const rec=op?(recs[op.name]||null):null;
   const generic={best:{he:'פתח מרכז, פתח כלים והצרח מוקדם; למד קודם את קו הליבה.',en:'Fight for the centre, develop and castle early; learn the main line first.'},study:{he:'למד קודם את קו הליבה (⭐) של הפתיחה.',en:'Learn the main starred line first.'}};
   const R=rec||generic;
   const syncLabel={local:en?'Local only — sign in to sync':'מקומי בלבד — התחבר כדי לסנכרן',loading:en?'Syncing…':'מסנכרן…',saving:en?'Saving…':'שומר…',synced:en?'☁ Synced to your account':'☁ מסונכרן לחשבון שלך',error:en?'Sync problem — saved on this device':'בעיית סנכרון — נשמר במכשיר זה'}[sync];
   function ring(n,total,done){const r=18,c=2*Math.PI*r,f=total?n/total:0;return h('svg',{width:44,height:44,viewBox:'0 0 44 44','aria-hidden':'true'},h('circle',{cx:22,cy:22,r,fill:'none',stroke:'var(--hairline)','stroke-width':4}),h('circle',{cx:22,cy:22,r,fill:'none',stroke:done?'var(--status-success)':'var(--primary)','stroke-width':4,'stroke-dasharray':`${c*f} ${c}`,'stroke-linecap':'round',transform:'rotate(-90 22 22)'}),h('text',{x:22,y:26,'text-anchor':'middle','font-size':done?16:11,fill:done?'var(--status-success)':'var(--ink)'},done?'✓':`${n}/${total}`));}
-  const list=h('div',{className:'open-list'},data.map((o,i)=>{const p=progressOf(o);return h('button',{key:o.id,className:'open-item'+(i===oi?' selected':'')+(p.done?' done':''),onClick:()=>{setOi(i);startLine(0);setCelebrate(null);setLearn(false);}},ring(p.n,p.total,p.done),h('span',{className:'open-meta'},h('b',null,o.name),h('small',null,(o.color==='w'?(en?'You play White':'אתה משחק לבן'):(en?'You play Black':'אתה משחק שחור'))+(p.done?(en?' • Completed':' • הושלם'):''))));}));
+  const pages=(n,page,set)=>n>10&&h('div',{className:'row'},h('button',{disabled:page===0,onClick:()=>set(page-1)},en?'Previous':'הקודם'),h('span',null,(page+1)+' / '+Math.ceil(n/10)),h('button',{disabled:(page+1)*10>=n,onClick:()=>set(page+1)},en?'Next':'הבא'));
+  const list=h('div',{className:'open-list'},pages(data.length,catalogPage,setCatalogPage),data.slice(catalogPage*10,catalogPage*10+10).map((o,k)=>{const i=catalogPage*10+k;const p=progressOf(o);return h('button',{key:o.id,className:'open-item'+(i===oi?' selected':'')+(p.done?' done':''),onClick:()=>{setOi(i);setLinePage(0);startLine(0);setCelebrate(null);setLearn(false);}},ring(p.n,p.total,p.done),h('span',{className:'open-meta'},h('b',null,o.name),h('small',null,(o.color==='w'?(en?'You play White':'אתה משחק לבן'):(en?'You play Black':'אתה משחק שחור'))+(p.done?(en?' • Completed':' • הושלם'):''))));}));
   const detail=!op?h('div',{className:'panel'},h('p',{className:'muted'},en?'Pick an opening to study. Learn its core lines (⭐, topped up to at least 6) to complete it.':'בחר פתיחה ללימוד. למד את הקווים המסומנים בכוכב כדי להשלים אותה.')):h('div',{className:'open-detail'},
     celebrate===op.id||(progressOf(op).done)?h('section',{className:'panel open-done'},h('h2',null,'✅ '+(en?`You completed ${op.name}!`:`סיימת את ${op.name}!`)),h('p',null,h('b',null,en?'Best response against it: ':'מה הכי טוב נגדה: '),en?R.best.en:R.best.he),h('p',null,h('b',null,en?'Study next: ':'ללמוד עכשיו: '),en?R.study.en:R.study.he),!rec&&h('small',{className:'muted'},en?'(General advice — no specific entry yet.)':'(עצה כללית — אין עדיין המלצה ייעודית.)')):null,
-    h('div',{className:'panel'},h('p',{className:'muted'},op.oneLiner||''),h('div',{className:'open-lines'},lines.map((l,i)=>h('button',{key:l.id,className:'open-line'+(i===li?' selected':''),onClick:()=>startLine(i)},(isLearned(op,l)?'✓ ':'')+(l.star?'⭐ ':'')+l.name)))),
+    h('div',{className:'panel'},h('p',{className:'muted'},op.oneLiner||''),h('div',{className:'open-lines'},pages(lines.length,linePage,setLinePage),lines.slice(linePage*10,linePage*10+10).map((l,i)=>h('button',{key:l.id,className:'open-line'+(linePage*10+i===li?' selected':''),onClick:()=>startLine(linePage*10+i)},(isLearned(op,l)?'✓ ':'')+(l.star?'⭐ ':'')+l.name)))),
     line&&h('div',{className:'panel'},h('h3',null,line.name),!quiz&&h('button',{className:'primary','data-path':'line',onClick:()=>setSession({op,line})},en?'Guided decisions · Hebrew':'שיעור מודרך על הלוח'),line.idea&&!learn&&h('p',{className:'muted'},line.idea),h('div',{className:'board-wrap open-board-wrap'},h('div',{ref:boardRef,className:'board'})),
       h('div',{className:'row'},h('button',{disabled:quiz||ply<=0,onClick:()=>setPly(ply-1)},'◀'),h('span',{className:'muted'},`${ply}/${moves.length}`),h('button',{disabled:quiz||ply>=moves.length,onClick:()=>setPly(ply+1)},'▶'),!quiz?h('button',{className:'primary',onClick:startQuiz},en?'Practice this line':'תרגל את הקו'):h('button',{onClick:()=>{setQuiz(false);setPly(0);}},en?'Stop':'עצור'),!quiz&&h('button',{className:'open-learn-toggle','aria-pressed':learn,onClick:()=>{setLearn(!learn);setPly(0);}},learn?(en?'Close learn mode':'סגור מצב לימוד'):(en?'Learn this line':'למד את הקו'))),
       learn&&!quiz&&h(OpeningLearn,{op,line,ply,setPly,en}),
@@ -603,16 +621,16 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
       !isLearned(op,line)&&!quiz&&h('button',{onClick:startQuiz},en?'Test me on this line':'בחן אותי על הקו')),
     op&&(isLearned(op,line)||progressOf(op).done)&&h(OpeningBotPracticeCard,{op,line:isLearned(op,line)?line:null,userIsWhite,en,onStartPractice:onStartBotPractice})
   );
-  return h('div',{className:'app-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:en?'Openings':'פתיחות'}),h('div',{className:'top-actions'},h('span',{className:'stage-pill'},syncLabel),h('button',{onClick:onBack},en?'Back':'חזרה'))),
+  return h('div',{className:'app-shell'},h('header',{className:'topbar'},h(ProductBrand,{section:en?'Openings':'פתיחות'}),h('div',{className:'top-actions'},h('span',{className:'stage-pill'},syncLabel),h('button',{onClick:()=>{setQuiz(false);setLibrary(false)}},en?'Guided course':'למסלול הלמידה'))),
     h('main',{className:'content'},h('section',{className:'hero-row'},h('div',null,h('span',{className:'eyebrow'},'OPENINGS'),h('h1',null,en?'Opening trainer':'מאמן פתיחות'),h('p',{className:'muted'},en?`Completed ${totalDone} of ${data.length} openings. An opening is complete when all its core lines (⭐, at least 6 per opening) are learned.`:`הושלמו ${totalDone} מתוך ${data.length} פתיחות. פתיחה נחשבת גמורה כשכל קווי הליבה שלה (⭐, לפחות 6) נלמדו.`))),
       data.length>0&&!quiz&&h('section',{className:'panel naj-entry'},
         h('div',null,h('strong',null,en?'Guided opening lessons · Hebrew':'שיעורים מודרכים בכל פתיחה'),
           h('div',{className:'muted'},en?'Choose a variation and play through the continuation.':'בחר פתיחה ווריאציה, תרגל את שני הצדדים ופתור אתגר בעמדת הסיום. ההתקדמות בשיעור נשמרת במכשיר.')),
         h('select',{'aria-label':en?'Lesson opening':'פתיחה לשיעור',value:oi,onChange:e=>{
-          setOi(Number(e.target.value));startLine(0);setCelebrate(null);setLearn(false);
+          setOi(Number(e.target.value));setLinePage(0);setCatalogPage(Math.floor(Number(e.target.value)/10));startLine(0);setCelebrate(null);setLearn(false);
         }},h('option',{value:-1,disabled:true},en?'Choose opening':'בחירת פתיחה'),
           data.map((o,i)=>h('option',{key:o.id,value:i},o.name))),
-        line&&h('select',{'aria-label':en?'Lesson variation':'וריאציה לשיעור',value:li,onChange:e=>startLine(Number(e.target.value))},
+        line&&h('select',{'aria-label':en?'Lesson variation':'וריאציה לשיעור',value:li,onChange:e=>{setLinePage(Math.floor(Number(e.target.value)/10));startLine(Number(e.target.value))}},
           lines.map((l,i)=>h('option',{key:l.id,value:i},l.name))),
         line?h('button',{className:'primary','data-path':'selected',onClick:()=>setSession({op,line})},en?'Start lesson':'לשיעור המודרך'):
           najdorf&&h('button',{'data-path':'najdorf',onClick:()=>setSession({op:sicilian,line:najdorf})},en?'Example · Najdorf':'לדוגמה · ניידורף')),
@@ -1897,7 +1915,7 @@ function App(){
    );
  }
  if(page==='clock') return h(ChessClockPage,{onBack:()=>setPage('review')});
- if(page==='openings'||page==='daily-openings') return h(OpeningsPage,{user:authUser,analyzePosition,onBack:()=>setPage(page==='daily-openings'?'daily-streak':'review'),onStartBotPractice:({botId,opening,line,playerSide:side,minutes})=>{
+ if(page==='openings'||page==='daily-openings') return h(OpeningsPage,{key:authUser?.id||'guest',user:authUser,analyzePosition,onBack:()=>setPage(page==='daily-openings'?'daily-streak':'review'),onStartBotPractice:({botId,opening,line,playerSide:side,minutes})=>{
   const targetBot=bots.find(b=>b.id===botId||b.slug===botId)||bots.find(b=>b.id==='tal')||bots[0];
   const botColor=side==='white'?'b':'w';
   const trainingBook=buildBotTrainingRepertoire(opening,line,botColor);
