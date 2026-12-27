@@ -1,0 +1,3108 @@
+{
+ "engine_nodes": 1000000,
+ "text": "template",
+ "lessons": [
+  {
+   "id": "tal-16b3a2a-070",
+   "title": "Lev Aronson נגד Mikhail Tal, 1957, מסע 35",
+   "license": "CC0-1.0",
+   "fen": "5r2/pp4pk/7p/1PPQ2n1/5B1R/6P1/r1q4P/5RK1 b - - 0 35",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 238,
+   "summary": [
+    "טל שיחק Rd8. טעות.",
+    "עם Ne4 היה רווח של 3 נקודות חומר.",
+    "עדיף: Ne4."
+   ],
+   "played": {
+    "from": "f8",
+    "to": "d8",
+    "san": "Rd8"
+   },
+   "best": {
+    "u": "g5e4",
+    "from": "g5",
+    "to": "e4",
+    "san": "Ne4"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "3r4/pp4pk/7p/1PPQ2n1/5B1R/6P1/r1q4P/5RK1 w - - 1 36",
+     "from": "f8",
+     "to": "d8",
+     "san": "Rd8",
+     "text": "השחור: הצריח Rd8."
+    },
+    {
+     "fen": "3r4/pp4pk/3B3p/1PPQ2n1/7R/6P1/r1q4P/5RK1 b - - 2 36",
+     "from": "f4",
+     "to": "d6",
+     "san": "Bd6",
+     "text": "הלבן: הרץ Bd6."
+    },
+    {
+     "fen": "3r4/p5pk/1p1B3p/1PPQ2n1/7R/6P1/r1q4P/5RK1 w - - 0 37",
+     "from": "b7",
+     "to": "b6",
+     "san": "b6",
+     "text": "השחור: הרגלי b6."
+    },
+    {
+     "fen": "3r4/p5pk/1p1B3p/1PP2Qn1/7R/6P1/r1q4P/5RK1 b - - 1 37",
+     "from": "d5",
+     "to": "f5",
+     "san": "Qf5+",
+     "text": "הלבן: המלכה Qf5+. שח."
+    },
+    {
+     "fen": "3r4/p5pk/1p1B3p/1PP2qn1/7R/6P1/r6P/5RK1 w - - 0 38",
+     "from": "c2",
+     "to": "f5",
+     "san": "Qxf5",
+     "text": "השחור: המלכה Qxf5 לוקחת את המלכה ב־f5."
+    },
+    {
+     "fen": "3r4/p5pk/1p1B3p/1PP2Rn1/7R/6P1/r6P/6K1 b - - 0 38",
+     "from": "f1",
+     "to": "f5",
+     "san": "Rxf5",
+     "text": "הלבן: הצריח Rxf5 לוקח את המלכה ב־f5."
+    },
+    {
+     "fen": "3r4/p5pk/3B3p/1Pp2Rn1/7R/6P1/r6P/6K1 w - - 0 39",
+     "from": "b6",
+     "to": "c5",
+     "san": "bxc5",
+     "text": "השחור: הרגלי bxc5 לוקח את הרגלי ב־c5."
+    }
+   ],
+   "good": [
+    {
+     "fen": "5r2/pp4pk/7p/1PPQ4/4nB1R/6P1/r1q4P/5RK1 w - - 1 36",
+     "from": "g5",
+     "to": "e4",
+     "san": "Ne4",
+     "text": "השחור: הפרש Ne4."
+    },
+    {
+     "fen": "5r2/pp4pk/7R/1PPQ4/4nB2/6P1/r1q4P/5RK1 b - - 0 36",
+     "from": "h4",
+     "to": "h6",
+     "san": "Rxh6+",
+     "text": "הלבן: הצריח Rxh6+ לוקח את הרגלי ב־h6. שח."
+    },
+    {
+     "fen": "5r2/pp5k/7p/1PPQ4/4nB2/6P1/r1q4P/5RK1 w - - 0 37",
+     "from": "g7",
+     "to": "h6",
+     "san": "gxh6",
+     "text": "השחור: הרגלי gxh6 לוקח את הצריח ב־h6."
+    },
+    {
+     "fen": "5r2/pQ5k/7p/1PP5/4nB2/6P1/r1q4P/5RK1 b - - 0 37",
+     "from": "d5",
+     "to": "b7",
+     "san": "Qxb7+",
+     "text": "הלבן: המלכה Qxb7+ לוקחת את הרגלי ב־b7. שח."
+    },
+    {
+     "fen": "5rk1/pQ6/7p/1PP5/4nB2/6P1/r1q4P/5RK1 w - - 1 38",
+     "from": "h7",
+     "to": "g8",
+     "san": "Kg8",
+     "text": "השחור: המלך Kg8."
+    },
+    {
+     "fen": "5rk1/p7/7p/1PPQ4/4nB2/6P1/r1q4P/5RK1 b - - 2 38",
+     "from": "b7",
+     "to": "d5",
+     "san": "Qd5+",
+     "text": "הלבן: המלכה Qd5+. שח."
+    },
+    {
+     "fen": "6k1/p4r2/7p/1PPQ4/4nB2/6P1/r1q4P/5RK1 w - - 3 39",
+     "from": "f8",
+     "to": "f7",
+     "san": "Rf7",
+     "text": "השחור: הצריח Rf7."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 3
+   }
+  },
+  {
+   "id": "tal-1bc16bc-041",
+   "title": "Mikhail Tal נגד Efim Geller, 1958, מסע 21",
+   "license": "CC0-1.0",
+   "fen": "r1q1r1k1/1R3ppp/p2P1n2/8/2pQ4/5N1P/P1B2PP1/2B1b1K1 w - - 1 21",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 352,
+   "summary": [
+    "טל שיחק Bg5. טעות.",
+    "עוד לפני המסע לשחור היה איום: Qxb7, שלוקח את הצריח ב־b7.",
+    "המסע לא ענה על האיום.",
+    "בקו הזה הולכות לאיבוד 5 נקודות חומר (נלקחים: הצריח ב־b7, הרץ ב־f6).",
+    "הרעיון בתשובה Qxb7: לקיחת כלי לא מוגן.",
+    "עדיף: Rc7."
+   ],
+   "played": {
+    "from": "c1",
+    "to": "g5",
+    "san": "Bg5"
+   },
+   "best": {
+    "u": "b7c7",
+    "from": "b7",
+    "to": "c7",
+    "san": "Rc7"
+   },
+   "threat": {
+    "from": "c8",
+    "to": "b7",
+    "san": "Qxb7"
+   },
+   "bad": [
+    {
+     "fen": "r1q1r1k1/1R3ppp/p2P1n2/6B1/2pQ4/5N1P/P1B2PP1/4b1K1 b - - 2 21",
+     "from": "c1",
+     "to": "g5",
+     "san": "Bg5",
+     "text": "הלבן: הרץ Bg5."
+    },
+    {
+     "fen": "r3r1k1/1q3ppp/p2P1n2/6B1/2pQ4/5N1P/P1B2PP1/4b1K1 w - - 0 22",
+     "from": "c8",
+     "to": "b7",
+     "san": "Qxb7",
+     "text": "השחור: המלכה Qxb7 לוקחת את הצריח ב־b7. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "r3r1k1/1q3ppp/p2P1B2/8/2pQ4/5N1P/P1B2PP1/4b1K1 b - - 0 22",
+     "from": "g5",
+     "to": "f6",
+     "san": "Bxf6",
+     "text": "הלבן: הרץ Bxf6 לוקח את הפרש ב־f6."
+    },
+    {
+     "fen": "r3r1k1/1q3p1p/p2P1p2/8/2pQ4/5N1P/P1B2PP1/4b1K1 w - - 0 23",
+     "from": "g7",
+     "to": "f6",
+     "san": "gxf6",
+     "text": "השחור: הרגלי gxf6 לוקח את הרץ ב־f6."
+    },
+    {
+     "fen": "r3r1k1/1q3p1p/p2P1p2/8/2p3Q1/5N1P/P1B2PP1/4b1K1 b - - 1 23",
+     "from": "d4",
+     "to": "g4",
+     "san": "Qg4+",
+     "text": "הלבן: המלכה Qg4+. שח."
+    },
+    {
+     "fen": "r3r2k/1q3p1p/p2P1p2/8/2p3Q1/5N1P/P1B2PP1/4b1K1 w - - 2 24",
+     "from": "g8",
+     "to": "h8",
+     "san": "Kh8",
+     "text": "השחור: המלך Kh8."
+    },
+    {
+     "fen": "r3r2k/1q3p1p/p2P1p2/5Q2/2p5/5N1P/P1B2PP1/4b1K1 b - - 3 24",
+     "from": "g4",
+     "to": "f5",
+     "san": "Qf5",
+     "text": "הלבן: המלכה Qf5."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1q1r1k1/2R2ppp/p2P1n2/8/2pQ4/5N1P/P1B2PP1/2B1b1K1 b - - 2 21",
+     "from": "b7",
+     "to": "c7",
+     "san": "Rc7",
+     "text": "הלבן: הצריח Rc7."
+    },
+    {
+     "fen": "r3r1k1/2R2ppp/p2Pqn2/8/2pQ4/5N1P/P1B2PP1/2B1b1K1 w - - 3 22",
+     "from": "c8",
+     "to": "e6",
+     "san": "Qe6",
+     "text": "השחור: המלכה Qe6."
+    },
+    {
+     "fen": "r3r1k1/2RP1ppp/p3qn2/8/2pQ4/5N1P/P1B2PP1/2B1b1K1 b - - 0 22",
+     "from": "d6",
+     "to": "d7",
+     "san": "d7",
+     "text": "הלבן: הרגלי d7."
+    },
+    {
+     "fen": "r3r1k1/2Rn1ppp/p3q3/8/2pQ4/5N1P/P1B2PP1/2B1b1K1 w - - 0 23",
+     "from": "f6",
+     "to": "d7",
+     "san": "Nxd7",
+     "text": "השחור: הפרש Nxd7 לוקח את הרגלי ב־d7."
+    },
+    {
+     "fen": "r3r1k1/2Rn1ppp/p3q3/8/2pQ4/4BN1P/P1B2PP1/4b1K1 b - - 1 23",
+     "from": "c1",
+     "to": "e3",
+     "san": "Be3",
+     "text": "הלבן: הרץ Be3."
+    },
+    {
+     "fen": "r3r1k1/2R2ppp/p3qn2/8/2pQ4/4BN1P/P1B2PP1/4b1K1 w - - 2 24",
+     "from": "d7",
+     "to": "f6",
+     "san": "Nf6",
+     "text": "השחור: הפרש Nf6."
+    },
+    {
+     "fen": "r3r1k1/2R2ppp/p3qn2/8/2pQ4/4B2P/P1B2PP1/4N1K1 b - - 0 24",
+     "from": "f3",
+     "to": "e1",
+     "san": "Nxe1",
+     "text": "הלבן: הפרש Nxe1 לוקח את הרץ ב־e1."
+    }
+   ],
+   "material": {
+    "bad": -5,
+    "good": -1
+   }
+  },
+  {
+   "id": "tal-60a6480-100",
+   "title": "Aivars Gipslis נגד Mikhail Tal, 1955, מסע 50",
+   "license": "CC0-1.0",
+   "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/4p2K/1r6 b - - 0 50",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 375,
+   "summary": [
+    "טל שיחק Rh1+. טעות.",
+    "עם e1=Q היה רווח של 8 נקודות חומר.",
+    "עדיף: e1=Q."
+   ],
+   "played": {
+    "from": "b1",
+    "to": "h1",
+    "san": "Rh1+"
+   },
+   "best": {
+    "u": "e2e1q",
+    "from": "e2",
+    "to": "e1",
+    "san": "e1=Q"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/4p2K/7r w - - 1 51",
+     "from": "b1",
+     "to": "h1",
+     "san": "Rh1+",
+     "text": "השחור: הצריח Rh1+. שח."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/4p3/7K b - - 0 51",
+     "from": "h2",
+     "to": "h1",
+     "san": "Kxh1",
+     "text": "הלבן: המלך Kxh1 לוקח את הצריח ב־h1."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/8/4q2K w - - 0 52",
+     "from": "e2",
+     "to": "e1",
+     "san": "e1=Q+",
+     "text": "השחור: הרגלי e1=Q+. שח."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/7K/4q3 b - - 1 52",
+     "from": "h1",
+     "to": "h2",
+     "san": "Kh2",
+     "text": "הלבן: המלך Kh2."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/5q1K/8 w - - 2 53",
+     "from": "e1",
+     "to": "f2",
+     "san": "Qf2+",
+     "text": "השחור: המלכה Qf2+. שח."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1K/5q2/8 b - - 0 53",
+     "from": "h2",
+     "to": "h3",
+     "san": "Kxh3",
+     "text": "הלבן: המלך Kxh3 לוקח את הרגלי ב־h3."
+    },
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pq1K/8/8 w - - 0 54",
+     "from": "f2",
+     "to": "f3",
+     "san": "Qxf3+",
+     "text": "השחור: המלכה Qxf3+ לוקחת את הרגלי ב־f3. שח. הרעיון: לקיחת כלי לא מוגן."
+    }
+   ],
+   "good": [
+    {
+     "fen": "1Q6/8/8/2P2k2/8/1P2pP1p/7K/1r2q3 w - - 0 51",
+     "from": "e2",
+     "to": "e1",
+     "san": "e1=Q",
+     "text": "השחור: הרגלי e1=Q."
+    },
+    {
+     "fen": "5Q2/8/8/2P2k2/8/1P2pP1p/7K/1r2q3 b - - 1 51",
+     "from": "b8",
+     "to": "f8",
+     "san": "Qf8+",
+     "text": "הלבן: המלכה Qf8+. שח."
+    },
+    {
+     "fen": "5Q2/8/6k1/2P5/8/1P2pP1p/7K/1r2q3 w - - 2 52",
+     "from": "f5",
+     "to": "g6",
+     "san": "Kg6",
+     "text": "השחור: המלך Kg6."
+    },
+    {
+     "fen": "4Q3/8/6k1/2P5/8/1P2pP1p/7K/1r2q3 b - - 3 52",
+     "from": "f8",
+     "to": "e8",
+     "san": "Qe8+",
+     "text": "הלבן: המלכה Qe8+. שח."
+    },
+    {
+     "fen": "4Q3/8/5k2/2P5/8/1P2pP1p/7K/1r2q3 w - - 4 53",
+     "from": "g6",
+     "to": "f6",
+     "san": "Kf6",
+     "text": "השחור: המלך Kf6."
+    },
+    {
+     "fen": "5Q2/8/5k2/2P5/8/1P2pP1p/7K/1r2q3 b - - 5 53",
+     "from": "e8",
+     "to": "f8",
+     "san": "Qf8+",
+     "text": "הלבן: המלכה Qf8+. שח."
+    },
+    {
+     "fen": "5Q2/8/8/2P1k3/8/1P2pP1p/7K/1r2q3 w - - 6 54",
+     "from": "f6",
+     "to": "e5",
+     "san": "Ke5",
+     "text": "השחור: המלך Ke5."
+    }
+   ],
+   "material": {
+    "bad": 3,
+    "good": 8
+   }
+  },
+  {
+   "id": "tal-60a6480-114",
+   "title": "Aivars Gipslis נגד Mikhail Tal, 1955, מסע 57",
+   "license": "CC0-1.0",
+   "fen": "8/8/8/1QP5/8/1P1k1q2/4p2K/8 b - - 5 57",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 462,
+   "summary": [
+    "טל שיחק Kc3. טעות.",
+    "עם Ke3 היה רווח של 8 נקודות חומר.",
+    "עדיף: Ke3."
+   ],
+   "played": {
+    "from": "d3",
+    "to": "c3",
+    "san": "Kc3"
+   },
+   "best": {
+    "u": "d3e3",
+    "from": "d3",
+    "to": "e3",
+    "san": "Ke3"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "8/8/8/1QP5/8/1Pk2q2/4p2K/8 w - - 6 58",
+     "from": "d3",
+     "to": "c3",
+     "san": "Kc3",
+     "text": "השחור: המלך Kc3."
+    },
+    {
+     "fen": "8/8/8/2P5/2Q5/1Pk2q2/4p2K/8 b - - 7 58",
+     "from": "b5",
+     "to": "c4",
+     "san": "Qc4+",
+     "text": "הלבן: המלכה Qc4+. שח."
+    },
+    {
+     "fen": "8/8/8/2P5/2Q5/1P3q2/1k2p2K/8 w - - 8 59",
+     "from": "c3",
+     "to": "b2",
+     "san": "Kb2",
+     "text": "השחור: המלך Kb2."
+    },
+    {
+     "fen": "8/8/8/2P5/7Q/1P3q2/1k2p2K/8 b - - 9 59",
+     "from": "c4",
+     "to": "h4",
+     "san": "Qh4",
+     "text": "הלבן: המלכה Qh4."
+    },
+    {
+     "fen": "8/8/8/2P5/7Q/1k3q2/4p2K/8 w - - 0 60",
+     "from": "b2",
+     "to": "b3",
+     "san": "Kxb3",
+     "text": "השחור: המלך Kxb3 לוקח את הרגלי ב־b3. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "8/8/8/2P5/8/1k3q2/4p2K/4Q3 b - - 1 60",
+     "from": "h4",
+     "to": "e1",
+     "san": "Qe1",
+     "text": "הלבן: המלכה Qe1."
+    },
+    {
+     "fen": "8/8/8/2P5/8/1k6/4p2K/4Qq2 w - - 2 61",
+     "from": "f3",
+     "to": "f1",
+     "san": "Qf1",
+     "text": "השחור: המלכה Qf1."
+    }
+   ],
+   "good": [
+    {
+     "fen": "8/8/8/1QP5/8/1P2kq2/4p2K/8 w - - 6 58",
+     "from": "d3",
+     "to": "e3",
+     "san": "Ke3",
+     "text": "השחור: המלך Ke3."
+    },
+    {
+     "fen": "8/8/8/2P5/1Q6/1P2kq2/4p2K/8 b - - 7 58",
+     "from": "b5",
+     "to": "b4",
+     "san": "Qb4",
+     "text": "הלבן: המלכה Qb4."
+    },
+    {
+     "fen": "8/8/8/2P5/1Q3q2/1P2k3/4p2K/8 w - - 8 59",
+     "from": "f3",
+     "to": "f4",
+     "san": "Qf4+",
+     "text": "השחור: המלכה Qf4+. שח. הרעיון: מזלג."
+    },
+    {
+     "fen": "8/8/8/2P5/5Q2/1P2k3/4p2K/8 b - - 0 59",
+     "from": "b4",
+     "to": "f4",
+     "san": "Qxf4+",
+     "text": "הלבן: המלכה Qxf4+ לוקחת את המלכה ב־f4. שח."
+    },
+    {
+     "fen": "8/8/8/2P5/5k2/1P6/4p2K/8 w - - 0 60",
+     "from": "e3",
+     "to": "f4",
+     "san": "Kxf4",
+     "text": "השחור: המלך Kxf4 לוקח את המלכה ב־f4. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "8/8/2P5/8/5k2/1P6/4p2K/8 b - - 0 60",
+     "from": "c5",
+     "to": "c6",
+     "san": "c6",
+     "text": "הלבן: הרגלי c6."
+    },
+    {
+     "fen": "8/8/2P5/8/5k2/1P6/7K/4q3 w - - 0 61",
+     "from": "e2",
+     "to": "e1",
+     "san": "e1=Q",
+     "text": "השחור: הרגלי e1=Q."
+    }
+   ],
+   "material": {
+    "bad": 1,
+    "good": 8
+   }
+  },
+  {
+   "id": "tal-63159a9-053",
+   "title": "Mikhail Tal נגד Yuri Averbakh, 1954, מסע 27",
+   "license": "CC0-1.0",
+   "fen": "2k1r3/pp5p/2p5/3r1p2/4P3/P1p1K3/6BP/2R4R w - - 0 27",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 207,
+   "summary": [
+    "טל שיחק Rhf1. טעות.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.1 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Rxc3. הצריח לוקח את הרגלי ב־c3."
+   ],
+   "played": {
+    "from": "h1",
+    "to": "f1",
+    "san": "Rhf1"
+   },
+   "best": {
+    "u": "c1c3",
+    "from": "c1",
+    "to": "c3",
+    "san": "Rxc3"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "2k1r3/pp5p/2p5/3r1p2/4P3/P1p1K3/6BP/2R2R2 b - - 1 27",
+     "from": "h1",
+     "to": "f1",
+     "san": "Rhf1",
+     "text": "הלבן: הצריח Rhf1."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/5p2/4P3/P1p1K3/3r2BP/2R2R2 w - - 2 28",
+     "from": "d5",
+     "to": "d2",
+     "san": "Rd2",
+     "text": "השחור: הצריח Rd2."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/5p2/4P3/P1p1KB2/3r3P/2R2R2 b - - 3 28",
+     "from": "g2",
+     "to": "f3",
+     "san": "Bf3",
+     "text": "הלבן: הרץ Bf3."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/8/4Pp2/P1p1KB2/3r3P/2R2R2 w - - 0 29",
+     "from": "f5",
+     "to": "f4",
+     "san": "f4+",
+     "text": "השחור: הרגלי f4+. שח."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/8/4PK2/P1p2B2/3r3P/2R2R2 b - - 0 29",
+     "from": "e3",
+     "to": "f4",
+     "san": "Kxf4",
+     "text": "הלבן: המלך Kxf4 לוקח את הרגלי ב־f4. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/8/4PK2/P4B2/2pr3P/2R2R2 w - - 0 30",
+     "from": "c3",
+     "to": "c2",
+     "san": "c2",
+     "text": "השחור: הרגלי c2."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/8/4P3/P3KB2/2pr3P/2R2R2 b - - 1 30",
+     "from": "f4",
+     "to": "e3",
+     "san": "Ke3",
+     "text": "הלבן: המלך Ke3."
+    }
+   ],
+   "good": [
+    {
+     "fen": "2k1r3/pp5p/2p5/3r1p2/4P3/P1R1K3/6BP/7R b - - 0 27",
+     "from": "c1",
+     "to": "c3",
+     "san": "Rxc3",
+     "text": "הלבן: הצריח Rxc3 לוקח את הרגלי ב־c3."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/1r3p2/4P3/P1R1K3/6BP/7R w - - 1 28",
+     "from": "d5",
+     "to": "b5",
+     "san": "Rb5",
+     "text": "השחור: הצריח Rb5."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/1r3p2/4P3/P1R1K3/6BP/2R5 b - - 2 28",
+     "from": "h1",
+     "to": "c1",
+     "san": "Rhc1",
+     "text": "הלבן: הצריח Rhc1."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/1r6/4p3/P1R1K3/6BP/2R5 w - - 0 29",
+     "from": "f5",
+     "to": "e4",
+     "san": "fxe4",
+     "text": "השחור: הרגלי fxe4 לוקח את הרגלי ב־e4."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/1r6/4p2P/P1R1K3/6B1/2R5 b - - 0 29",
+     "from": "h2",
+     "to": "h4",
+     "san": "h4",
+     "text": "הלבן: הרגלי h4."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/7r/4p2P/P1R1K3/6B1/2R5 w - - 1 30",
+     "from": "b5",
+     "to": "h5",
+     "san": "Rh5",
+     "text": "השחור: הצריח Rh5."
+    },
+    {
+     "fen": "2k1r3/pp5p/2p5/7r/4p2P/P1R1K3/6B1/7R b - - 2 30",
+     "from": "c1",
+     "to": "h1",
+     "san": "Rh1",
+     "text": "הלבן: הצריח Rh1."
+    }
+   ],
+   "material": {
+    "bad": 1,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-706a44f-062",
+   "title": "Efim Geller נגד Mikhail Tal, 1959, מסע 31",
+   "license": "CC0-1.0",
+   "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/5B2/6Q1/q4PP1/3R2K1 b - - 3 31",
+   "side": "b",
+   "verdict": "inaccurate",
+   "explained": true,
+   "drop": 188,
+   "summary": [
+    "טל שיחק Qe2. מסע לא מדויק.",
+    "עם Qa4 היה רווח של 3 נקודות חומר.",
+    "עדיף: Qa4."
+   ],
+   "played": {
+    "from": "a2",
+    "to": "e2",
+    "san": "Qe2"
+   },
+   "best": {
+    "u": "a2a4",
+    "from": "a2",
+    "to": "a4",
+    "san": "Qa4"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/5B2/6Q1/4qPP1/3R2K1 w - - 4 32",
+     "from": "a2",
+     "to": "e2",
+     "san": "Qe2",
+     "text": "השחור: המלכה Qe2."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/5B2/6Q1/4qPP1/5RK1 b - - 5 32",
+     "from": "d1",
+     "to": "f1",
+     "san": "Rf1",
+     "text": "הלבן: הצריח Rf1."
+    },
+    {
+     "fen": "5bk1/5p2/p2p3p/1prP2pP/5B2/6Q1/4qPP1/5RK1 w - - 6 33",
+     "from": "c8",
+     "to": "c5",
+     "san": "Rc5",
+     "text": "השחור: הצריח Rc5."
+    },
+    {
+     "fen": "5bk1/5p2/p2p3p/1prP2BP/8/6Q1/4qPP1/5RK1 b - - 0 33",
+     "from": "f4",
+     "to": "g5",
+     "san": "Bxg5",
+     "text": "הלבן: הרץ Bxg5 לוקח את הרגלי ב־g5."
+    },
+    {
+     "fen": "5bk1/5p2/p2p4/1prP2pP/8/6Q1/4qPP1/5RK1 w - - 0 34",
+     "from": "h6",
+     "to": "g5",
+     "san": "hxg5",
+     "text": "השחור: הרגלי hxg5 לוקח את הרץ ב־g5."
+    },
+    {
+     "fen": "5bk1/5p2/p2p4/1prP2QP/8/8/4qPP1/5RK1 b - - 0 34",
+     "from": "g3",
+     "to": "g5",
+     "san": "Qxg5+",
+     "text": "הלבן: המלכה Qxg5+ לוקחת את הרגלי ב־g5. שח."
+    },
+    {
+     "fen": "5b1k/5p2/p2p4/1prP2QP/8/8/4qPP1/5RK1 w - - 1 35",
+     "from": "g8",
+     "to": "h8",
+     "san": "Kh8",
+     "text": "השחור: המלך Kh8."
+    }
+   ],
+   "good": [
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/q4B2/6Q1/5PP1/3R2K1 w - - 4 32",
+     "from": "a2",
+     "to": "a4",
+     "san": "Qa4",
+     "text": "השחור: המלכה Qa4."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/q4B2/6Q1/5PP1/4R1K1 b - - 5 32",
+     "from": "d1",
+     "to": "e1",
+     "san": "Re1",
+     "text": "הלבן: הצריח Re1."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/5q2/6Q1/5PP1/4R1K1 w - - 0 33",
+     "from": "a4",
+     "to": "f4",
+     "san": "Qxf4",
+     "text": "השחור: המלכה Qxf4 לוקחת את הרץ ב־f4."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P2pP/5Q2/8/5PP1/4R1K1 b - - 0 33",
+     "from": "g3",
+     "to": "f4",
+     "san": "Qxf4",
+     "text": "הלבן: המלכה Qxf4 לוקחת את המלכה ב־f4."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P3P/5p2/8/5PP1/4R1K1 w - - 0 34",
+     "from": "g5",
+     "to": "f4",
+     "san": "gxf4",
+     "text": "השחור: הרגלי gxf4 לוקח את המלכה ב־f4. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "2r2bk1/5p2/p2p3p/1p1P3P/5p2/8/5PP1/R5K1 b - - 1 34",
+     "from": "e1",
+     "to": "a1",
+     "san": "Ra1",
+     "text": "הלבן: הצריח Ra1."
+    },
+    {
+     "fen": "5bk1/5p2/p2p3p/1prP3P/5p2/8/5PP1/R5K1 w - - 2 35",
+     "from": "c8",
+     "to": "c5",
+     "san": "Rc5",
+     "text": "השחור: הצריח Rc5."
+    }
+   ],
+   "material": {
+    "bad": 1,
+    "good": 3
+   }
+  },
+  {
+   "id": "tal-8a30237-101",
+   "title": "Mikhail Tal נגד Svetozar Gligoric, 1959, מסע 51",
+   "license": "CC0-1.0",
+   "fen": "8/8/1k6/p7/3N2P1/2n5/5PPK/8 w - - 1 51",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 207,
+   "summary": [
+    "טל שיחק Kg3. טעות.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.1 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: g5."
+   ],
+   "played": {
+    "from": "h2",
+    "to": "g3",
+    "san": "Kg3"
+   },
+   "best": {
+    "u": "g4g5",
+    "from": "g4",
+    "to": "g5",
+    "san": "g5"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "8/8/1k6/p7/3N2P1/2n3K1/5PP1/8 b - - 2 51",
+     "from": "h2",
+     "to": "g3",
+     "san": "Kg3",
+     "text": "הלבן: המלך Kg3."
+    },
+    {
+     "fen": "8/8/1k6/8/p2N2P1/2n3K1/5PP1/8 w - - 0 52",
+     "from": "a5",
+     "to": "a4",
+     "san": "a4",
+     "text": "השחור: הרגלי a4."
+    },
+    {
+     "fen": "8/8/1k6/8/p5P1/2n3K1/2N2PP1/8 b - - 1 52",
+     "from": "d4",
+     "to": "c2",
+     "san": "Nc2",
+     "text": "הלבן: הפרש Nc2."
+    },
+    {
+     "fen": "8/8/1k6/3n4/p5P1/6K1/2N2PP1/8 w - - 2 53",
+     "from": "c3",
+     "to": "d5",
+     "san": "Nd5",
+     "text": "השחור: הפרש Nd5."
+    },
+    {
+     "fen": "8/8/1k6/3n2P1/p7/6K1/2N2PP1/8 b - - 0 53",
+     "from": "g4",
+     "to": "g5",
+     "san": "g5",
+     "text": "הלבן: הרגלי g5."
+    },
+    {
+     "fen": "8/4n3/1k6/6P1/p7/6K1/2N2PP1/8 w - - 1 54",
+     "from": "d5",
+     "to": "e7",
+     "san": "Ne7",
+     "text": "השחור: הפרש Ne7."
+    },
+    {
+     "fen": "8/4n3/1k6/6P1/p5K1/8/2N2PP1/8 b - - 2 54",
+     "from": "g3",
+     "to": "g4",
+     "san": "Kg4",
+     "text": "הלבן: המלך Kg4."
+    }
+   ],
+   "good": [
+    {
+     "fen": "8/8/1k6/p5P1/3N4/2n5/5PPK/8 b - - 0 51",
+     "from": "g4",
+     "to": "g5",
+     "san": "g5",
+     "text": "הלבן: הרגלי g5."
+    },
+    {
+     "fen": "8/8/1k6/p5P1/3Nn3/8/5PPK/8 w - - 1 52",
+     "from": "c3",
+     "to": "e4",
+     "san": "Ne4",
+     "text": "השחור: הפרש Ne4."
+    },
+    {
+     "fen": "8/8/1k4P1/p7/3Nn3/8/5PPK/8 b - - 0 52",
+     "from": "g5",
+     "to": "g6",
+     "san": "g6",
+     "text": "הלבן: הרגלי g6."
+    },
+    {
+     "fen": "8/8/1k3nP1/p7/3N4/8/5PPK/8 w - - 1 53",
+     "from": "e4",
+     "to": "f6",
+     "san": "Nf6",
+     "text": "השחור: הפרש Nf6."
+    },
+    {
+     "fen": "8/6P1/1k3n2/p7/3N4/8/5PPK/8 b - - 0 53",
+     "from": "g6",
+     "to": "g7",
+     "san": "g7",
+     "text": "הלבן: הרגלי g7."
+    },
+    {
+     "fen": "8/6P1/5n2/p1k5/3N4/8/5PPK/8 w - - 1 54",
+     "from": "b6",
+     "to": "c5",
+     "san": "Kc5",
+     "text": "השחור: המלך Kc5."
+    },
+    {
+     "fen": "8/6P1/5n2/p1k5/8/1N6/5PPK/8 b - - 2 54",
+     "from": "d4",
+     "to": "b3",
+     "san": "Nb3+",
+     "text": "הלבן: הפרש Nb3+. שח."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-8a30237-103",
+   "title": "Mikhail Tal נגד Svetozar Gligoric, 1959, מסע 52",
+   "license": "CC0-1.0",
+   "fen": "8/8/1k6/8/p2N2P1/2n3K1/5PP1/8 w - - 0 52",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 235,
+   "summary": [
+    "טל שיחק Kf4. טעות.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.4 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Nc2."
+   ],
+   "played": {
+    "from": "g3",
+    "to": "f4",
+    "san": "Kf4"
+   },
+   "best": {
+    "u": "d4c2",
+    "from": "d4",
+    "to": "c2",
+    "san": "Nc2"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "8/8/1k6/8/p2N1KP1/2n5/5PP1/8 b - - 1 52",
+     "from": "g3",
+     "to": "f4",
+     "san": "Kf4",
+     "text": "הלבן: המלך Kf4."
+    },
+    {
+     "fen": "8/8/1k6/8/3N1KP1/p1n5/5PP1/8 w - - 0 53",
+     "from": "a4",
+     "to": "a3",
+     "san": "a3",
+     "text": "השחור: הרגלי a3."
+    },
+    {
+     "fen": "8/8/1k6/8/5KP1/pNn5/5PP1/8 b - - 1 53",
+     "from": "d4",
+     "to": "b3",
+     "san": "Nb3",
+     "text": "הלבן: הפרש Nb3."
+    },
+    {
+     "fen": "8/8/1k6/8/5KP1/1Nn5/p4PP1/8 w - - 0 54",
+     "from": "a3",
+     "to": "a2",
+     "san": "a2",
+     "text": "השחור: הרגלי a2."
+    },
+    {
+     "fen": "8/8/1k6/6P1/5K2/1Nn5/p4PP1/8 b - - 0 54",
+     "from": "g4",
+     "to": "g5",
+     "san": "g5",
+     "text": "הלבן: הרגלי g5."
+    },
+    {
+     "fen": "8/8/1k6/3n2P1/5K2/1N6/p4PP1/8 w - - 1 55",
+     "from": "c3",
+     "to": "d5",
+     "san": "Nd5+",
+     "text": "השחור: הפרש Nd5+. שח."
+    },
+    {
+     "fen": "8/8/1k6/3n2P1/4K3/1N6/p4PP1/8 b - - 2 55",
+     "from": "f4",
+     "to": "e4",
+     "san": "Ke4",
+     "text": "הלבן: המלך Ke4."
+    }
+   ],
+   "good": [
+    {
+     "fen": "8/8/1k6/8/p5P1/2n3K1/2N2PP1/8 b - - 1 52",
+     "from": "d4",
+     "to": "c2",
+     "san": "Nc2",
+     "text": "הלבן: הפרש Nc2."
+    },
+    {
+     "fen": "8/8/1k6/3n4/p5P1/6K1/2N2PP1/8 w - - 2 53",
+     "from": "c3",
+     "to": "d5",
+     "san": "Nd5",
+     "text": "השחור: הפרש Nd5."
+    },
+    {
+     "fen": "8/8/1k6/3n2P1/p7/6K1/2N2PP1/8 b - - 0 53",
+     "from": "g4",
+     "to": "g5",
+     "san": "g5",
+     "text": "הלבן: הרגלי g5."
+    },
+    {
+     "fen": "8/4n3/1k6/6P1/p7/6K1/2N2PP1/8 w - - 1 54",
+     "from": "d5",
+     "to": "e7",
+     "san": "Ne7",
+     "text": "השחור: הפרש Ne7."
+    },
+    {
+     "fen": "8/4n3/1k6/6P1/p5K1/8/2N2PP1/8 b - - 2 54",
+     "from": "g3",
+     "to": "g4",
+     "san": "Kg4",
+     "text": "הלבן: המלך Kg4."
+    },
+    {
+     "fen": "8/4n3/8/2k3P1/p5K1/8/2N2PP1/8 w - - 3 55",
+     "from": "b6",
+     "to": "c5",
+     "san": "Kc5",
+     "text": "השחור: המלך Kc5."
+    },
+    {
+     "fen": "8/4n3/8/2k3P1/p4PK1/8/2N3P1/8 b - - 0 55",
+     "from": "f2",
+     "to": "f4",
+     "san": "f4",
+     "text": "הלבן: הרגלי f4."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-90b2e86-077",
+   "title": "Mikhail Tal נגד Robert James Fischer, 1959, מסע 39",
+   "license": "CC0-1.0",
+   "fen": "7k/2p5/2PpNrpp/8/P2QPr1q/8/7P/5R1K w - - 4 39",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 592,
+   "summary": [
+    "טל שיחק Nxf4. טעות.",
+    "עוד לפני המסע לשחור היה איום: Rxf1+, שלוקח את הצריח ב־f1.",
+    "עם Rxf4 היה רווח של 5 נקודות חומר.",
+    "עדיף: Rxf4. הצריח לוקח את הצריח ב־f4."
+   ],
+   "played": {
+    "from": "e6",
+    "to": "f4",
+    "san": "Nxf4"
+   },
+   "best": {
+    "u": "f1f4",
+    "from": "f1",
+    "to": "f4",
+    "san": "Rxf4"
+   },
+   "threat": {
+    "from": "f4",
+    "to": "f1",
+    "san": "Rxf1+"
+   },
+   "bad": [
+    {
+     "fen": "7k/2p5/2Pp1rpp/8/P2QPN1q/8/7P/5R1K b - - 0 39",
+     "from": "e6",
+     "to": "f4",
+     "san": "Nxf4",
+     "text": "הלבן: הפרש Nxf4 לוקח את הצריח ב־f4."
+    },
+    {
+     "fen": "8/2p4k/2Pp1rpp/8/P2QPN1q/8/7P/5R1K w - - 1 40",
+     "from": "h8",
+     "to": "h7",
+     "san": "Kh7",
+     "text": "השחור: המלך Kh7."
+    },
+    {
+     "fen": "8/2p4k/2Pp1rpp/4P3/P2Q1N1q/8/7P/5R1K b - - 0 40",
+     "from": "e4",
+     "to": "e5",
+     "san": "e5",
+     "text": "הלבן: הרגלי e5."
+    },
+    {
+     "fen": "8/2p4k/2P2rpp/4p3/P2Q1N1q/8/7P/5R1K w - - 0 41",
+     "from": "d6",
+     "to": "e5",
+     "san": "dxe5",
+     "text": "השחור: הרגלי dxe5 לוקח את הרגלי ב־e5."
+    },
+    {
+     "fen": "8/2pQ3k/2P2rpp/4p3/P4N1q/8/7P/5R1K b - - 1 41",
+     "from": "d4",
+     "to": "d7",
+     "san": "Qd7+",
+     "text": "הלבן: המלכה Qd7+. שח."
+    },
+    {
+     "fen": "6k1/2pQ4/2P2rpp/4p3/P4N1q/8/7P/5R1K w - - 2 42",
+     "from": "h7",
+     "to": "g8",
+     "san": "Kg8",
+     "text": "השחור: המלך Kg8."
+    },
+    {
+     "fen": "3Q2k1/2p5/2P2rpp/4p3/P4N1q/8/7P/5R1K b - - 3 42",
+     "from": "d7",
+     "to": "d8",
+     "san": "Qd8+",
+     "text": "הלבן: המלכה Qd8+. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR1q/8/7P/7K b - - 0 39",
+     "from": "f1",
+     "to": "f4",
+     "san": "Rxf4",
+     "text": "הלבן: הצריח Rxf4 לוקח את הצריח ב־f4. הרעיון: סילוק המגן."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/8/7P/4q2K w - - 1 40",
+     "from": "h4",
+     "to": "e1",
+     "san": "Qe1+",
+     "text": "השחור: המלכה Qe1+. שח."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/8/6KP/4q3 b - - 2 40",
+     "from": "h1",
+     "to": "g2",
+     "san": "Kg2",
+     "text": "הלבן: המלך Kg2."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/8/4q1KP/8 w - - 3 41",
+     "from": "e1",
+     "to": "e2",
+     "san": "Qe2+",
+     "text": "השחור: המלכה Qe2+. שח."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/6K1/4q2P/8 b - - 4 41",
+     "from": "g2",
+     "to": "g3",
+     "san": "Kg3",
+     "text": "הלבן: המלך Kg3."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/6K1/7P/4q3 w - - 5 42",
+     "from": "e2",
+     "to": "e1",
+     "san": "Qe1+",
+     "text": "השחור: המלכה Qe1+. שח."
+    },
+    {
+     "fen": "7k/2p5/2PpNrpp/8/P2QPR2/7K/7P/4q3 b - - 6 42",
+     "from": "g3",
+     "to": "h3",
+     "san": "Kh3",
+     "text": "הלבן: המלך Kh3."
+    }
+   ],
+   "material": {
+    "bad": 4,
+    "good": 5
+   }
+  },
+  {
+   "id": "tal-955e34a-062",
+   "title": "Mikhail Botvinnik נגד Mikhail Tal, 1961, מסע 31",
+   "license": "CC0-1.0",
+   "fen": "2r5/R7/1kpB1p1p/8/1p1Pr3/2P5/5KP1/R7 b - - 1 31",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 219,
+   "summary": [
+    "טל שיחק bxc3. טעות.",
+    "עוד לפני המסע ללבן היה איום: c4.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.2 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Kb5."
+   ],
+   "played": {
+    "from": "b4",
+    "to": "c3",
+    "san": "bxc3"
+   },
+   "best": {
+    "u": "b6b5",
+    "from": "b6",
+    "to": "b5",
+    "san": "Kb5"
+   },
+   "threat": {
+    "from": "c3",
+    "to": "c4",
+    "san": "c4"
+   },
+   "bad": [
+    {
+     "fen": "2r5/R7/1kpB1p1p/8/3Pr3/2p5/5KP1/R7 w - - 0 32",
+     "from": "b4",
+     "to": "c3",
+     "san": "bxc3",
+     "text": "השחור: הרגלי bxc3 לוקח את הרגלי ב־c3. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "2r5/8/1kpB1p1p/8/R2Pr3/2p5/5KP1/R7 b - - 1 32",
+     "from": "a7",
+     "to": "a4",
+     "san": "R7a4",
+     "text": "הלבן: הצריח R7a4."
+    },
+    {
+     "fen": "2r5/8/1k1B1p1p/2p5/R2Pr3/2p5/5KP1/R7 w - - 0 33",
+     "from": "c6",
+     "to": "c5",
+     "san": "c5",
+     "text": "השחור: הרגלי c5."
+    },
+    {
+     "fen": "2r5/8/1k1B1p1p/2P5/R3r3/2p5/5KP1/R7 b - - 0 33",
+     "from": "d4",
+     "to": "c5",
+     "san": "dxc5+",
+     "text": "הלבן: הרגלי dxc5+ לוקח את הרגלי ב־c5. שח."
+    },
+    {
+     "fen": "8/8/1k1B1p1p/2r5/R3r3/2p5/5KP1/R7 w - - 0 34",
+     "from": "c8",
+     "to": "c5",
+     "san": "Rxc5",
+     "text": "השחור: הצריח Rxc5 לוקח את הרגלי ב־c5."
+    },
+    {
+     "fen": "8/8/1k3p1p/2B5/R3r3/2p5/5KP1/R7 b - - 0 34",
+     "from": "d6",
+     "to": "c5",
+     "san": "Bxc5+",
+     "text": "הלבן: הרץ Bxc5+ לוקח את הצריח ב־c5. שח."
+    },
+    {
+     "fen": "8/8/5p1p/2k5/R3r3/2p5/5KP1/R7 w - - 0 35",
+     "from": "b6",
+     "to": "c5",
+     "san": "Kxc5",
+     "text": "השחור: המלך Kxc5 לוקח את הרץ ב־c5. הרעיון: לקיחת כלי לא מוגן."
+    }
+   ],
+   "good": [
+    {
+     "fen": "2r5/R7/2pB1p1p/1k6/1p1Pr3/2P5/5KP1/R7 w - - 2 32",
+     "from": "b6",
+     "to": "b5",
+     "san": "Kb5",
+     "text": "השחור: המלך Kb5."
+    },
+    {
+     "fen": "2r5/R7/2p2p1p/1k6/1B1Pr3/2P5/5KP1/R7 b - - 0 32",
+     "from": "d6",
+     "to": "b4",
+     "san": "Bxb4",
+     "text": "הלבן: הרץ Bxb4 לוקח את הרגלי ב־b4."
+    },
+    {
+     "fen": "2r5/R7/2p2p1p/1k6/1B1P2r1/2P5/5KP1/R7 w - - 1 33",
+     "from": "e4",
+     "to": "g4",
+     "san": "Rg4",
+     "text": "השחור: הצריח Rg4."
+    },
+    {
+     "fen": "2r5/R7/2p2p1p/1k6/1B1P2r1/2P2K2/6P1/R7 b - - 2 33",
+     "from": "f2",
+     "to": "f3",
+     "san": "Kf3",
+     "text": "הלבן: המלך Kf3."
+    },
+    {
+     "fen": "2r5/R7/2p2p1p/1k4r1/1B1P4/2P2K2/6P1/R7 w - - 3 34",
+     "from": "g4",
+     "to": "g5",
+     "san": "Rg5",
+     "text": "השחור: הצריח Rg5."
+    },
+    {
+     "fen": "2r5/7R/2p2p1p/1k4r1/1B1P4/2P2K2/6P1/R7 b - - 4 34",
+     "from": "a7",
+     "to": "h7",
+     "san": "Rh7",
+     "text": "הלבן: הצריח Rh7."
+    },
+    {
+     "fen": "2r5/7R/2p2p1p/1k3r2/1B1P4/2P2K2/6P1/R7 w - - 5 35",
+     "from": "g5",
+     "to": "f5",
+     "san": "Rf5+",
+     "text": "השחור: הצריח Rf5+. שח."
+    }
+   ],
+   "material": {
+    "bad": 1,
+    "good": -1
+   }
+  },
+  {
+   "id": "tal-98d4f9c-029",
+   "title": "Mikhail Tal נגד Alexander Kazimirovich Tolush, 1956, מסע 15",
+   "license": "CC0-1.0",
+   "fen": "rnb1kb1r/1p1n1ppp/p3p3/4P1B1/q2NN3/1R6/2PQ1KPP/5B1R w kq - 4 15",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 236,
+   "summary": [
+    "טל שיחק Bb5. טעות.",
+    "בקו הזה הולכות לאיבוד 2 נקודות חומר (נלקחים: הרץ ב־b5).",
+    "הרץ זז ל־b5, ושם נלקח מיד.",
+    "עדיף: Nd6+. הפרש נותן שח."
+   ],
+   "played": {
+    "from": "f1",
+    "to": "b5",
+    "san": "Bb5"
+   },
+   "best": {
+    "u": "e4d6",
+    "from": "e4",
+    "to": "d6",
+    "san": "Nd6+"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "rnb1kb1r/1p1n1ppp/p3p3/1B2P1B1/q2NN3/1R6/2PQ1KPP/7R b kq - 5 15",
+     "from": "f1",
+     "to": "b5",
+     "san": "Bb5",
+     "text": "הלבן: הרץ Bb5."
+    },
+    {
+     "fen": "rnb1kb1r/1p1n1ppp/4p3/1p2P1B1/q2NN3/1R6/2PQ1KPP/7R w kq - 0 16",
+     "from": "a6",
+     "to": "b5",
+     "san": "axb5",
+     "text": "השחור: הרגלי axb5 לוקח את הרץ ב־b5."
+    },
+    {
+     "fen": "rnb1kb1r/1p1n1ppp/4p3/1N2P1B1/q3N3/1R6/2PQ1KPP/7R b kq - 0 16",
+     "from": "d4",
+     "to": "b5",
+     "san": "Nxb5",
+     "text": "הלבן: הפרש Nxb5 לוקח את הרגלי ב־b5."
+    },
+    {
+     "fen": "rnb1kb1r/1p1n2pp/4pp2/1N2P1B1/q3N3/1R6/2PQ1KPP/7R w kq - 0 17",
+     "from": "f7",
+     "to": "f6",
+     "san": "f6",
+     "text": "השחור: הרגלי f6."
+    },
+    {
+     "fen": "rnb1kb1r/1p1n2pp/3Npp2/1N2P1B1/q7/1R6/2PQ1KPP/7R b kq - 1 17",
+     "from": "e4",
+     "to": "d6",
+     "san": "Ned6+",
+     "text": "הלבן: הפרש Ned6+. שח."
+    },
+    {
+     "fen": "rnb1k2r/1p1n2pp/3bpp2/1N2P1B1/q7/1R6/2PQ1KPP/7R w kq - 0 18",
+     "from": "f8",
+     "to": "d6",
+     "san": "Bxd6",
+     "text": "השחור: הרץ Bxd6 לוקח את הפרש ב־d6."
+    },
+    {
+     "fen": "rnb1k2r/1p1n2pp/3Npp2/4P1B1/q7/1R6/2PQ1KPP/7R b kq - 0 18",
+     "from": "b5",
+     "to": "d6",
+     "san": "Nxd6+",
+     "text": "הלבן: הפרש Nxd6+ לוקח את הרץ ב־d6. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "rnb1kb1r/1p1n1ppp/p2Np3/4P1B1/q2N4/1R6/2PQ1KPP/5B1R b kq - 5 15",
+     "from": "e4",
+     "to": "d6",
+     "san": "Nd6+",
+     "text": "הלבן: הפרש Nd6+. שח."
+    },
+    {
+     "fen": "rnb1k2r/1p1n1ppp/p2bp3/4P1B1/q2N4/1R6/2PQ1KPP/5B1R w kq - 0 16",
+     "from": "f8",
+     "to": "d6",
+     "san": "Bxd6",
+     "text": "השחור: הרץ Bxd6 לוקח את הפרש ב־d6."
+    },
+    {
+     "fen": "rnb1k2r/1p1n1ppp/p2Pp3/6B1/q2N4/1R6/2PQ1KPP/5B1R b kq - 0 16",
+     "from": "e5",
+     "to": "d6",
+     "san": "exd6",
+     "text": "הלבן: הרגלי exd6 לוקח את הרץ ב־d6."
+    },
+    {
+     "fen": "r1b1k2r/1p1n1ppp/p1nPp3/6B1/q2N4/1R6/2PQ1KPP/5B1R w kq - 1 17",
+     "from": "b8",
+     "to": "c6",
+     "san": "Nc6",
+     "text": "השחור: הפרש Nc6."
+    },
+    {
+     "fen": "r1b1k2r/1p1n1ppp/p1NPp3/6B1/q7/1R6/2PQ1KPP/5B1R b kq - 0 17",
+     "from": "d4",
+     "to": "c6",
+     "san": "Nxc6",
+     "text": "הלבן: הפרש Nxc6 לוקח את הפרש ב־c6."
+    },
+    {
+     "fen": "r1b1k2r/1p1n1ppp/p1qPp3/6B1/8/1R6/2PQ1KPP/5B1R w kq - 0 18",
+     "from": "a4",
+     "to": "c6",
+     "san": "Qxc6",
+     "text": "השחור: המלכה Qxc6 לוקחת את הפרש ב־c6."
+    },
+    {
+     "fen": "r1b1k2r/1p1n1ppp/p1qPp3/6B1/8/1R6/2PQBKPP/7R b kq - 1 18",
+     "from": "f1",
+     "to": "e2",
+     "san": "Be2",
+     "text": "הלבן: הרץ Be2."
+    }
+   ],
+   "material": {
+    "bad": -2,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-9b1d096-031",
+   "title": "Mikhail Tal נגד Anatoly S Lutikov, 1964, מסע 16",
+   "license": "CC0-1.0",
+   "fen": "r6r/ppN1k1pp/2n1bn2/6B1/2B5/q4p2/PPP2PPP/2KR3R w - - 2 16",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 340,
+   "summary": [
+    "טל שיחק Rhe1. טעות.",
+    "עם Bxe6 היה רווח של 7 נקודות חומר.",
+    "עדיף: Bxe6. הרץ לוקח את הרץ ב־e6."
+   ],
+   "played": {
+    "from": "h1",
+    "to": "e1",
+    "san": "Rhe1"
+   },
+   "best": {
+    "u": "c4e6",
+    "from": "c4",
+    "to": "e6",
+    "san": "Bxe6"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r6r/ppN1k1pp/2n1bn2/6B1/2B5/q4p2/PPP2PPP/2KRR3 b - - 3 16",
+     "from": "h1",
+     "to": "e1",
+     "san": "Rhe1",
+     "text": "הלבן: הצריח Rhe1. הרעיון: ריתוק למלך."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2n1bn2/q5B1/2B5/5p2/PPP2PPP/2KRR3 w - - 4 17",
+     "from": "a3",
+     "to": "a5",
+     "san": "Qa5",
+     "text": "השחור: המלכה Qa5."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2n1bB2/q7/2B5/5p2/PPP2PPP/2KRR3 b - - 0 17",
+     "from": "g5",
+     "to": "f6",
+     "san": "Bxf6+",
+     "text": "הלבן: הרץ Bxf6+ לוקח את הפרש ב־f6. שח."
+    },
+    {
+     "fen": "r6r/ppN1k2p/2n1bp2/q7/2B5/5p2/PPP2PPP/2KRR3 w - - 0 18",
+     "from": "g7",
+     "to": "f6",
+     "san": "gxf6",
+     "text": "השחור: הרגלי gxf6 לוקח את הרץ ב־f6."
+    },
+    {
+     "fen": "r6r/ppN1k2p/2n1Rp2/q7/2B5/5p2/PPP2PPP/2KR4 b - - 0 18",
+     "from": "e1",
+     "to": "e6",
+     "san": "Rxe6+",
+     "text": "הלבן: הצריח Rxe6+ לוקח את הרץ ב־e6. שח."
+    },
+    {
+     "fen": "r4k1r/ppN4p/2n1Rp2/q7/2B5/5p2/PPP2PPP/2KR4 w - - 1 19",
+     "from": "e7",
+     "to": "f8",
+     "san": "Kf8",
+     "text": "השחור: המלך Kf8."
+    },
+    {
+     "fen": "r4k1r/ppN4p/2n2R2/q7/2B5/5p2/PPP2PPP/2KR4 b - - 0 19",
+     "from": "e6",
+     "to": "f6",
+     "san": "Rxf6+",
+     "text": "הלבן: הצריח Rxf6+ לוקח את הרגלי ב־f6. שח. הרעיון: לקיחת כלי לא מוגן."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r6r/ppN1k1pp/2n1Bn2/6B1/8/q4p2/PPP2PPP/2KR3R b - - 0 16",
+     "from": "c4",
+     "to": "e6",
+     "san": "Bxe6",
+     "text": "הלבן: הרץ Bxe6 לוקח את הרץ ב־e6."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2nqBn2/6B1/8/5p2/PPP2PPP/2KR3R w - - 1 17",
+     "from": "a3",
+     "to": "d6",
+     "san": "Qd6",
+     "text": "השחור: המלכה Qd6."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2nRBn2/6B1/8/5p2/PPP2PPP/2K4R b - - 0 17",
+     "from": "d1",
+     "to": "d6",
+     "san": "Rxd6",
+     "text": "הלבן: הצריח Rxd6 לוקח את המלכה ב־d6."
+    },
+    {
+     "fen": "r6r/ppN3pp/2nkBn2/6B1/8/5p2/PPP2PPP/2K4R w - - 0 18",
+     "from": "e7",
+     "to": "d6",
+     "san": "Kxd6",
+     "text": "השחור: המלך Kxd6 לוקח את הצריח ב־d6."
+    },
+    {
+     "fen": "r6r/ppN3pp/2nkBn2/8/5B2/5p2/PPP2PPP/2K4R b - - 1 18",
+     "from": "g5",
+     "to": "f4",
+     "san": "Bf4+",
+     "text": "הלבן: הרץ Bf4+. שח."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2n1Bn2/8/5B2/5p2/PPP2PPP/2K4R w - - 2 19",
+     "from": "d6",
+     "to": "e7",
+     "san": "Ke7",
+     "text": "השחור: המלך Ke7."
+    },
+    {
+     "fen": "r6r/ppN1k1pp/2n1Bn2/8/5B2/5p2/PPP2PPP/2K1R3 b - - 3 19",
+     "from": "h1",
+     "to": "e1",
+     "san": "Re1",
+     "text": "הלבן: הצריח Re1."
+    }
+   ],
+   "material": {
+    "bad": 3,
+    "good": 7
+   }
+  },
+  {
+   "id": "tal-a40a029-023",
+   "title": "Mikhail Tal נגד Josif Israel Zilber, 1949, מסע 12",
+   "license": "CC0-1.0",
+   "fen": "r1b2rk1/p3nppp/1pn1p3/2b3B1/2B1N1q1/3Q1N2/PPP2PPP/2KR3R w - - 2 12",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 310,
+   "summary": [
+    "טל שיחק Bf6. טעות.",
+    "בקו הזה הולכות לאיבוד 3 נקודות חומר (נלקחים: הרץ ב־f6).",
+    "עדיף: h3."
+   ],
+   "played": {
+    "from": "g5",
+    "to": "f6",
+    "san": "Bf6"
+   },
+   "best": {
+    "u": "h2h3",
+    "from": "h2",
+    "to": "h3",
+    "san": "h3"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r1b2rk1/p3nppp/1pn1pB2/2b5/2B1N1q1/3Q1N2/PPP2PPP/2KR3R b - - 3 12",
+     "from": "g5",
+     "to": "f6",
+     "san": "Bf6",
+     "text": "הלבן: הרץ Bf6."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2pB2/2b5/1nB1N1q1/3Q1N2/PPP2PPP/2KR3R w - - 4 13",
+     "from": "c6",
+     "to": "b4",
+     "san": "Nb4",
+     "text": "השחור: הפרש Nb4."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2pB2/2b5/1nB1N1q1/5N2/PPP1QPPP/2KR3R b - - 5 13",
+     "from": "d3",
+     "to": "e2",
+     "san": "Qe2",
+     "text": "הלבן: המלכה Qe2."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2pB2/2b5/1nB1Nq2/5N2/PPP1QPPP/2KR3R w - - 6 14",
+     "from": "g4",
+     "to": "f4",
+     "san": "Qf4+",
+     "text": "השחור: המלכה Qf4+. שח."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2pB2/2b5/1nB1Nq2/8/PPPNQPPP/2KR3R b - - 7 14",
+     "from": "f3",
+     "to": "d2",
+     "san": "Nfd2",
+     "text": "הלבן: הפרש Nfd2."
+    },
+    {
+     "fen": "r1b2rk1/p3np1p/1p2pp2/2b5/1nB1Nq2/8/PPPNQPPP/2KR3R w - - 0 15",
+     "from": "g7",
+     "to": "f6",
+     "san": "gxf6",
+     "text": "השחור: הרגלי gxf6 לוקח את הרץ ב־f6."
+    },
+    {
+     "fen": "r1b2rk1/p3np1p/1p2pp2/2b5/1nB1NqQ1/8/PPPN1PPP/2KR3R b - - 1 15",
+     "from": "e2",
+     "to": "g4",
+     "san": "Qg4+",
+     "text": "הלבן: המלכה Qg4+. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1b2rk1/p3nppp/1pn1p3/2b3B1/2B1N1q1/3Q1N1P/PPP2PP1/2KR3R b - - 0 12",
+     "from": "h2",
+     "to": "h3",
+     "san": "h3",
+     "text": "הלבן: הרגלי h3."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1pn1p3/2b2qB1/2B1N3/3Q1N1P/PPP2PP1/2KR3R w - - 1 13",
+     "from": "g4",
+     "to": "f5",
+     "san": "Qf5",
+     "text": "השחור: המלכה Qf5."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1pn1p3/2b2qB1/2B1N1P1/3Q1N1P/PPP2P2/2KR3R b - - 0 13",
+     "from": "g2",
+     "to": "g4",
+     "san": "g4",
+     "text": "הלבן: הרגלי g4."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2p3/2b1nqB1/2B1N1P1/3Q1N1P/PPP2P2/2KR3R w - - 1 14",
+     "from": "c6",
+     "to": "e5",
+     "san": "Ne5",
+     "text": "השחור: הפרש Ne5."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2p3/2b1nPB1/2B1N3/3Q1N1P/PPP2P2/2KR3R b - - 0 14",
+     "from": "g4",
+     "to": "f5",
+     "san": "gxf5",
+     "text": "הלבן: הרגלי gxf5 לוקח את המלכה ב־f5."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2p3/2b2PB1/2B1N3/3n1N1P/PPP2P2/2KR3R w - - 0 15",
+     "from": "e5",
+     "to": "d3",
+     "san": "Nxd3+",
+     "text": "השחור: הפרש Nxd3+ לוקח את המלכה ב־d3. שח."
+    },
+    {
+     "fen": "r1b2rk1/p3nppp/1p2p3/2b2PB1/4N3/3B1N1P/PPP2P2/2KR3R b - - 0 15",
+     "from": "c4",
+     "to": "d3",
+     "san": "Bxd3",
+     "text": "הלבן: הרץ Bxd3 לוקח את הפרש ב־d3."
+    }
+   ],
+   "material": {
+    "bad": -3,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-a40a029-035",
+   "title": "Mikhail Tal נגד Josif Israel Zilber, 1949, מסע 18",
+   "license": "CC0-1.0",
+   "fen": "r1b2rk1/p4p1p/1pn1p1n1/2b3N1/2B1Nq2/3Q4/PPP2P1P/1K1R3R w - - 1 18",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 277,
+   "summary": [
+    "טל שיחק h4. טעות.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.8 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Qh3."
+   ],
+   "played": {
+    "from": "h2",
+    "to": "h4",
+    "san": "h4"
+   },
+   "best": {
+    "u": "d3h3",
+    "from": "d3",
+    "to": "h3",
+    "san": "Qh3"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p1n1/2b3N1/2B1Nq1P/3Q4/PPP2P2/1K1R3R b - - 0 18",
+     "from": "h2",
+     "to": "h4",
+     "san": "h4",
+     "text": "הלבן: הרגלי h4."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1p2p1n1/2b1n1N1/2B1Nq1P/3Q4/PPP2P2/1K1R3R w - - 1 19",
+     "from": "c6",
+     "to": "e5",
+     "san": "Nce5",
+     "text": "השחור: הפרש Nce5."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1p2p1n1/2b1n1N1/2B1Nq1P/8/PPP1QP2/1K1R3R b - - 2 19",
+     "from": "d3",
+     "to": "e2",
+     "san": "Qe2",
+     "text": "הלבן: המלכה Qe2."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1p2p1n1/2b3N1/2n1Nq1P/8/PPP1QP2/1K1R3R w - - 0 20",
+     "from": "e5",
+     "to": "c4",
+     "san": "Nxc4",
+     "text": "השחור: הפרש Nxc4 לוקח את הרץ ב־c4."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1p2p1n1/2b3N1/2Q1Nq1P/8/PPP2P2/1K1R3R b - - 0 20",
+     "from": "e2",
+     "to": "c4",
+     "san": "Qxc4",
+     "text": "הלבן: המלכה Qxc4 לוקחת את הפרש ב־c4."
+    },
+    {
+     "fen": "r1b2rk1/p4p2/1p2p1np/2b3N1/2Q1Nq1P/8/PPP2P2/1K1R3R w - - 0 21",
+     "from": "h7",
+     "to": "h6",
+     "san": "h6",
+     "text": "השחור: הרגלי h6."
+    },
+    {
+     "fen": "r1b2rk1/p4p2/1p2p1np/2b5/2Q1Nq1P/7N/PPP2P2/1K1R3R b - - 1 21",
+     "from": "g5",
+     "to": "h3",
+     "san": "Nh3",
+     "text": "הלבן: הפרש Nh3."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p1n1/2b3N1/2B1Nq2/7Q/PPP2P1P/1K1R3R b - - 2 18",
+     "from": "d3",
+     "to": "h3",
+     "san": "Qh3",
+     "text": "הלבן: המלכה Qh3."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p1n1/2b3N1/2B1N2q/7Q/PPP2P1P/1K1R3R w - - 3 19",
+     "from": "f4",
+     "to": "h4",
+     "san": "Qh4",
+     "text": "השחור: המלכה Qh4."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p1n1/2b3N1/2B1N2Q/8/PPP2P1P/1K1R3R b - - 0 19",
+     "from": "h3",
+     "to": "h4",
+     "san": "Qxh4",
+     "text": "הלבן: המלכה Qxh4 לוקחת את המלכה ב־h4."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p3/2b3N1/2B1N2n/8/PPP2P1P/1K1R3R w - - 0 20",
+     "from": "g6",
+     "to": "h4",
+     "san": "Nxh4",
+     "text": "השחור: הפרש Nxh4 לוקח את המלכה ב־h4."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/1pn1p3/2b3N1/2B1N2n/8/PPP2P1P/1K1R2R1 b - - 1 20",
+     "from": "h1",
+     "to": "g1",
+     "san": "Rhg1",
+     "text": "הלבן: הצריח Rhg1."
+    },
+    {
+     "fen": "r1b2r1k/p4p1p/1pn1p3/2b3N1/2B1N2n/8/PPP2P1P/1K1R2R1 w - - 2 21",
+     "from": "g8",
+     "to": "h8",
+     "san": "Kh8",
+     "text": "השחור: המלך Kh8."
+    },
+    {
+     "fen": "r1b2r1k/p4p1p/1pn1p3/2N3N1/2B4n/8/PPP2P1P/1K1R2R1 b - - 0 21",
+     "from": "e4",
+     "to": "c5",
+     "san": "Nxc5",
+     "text": "הלבן: הפרש Nxc5 לוקח את הרץ ב־c5."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-ae2881d-027",
+   "title": "Mikhail Tal נגד Georgi Tringov, 1964, מסע 14",
+   "license": "CC0-1.0",
+   "fen": "rnb1k1nr/1p3pbp/p1pQ2p1/4p3/2B1PB2/2q2N2/P1P2PPP/1R2R1K1 w kq - 0 14",
+   "side": "w",
+   "verdict": "inaccurate",
+   "explained": false,
+   "drop": 191,
+   "summary": [
+    "טל שיחק Red1. מסע לא מדויק.",
+    "עוד לפני המסע לשחור היה איום: exf4, שלוקח את הרץ ב־f4.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־1.9 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Nxe5. הפרש לוקח את הרגלי ב־e5."
+   ],
+   "played": {
+    "from": "e1",
+    "to": "d1",
+    "san": "Red1"
+   },
+   "best": {
+    "u": "f3e5",
+    "from": "f3",
+    "to": "e5",
+    "san": "Nxe5"
+   },
+   "threat": {
+    "from": "e5",
+    "to": "f4",
+    "san": "exf4"
+   },
+   "bad": [
+    {
+     "fen": "rnb1k1nr/1p3pbp/p1pQ2p1/4p3/2B1PB2/2q2N2/P1P2PPP/1R1R2K1 b kq - 1 14",
+     "from": "e1",
+     "to": "d1",
+     "san": "Red1",
+     "text": "הלבן: הצריח Red1."
+    },
+    {
+     "fen": "r1b1k1nr/1p1n1pbp/p1pQ2p1/4p3/2B1PB2/2q2N2/P1P2PPP/1R1R2K1 w kq - 2 15",
+     "from": "b8",
+     "to": "d7",
+     "san": "Nd7",
+     "text": "השחור: הפרש Nd7."
+    },
+    {
+     "fen": "r1b1k1nr/1R1n1pbp/p1pQ2p1/4p3/2B1PB2/2q2N2/P1P2PPP/3R2K1 b kq - 0 15",
+     "from": "b1",
+     "to": "b7",
+     "san": "Rxb7",
+     "text": "הלבן: הצריח Rxb7 לוקח את הרגלי ב־b7."
+    },
+    {
+     "fen": "r1b1k1nr/1R1n1pbp/p1pQ2p1/4p3/2q1PB2/5N2/P1P2PPP/3R2K1 w kq - 0 16",
+     "from": "c3",
+     "to": "c4",
+     "san": "Qxc4",
+     "text": "השחור: המלכה Qxc4 לוקחת את הרץ ב־c4."
+    },
+    {
+     "fen": "r1b1k1nr/3R1pbp/p1pQ2p1/4p3/2q1PB2/5N2/P1P2PPP/3R2K1 b kq - 0 16",
+     "from": "b7",
+     "to": "d7",
+     "san": "Rxd7",
+     "text": "הלבן: הצריח Rxd7 לוקח את הפרש ב־d7."
+    },
+    {
+     "fen": "r3k1nr/3b1pbp/p1pQ2p1/4p3/2q1PB2/5N2/P1P2PPP/3R2K1 w kq - 0 17",
+     "from": "c8",
+     "to": "d7",
+     "san": "Bxd7",
+     "text": "השחור: הרץ Bxd7 לוקח את הצריח ב־d7."
+    },
+    {
+     "fen": "r3k1nr/3Q1pbp/p1p3p1/4p3/2q1PB2/5N2/P1P2PPP/3R2K1 b kq - 0 17",
+     "from": "d6",
+     "to": "d7",
+     "san": "Qxd7+",
+     "text": "הלבן: המלכה Qxd7+ לוקחת את הרץ ב־d7. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "rnb1k1nr/1p3pbp/p1pQ2p1/4N3/2B1PB2/2q5/P1P2PPP/1R2R1K1 b kq - 0 14",
+     "from": "f3",
+     "to": "e5",
+     "san": "Nxe5",
+     "text": "הלבן: הפרש Nxe5 לוקח את הרגלי ב־e5."
+    },
+    {
+     "fen": "rnb1k1nr/1p3p1p/p1pQ2p1/4b3/2B1PB2/2q5/P1P2PPP/1R2R1K1 w kq - 0 15",
+     "from": "g7",
+     "to": "e5",
+     "san": "Bxe5",
+     "text": "השחור: הרץ Bxe5 לוקח את הפרש ב־e5. הרעיון: מזלג."
+    },
+    {
+     "fen": "rnb1k1nr/1p3B1p/p1pQ2p1/4b3/4PB2/2q5/P1P2PPP/1R2R1K1 b kq - 0 15",
+     "from": "c4",
+     "to": "f7",
+     "san": "Bxf7+",
+     "text": "הלבן: הרץ Bxf7+ לוקח את הרגלי ב־f7. שח."
+    },
+    {
+     "fen": "rnb3nr/1p3k1p/p1pQ2p1/4b3/4PB2/2q5/P1P2PPP/1R2R1K1 w - - 0 16",
+     "from": "e8",
+     "to": "f7",
+     "san": "Kxf7",
+     "text": "השחור: המלך Kxf7 לוקח את הרץ ב־f7. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "rnb3nr/1p3k1p/p1pQ2p1/4B3/4P3/2q5/P1P2PPP/1R2R1K1 b - - 0 16",
+     "from": "f4",
+     "to": "e5",
+     "san": "Bxe5",
+     "text": "הלבן: הרץ Bxe5 לוקח את הרץ ב־e5."
+    },
+    {
+     "fen": "rnb3nr/1p3k1p/p1pQ2p1/4B3/4P3/8/P1q2PPP/1R2R1K1 w - - 0 17",
+     "from": "c3",
+     "to": "c2",
+     "san": "Qxc2",
+     "text": "השחור: המלכה Qxc2 לוקחת את הרגלי ב־c2. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "rnb3nr/1p3k1p/p1pQ2p1/4B3/4P3/8/PRq2PPP/4R1K1 b - - 1 17",
+     "from": "b1",
+     "to": "b2",
+     "san": "Rb2",
+     "text": "הלבן: הצריח Rb2."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": -2
+   }
+  },
+  {
+   "id": "tal-c3af58b-041",
+   "title": "Mikhail Tal נגד Vladimir Simagin, 1956, מסע 21",
+   "license": "CC0-1.0",
+   "fen": "r6r/pQ1nb1p1/2pk3p/4p3/3P4/2P5/P1P3PP/1R4K1 w - - 1 21",
+   "side": "w",
+   "verdict": "inaccurate",
+   "explained": true,
+   "drop": 193,
+   "summary": [
+    "טל שיחק dxe5+. מסע לא מדויק.",
+    "עם Rd1 היה רווח של נקודת חומר אחת.",
+    "עדיף: Rd1."
+   ],
+   "played": {
+    "from": "d4",
+    "to": "e5",
+    "san": "dxe5+"
+   },
+   "best": {
+    "u": "b1d1",
+    "from": "b1",
+    "to": "d1",
+    "san": "Rd1"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r6r/pQ1nb1p1/2pk3p/4P3/8/2P5/P1P3PP/1R4K1 b - - 0 21",
+     "from": "d4",
+     "to": "e5",
+     "san": "dxe5+",
+     "text": "הלבן: הרגלי dxe5+ לוקח את הרגלי ב־e5. שח."
+    },
+    {
+     "fen": "r6r/pQ2b1p1/2pk3p/4n3/8/2P5/P1P3PP/1R4K1 w - - 0 22",
+     "from": "d7",
+     "to": "e5",
+     "san": "Nxe5",
+     "text": "השחור: הפרש Nxe5 לוקח את הרגלי ב־e5."
+    },
+    {
+     "fen": "r6r/pQ2b1p1/2pk3p/4n3/P7/2P5/2P3PP/1R4K1 b - - 0 22",
+     "from": "a2",
+     "to": "a4",
+     "san": "a4",
+     "text": "הלבן: הרגלי a4."
+    },
+    {
+     "fen": "r2r4/pQ2b1p1/2pk3p/4n3/P7/2P5/2P3PP/1R4K1 w - - 1 23",
+     "from": "h8",
+     "to": "d8",
+     "san": "Rhd8",
+     "text": "השחור: הצריח Rhd8."
+    },
+    {
+     "fen": "r2r4/pQ2b1p1/2pk3p/4n3/P7/2P5/2P3PP/1R5K b - - 2 23",
+     "from": "g1",
+     "to": "h1",
+     "san": "Kh1",
+     "text": "הלבן: המלך Kh1."
+    },
+    {
+     "fen": "r2r4/1Q2b1p1/2pk3p/p3n3/P7/2P5/2P3PP/1R5K w - - 0 24",
+     "from": "a7",
+     "to": "a5",
+     "san": "a5",
+     "text": "השחור: הרגלי a5."
+    },
+    {
+     "fen": "r2r4/4b1p1/1Qpk3p/p3n3/P7/2P5/2P3PP/1R5K b - - 1 24",
+     "from": "b7",
+     "to": "b6",
+     "san": "Qb6",
+     "text": "הלבן: המלכה Qb6."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r6r/pQ1nb1p1/2pk3p/4p3/3P4/2P5/P1P3PP/3R2K1 b - - 2 21",
+     "from": "b1",
+     "to": "d1",
+     "san": "Rd1",
+     "text": "הלבן: הצריח Rd1."
+    },
+    {
+     "fen": "r6r/pQ1nb1p1/2pk3p/8/3Pp3/2P5/P1P3PP/3R2K1 w - - 0 22",
+     "from": "e5",
+     "to": "e4",
+     "san": "e4",
+     "text": "השחור: הרגלי e4."
+    },
+    {
+     "fen": "r6r/pQ1nb1p1/2pk3p/3P4/4p3/2P5/P1P3PP/3R2K1 b - - 0 22",
+     "from": "d4",
+     "to": "d5",
+     "san": "d5",
+     "text": "הלבן: הרגלי d5."
+    },
+    {
+     "fen": "r6r/pQ2b1p1/2pk3p/3Pn3/4p3/2P5/P1P3PP/3R2K1 w - - 1 23",
+     "from": "d7",
+     "to": "e5",
+     "san": "Ne5",
+     "text": "השחור: הפרש Ne5."
+    },
+    {
+     "fen": "r6r/pQ2b1p1/2Pk3p/4n3/4p3/2P5/P1P3PP/3R2K1 b - - 0 23",
+     "from": "d5",
+     "to": "c6",
+     "san": "dxc6+",
+     "text": "הלבן: הרגלי dxc6+ לוקח את הרגלי ב־c6. שח. הרעיון: שח מגולה."
+    },
+    {
+     "fen": "r6r/pQ2b1p1/2P1k2p/4n3/4p3/2P5/P1P3PP/3R2K1 w - - 1 24",
+     "from": "d6",
+     "to": "e6",
+     "san": "Ke6",
+     "text": "השחור: המלך Ke6."
+    },
+    {
+     "fen": "r6r/pQP1b1p1/4k2p/4n3/4p3/2P5/P1P3PP/3R2K1 b - - 0 24",
+     "from": "c6",
+     "to": "c7",
+     "san": "c7",
+     "text": "הלבן: הרגלי c7."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 1
+   }
+  },
+  {
+   "id": "tal-c3af58b-087",
+   "title": "Mikhail Tal נגד Vladimir Simagin, 1956, מסע 44",
+   "license": "CC0-1.0",
+   "fen": "3Q4/P7/2p1r2p/8/6PK/2P2k2/2P1r2P/8 w - - 1 44",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 478,
+   "summary": [
+    "טל שיחק Qd3+. טעות.",
+    "עוד לפני המסע לשחור היה איום מט: Rxh2#, שלוקח את הרגלי ב־h2.",
+    "עם Qf8+ היה רווח של 8 נקודות חומר.",
+    "עדיף: Qf8+. המלכה נותנת שח."
+   ],
+   "played": {
+    "from": "d8",
+    "to": "d3",
+    "san": "Qd3+"
+   },
+   "best": {
+    "u": "d8f8",
+    "from": "d8",
+    "to": "f8",
+    "san": "Qf8+"
+   },
+   "threat": {
+    "from": "e2",
+    "to": "h2",
+    "san": "Rxh2#"
+   },
+   "bad": [
+    {
+     "fen": "8/P7/2p1r2p/8/6PK/2PQ1k2/2P1r2P/8 b - - 2 44",
+     "from": "d8",
+     "to": "d3",
+     "san": "Qd3+",
+     "text": "הלבן: המלכה Qd3+. שח."
+    },
+    {
+     "fen": "8/P7/2p4p/8/6PK/2PQrk2/2P1r2P/8 w - - 3 45",
+     "from": "e6",
+     "to": "e3",
+     "san": "R6e3",
+     "text": "השחור: הצריח R6e3."
+    },
+    {
+     "fen": "8/P7/2p4p/8/6PK/2P1Qk2/2P1r2P/8 b - - 0 45",
+     "from": "d3",
+     "to": "e3",
+     "san": "Qxe3+",
+     "text": "הלבן: המלכה Qxe3+ לוקחת את הצריח ב־e3. שח."
+    },
+    {
+     "fen": "8/P7/2p4p/8/6PK/2P1k3/2P1r2P/8 w - - 0 46",
+     "from": "f3",
+     "to": "e3",
+     "san": "Kxe3",
+     "text": "השחור: המלך Kxe3 לוקח את המלכה ב־e3."
+    },
+    {
+     "fen": "Q7/8/2p4p/8/6PK/2P1k3/2P1r2P/8 b - - 0 46",
+     "from": "a7",
+     "to": "a8",
+     "san": "a8=Q",
+     "text": "הלבן: הרגלי a8=Q."
+    },
+    {
+     "fen": "Q7/8/2p4p/8/6PK/2P1k3/2P4r/8 w - - 0 47",
+     "from": "e2",
+     "to": "h2",
+     "san": "Rxh2+",
+     "text": "השחור: הצריח Rxh2+ לוקח את הרגלי ב־h2. שח."
+    },
+    {
+     "fen": "Q7/8/2p4p/8/6P1/2P1k1K1/2P4r/8 b - - 1 47",
+     "from": "h4",
+     "to": "g3",
+     "san": "Kg3",
+     "text": "הלבן: המלך Kg3."
+    }
+   ],
+   "good": [
+    {
+     "fen": "5Q2/P7/2p1r2p/8/6PK/2P2k2/2P1r2P/8 b - - 2 44",
+     "from": "d8",
+     "to": "f8",
+     "san": "Qf8+",
+     "text": "הלבן: המלכה Qf8+. שח."
+    },
+    {
+     "fen": "5Q2/P7/2p1r2p/8/6PK/2P5/2P1r1kP/8 w - - 3 45",
+     "from": "f3",
+     "to": "g2",
+     "san": "Kg2",
+     "text": "השחור: המלך Kg2."
+    },
+    {
+     "fen": "Q4Q2/8/2p1r2p/8/6PK/2P5/2P1r1kP/8 b - - 0 45",
+     "from": "a7",
+     "to": "a8",
+     "san": "a8=Q",
+     "text": "הלבן: הרגלי a8=Q. הרעיון: ריתוק למלך."
+    },
+    {
+     "fen": "Q4Q2/8/2p1r2p/8/6PK/2P1r3/2P3kP/8 w - - 1 46",
+     "from": "e2",
+     "to": "e3",
+     "san": "R2e3",
+     "text": "השחור: הצריח R2e3."
+    },
+    {
+     "fen": "Q4Q2/8/2p1r2p/6P1/7K/2P1r3/2P3kP/8 b - - 0 46",
+     "from": "g4",
+     "to": "g5",
+     "san": "g5",
+     "text": "הלבן: הרגלי g5."
+    },
+    {
+     "fen": "Q4Q2/8/2p1r2p/6P1/7K/2P4r/2P3kP/8 w - - 1 47",
+     "from": "e3",
+     "to": "h3",
+     "san": "Rh3+",
+     "text": "השחור: הצריח Rh3+. שח."
+    },
+    {
+     "fen": "Q4Q2/8/2p1r2p/6P1/6K1/2P4r/2P3kP/8 b - - 2 47",
+     "from": "h4",
+     "to": "g4",
+     "san": "Kg4",
+     "text": "הלבן: המלך Kg4."
+    }
+   ],
+   "material": {
+    "bad": 3,
+    "good": 8
+   }
+  },
+  {
+   "id": "tal-cd19d6c-072",
+   "title": "Larry Melvyn Evans נגד Mikhail Tal, 1964, מסע 36",
+   "license": "CC0-1.0",
+   "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/5K1P/Pq6/1P6/8 b - - 8 36",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 408,
+   "summary": [
+    "טל שיחק Re8. טעות.",
+    "עוד לפני המסע ללבן היה איום מט: Qxd8#, שלוקח את הצריח ב־d8.",
+    "בקו הזה הולכת לאיבוד נקודת חומר אחת.",
+    "הרעיון בתשובה Rb8: ריתוק למלך.",
+    "עדיף: Qc4+. המלכה נותנת שח."
+   ],
+   "played": {
+    "from": "d8",
+    "to": "e8",
+    "san": "Re8"
+   },
+   "best": {
+    "u": "b3c4",
+    "from": "b3",
+    "to": "c4",
+    "san": "Qc4+"
+   },
+   "threat": {
+    "from": "d6",
+    "to": "d8",
+    "san": "Qxd8#"
+   },
+   "bad": [
+    {
+     "fen": "4r1k1/5ppp/pR1Q4/1p1P2P1/5K1P/Pq6/1P6/8 w - - 9 37",
+     "from": "d8",
+     "to": "e8",
+     "san": "Re8",
+     "text": "השחור: הצריח Re8."
+    },
+    {
+     "fen": "1R2r1k1/5ppp/p2Q4/1p1P2P1/5K1P/Pq6/1P6/8 b - - 10 37",
+     "from": "b6",
+     "to": "b8",
+     "san": "Rb8",
+     "text": "הלבן: הצריח Rb8. הרעיון: ריתוק למלך."
+    },
+    {
+     "fen": "1R2r1k1/5ppp/p2Q4/1p1P2P1/5K1P/P3q3/1P6/8 w - - 11 38",
+     "from": "b3",
+     "to": "e3",
+     "san": "Qe3+",
+     "text": "השחור: המלכה Qe3+. שח."
+    },
+    {
+     "fen": "1R2r1k1/5ppp/p2Q4/1p1P2P1/6KP/P3q3/1P6/8 b - - 12 38",
+     "from": "f4",
+     "to": "g4",
+     "san": "Kg4",
+     "text": "הלבן: המלך Kg4."
+    },
+    {
+     "fen": "1R2r1k1/6pp/p2Q4/1p1P1pP1/6KP/P3q3/1P6/8 w - f6 0 39",
+     "from": "f7",
+     "to": "f5",
+     "san": "f5+",
+     "text": "השחור: הרגלי f5+. שח."
+    },
+    {
+     "fen": "1R2r1k1/6pp/p2Q1P2/1p1P4/6KP/P3q3/1P6/8 b - - 0 39",
+     "from": "g5",
+     "to": "f6",
+     "san": "gxf6",
+     "text": "הלבן: הרגלי gxf6 לוקח את הרגלי ב־f6."
+    },
+    {
+     "fen": "1R2r1k1/6p1/p2Q1P2/1p1P3p/6KP/P3q3/1P6/8 w - - 0 40",
+     "from": "h7",
+     "to": "h5",
+     "san": "h5+",
+     "text": "השחור: הרגלי h5+. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/2q2K1P/P7/1P6/8 w - - 9 37",
+     "from": "b3",
+     "to": "c4",
+     "san": "Qc4+",
+     "text": "השחור: המלכה Qc4+. שח."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/2q4P/P5K1/1P6/8 b - - 10 37",
+     "from": "f4",
+     "to": "g3",
+     "san": "Kg3",
+     "text": "הלבן: המלך Kg3."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/7P/P2q2K1/1P6/8 w - - 11 38",
+     "from": "c4",
+     "to": "d3",
+     "san": "Qd3+",
+     "text": "השחור: המלכה Qd3+. שח."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/7P/P2q4/1P3K2/8 b - - 12 38",
+     "from": "g3",
+     "to": "f2",
+     "san": "Kf2",
+     "text": "הלבן: המלך Kf2."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/7P/P7/1P1q1K2/8 w - - 13 39",
+     "from": "d3",
+     "to": "d2",
+     "san": "Qd2+",
+     "text": "השחור: המלכה Qd2+. שח."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/7P/P4K2/1P1q4/8 b - - 14 39",
+     "from": "f2",
+     "to": "f3",
+     "san": "Kf3",
+     "text": "הלבן: המלך Kf3."
+    },
+    {
+     "fen": "3r2k1/5ppp/pR1Q4/1p1P2P1/7P/P4K2/1P6/3q4 w - - 15 40",
+     "from": "d2",
+     "to": "d1",
+     "san": "Qd1+",
+     "text": "השחור: המלכה Qd1+. שח."
+    }
+   ],
+   "material": {
+    "bad": -1,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-d6f6804-037",
+   "title": "Mikhail Tal נגד Leonov, 1949, מסע 19",
+   "license": "CC0-1.0",
+   "fen": "r1b1q1k1/1p2rppn/p3p2p/3pP2Q/3P4/2PBN2P/PP4P1/R4RK1 w - - 4 19",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 306,
+   "summary": [
+    "טל שיחק Rf6. טעות.",
+    "בקו הזה הולכות לאיבוד 5 נקודות חומר (נלקחים: הצריח ב־f6, הרץ ב־h7).",
+    "הצריח זז ל־f6, ושם נלקח מיד.",
+    "עדיף: c4."
+   ],
+   "played": {
+    "from": "f1",
+    "to": "f6",
+    "san": "Rf6"
+   },
+   "best": {
+    "u": "c3c4",
+    "from": "c3",
+    "to": "c4",
+    "san": "c4"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r1b1q1k1/1p2rppn/p3pR1p/3pP2Q/3P4/2PBN2P/PP4P1/R5K1 b - - 5 19",
+     "from": "f1",
+     "to": "f6",
+     "san": "Rf6",
+     "text": "הלבן: הצריח Rf6."
+    },
+    {
+     "fen": "r1b1q1k1/1p2rp1n/p3pp1p/3pP2Q/3P4/2PBN2P/PP4P1/R5K1 w - - 0 20",
+     "from": "g7",
+     "to": "f6",
+     "san": "gxf6",
+     "text": "השחור: הרגלי gxf6 לוקח את הצריח ב־f6."
+    },
+    {
+     "fen": "r1b1q1k1/1p2rp1B/p3pp1p/3pP2Q/3P4/2P1N2P/PP4P1/R5K1 b - - 0 20",
+     "from": "d3",
+     "to": "h7",
+     "san": "Bxh7+",
+     "text": "הלבן: הרץ Bxh7+ לוקח את הפרש ב־h7. שח."
+    },
+    {
+     "fen": "r1b1q3/1p2rp1k/p3pp1p/3pP2Q/3P4/2P1N2P/PP4P1/R5K1 w - - 0 21",
+     "from": "g8",
+     "to": "h7",
+     "san": "Kxh7",
+     "text": "השחור: המלך Kxh7 לוקח את הרץ ב־h7. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "r1b1q3/1p2rp1k/p3pp1p/3pP2Q/3P2N1/2P4P/PP4P1/R5K1 b - - 1 21",
+     "from": "e3",
+     "to": "g4",
+     "san": "Ng4",
+     "text": "הלבן: הפרש Ng4."
+    },
+    {
+     "fen": "r1b2q2/1p2rp1k/p3pp1p/3pP2Q/3P2N1/2P4P/PP4P1/R5K1 w - - 2 22",
+     "from": "e8",
+     "to": "f8",
+     "san": "Qf8",
+     "text": "השחור: המלכה Qf8."
+    },
+    {
+     "fen": "r1b2q2/1p2rp1k/p3pN1p/3pP2Q/3P4/2P4P/PP4P1/R5K1 b - - 0 22",
+     "from": "g4",
+     "to": "f6",
+     "san": "Nxf6+",
+     "text": "הלבן: הפרש Nxf6+ לוקח את הרגלי ב־f6. שח."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1b1q1k1/1p2rppn/p3p2p/3pP2Q/2PP4/3BN2P/PP4P1/R4RK1 b - - 0 19",
+     "from": "c3",
+     "to": "c4",
+     "san": "c4",
+     "text": "הלבן: הרגלי c4."
+    },
+    {
+     "fen": "r1b1q1k1/1p2rppn/p3p2p/4P2Q/2pP4/3BN2P/PP4P1/R4RK1 w - - 0 20",
+     "from": "d5",
+     "to": "c4",
+     "san": "dxc4",
+     "text": "השחור: הרגלי dxc4 לוקח את הרגלי ב־c4."
+    },
+    {
+     "fen": "r1b1q1k1/1p2rppn/p3p2p/4P2Q/2NP4/3B3P/PP4P1/R4RK1 b - - 0 20",
+     "from": "e3",
+     "to": "c4",
+     "san": "Nxc4",
+     "text": "הלבן: הפרש Nxc4 לוקח את הרגלי ב־c4."
+    },
+    {
+     "fen": "r1b3k1/1p2rppn/p3p2p/1q2P2Q/2NP4/3B3P/PP4P1/R4RK1 w - - 1 21",
+     "from": "e8",
+     "to": "b5",
+     "san": "Qb5",
+     "text": "השחור: המלכה Qb5."
+    },
+    {
+     "fen": "r1b3k1/1p2rppn/p3p2p/1q2P2Q/2NP4/3B3P/PP4P1/4RRK1 b - - 2 21",
+     "from": "a1",
+     "to": "e1",
+     "san": "Rae1",
+     "text": "הלבן: הצריח Rae1."
+    },
+    {
+     "fen": "1rb3k1/1p2rppn/p3p2p/1q2P2Q/2NP4/3B3P/PP4P1/4RRK1 w - - 3 22",
+     "from": "a8",
+     "to": "b8",
+     "san": "Rb8",
+     "text": "השחור: הצריח Rb8."
+    },
+    {
+     "fen": "1rb3k1/1p2rppn/p3p2p/1q2P2Q/2NP4/1P1B3P/P5P1/4RRK1 b - - 0 22",
+     "from": "b2",
+     "to": "b3",
+     "san": "b3",
+     "text": "הלבן: הרגלי b3."
+    }
+   ],
+   "material": {
+    "bad": -5,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-d86ebcc-037",
+   "title": "Mikhail Tal נגד Evgeni Vasiukov, 1964, מסע 19",
+   "license": "CC0-1.0",
+   "fen": "r4r1k/p1qn2pp/bp1bpp2/3n3N/2P1B2B/5N2/PP2QPPP/3R1RK1 w - - 1 19",
+   "side": "w",
+   "verdict": "inaccurate",
+   "explained": true,
+   "drop": 172,
+   "summary": [
+    "טל שיחק Nxg7. מסע לא מדויק.",
+    "בקו הזה הולכות לאיבוד 2 נקודות חומר (נלקחים: הפרש ב־g7).",
+    "הפרש זז ל־g7, ושם נלקח מיד.",
+    "הרעיון בתשובה Kxg7: לקיחת כלי לא מוגן.",
+    "עדיף: Bd3."
+   ],
+   "played": {
+    "from": "h5",
+    "to": "g7",
+    "san": "Nxg7"
+   },
+   "best": {
+    "u": "e4d3",
+    "from": "e4",
+    "to": "d3",
+    "san": "Bd3"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r4r1k/p1qn2Np/bp1bpp2/3n4/2P1B2B/5N2/PP2QPPP/3R1RK1 b - - 0 19",
+     "from": "h5",
+     "to": "g7",
+     "san": "Nxg7",
+     "text": "הלבן: הפרש Nxg7 לוקח את הרגלי ב־g7."
+    },
+    {
+     "fen": "r4r2/p1qn2kp/bp1bpp2/3n4/2P1B2B/5N2/PP2QPPP/3R1RK1 w - - 0 20",
+     "from": "h8",
+     "to": "g7",
+     "san": "Kxg7",
+     "text": "השחור: המלך Kxg7 לוקח את הפרש ב־g7. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "r4r2/p1qn2kp/bp1bpp2/3n4/2PNB2B/8/PP2QPPP/3R1RK1 b - - 1 20",
+     "from": "f3",
+     "to": "d4",
+     "san": "Nd4",
+     "text": "הלבן: הפרש Nd4."
+    },
+    {
+     "fen": "r4r2/p1qn2kp/bp1bpp2/8/2PNBn1B/8/PP2QPPP/3R1RK1 w - - 2 21",
+     "from": "d5",
+     "to": "f4",
+     "san": "Nf4",
+     "text": "השחור: הפרש Nf4."
+    },
+    {
+     "fen": "r4r2/p1qn2kp/bp1bpp2/8/2PNBnQB/8/PP3PPP/3R1RK1 b - - 3 21",
+     "from": "e2",
+     "to": "g4",
+     "san": "Qg4+",
+     "text": "הלבן: המלכה Qg4+. שח."
+    },
+    {
+     "fen": "r4r2/p1qn1k1p/bp1bpp2/8/2PNBnQB/8/PP3PPP/3R1RK1 w - - 4 22",
+     "from": "g7",
+     "to": "f7",
+     "san": "Kf7",
+     "text": "השחור: המלך Kf7."
+    },
+    {
+     "fen": "B4r2/p1qn1k1p/bp1bpp2/8/2PN1nQB/8/PP3PPP/3R1RK1 b - - 0 22",
+     "from": "e4",
+     "to": "a8",
+     "san": "Bxa8",
+     "text": "הלבן: הרץ Bxa8 לוקח את הצריח ב־a8."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r4r1k/p1qn2pp/bp1bpp2/3n3N/2P4B/3B1N2/PP2QPPP/3R1RK1 b - - 2 19",
+     "from": "e4",
+     "to": "d3",
+     "san": "Bd3",
+     "text": "הלבן: הרץ Bd3."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/bp1bpp2/7N/1nP4B/3B1N2/PP2QPPP/3R1RK1 w - - 3 20",
+     "from": "d5",
+     "to": "b4",
+     "san": "Nb4",
+     "text": "השחור: הפרש Nb4."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/bp1bpp2/7N/1nP4B/P2B1N2/1P2QPPP/3R1RK1 b - - 0 20",
+     "from": "a2",
+     "to": "a3",
+     "san": "a3",
+     "text": "הלבן: הרגלי a3."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/bp1bpp2/7N/2P4B/P2n1N2/1P2QPPP/3R1RK1 w - - 0 21",
+     "from": "b4",
+     "to": "d3",
+     "san": "Nxd3",
+     "text": "השחור: הפרש Nxd3 לוקח את הרץ ב־d3."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/bp1bpp2/7N/2P4B/P2Q1N2/1P3PPP/3R1RK1 b - - 0 21",
+     "from": "e2",
+     "to": "d3",
+     "san": "Qxd3",
+     "text": "הלבן: המלכה Qxd3 לוקחת את הפרש ב־d3."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/1p1bpp2/7N/2b4B/P2Q1N2/1P3PPP/3R1RK1 w - - 0 22",
+     "from": "a6",
+     "to": "c4",
+     "san": "Bxc4",
+     "text": "השחור: הרץ Bxc4 לוקח את הרגלי ב־c4."
+    },
+    {
+     "fen": "r4r1k/p1qn2pp/1p1Qpp2/7N/2b4B/P4N2/1P3PPP/3R1RK1 b - - 0 22",
+     "from": "d3",
+     "to": "d6",
+     "san": "Qxd6",
+     "text": "הלבן: המלכה Qxd6 לוקחת את הרץ ב־d6."
+    }
+   ],
+   "material": {
+    "bad": -2,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-e458bae-039",
+   "title": "Mikhail Tal נגד Alexander Koblents, 1957, מסע 20",
+   "license": "CC0-1.0",
+   "fen": "r1br2k1/2q1bpp1/p3pn2/1p1pn3/8/1NN1BP2/PPPQ4/2KR1B1R w - - 0 20",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": false,
+   "drop": 255,
+   "summary": [
+    "טל שיחק Bf4. טעות.",
+    "בשני הקווים שנבדקו אין הבדל בחומר. לפי המנוע המסע גרוע בערך ב־2.5 רגלים. את הסיבה הסקריפט לא יודע להגיד במילים, אז כדאי לעבור על שני הקווים בלוח.",
+    "עדיף: Qh2."
+   ],
+   "played": {
+    "from": "e3",
+    "to": "f4",
+    "san": "Bf4"
+   },
+   "best": {
+    "u": "d2h2",
+    "from": "d2",
+    "to": "h2",
+    "san": "Qh2"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "r1br2k1/2q1bpp1/p3pn2/1p1pn3/5B2/1NN2P2/PPPQ4/2KR1B1R b - - 1 20",
+     "from": "e3",
+     "to": "f4",
+     "san": "Bf4",
+     "text": "הלבן: הרץ Bf4."
+    },
+    {
+     "fen": "r1br2k1/2q2pp1/p2bpn2/1p1pn3/5B2/1NN2P2/PPPQ4/2KR1B1R w - - 2 21",
+     "from": "e7",
+     "to": "d6",
+     "san": "Bd6",
+     "text": "השחור: הרץ Bd6."
+    },
+    {
+     "fen": "r1br2k1/2q2pp1/p2bpn2/1p1pn3/5B2/1NN2P2/PPP4Q/2KR1B1R b - - 3 21",
+     "from": "d2",
+     "to": "h2",
+     "san": "Qh2",
+     "text": "הלבן: המלכה Qh2."
+    },
+    {
+     "fen": "r1br2k1/2q2pp1/p2bpnn1/1p1p4/5B2/1NN2P2/PPP4Q/2KR1B1R w - - 4 22",
+     "from": "e5",
+     "to": "g6",
+     "san": "Ng6",
+     "text": "השחור: הפרש Ng6."
+    },
+    {
+     "fen": "r1br2k1/2q2pp1/p2Bpnn1/1p1p4/8/1NN2P2/PPP4Q/2KR1B1R b - - 0 22",
+     "from": "f4",
+     "to": "d6",
+     "san": "Bxd6",
+     "text": "הלבן: הרץ Bxd6 לוקח את הרץ ב־d6."
+    },
+    {
+     "fen": "r1br2k1/5pp1/p2qpnn1/1p1p4/8/1NN2P2/PPP4Q/2KR1B1R w - - 0 23",
+     "from": "c7",
+     "to": "d6",
+     "san": "Qxd6",
+     "text": "השחור: המלכה Qxd6 לוקחת את הרץ ב־d6."
+    },
+    {
+     "fen": "r1br2k1/5pp1/p2Qpnn1/1p1p4/8/1NN2P2/PPP5/2KR1B1R b - - 0 23",
+     "from": "h2",
+     "to": "d6",
+     "san": "Qxd6",
+     "text": "הלבן: המלכה Qxd6 לוקחת את המלכה ב־d6."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1br2k1/2q1bpp1/p3pn2/1p1pn3/8/1NN1BP2/PPP4Q/2KR1B1R b - - 1 20",
+     "from": "d2",
+     "to": "h2",
+     "san": "Qh2",
+     "text": "הלבן: המלכה Qh2."
+    },
+    {
+     "fen": "r1br1k2/2q1bpp1/p3pn2/1p1pn3/8/1NN1BP2/PPP4Q/2KR1B1R w - - 2 21",
+     "from": "g8",
+     "to": "f8",
+     "san": "Kf8",
+     "text": "השחור: המלך Kf8."
+    },
+    {
+     "fen": "r1br1k1Q/2q1bpp1/p3pn2/1p1pn3/8/1NN1BP2/PPP5/2KR1B1R b - - 3 21",
+     "from": "h2",
+     "to": "h8",
+     "san": "Qh8+",
+     "text": "הלבן: המלכה Qh8+. שח."
+    },
+    {
+     "fen": "r1br1knQ/2q1bpp1/p3p3/1p1pn3/8/1NN1BP2/PPP5/2KR1B1R w - - 4 22",
+     "from": "f6",
+     "to": "g8",
+     "san": "Ng8",
+     "text": "השחור: הפרש Ng8."
+    },
+    {
+     "fen": "r1br1knQ/2q1bppR/p3p3/1p1pn3/8/1NN1BP2/PPP5/2KR1B2 b - - 5 22",
+     "from": "h1",
+     "to": "h7",
+     "san": "Rh7",
+     "text": "הלבן: הצריח Rh7."
+    },
+    {
+     "fen": "r1br1knQ/2q2ppR/p3pb2/1p1pn3/8/1NN1BP2/PPP5/2KR1B2 w - - 6 23",
+     "from": "e7",
+     "to": "f6",
+     "san": "Bf6",
+     "text": "השחור: הרץ Bf6."
+    },
+    {
+     "fen": "r1br1knQ/2q2ppR/p3pb2/1pBpn3/8/1NN2P2/PPP5/2KR1B2 b - - 7 23",
+     "from": "e3",
+     "to": "c5",
+     "san": "Bc5+",
+     "text": "הלבן: הרץ Bc5+. שח."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-edba4fb-027",
+   "title": "Mikhail Tal נגד Vasily Smyslov, 1959, מסע 14",
+   "license": "CC0-1.0",
+   "fen": "r1bb1rk1/p2n1ppp/q1p2n2/1p3N2/2BQ4/5N2/PPPB1PPP/2KR3R w - - 4 14",
+   "side": "w",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 258,
+   "summary": [
+    "טל שיחק Qh4. טעות.",
+    "עוד לפני המסע לשחור היה איום: bxc4, שלוקח את הרץ ב־c4.",
+    "המסע לא ענה על האיום.",
+    "בקו הזה הולכות לאיבוד 3 נקודות חומר (נלקחים: הרץ ב־c4).",
+    "עדיף: Bb3."
+   ],
+   "played": {
+    "from": "d4",
+    "to": "h4",
+    "san": "Qh4"
+   },
+   "best": {
+    "u": "c4b3",
+    "from": "c4",
+    "to": "b3",
+    "san": "Bb3"
+   },
+   "threat": {
+    "from": "b5",
+    "to": "c4",
+    "san": "bxc4"
+   },
+   "bad": [
+    {
+     "fen": "r1bb1rk1/p2n1ppp/q1p2n2/1p3N2/2B4Q/5N2/PPPB1PPP/2KR3R b - - 5 14",
+     "from": "d4",
+     "to": "h4",
+     "san": "Qh4",
+     "text": "הלבן: המלכה Qh4."
+    },
+    {
+     "fen": "r1bb1rk1/p2n1ppp/q1p2n2/5N2/2p4Q/5N2/PPPB1PPP/2KR3R w - - 0 15",
+     "from": "b5",
+     "to": "c4",
+     "san": "bxc4",
+     "text": "השחור: הרגלי bxc4 לוקח את הרץ ב־c4."
+    },
+    {
+     "fen": "r1bb1rk1/p2n1ppp/q1p2n2/5NQ1/2p5/5N2/PPPB1PPP/2KR3R b - - 1 15",
+     "from": "h4",
+     "to": "g5",
+     "san": "Qg5",
+     "text": "הלבן: המלכה Qg5."
+    },
+    {
+     "fen": "r1bb1rk1/p2n1p1p/q1p2np1/5NQ1/2p5/5N2/PPPB1PPP/2KR3R w - - 0 16",
+     "from": "g7",
+     "to": "g6",
+     "san": "g6",
+     "text": "השחור: הרגלי g6."
+    },
+    {
+     "fen": "r1bb1rk1/p2n1p1p/q1p2npN/6Q1/2p5/5N2/PPPB1PPP/2KR3R b - - 1 16",
+     "from": "f5",
+     "to": "h6",
+     "san": "Nh6+",
+     "text": "הלבן: הפרש Nh6+. שח."
+    },
+    {
+     "fen": "r1bb1r2/p2n1pkp/q1p2npN/6Q1/2p5/5N2/PPPB1PPP/2KR3R w - - 2 17",
+     "from": "g8",
+     "to": "g7",
+     "san": "Kg7",
+     "text": "השחור: המלך Kg7."
+    },
+    {
+     "fen": "r1bb1r2/p2n1pkp/q1p2npN/6Q1/1Bp5/5N2/PPP2PPP/2KR3R b - - 3 17",
+     "from": "d2",
+     "to": "b4",
+     "san": "Bb4",
+     "text": "הלבן: הרץ Bb4."
+    }
+   ],
+   "good": [
+    {
+     "fen": "r1bb1rk1/p2n1ppp/q1p2n2/1p3N2/3Q4/1B3N2/PPPB1PPP/2KR3R b - - 5 14",
+     "from": "c4",
+     "to": "b3",
+     "san": "Bb3",
+     "text": "הלבן: הרץ Bb3."
+    },
+    {
+     "fen": "r1b2rk1/p2n1ppp/qbp2n2/1p3N2/3Q4/1B3N2/PPPB1PPP/2KR3R w - - 6 15",
+     "from": "d8",
+     "to": "b6",
+     "san": "Bb6",
+     "text": "השחור: הרץ Bb6."
+    },
+    {
+     "fen": "r1b2rk1/p2n1ppp/qbp2n2/1p3N2/7Q/1B3N2/PPPB1PPP/2KR3R b - - 7 15",
+     "from": "d4",
+     "to": "h4",
+     "san": "Qh4",
+     "text": "הלבן: המלכה Qh4."
+    },
+    {
+     "fen": "r1b2rk1/p4ppp/qbp2n2/1pn2N2/7Q/1B3N2/PPPB1PPP/2KR3R w - - 8 16",
+     "from": "d7",
+     "to": "c5",
+     "san": "Nc5",
+     "text": "השחור: הפרש Nc5."
+    },
+    {
+     "fen": "r1b2rk1/p4ppp/qbp2n1N/1pn5/7Q/1B3N2/PPPB1PPP/2KR3R b - - 9 16",
+     "from": "f5",
+     "to": "h6",
+     "san": "Nh6+",
+     "text": "הלבן: הפרש Nh6+. שח."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/qbp2n1p/1pn5/7Q/1B3N2/PPPB1PPP/2KR3R w - - 0 17",
+     "from": "g7",
+     "to": "h6",
+     "san": "gxh6",
+     "text": "השחור: הרגלי gxh6 לוקח את הפרש ב־h6."
+    },
+    {
+     "fen": "r1b2rk1/p4p1p/qbp2Q1p/1pn5/8/1B3N2/PPPB1PPP/2KR3R b - - 0 17",
+     "from": "h4",
+     "to": "f6",
+     "san": "Qxf6",
+     "text": "הלבן: המלכה Qxf6 לוקחת את הפרש ב־f6."
+    }
+   ],
+   "material": {
+    "bad": -3,
+    "good": 0
+   }
+  },
+  {
+   "id": "tal-fd80515-134",
+   "title": "Boris Spassky נגד Mikhail Tal, 1958, מסע 67",
+   "license": "CC0-1.0",
+   "fen": "2R4Q/5p2/3q2p1/3p1k1p/3P3P/5PPK/8/4r3 b - - 0 67",
+   "side": "b",
+   "verdict": "mistake",
+   "explained": true,
+   "drop": 221,
+   "summary": [
+    "טל שיחק Rg1. טעות.",
+    "עם Qa6 היה רווח של נקודת חומר אחת.",
+    "עדיף: Qa6."
+   ],
+   "played": {
+    "from": "e1",
+    "to": "g1",
+    "san": "Rg1"
+   },
+   "best": {
+    "u": "d6a6",
+    "from": "d6",
+    "to": "a6",
+    "san": "Qa6"
+   },
+   "threat": null,
+   "bad": [
+    {
+     "fen": "2R4Q/5p2/3q2p1/3p1k1p/3P3P/5PPK/8/6r1 w - - 1 68",
+     "from": "e1",
+     "to": "g1",
+     "san": "Rg1",
+     "text": "השחור: הצריח Rg1."
+    },
+    {
+     "fen": "2R4Q/5p2/3q2p1/3p1k1p/3P1P1P/6PK/8/6r1 b - - 0 68",
+     "from": "f3",
+     "to": "f4",
+     "san": "f4",
+     "text": "הלבן: הרגלי f4."
+    },
+    {
+     "fen": "2R4Q/5p2/3q2p1/3p1k1p/3P1P1P/6PK/8/4r3 w - - 1 69",
+     "from": "g1",
+     "to": "e1",
+     "san": "Re1",
+     "text": "השחור: הצריח Re1."
+    },
+    {
+     "fen": "4R2Q/5p2/3q2p1/3p1k1p/3P1P1P/6PK/8/4r3 b - - 2 69",
+     "from": "c8",
+     "to": "e8",
+     "san": "Re8",
+     "text": "הלבן: הצריח Re8."
+    },
+    {
+     "fen": "4r2Q/5p2/3q2p1/3p1k1p/3P1P1P/6PK/8/8 w - - 0 70",
+     "from": "e1",
+     "to": "e8",
+     "san": "Rxe8",
+     "text": "השחור: הצריח Rxe8 לוקח את הצריח ב־e8."
+    },
+    {
+     "fen": "4Q3/5p2/3q2p1/3p1k1p/3P1P1P/6PK/8/8 b - - 0 70",
+     "from": "h8",
+     "to": "e8",
+     "san": "Qxe8",
+     "text": "הלבן: המלכה Qxe8 לוקחת את הצריח ב־e8."
+    },
+    {
+     "fen": "4Q3/5p2/4q1p1/3p1k1p/3P1P1P/6PK/8/8 w - - 1 71",
+     "from": "d6",
+     "to": "e6",
+     "san": "Qe6",
+     "text": "השחור: המלכה Qe6."
+    }
+   ],
+   "good": [
+    {
+     "fen": "2R4Q/5p2/q5p1/3p1k1p/3P3P/5PPK/8/4r3 w - - 1 68",
+     "from": "d6",
+     "to": "a6",
+     "san": "Qa6",
+     "text": "השחור: המלכה Qa6."
+    },
+    {
+     "fen": "2R4Q/5p2/q5p1/3p1k1p/3P2PP/5P1K/8/4r3 b - - 0 68",
+     "from": "g3",
+     "to": "g4",
+     "san": "g4+",
+     "text": "הלבן: הרגלי g4+. שח."
+    },
+    {
+     "fen": "2R4Q/5p2/q5p1/3p3p/3P1kPP/5P1K/8/4r3 w - - 1 69",
+     "from": "f5",
+     "to": "f4",
+     "san": "Kf4",
+     "text": "השחור: המלך Kf4."
+    },
+    {
+     "fen": "2R5/5p2/q5pQ/3p3p/3P1kPP/5P1K/8/4r3 b - - 2 69",
+     "from": "h8",
+     "to": "h6",
+     "san": "Qh6+",
+     "text": "הלבן: המלכה Qh6+. שח."
+    },
+    {
+     "fen": "2R5/5p2/q5pQ/3p3p/3P2PP/5k1K/8/4r3 w - - 0 70",
+     "from": "f4",
+     "to": "f3",
+     "san": "Kxf3",
+     "text": "השחור: המלך Kxf3 לוקח את הרגלי ב־f3. הרעיון: לקיחת כלי לא מוגן."
+    },
+    {
+     "fen": "8/5p2/q5pQ/3p3p/3P2PP/2R2k1K/8/4r3 b - - 1 70",
+     "from": "c8",
+     "to": "c3",
+     "san": "Rc3+",
+     "text": "הלבן: הצריח Rc3+. שח."
+    },
+    {
+     "fen": "8/5p2/q5pQ/3p3p/3Pk1PP/2R4K/8/4r3 w - - 2 71",
+     "from": "f3",
+     "to": "e4",
+     "san": "Ke4",
+     "text": "השחור: המלך Ke4."
+    }
+   ],
+   "material": {
+    "bad": 0,
+    "good": 1
+   }
+  }
+ ]
+}

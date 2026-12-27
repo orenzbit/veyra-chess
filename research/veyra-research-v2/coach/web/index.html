@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מאמן ללא AI</title>
+<meta name="claude:search" content="מאמן שחמט שמסביר טעויות על לוח אינטראקטיבי. בוחרים שיעור, רואים את הקו שקרה ואת הקו העדיף עם חצים, או משחקים מסע ומקבלים הסבר. ההסבר נכתב על ידי מנוע ותבניות קבועות, בלי מודל שפה.">
+<link rel="stylesheet" href="./cm-chessboard/chessboard.css">
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--card:#f5f5f7;--accent:#0066cc;--bad:#d9362f;--good:#218a4a;--warn:#d98200}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#3a3a3c;--card:#161617;--accent:#2997ff;--bad:#ff6961;--good:#4cd07d;--warn:#ffb340}}
+:root[data-theme="dark"]{--bg:#000;--fg:#f5f5f7;--mut:#a1a1a6;--line:#3a3a3c;--card:#161617;--accent:#2997ff;--bad:#ff6961;--good:#4cd07d;--warn:#ffb340}
+:root[data-theme="light"]{--bg:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--card:#f5f5f7;--accent:#0066cc;--bad:#d9362f;--good:#218a4a;--warn:#d98200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}.mut{color:var(--mut);font-size:14px}
+select,input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+button[aria-pressed="true"],button.main{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.4;cursor:default}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:12px}@media(min-width:760px){.grid{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+.wrap{position:relative;direction:ltr;width:100%;max-width:440px;margin:0 auto}#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}.card p{margin:0 0 8px}.card p:last-child{margin:0}
+bdi.san{direction:ltr;unicode-bidi:isolate;font-weight:600}.key span{display:inline-block;width:18px;height:4px;border-radius:2px;margin:0 4px 3px 12px}
+</style>
+</head>
+<body>
+<main>
+<h1>מאמן ללא AI</h1>
+<div class="mut">מנוע Chessy מנתח, וסקריפט קבוע כותב. אפשר לעקוב על הלוח או לשחק מסע בעצמך.</div>
+<div class="grid">
+<section>
+  <div class="wrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
+  <div class="row"><button id="tabBad">מה קרה</button><button id="tabGood">מה היה עדיף</button><button id="tabTry">תורך: שחק מסע</button></div>
+  <div class="row"><button id="prev">הקודם</button><button id="next" class="main">המסע הבא</button></div>
+  <div class="mut key" style="text-align:center"><span style="background:var(--bad)"></span>מה ששוחק<span style="background:var(--good)"></span>העדיף<span style="background:var(--warn)"></span>האיום</div>
+</section>
+<section>
+  <div class="card"><label for="pick" class="mut">23 טעויות ממשחקים של טל</label><select id="pick"></select></div>
+  <div class="card" id="summary" aria-live="polite"></div>
+  <div class="card" id="step" aria-live="polite"></div>
+  <details class="card"><summary>עמדה משלך</summary><p class="mut">הדבק FEN, טען, ושחק מסע על הלוח.</p><input id="fen" dir="ltr" placeholder="FEN"><div class="row"><button id="load">טען</button></div><p id="fenMsg" class="mut"></p></details>
+</section>
+</div>
+<p class="mut">המנוע רדוד (עומק 4 עד 6), ולכן קו או פסק יכולים להיות שגויים. משחקים: brianerdelyi/ChessPGN, CC0. לוח: cm-chessboard, MIT. כלים: Cburnett ו־Rfc1394, CC BY-SA 3.0, הותאמו בידי Stefan Haack. חוקים: js-chess-engine, MIT. מנוע: Chessy, MIT.</p>
+</main>
+<script src="./wasm-engine.js"></script>
+<script type="module" src="./ui.js"></script>
+</body>
+</html>

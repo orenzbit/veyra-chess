@@ -1,2 +1,4 @@
 # Intermediate files, rebuilt by the scripts. Not committed.
 work/
+# Built by coach/build.mjs from the vendored libraries. Not committed.
+dist/
