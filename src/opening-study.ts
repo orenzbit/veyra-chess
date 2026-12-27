@@ -1,7 +1,7 @@
 import {StudyBoard} from './study-board.js';
-import {familyName, idea, cue, pieceCue} from './study-text.js';
+import {idea, cue, pieceCue} from './study-text.js';
 import {initial,restore,advance,help,decisions,units,streak,type Run} from './study-flow.js';
-import {StudyPicker,studyTitle as titleOf} from './study-picker.js';
+import {StudyPicker,studyName} from './study-picker.js';
 import {studyCatalog} from './study-catalog.js';
 import {studyEco} from './study-eco.js';
 import {Owl} from './owl.js';
@@ -125,7 +125,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
  const message=card||busy?'':arrow&&promotion?'הכתירו את הרגלי ל'+promotion+'.':run.wrong?cue(Chess,step.fen,step.uci):run.hint===1?cue(Chess,step.fen,step.uci):
    run.hint===2?pieceCue(Chess,step.fen,step.uci):run.hint===3?'שחקו לפי החץ.':flash?prompts[phase]:'';
  const hintAvailable=!card&&!busy&&!run.wrong&&phase!=='learn'&&run.hint<3;
- const title=titleOf(op,line);
+ const title=studyName(line);
  const unit=(line.studySource==='practice'?'תרגיל המשך · ':line.studySource==='trap'?'מלכודת · ':'')+'יחידה '+(index+1)+' מתוך '+lines.length;
  const nextIndex=lines.findIndex((l,i)=>i>index&&!finished(l));
  const next=nextIndex<0?current:nextIndex;
@@ -136,7 +136,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
  return h('main',{className:'st-app',dir:'rtl',lang:'he','data-study':phase||'intro','data-study-id':op.id,'data-study-line':line.id,'data-study-source':line.studySource||'repertoire'},
   h('header',{className:'st-head'},
    btn(run?'→  למפת הקורס':'→  חזרה',run?()=>open(index):exit,'st-quiet',{disabled:!!busy,'aria-label':run?'למפת הקורס':'חזרה'}),
-   run?h('strong',null,familyName(op)):btn(familyName(op)+'  ⌄',()=>show(true),'st-family'),
+   run?h('strong',null,studyName(op)):btn(h(React.Fragment,null,studyName(op),'  ⌄'),()=>show(true),'st-family'),
    h('span',{className:'st-days'},days===1?'יום רצוף אחד':days+' ימי רצף')),
   h('div',{className:'st-layout'},
    h('section',{className:'st-stage'},
@@ -146,7 +146,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
     h('div',{className:'st-square'},
      h(StudyBoard,{Chess,fen,black,onMove:move,disabled:card||!!busy,arrow,wrong:!busy&&!reveal?run?.wrong:'',last:'',animate:busy?.reply?step.reply.uci:''}),
      overlay&&h('div',{className:'st-shade'},
-       h('section',{className:'st-card',role:'status'},
+       h('section',{className:'st-card'+(!run&&line.name.length>45?' st-long-title':''),role:'status'},
          owl(phase==='done'?'brilliant':'guide'),
          h('small',null,phase==='done'?'✦  '+(Math.max(0,100-run.cost))+' נקודות  ✦':unit),
          h('h1',null,overlay[0]),h('p',null,overlay[1]),
@@ -158,19 +158,19 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
     !card&&h('div',{className:'st-row st-meta'},h('span',null,unit),h('span',null,black?'משחקים בשחור':'משחקים בלבן'),h('span',null,Math.max(0,100-run.cost),' נקודות'))),
    !run&&h('aside',{className:'st-map'},
      h('small',null,'מסלול פתיחות   /   '+(black?'שחור':'לבן')),
-     h('h2',null,familyName(op)),
+     h('h2',null,studyName(op)),
      h('div',{className:'st-row'},h('strong',null,'יעד · '+Math.min(width,lines.length-start)+' יחידות'),h('span',null,lines.slice(start,start+width).filter(finished).length+' הושלמו')),
      bar(lines.slice(start,start+width).filter(finished).length,Math.min(width,lines.length-start)),
      h('ol',{className:'open-list','aria-label':'יחידות הפתיחה'},...lines.slice(start,start+width).map((l,i)=>{
        const n=i+start,locked=current>=0&&n>current&&n!==index;
-       return h('li',{key:l.id},btn(h(React.Fragment,null,h('b',null,finished(l)?'✓':n+1),h('span',null,titleOf(op,l)),
+       return h('li',{key:l.id},btn(h(React.Fragment,null,h('b',null,finished(l)?'✓':n+1),h('span',null,studyName(l)),
          h('small',null,n===index?'כעת':finished(l)?'הושלם':locked?'בהמשך':'הבא')),()=>open(n),'st-node',
          {disabled:locked&&!finished(l),'aria-current':n===index?'step':undefined}));
      })),
      h('div',{className:'st-row'},btn('→',()=>setMap(start-width),'',{'aria-label':'הקבוצה הקודמת',disabled:start===0}),
       h('span',null,count+' מתוך '+lines.length+' יחידות בקורס'),btn('←',()=>setMap(start+width),'',{'aria-label':'הקבוצה הבאה',disabled:start+width>=lines.length})),
      retry&&btn('חלק מהפתיחות לא נטענו · נסו שוב',retry,'st-library'),
-     btn(libraryCourse?h(React.Fragment,null,'תרגול חופשי בספרייה · ',h('bdi',{dir:'ltr'},libraryCourse.name)):'ספריית הקווים והתרגול החופשי',
+     btn(libraryCourse?h(React.Fragment,null,'תרגול חופשי בספרייה · ',studyName(libraryCourse)):'ספריית הקווים והתרגול החופשי',
        ()=>library(libraryCourse?.id,line.studyBase||line.id),'st-library open-item'))),
   bad&&h('div',{role:'alert'},'השמירה המקומית אינה זמינה כרגע.'),
   picker&&h(StudyPicker,{data,exit:()=>show(false),pick:(o,l)=>{

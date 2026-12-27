@@ -21,10 +21,8 @@ function restore(key,start,steps,side){
 }
 function add(arr,i){return [...new Set([...arr,i])];}
 function label(step){return '\u2066'+step.fen.split(' ')[5]+(step.color==='w'?'.':'…')+step.san+'\u2069';}
-const themes={Be3:'התקפה אנגלית',Bg5:'לחץ על הפרש',f3:'תמיכה במרכז',g4:'גמביט באגף',Rg1:'צריח באגף המלך',g3:'פיאנקטו',h3:'הכנת דחיפה',f4:'מרכז רגלים',Bc4:'לחץ על f7',Be2:'פיתוח שקט'};
 function routeTitle(r,i){
- const name=r.san.join(' ').startsWith(NAJDORF+' ')?themes[r.san[10]]:r.name.split(' (line ending')[0];
- return (i+1)+' · '+(name||'המשך')+' · '+Math.ceil(r.san.length/2)+' מסעים';
+ return (i+1)+' · \u2066'+r.name+'\u2069 · '+Math.ceil(r.san.length/2)+' מסעים';
 }
 
 function glyph(name){
@@ -61,7 +59,7 @@ function LessonToolbar({exit,title,routes,index,pick,color,setSide,whiteOnly}){
  }
  return h('header',{className:'lesson-bar'},
    h('button',{className:'lesson-exit',onClick:exit,'aria-label':'חזרה לפתיחות'},glyph('back'),'פתיחות'),
-   h('strong',{className:'lesson-title'},title),
+   h('strong',{className:'lesson-title',dir:'ltr',lang:'en'},title),
    h('div',{className:'route-menu',onBlur:e=>{if(!e.currentTarget.contains(e.relatedTarget))expand(false);}},
      h('button',{className:'route-trigger',ref:trigger,'aria-expanded':open,'aria-controls':'route-list',
        'aria-label':'בחירת מסלול תרגול',onClick:()=>expand(!open)},
@@ -116,7 +114,7 @@ function LoadedOpening({op,line,owner,Chess,analyze,exit,practice}){
  },[selection]);
  if(!steps.length)return h('div',{role:'alert'},'המסלול לא עבר בדיקת חוקיות.',h('button',{onClick:exit},'חזרה'));
  const pick=i=>choose({...selection,index:i,full:false});
- const title=naj?'סיציליאנית · ניידורף':op.name;
+ const title=naj?op.name+' · Najdorf':op.name;
  return h('main',{className:'opening-studio',dir:'rtl'},
   h(LessonToolbar,{exit,title,routes,index,pick,color,whiteOnly:steps.length===1,setSide:c=>choose({...selection,side:c})}),
   !Object.keys(practice).length&&h('div',{role:'alert'},'ההמשכים מהמנוע לא נטענו. אפשר לתרגל את קווי המקור.'),
@@ -255,7 +253,7 @@ function PathBoard({storage,steps,start,jump,Chess,analyze,side,naj,sample,index
       h('p',{dir:'ltr'},steps.slice(0,ply+(correct?1:0)).map(label).join(' ')),
       h('label',null,h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'התקדמות אוטומטית'),
       !naj&&jump>0&&button(start?'מהמסע הראשון':'ישירות להמשך המנוע',toggle),
-      naj&&button(start?'מהמסע הראשון':'מעמדת ניידורף',toggle),
+      naj&&button(start?'מהמסע הראשון':'מעמדת Najdorf',toggle),
       button('איפוס מסלול',restart),audio.controls),
      !saved&&h('small',{role:'alert'},'שמירה מקומית נכשלה. ההתקדמות זמינה במסך הזה בלבד.'))));
 }

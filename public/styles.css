@@ -1938,3 +1938,15 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
  .st-app .st-card h1{font-size:18px}
  .st-app .st-card p{font-size:14px}
 }
+.st-name{overflow-wrap:anywhere;unicode-bidi:isolate}
+.st-app .st-head :is(.st-family,strong){min-width:0;line-height:1.18;text-align:center}
+.st-app .st-map .st-node{grid-template-columns:34px minmax(0,1fr) auto}
+.st-app .st-card.st-long-title h1{font-size:clamp(16px,2.1vw,22px)}
+.st-app .st-card.st-long-title .st-owl{display:none}
+.st-app .st-picker .st-option-line>span{min-width:0}
+@media(max-width:500px){
+ .st-app .st-card.st-long-title{padding:10px}
+ .st-app .st-card.st-long-title h1{font-size:16px;margin-block:5px}
+ .st-app .st-card.st-long-title p{font-size:14px}
+ .st-app .st-head :is(.st-family,strong){font-size:13px}
+}

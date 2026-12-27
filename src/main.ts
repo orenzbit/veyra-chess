@@ -633,7 +633,7 @@ function OpeningsPage({user,onBack,onStartBotPractice,analyzePosition}){
         line&&h('select',{'aria-label':en?'Lesson variation':'וריאציה לשיעור',value:li,onChange:e=>{setLinePage(Math.floor(Number(e.target.value)/10));startLine(Number(e.target.value))}},
           lines.map((l,i)=>h('option',{key:l.id,value:i},l.name))),
         line?h('button',{className:'primary','data-path':'selected',onClick:()=>setSession({op,line})},en?'Start lesson':'לשיעור המודרך'):
-          najdorf&&h('button',{'data-path':'najdorf',onClick:()=>setSession({op:sicilian,line:najdorf})},en?'Example · Najdorf':'לדוגמה · ניידורף')),
+          najdorf&&h('button',{'data-path':'najdorf',onClick:()=>setSession({op:sicilian,line:najdorf})},en?'Example · Najdorf':'לדוגמה · Najdorf')),
       loadError&&h('div',{className:'panel',role:'alert'},h('p',null,en?'Could not load openings. Check your connection and try again.':'טעינת הפתיחות נכשלה. בדוק את החיבור ונסה שוב.'),h('button',{className:'primary',onClick:()=>setLoadTry(t=>t+1)},en?'Retry':'נסה שוב')),
       openingStreak.status!=='idle'&&h('section',{className:'panel','data-opening-streak':openingStreak.status,role:openingStreak.status==='error'?'alert':'status'},
         h('p',null,({

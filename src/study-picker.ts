@@ -1,4 +1,4 @@
-import {familyName,variantName} from './study-text.js';
+import {familyName as hebrewFamily,variantName as hebrewVariant} from './study-text.js';
 
 import {units} from './study-flow.js';
 const {createElement:h,useState,useEffect,useRef,useMemo}=React;
@@ -12,8 +12,9 @@ const aliases:Record<string,string[]>={
 };
 const normalize=(value:any)=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f\u2066-\u2069]/g,'')
  .toLowerCase().replace(/defence/g,'defense').replace(/\b\d+\.+/g,' ').replace(/[־–—.,:()-]/g,' ').replace(/\s+/g,' ').trim();
-export function studyTitle(op:any,line:any):string{
- return variantName(op,line).replace(/־([אבגדהוזח])([1-8])/g,(_,f,r)=>'־\u2066'+'abcdefgh'['אבגדהוזח'.indexOf(f)]+r+'\u2069');
+// Use the original catalog text in the UI. Translations are search aliases only.
+export function studyName(item:{name:string}){
+ return h('bdi',{dir:'ltr',lang:'en',className:'st-name'},item.name);
 }
 // A short SAN ending distinguishes branches even when their traditional names coincide.
 function ending(line:any){
@@ -29,10 +30,10 @@ function indexOfCatalog(data:any[]){
  if(!indexes.has(data)){
    const entries=[];
    for(const op of data){
-     const family=[familyName(op),op.name,op.id].map(normalize);
+     const family=[hebrewFamily(op),op.name,op.id].map(normalize);
      entries.push({kind:'family',op,names:family,text:family.join(' ')});
      for(const line of units(op)){
-       const names=[line.name,studyTitle(op,line),...(line.studyAliases||[])].map(normalize);
+       const names=[line.name,hebrewVariant(op,line),...(line.studyAliases||[])].map(normalize);
        const san=normalize(line.moves.map(m=>m[0]).join(' '));
        entries.push({kind:'variation',op,line,names,san,text:[...family,...names,line.eco,san].join(' ')});
      }
@@ -63,7 +64,7 @@ export function StudyPicker({data,pick,exit}:any){
   const pageItems=items.slice(offset,offset+pageSize);
   const close=()=>{setBrowse(null);exit()};
   return h('dialog',{ref,className:'st-picker',onCancel:(e:any)=>{e.preventDefault();close()},'aria-label':'בחירת פתיחה'},
-    h('div',{className:'st-row'},h('h2',null,browse?familyName(browse):'בחירת פתיחה'),
+    h('div',{className:'st-row'},h('h2',null,browse?studyName(browse):'בחירת פתיחה'),
       browse&&h('button',{type:'button',onClick:()=>{setBrowse(null);search('');page(0)},'aria-label':'חזרה לכל הפתיחות'},'← לכל הפתיחות'),
       h('button',{type:'button',onClick:close},'סגירה')),
     h('input',{placeholder:browse?'חיפוש ביחידות הפתיחה':'שם, קוד פתיחה או רצף מסעים',type:'search','aria-label':'חיפוש פתיחה',value:q,onChange:(e:any)=>{search(e.target.value);page(0)}}),
@@ -74,10 +75,10 @@ export function StudyPicker({data,pick,exit}:any){
       const label=extra==='practice'?'תרגול':extra==='authored'?'קו נוסף':extra==='trap'?'מלכודת':null;
       return item.kind==='family'?h('div',{className:'st-option',key,onClick:()=>pick(op)},
         h('button',{type:'button',className:'st-option-main',onClick:(e:any)=>{e.stopPropagation();pick(op)},'data-study-family':op.id},
-          h('span',null,familyName(op)),h('small',null,op.color==='w'?'לבן':'שחור')),
-        h('button',{type:'button',className:'st-option-browse',onClick:(e:any)=>{e.stopPropagation();setBrowse(op);search('');page(0)},'aria-label':'עיון בכל היחידות של '+familyName(op),title:'עיון בכל היחידות'},op.lines.length===1?'יחידה אחת':op.lines.length+' יחידות')):
+          studyName(op),h('small',null,op.color==='w'?'לבן':'שחור')),
+        h('button',{type:'button',className:'st-option-browse',onClick:(e:any)=>{e.stopPropagation();setBrowse(op);search('');page(0)},'aria-label':'עיון בכל היחידות של '+op.name,title:'עיון בכל היחידות'},op.lines.length===1?'יחידה אחת':op.lines.length+' יחידות')):
         h('button',{type:'button',className:'st-option st-option-line',key,onClick:()=>pick(op,line),'data-study-variation':line.id},
-          h('span',null,studyTitle(op,line),h('small',null,[!browse&&familyName(op),line.eco,label].filter(Boolean).join(' · '))),h('bdi',{className:'st-san',dir:'ltr'},ending(line)))
+          h('span',null,studyName(line),h('small',null,!browse&&studyName(op),!browse&&(line.eco||label)&&' · ',[line.eco,label].filter(Boolean).join(' · '))),h('bdi',{className:'st-san',dir:'ltr'},ending(line)))
     }),
     h('div',{className:'st-row'},items.length>0&&h('small',null,(offset+1)+'–'+(offset+pageItems.length)+' מתוך '+items.length),offset>0&&h('button',{type:'button',onClick:()=>page(Math.max(0,offset-pageSize))},'הקודם'),
       offset+pageSize<items.length&&h('button',{type:'button',onClick:()=>page(offset+pageSize)},browse?'עוד יחידות':'עוד פתיחות')));
