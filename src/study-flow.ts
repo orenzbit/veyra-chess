@@ -3,7 +3,7 @@ import {replay, type Step} from './opening-path.js';
 
 export function units(op:any) {
   const core=new Set(coreLines({lines:op.lines.filter(l=>!l.studySource)}));
-  const rank=(l:any)=>!l.studySource?0:l.studySource==='practice'?2:1;
+  const rank=(l:any)=>l.studySource==='game'?-1:!l.studySource?0:l.studySource==='practice'?2:1;
   return [...op.lines].sort((a,b)=>rank(a)-rank(b) || Number(core.has(b))-Number(core.has(a)) ||
     a.moves.length-b.moves.length);
 }

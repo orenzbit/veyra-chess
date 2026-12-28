@@ -8,6 +8,7 @@ import {Owl} from './owl.js';
 import {DecisionLine,checkDecision,decisionHints,MoveEntry} from './decision.js';
 import {useLessonAudio} from './lesson-audio.js';
 import { drawBoardArrowsAligned, type BoardArrow } from './board-arrows.js';
+import { attachLegalTargets } from './legal-targets.js';
 import type { TiltClockReport } from './dna-tilt-clock.js';
 import type { InProgressLessonSnapshot, LessonFollowUpTracker, UserEvolutionState } from './evolution-store.js';
 import {
@@ -43,8 +44,10 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
   const boardRef = useRef(null);
   const onMoveRef = useRef(onUserMove);
   const interactiveRef = useRef(interactive);
+  const fenRef = useRef(fen);
   onMoveRef.current = onUserMove;
   interactiveRef.current = interactive;
+  fenRef.current = fen;
 
   // Keep the Chessboard instance mounted across stage transitions (e.g. sparring -> done)
   // and gate move input via interactiveRef so cm-chessboard never crashes in moveInputAnimate!
@@ -60,6 +63,7 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
       style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 180 },
     });
     boardRef.current = b;
+    const detachTargets = attachLegalTargets(b, (globalThis as any).ChessLib.Chess, () => fenRef.current, () => interactiveRef.current);
     b.enableMoveInput((ev: any) => {
       if (!interactiveRef.current) return false;
       if (ev.type === 'moveInputStarted') return true;
@@ -70,6 +74,7 @@ export function CourseBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
     }, orientation === 'black' ? COLOR.black : COLOR.white);
 
     return () => {
+      detachTargets();
       try { b.disableMoveInput?.(); } catch {}
       try { b.destroy(); } catch {}
       boardRef.current = null;

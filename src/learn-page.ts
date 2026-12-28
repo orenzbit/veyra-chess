@@ -4,7 +4,8 @@ import { MoveDetails } from './move-details.js';
 import { getLang } from './i18n.js';
 import { buildCourses, nodeStates, nextPlannedNode, endgameResult, type CourseId, type PathNode, type PlanStep } from './learning-path.js';
 import { learnStreak, localDateKey, recordNodeDone, DAILY_GOAL, type LearnProgress } from './learn-progress.js';
-import { enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
+import { usesQuizTargets, enableQuizBoardInput, openingBoardExtensions } from './opening-board-input.js';
+import { attachLegalTargets } from './legal-targets.js';
 import { chooseBotMoveAsync } from './bot-worker-client.js';
 import { botNow } from './bot-time.js';
 import { endgameBotId, DEFAULT_ENDGAME_LEVEL, ENDGAMES } from './endgames.js';
@@ -25,13 +26,14 @@ function squarePoint(square: string, white: boolean) {
 
 /** The app's board (cm-chessboard, as on the openings and endgames pages) with an arrow overlay and optional move input. */
 function LearnBoard({ fen, white, arrows, onReady }: { fen: string; white: boolean; arrows: Array<[string, string]>; onReady?: (board: any) => void }) {
-  const ref = useRef(null); const board = useRef(null);
+  const ref = useRef(null); const board = useRef(null); const fenRef = useRef(fen); fenRef.current = fen;
   useEffect(() => {
     const { Chessboard, COLOR, BORDER_TYPE } = Lib();
     board.current = new Chessboard(ref.current, { position: fen, orientation: white ? COLOR.white : COLOR.black, responsive: true, assetsUrl: '/vendor/cm-chessboard/',
       style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 }, extensions: openingBoardExtensions() });
     onReady && onReady(board.current);
-    return () => { try { board.current.destroy(); } catch {} board.current = null; };
+    const detachTargets = onReady && !usesQuizTargets(board.current) ? attachLegalTargets(board.current, Chess(), () => fenRef.current, () => Boolean(board.current?.state?.inputWhiteEnabled || board.current?.state?.inputBlackEnabled)) : () => {};
+    return () => { detachTargets(); try { board.current.destroy(); } catch {} board.current = null; };
   }, [white]);
   useEffect(() => { board.current && board.current.setPosition(fen, true); }, [fen]);
   return h('div', { className: 'learn-board' }, h('div', { ref }),

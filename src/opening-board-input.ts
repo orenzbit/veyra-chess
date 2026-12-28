@@ -1,6 +1,11 @@
 // Board move input for the opening quiz. The user drags or clicks a move on the board; it is turned into SAN and judged by
 // quizMoveMatches, the same matcher as the typed-move field, so correct/incorrect, hints, completion and the streak behave the same.
 import { quizMoveMatches, type QuizChessCtor } from './opening-quiz.js';
+import { attachLegalTargets, legalTargetsFor } from './legal-targets.js';
+
+const targetBinding = new WeakMap<object, { hooks: QuizBoardHooks; detach: () => void }>();
+
+export const usesQuizTargets = (board: object) => targetBinding.has(board);
 
 export interface QuizBoardState {
   active: boolean; // quiz running and it is the trained side's turn
@@ -71,7 +76,10 @@ export function attachQuizBoardKeyboard(wrap: HTMLElement, boardEl: HTMLElement,
   selBox.className = 'quiz-kb-selected';
   const cursorBox = document.createElement('div');
   cursorBox.className = 'quiz-kb-cursor';
-  layer.append(selBox, cursorBox);
+  const targetLayer = document.createElement('div');
+  targetLayer.className = 'quiz-kb-targets';
+  layer.append(targetLayer, selBox, cursorBox);
+  const targetNodes: HTMLElement[] = [];
   const live = document.createElement('div');
   live.className = 'quiz-kb-live';
   live.setAttribute('role', 'status');
@@ -99,7 +107,39 @@ export function attachQuizBoardKeyboard(wrap: HTMLElement, boardEl: HTMLElement,
     box.style.top = `${rect.top - outer.top - wrap.clientTop + row * size}px`;
     box.style.width = box.style.height = `${size}px`;
   }
-  const render = () => { place(cursorBox, cursor); place(selBox, selected); };
+  function clearTargets() {
+    while (targetNodes.length) targetNodes.pop()?.remove();
+  }
+  function drawTargets(state: QuizBoardState) {
+    clearTargets();
+    if (!selected || !state.active) return;
+    const targets = legalTargetsFor(Chess, state.fen, selected);
+    const size = boardEl.getBoundingClientRect().width / 8;
+    for (const target of targets) {
+      const marker = document.createElement('span');
+      marker.className = target.capture ? 'quiz-kb-target quiz-kb-target-capture' : 'quiz-kb-target';
+      marker.setAttribute('aria-hidden', 'true');
+      place(marker, target.square);
+      if (target.capture) {
+        marker.style.left = `${parseFloat(marker.style.left) + size * 0.01}px`;
+        marker.style.top = `${parseFloat(marker.style.top) + size * 0.01}px`;
+        marker.style.width = marker.style.height = `${size * 0.98}px`;
+        marker.style.border = `${Math.max(1, size * 0.069)}px solid #15322665`;
+      } else {
+        marker.style.left = `${parseFloat(marker.style.left) + size * 0.33}px`;
+        marker.style.top = `${parseFloat(marker.style.top) + size * 0.33}px`;
+        marker.style.width = marker.style.height = `${size * 0.34}px`;
+        marker.style.background = '#16392959';
+      }
+      targetLayer.append(marker);
+      targetNodes.push(marker);
+    }
+  }
+  const render = () => {
+    place(cursorBox, cursor);
+    place(selBox, selected);
+    drawTargets(hooks.getState());
+  };
   function describe(square: string, fen: string): string {
     let piece: { type: string; color: string } | undefined;
     try { piece = new (Chess as any)(fen).get(square); } catch { piece = undefined; }
@@ -159,14 +199,18 @@ export function attachQuizBoardKeyboard(wrap: HTMLElement, boardEl: HTMLElement,
     const correct = judge(Chess, hooks, from, cursor, legal[0].promotion ? 'q' : undefined);
     say(t(correct ? 'Correct' : 'Not that move', correct ? 'נכון' : 'לא המהלך הזה'));
   }
-  const onPointer = () => { delete wrap.dataset.kb; };
+  const onPointer = () => { delete wrap.dataset.kb; selected = ''; clearTargets(); };
+  const onResize = () => render();
   wrap.addEventListener('keydown', onKey);
   wrap.addEventListener('pointerdown', onPointer);
   wrap.addEventListener('focus', setLabel);
+  window.addEventListener('resize', onResize);
   return () => {
     wrap.removeEventListener('keydown', onKey);
     wrap.removeEventListener('pointerdown', onPointer);
     wrap.removeEventListener('focus', setLabel);
+    window.removeEventListener('resize', onResize);
+    clearTargets();
     layer.remove();
     live.remove();
     wrap.removeAttribute('tabindex');
@@ -178,6 +222,13 @@ export function attachQuizBoardKeyboard(wrap: HTMLElement, boardEl: HTMLElement,
 
 /** (Re)enables drag/click input for the trained side. Safe to call again when the opening or colour changes. */
 export function enableQuizBoardInput(board: any, color: unknown, Chess: QuizChessCtor, hooks: QuizBoardHooks): void {
+  let binding = targetBinding.get(board);
+  if (!binding) {
+    binding = { hooks, detach: () => {} };
+    binding.detach = attachLegalTargets(board, Chess, () => binding!.hooks.getState().fen, () => binding!.hooks.getState().active);
+    targetBinding.set(board, binding);
+    board.state?.extensionPoints?.destroy?.push(binding.detach);
+  } else binding.hooks = hooks;
   try { board.disableMoveInput(); } catch { /* not enabled yet */ }
   board.enableMoveInput((ev: any) => {
     if (ev.type === 'moveInputStarted') return hooks.getState().active && !(board.isPromotionDialogShown && board.isPromotionDialogShown());

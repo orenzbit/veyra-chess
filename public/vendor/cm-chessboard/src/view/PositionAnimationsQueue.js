@@ -87,7 +87,9 @@ export class PositionsAnimation {
         this.view = view
         if (fromPosition && toPosition) {
             this.animatedElements = this.createAnimation(fromPosition.squares, toPosition.squares)
-            this.duration = duration
+            // Veyra: respond on the first frame and avoid a long lock after a click.
+            this.duration = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : Math.min(195, duration)
+            this.startTime = performance.now()
             this.callback = callback
             this.frameHandle = requestAnimationFrame(this.animationStep.bind(this))
         } else {
@@ -174,11 +176,8 @@ export class PositionsAnimation {
         if(!this.view || !this.view.chessboard.state) { // board was destroyed
             return
         }
-        if (!this.startTime) {
-            this.startTime = time
-        }
-        const timeDiff = time - this.startTime
-        if (timeDiff <= this.duration) {
+        const timeDiff = Math.max(0, time - this.startTime)
+        if (timeDiff < this.duration) {
             this.frameHandle = requestAnimationFrame(this.animationStep.bind(this))
         } else {
             cancelAnimationFrame(this.frameHandle)
@@ -195,10 +194,7 @@ export class PositionsAnimation {
             return
         }
         const t = Math.min(1, timeDiff / this.duration)
-        let progress = t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t // easeInOut
-        if (isNaN(progress) || progress > 0.99) {
-            progress = 1
-        }
+        const progress = 1 - (1 - t) ** 3 // ease out, no initial pause
         this.animatedElements.forEach((animatedItem) => {
             if (animatedItem.element) {
                 switch (animatedItem.type) {

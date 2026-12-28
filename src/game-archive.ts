@@ -15,6 +15,7 @@ export interface ArchivedGame {
   timeClass: string;
   timeControlLabel: string;
   opening: string;
+  openingUrl?: string;
   moveCount: number;
   finishReason: string;
   url: string;
@@ -160,6 +161,8 @@ function normalizeGame(pgn: string, source: ArchiveProvider, playerUsername: str
     timeClass: String(raw?.time_class || inferTimeClass(timeControl, event)),
     timeControlLabel: timeControlLabel(timeControl),
     opening: openingFromPgn(pgn),
+    ...(source === 'chesscom' && typeof raw?.eco === 'string' && raw.eco.length <= 512
+      ? {openingUrl: raw.eco} : {}),
     moveCount: moveCountFromPgn(pgn),
     finishReason: finishReason(pgn, raw),
     url: sourceUrl

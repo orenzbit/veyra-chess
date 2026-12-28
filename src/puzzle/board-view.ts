@@ -1,5 +1,6 @@
 import {MoveMark, type MoveMarks} from '../move-mark.js';
 import {drawBoardArrowsAligned} from '../board-arrows.js';
+import {attachLegalTargets} from '../legal-targets.js';
 // Shared puzzle board (cm-chessboard + the rules layer). Used by the personal-training and Rush views.
 // The board is created once; input always goes through refs so it sees the current puzzle.
 const Chess = (window as any).ChessLib.Chess;
@@ -60,6 +61,7 @@ export function PuzzleBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
       style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
     });
     boardRef.current = b;
+    const detachTargets = attachLegalTargets(b, Chess, () => fenRef.current, () => !lockedRef.current);
     b.enableMoveInput((ev: any) => {
       if (lockedRef.current) return false;
       if (ev.type === 'moveInputStarted') return true;
@@ -71,7 +73,7 @@ export function PuzzleBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
       } catch { return false; }
       return onMoveRef.current(ev.squareFrom + ev.squareTo + (ev.promotion ? String(ev.promotion).toLowerCase() : '')) === 'correct';
     });
-    return () => { try { b.destroy(); } catch { /* already gone */ } };
+    return () => { detachTargets(); try { b.destroy(); } catch { /* already gone */ } };
   }, []);
 
   // New position: set it, and face the side that has to move.
