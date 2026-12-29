@@ -1959,3 +1959,8 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .st-app .st-from-game .st-mentor,.st-app .st-picker .st-origin button{justify-self:start;background:#86eebd14;border:1px solid #86eebd52;color:var(--mint,#93dec3);padding:8px 14px;min-height:40px;font-size:15px}
 .st-app .st-origin{margin-block:8px}
 .st-app .st-name{overflow-wrap:anywhere}
+
+.st-app .st-map .st-depth{display:block;width:100%;min-height:44px;margin-top:14px;border:1px solid #86eebd52;background:#86eebd0a;color:var(--mint);font-weight:600}
+.st-app .st-picker .st-filters{flex-wrap:wrap;gap:6px;margin-block:8px}
+.st-app .st-picker .st-filters [data-pick-depth]{border:1px solid #86eebd52;color:var(--mint);padding:8px 14px;min-height:40px;font-size:15px}
+.st-app .st-picker .st-filters button[aria-pressed=true]{background:var(--mint);color:#102722}

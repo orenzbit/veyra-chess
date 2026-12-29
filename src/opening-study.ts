@@ -1,3 +1,4 @@
+import {depthChapters,focusStart,depthIdea} from './study-depth.js';
 import {StudyBoard,motionMs,reducedMotion} from './study-board.js';
 import {idea, cue, pieceCue} from './study-text.js';
 import {initial,restore,advance,help,decisions,units,streak,type Run} from './study-flow.js';
@@ -23,27 +24,34 @@ function readExtras(key:string){
 }
 
 export function OpeningStudy(props:any){
- const [rows,setRows]=useState(null),[retry,reload]=useState(0);
+ const [depth,setDepth]=useState(null),[rows,setRows]=useState(null),[retry,reload]=useState(0);
  useEffect(()=>{
    const ctrl=new AbortController();
    let active=true;
    const timer=setTimeout(()=>ctrl.abort(),6000);
-   fetch('/data/study-eco.json',{signal:ctrl.signal}).then(res=>{
+   const extensions=fetch('/data/study-depth.json',{signal:ctrl.signal})
+     .then(res=>{if(!res.ok)throw Error();return res.json()})
+     .then(json=>{if(active)setDepth(json||{})})
+     .catch(()=>{if(active)setDepth({})});
+   const eco=fetch('/data/study-eco.json',{signal:ctrl.signal}).then(res=>{
      if(!res.ok)throw Error();
      return res.json();
    }).then(json=>{
      if(!Array.isArray(json)||!json.length||!json.every(r=>r && typeof r.name==='string' && typeof r.eco==='string' && Array.isArray(r.moves) && r.moves.length && r.moves.every(m=>typeof m==='string' && m)))throw Error();
      if(active)setRows(json);
-   }).catch(()=>{if(active)setRows([])}).finally(()=>clearTimeout(timer));
+   }).catch(()=>{if(active)setRows([])});
+   Promise.all([eco,extensions]).finally(()=>clearTimeout(timer));
    return ()=>{active=false;clearTimeout(timer);ctrl.abort()};
  },[retry]);
  const base=useMemo(()=>rows && studyEco(studyCatalog(props.data),rows),[props.data,rows]);
  const data=useMemo(()=>base && withPersonalCourses(base,props.personal),[base,props.personal]);
- if(!data)return h('div',{className:'st-app',dir:'rtl',role:'status'},'טוענים את מסלולי הפתיחות…');
- return h(StudySession,{...props,data,original:props.data,retry:!rows.length?()=>{setRows(null);reload(retry+1)}:null});
+ const chapters=useMemo(()=>data&&depthChapters(data,depth),[data,depth]);
+ if(!data||depth===null)return h('div',{className:'st-app',dir:'rtl',role:'status'},'טוענים את מסלולי הפתיחות…');
+ return h(StudySession,{...props,data,chapters,original:props.data,retry:!rows.length||chapters.filter(c=>!c.personal).length<base.length?
+   ()=>{setRows(null);setDepth(null);reload(retry+1)}:null});
 }
 
-function StudySession({data,original,retry,owner,Chess,done,complete,exit,library,requested,onOpened,bots,onStartBotPractice}:any){
+function StudySession({data,chapters,original,retry,owner,Chess,done,complete,exit,library,requested,onOpened,bots,onStartBotPractice}:any){
  const root='veyra.study.v1/'+encodeURIComponent(owner)+'/';
  const [selected,select]=useState(()=>{
    if(requested&&data.some(o=>o.id===requested.course))return requested.course;
@@ -56,8 +64,13 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
  const [extra,saveExtra]=useState(()=>readExtras(root+'extras'));
  const [chosen,setChosen]=useState(()=>requested?.course===selected?requested.unit:read(root+'active/'+selected)),[picker,show]=useState(false);
  useEffect(()=>{if(requested){store(root+'course',selected);onOpened?.()}},[]);
- const op=data.find(o=>o.id===selected)||data.find(o=>o.id==='italian')||data[0];
- const libraryCourse=original.find(o=>o.id===op.id);
+ // A failed extension download should leave the original family accessible.
+ // Never overwrite the saved selection while displaying a temporary fallback.
+ const op=data.find(o=>o.id===selected)||chapters.find(o=>o.id===selected)||
+   data.find(o=>'depth-'+o.id===selected)||data[0];
+ const depth=chapters.find(c=>c.depthOf===op.id);
+ const parent=data.find(c=>c.id===op.depthOf);
+ const libraryCourse=original.find(o=>o.id===(op.depthOf||op.id));
  const lines=useMemo(()=>units(op),[op]);
  const finished=(l:any)=>!!(l.studySource?extra:done)[op.id+'/'+l.id];
  const current=lines.findIndex(l=>!finished(l));
@@ -66,13 +79,14 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
  const line=lines[index],key=root+op.id+'/'+line.id+'/'+line.moves.map(m=>m[0]).join('.');
  const steps=useMemo(()=>{
    try{return decisions(Chess,op,line)}
-   catch(e){if(!op.personal)throw e;return []}
+   catch(e){if(!op.personal&&!op.depthOf)throw e;return []}
  },[op,line]);
  const [run,setRun]=useState(null as Run|null);
  const [busy,lock]=useState(null),[flash,signal]=useState(false),[bad,warn]=useState(false);
  const [reveal,showFix]=useState(false);
  const phase=run?.phase,card=!run||phase==='ready'||phase==='done';
- const step=steps[run?.index||0],black=(line.studyColor||op.color)==='b';
+ const focus=focusStart(line),offset=phase==='learn'||phase==='practice'?focus:0;
+ const step=steps[run?.index??focus],black=(line.studyColor||op.color)==='b';
  const saved=restore(read(key),steps.length);
  const count=lines.filter(finished).length;
  const width=5,first=Math.floor(index/width)*width;
@@ -110,7 +124,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
    const t=setTimeout(()=>{
      if(!busy.reply&&step.reply&&phase!=='hard'){lock({reply:true,ms:motionMs.reply});return}
      lock(null);showFix(false);
-     const next=advance(run,steps.length);
+     const next=advance(run,steps.length,focus);
      signal(next.phase!==phase || phase==='hard');
      commit(next);
    },reducedMotion()?0:busy.ms+18);
@@ -127,7 +141,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
    store(root+'course',course.id);select(course.id);
    open(l?units(course).indexOf(l):null,course);show(false);
  }
- if(!steps.length)return h('main',{className:'st-app',dir:'rtl'},h('p',null,'הקו השמור אינו תקין.'),btn('לפתיחות',()=>choose(data[0])));
+ if(steps.length<=focus)return h('main',{className:'st-app',dir:'rtl'},h('p',null,'הקו השמור אינו תקין.'),btn('לפתיחות',()=>choose(parent||data[0])));
  const record=line.personal||op.personal;
  const expert=record?.mentor&&HISTORICAL_BOT_EXPERTS[record.mentor.id];
  const canTrain=expert&&bots?.some(b=>b.id===expert.botId);
@@ -135,7 +149,7 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
  function begin(){
    window.scrollTo(0,0);
    setChosen(line.id);store(root+'active/'+op.id,line.id);setMap(null);signal(true);
-   commit(saved||initial());
+   commit(saved||initial(focus));
  }
  const fen=busy?(busy.reply?step.reply.after:step.after):step.fen;
  const arrow=card||busy?'':run.wrong?(reveal?step.uci:''):phase==='learn'||run.hint===3?step.uci:'';
@@ -144,13 +158,18 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
    run.hint===2?pieceCue(Chess,step.fen,step.uci):run.hint===3?'שחקו לפי החץ.':flash?prompts[phase]:'';
  const hintAvailable=!card&&!busy&&!run.wrong&&phase!=='learn'&&run.hint<3;
  const title=studyName(line);
- const unit=(line.studySource==='practice'?'תרגיל המשך · ':line.studySource==='trap'?'מלכודת · ':'')+'יחידה '+(index+1)+' מתוך '+lines.length;
+ const unit=(op.depthOf?'המשך · Chessy · ':line.studySource==='practice'?'תרגיל המשך · ':line.studySource==='trap'?'מלכודת · ':'')+'יחידה '+(index+1)+' מתוך '+lines.length;
  const nextIndex=lines.findIndex((l,i)=>i>index&&!finished(l));
  const next=nextIndex<0?current:nextIndex;
- const overlay=!run?[title,record&&!record.anchors.length?'שחזרו את המסעים מהמשחק שלכם. שם הפתיחה הגיע מהאתר בלבד.':idea(op,line),saved?'המשך':count===lines.length?'אימון חוזר':count?'המשך':'התחל אימון',begin]:
-   phase==='ready'?['המסלול ברור','עכשיו תרגלו בלי עזרה.','הבנתי',()=>{signal(true);commit(advance(run,steps.length))}]:
-   phase==='done'?[count===lines.length?'השלמת את הפתיחה!':'היחידה הושלמה!',count+' מתוך '+lines.length+' יחידות הושלמו',
-     next<0?'בחירת פתיחה נוספת':'הבא',()=>{open(next<0?null:next);if(next<0)show(true)}]:null;
+ const intro=run?null:op.depthOf?depthIdea(Chess,steps[focus]):record&&!record.anchors.length?'שחזרו את המסעים מהמשחק שלכם. שם הפתיחה הגיע מהאתר בלבד.':idea(op,line);
+ const overlay=!run?[title,intro,saved?'המשך':count===lines.length?'אימון חוזר':count?'המשך':'התחל אימון',begin]:
+   phase==='ready'?['המסלול ברור','עכשיו תרגלו בלי עזרה.','הבנתי',()=>{signal(true);commit(advance(run,steps.length,focus))}]:
+   phase==='done'?[count===lines.length?(op.depthOf?'השלמת את תרגילי ההמשך!':'השלמת את הפתיחה!'):'היחידה הושלמה!',count+' מתוך '+lines.length+' יחידות הושלמו',
+     next>=0?'הבא':depth?'לתרגילי ההמשך':'בחירת פתיחה נוספת',()=>{
+       if(next>=0)open(next);
+       else if(depth)choose(depth);
+       else {open(null);show(true)}
+     }]:null;
  return h('main',{className:'st-app',dir:'rtl',lang:'he','data-study':phase||'intro','data-study-id':op.id,'data-study-line':line.id,'data-study-source':line.studySource||'repertoire'},
   h('header',{className:'st-head'},
    btn(run?'→  למפת הקורס':'→  חזרה',run?()=>open(index):exit,'st-quiet',{disabled:!!busy,'aria-label':run?'למפת הקורס':'חזרה'}),
@@ -159,8 +178,8 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
   h('div',{className:'st-layout'},
    h('section',{className:'st-stage'},
     run&&!card&&h('div',{className:'st-strip'},
-      h('div',{className:'st-row'},h('strong',null,phases[phase]),h('span',null,phase==='hard'?'נותרו '+run.hard.length:('מסע '+(run.index+1)+' מתוך '+steps.length))),
-      bar(phase==='hard'?steps.length-run.hard.length:run.index,steps.length)),
+      h('div',{className:'st-row'},h('strong',null,phases[phase]),h('span',null,phase==='hard'?'נותרו '+run.hard.length:('מסע '+(run.index-offset+1)+' מתוך '+(steps.length-offset)))),
+      bar(phase==='hard'?steps.length-run.hard.length:run.index-offset,steps.length-offset)),
     h('div',{className:'st-square'},
      h(StudyBoard,{Chess,fen,black,onMove:move,disabled:card||!!busy,arrow,wrong:!busy&&!reveal?run?.wrong:'',last:'',animate:busy&&{...busy,uci:busy.reply?step.reply.uci:step.uci}}),
      overlay&&h('div',{className:'st-shade'},
@@ -196,10 +215,12 @@ function StudySession({data,original,retry,owner,Chess,done,complete,exit,librar
      })),
      h('div',{className:'st-row'},btn('→',()=>setMap(start-width),'',{'aria-label':'הקבוצה הקודמת',disabled:start===0}),
       h('span',null,count+' מתוך '+lines.length+' יחידות בקורס'),btn('←',()=>setMap(start+width),'',{'aria-label':'הקבוצה הבאה',disabled:start+width>=lines.length})),
+     depth&&btn('תרגילי המשך עם Chessy · '+depth.lines.length,()=>choose(depth),'st-depth',{'data-study-depth':true}),
+     parent&&btn('חזרה לקווי הפתיחה',()=>choose(parent),'st-depth',{'data-study-parent':true}),
      related&&btn(h(React.Fragment,null,'לכל יחידות ',studyName(related)),()=>choose(related),'st-library'),
      retry&&btn('חלק מהפתיחות לא נטענו · נסו שוב',retry,'st-library'),
      btn(libraryCourse?h(React.Fragment,null,'תרגול חופשי בספרייה · ',studyName(libraryCourse)):'ספריית הקווים והתרגול החופשי',
        ()=>library(libraryCourse?.id,line.studyBase||line.id),'st-library open-item'))),
   bad&&h('div',{role:'alert'},'השמירה המקומית אינה זמינה כרגע.'),
-  picker&&h(StudyPicker,{data,exit:()=>show(false),pick:choose}));
+  picker&&h(StudyPicker,{data,chapters,inDepth:!!op.depthOf,exit:()=>show(false),pick:choose}));
 }

@@ -14,8 +14,8 @@ export function decisions(Chess:any,op:any,line:any) {
 }
 export type Phase='learn'|'ready'|'practice'|'hard'|'recall'|'done';
 export type Run={phase:Phase,index:number,hard:number[],hint:number,cost:number,wrong:string};
-export function initial():Run {
-  return {phase:'learn',index:0,hard:[],hint:0,cost:0,wrong:''};
+export function initial(start=0):Run {
+  return {phase:'learn',index:start,hard:[],hint:0,cost:0,wrong:''};
 }
 export function restore(raw:string|null,n:number):Run|null {
   try {
@@ -34,17 +34,17 @@ export function help(s:Run,wrong=''):Run {
   const hard=s.hard.includes(s.index)?s.hard:[...s.hard,s.index];
   return wrong?{...s,hard,wrong}:{...s,hard,hint:s.hint+1,cost:s.cost+1};
 }
-export function advance(s:Run,n:number):Run {
+export function advance(s:Run,n:number,start=0):Run {
   const clean={...s,hint:0,wrong:''};
   if(s.phase==='done') return s;
-  if(s.phase==='ready')return {...clean,phase:'practice',index:0};
+  if(s.phase==='ready')return {...clean,phase:'practice',index:start};
   if(s.phase==='hard'){
     const hard=s.hard.slice(1);
     if(s.hint||s.wrong)hard.push(s.index);
     return {...clean,hard,index:hard[0]??0,phase:hard.length?'hard':'recall'};
   }
   if(s.index+1<n)return {...clean,index:s.index+1};
-  if(s.phase==='learn')return {...clean,phase:'ready',index:0};
+  if(s.phase==='learn')return {...clean,phase:'ready',index:start};
   if(s.hard.length)return {...clean,phase:'hard',index:s.hard[0]};
   return {...clean,index:0,phase:s.phase==='practice'?'recall':'done'};
 }
