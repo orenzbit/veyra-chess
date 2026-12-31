@@ -8,7 +8,7 @@ export function Drawer({en,go,learn,page}:any){
     h('rect',{x:2,y:4,width:20,height:16,rx:3}),h('path',{d:'M9 4v16'}));
   const groups=[
     [t('ניתוח','Review'),['archive','ארכיון','Archive'],['review','לוח וניתוח','Board & review'],['dna','סקירת DNA','Chess DNA'],['analyze-yourself','נתח את זה בעצמך','Analyze it yourself']],
-    [t('משחק','Play'),['bots','בוטים','Bots'],['legends','אגדות','Legends'],['blindfold','שחמט עיוור','Blindfold'],['clock','שעון','Clock']],
+    [t('משחק','Play'),['bots','בוטים','Bots'],['legends','אגדות','Legends'],['blindfold','ראיית וריאנטים','Visualisation'],['clock','שעון','Clock']],
     [t('אימון','Train'),['puzzles','פאזלים','Puzzles'],['courses','קורסים','Courses'],['openings','פתיחות','Openings'],['adaptive','Adaptive','Adaptive'],...(learn?[['learn','למידה','Learn']]:[])],
     [t('התקדמות','Progress'),['daily-streak','רצף יומי','Daily streak'],['stats','סטטיסטיקות','Statistics']],
     [t('כלים והגדרות','Tools & settings'),['windows','Windows','Windows'],['account','חשבון','Account']]

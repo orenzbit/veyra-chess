@@ -28,6 +28,7 @@ import { ChessClockPage } from './chess-clock.js';
 import {PracticeLine} from './practice-line.js';
 import {MateCourse} from './mate-course.js';
 import { PuzzlesPage, readBest as readPuzzleBest, writeBest as writePuzzleBest } from './puzzle-page.js';
+import { VisionPage } from './vision-page.js';
 import { BlindfoldTrainingPage } from './blindfold-page.js';
 import { copyGameWithHistory } from './game-copy.js';
 import { LegendsPage } from './legends-page.js';
@@ -1733,7 +1734,7 @@ function App(){
          h('h2',null,activeArchiveUsername?(enUI?'No review ready for yesterday':'עדיין אין סקירה למשחקי אתמול'):(enUI?'Let’s review your games':'בוא ננתח יחד את המשחקים שלך'))),
          h('button',{onClick:()=>activeArchiveUsername?runDailyReview({force:true}):navigate('archive')},activeArchiveUsername?(enUI?'Check again':'בדוק שוב'):(enUI?'Connect games':'חיבור חשבון משחקים'))),
      h(Progress,{key:JSON.stringify([authUser.id,archiveProvider,activeArchiveUsername]),games:archiveGames,provider:archiveProvider,name:activeArchiveUsername,owner:authUser.id,en:enUI,archive:()=>navigate('archive')}),
-     h('div',{className:'vc-shortcuts'},...['archive','bots','review','puzzles'].map((key,i)=>h('button',{key,'data-home-destination':key,onClick:()=>navigate(key)},(enUI?['My games','Play','Review','Train']:['המשחקים שלי','שחק עכשיו','לוח וניתוח','אימון'])[i])))
+     h('div',{className:'vc-shortcuts'},...['archive','bots','review','puzzles','blindfold'].map((key,i)=>h('button',{key,'data-home-destination':key,onClick:()=>navigate(key)},(enUI?['My games','Play','Review','Train','Visualisation']:['המשחקים שלי','שחק עכשיו','לוח וניתוח','אימון','ראיית וריאנטים'])[i])))
    )):h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});
  if(authStage==='reset'||authStage==='forgot'){const token=authStage==='reset'?(new URLSearchParams(location.search).get('reset')||''):'';return h(PasswordResetPage,{token,onDone:()=>{if(token){try{history.replaceState(null,'',location.pathname);}catch{}}setAuthStage('auth');setAuthMode('login');}});}
  if(authStage==='welcome') return home();
@@ -1857,6 +1858,7 @@ function App(){
  }
 
   if(page==='legends') return h(LegendsPage,{bots,onBack:()=>setPage('archive'),chooseBotMove,onBlindfold:()=>{setBlindfoldBotId('tal');setPage('blindfold');},onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(reviewClocks(gamePgn,parsed.hist,dnaClockSeconds));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק האגדות נטען לסקירה הרגילה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את משחק האגדות לסקירה.');}}});
+   if(page==='blindfold'&&!blindfoldBotId) return h(VisionPage,{key:authUser?.id||'guest',userKey:authUser?.id,en:enUI,onBack:()=>setPage('home')});
    if(page==='blindfold') return h(BlindfoldTrainingPage,{bots,initialBotId:blindfoldBotId,onBack:()=>setPage('archive'),chooseBotMove,onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(reviewClocks(gamePgn,parsed.hist,dnaClockSeconds));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק השחמט העיוור נטען לסקירה רגילה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את המשחק לסקירה.');}}});
  if(page==='archive'){
    const dayKeys=Array.from(new Set(archiveGames.map(g=>g.date||'unknown')));
