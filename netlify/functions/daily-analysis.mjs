@@ -36,7 +36,7 @@ export function createHandler(deps={}){
           result=await userRpc(user,{p_action:'settings',p_zone:zone,p_at:at,p_first_day:localDay(now(),zone)});
         }else result=await userRpc(user,{p_action:'cancel'});
       }else result=await userRpc(user,{p_action:'state'});
-      return json(200,{ok:true,...result},NO_STORE);
+      return json(200,{ok:true,...result,ownerId:user.user_id},NO_STORE);
     }catch{console.error('daily-analysis settings unavailable');return fail(503,'daily_analysis_unavailable')}
   };
 }

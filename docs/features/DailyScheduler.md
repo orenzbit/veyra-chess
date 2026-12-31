@@ -22,3 +22,5 @@
 - node scripts/check-daily-analysis.mjs עבר 7 מתוך 7.
 - node scripts/check-daily-scheduler.mjs עבר 10 מתוך 10. הסכמה הופעלה ב־PGlite מקומי עם תפקידי בדיקה. מקור המשחקים, HTTP והשעונים הודמו. בדיקה אחת משלבת את מנוע Chessy האמיתי עם אחסון SQL.
 - node scripts/check-daily-analysis-providers.mjs עבר 6 מתוך 6: fixtures לשני הספקים, כשל מקור, מניעת host injection, session scope ובידוד reports עם SQL RPC ו־auth.uid.
+
+- The state response includes the server-authenticated ownerId so training can reject a report if a second tab changed accounts.

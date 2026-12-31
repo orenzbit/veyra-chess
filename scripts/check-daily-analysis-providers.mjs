@@ -39,6 +39,7 @@ test('settings endpoint enforces feature gate, session owner and server derived 
   assert.equal(off(event).then? (await off(event)).statusCode:0,503);
   const on=createHandler({env:{DAILY_ANALYSIS_ENABLED:'true'},currentSession:async()=>({user_id:owner,access_token:'user-jwt'}),now:()=>Date.parse('2026-03-27T00:00:00Z'),userRpc:async(user,body)=>{calls.push({user,body});return {enabled:true,timezoneId:'Asia/Jerusalem',atTime:'06:30',firstDay:'2026-03-27',cursorDay:'2026-03-27',latestReport:null}}});
   const response=await on(event);assert.equal(response.statusCode,200);assert.equal(calls[0].body.p_action,'settings');assert.equal(calls[0].body.p_first_day,'2026-03-27');assert.equal(calls[0].body.ownerId,undefined);assert.equal(calls[0].user.user_id,owner);
+  assert.equal(JSON.parse(response.body).ownerId,owner);
   const unauth=createHandler({env:{DAILY_ANALYSIS_ENABLED:'true'},currentSession:async()=>null,userRpc:assert.fail});
   assert.equal((await unauth({...event,httpMethod:'GET',queryStringParameters:{action:'state'}})).statusCode,401);
 });
