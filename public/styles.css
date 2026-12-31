@@ -1829,9 +1829,6 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .tricky-note{display:flex;align-items:center;gap:10px;line-height:1.5}
 .tricky-note strong{color:#d8b7ff}
 .tricky-note p{margin:5px 0}
-.naj-entry > div:first-child{flex:1 1 280px;min-width:0}
-.naj-entry select{flex:1 1 168px;max-width:100%;min-width:0;padding:10px;border:1px solid var(--hairline);border-radius:12px;background:var(--canvas-parchment);color:var(--ink);font:inherit}
-.naj-entry select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .vc-home .auto-daily{border-block:1px solid #93e2bd29;padding:14px 0;margin-block:12px}
 .auto-daily summary{cursor:pointer;font-weight:600;color:var(--mint)}
 .auto-daily p{line-height:1.6}
@@ -1841,3 +1838,6 @@ dialog.instant-practice{width:min(94vw,1060px);max-height:92dvh;margin:auto;padd
 .auto-daily .yd-board{width:min(52vw,216px);aspect-ratio:1}
 .auto-daily a{display:inline-block;color:var(--mint);margin-inline:12px}
 .auto-daily .schedule-report{margin-bottom:14px}
+.naj-entry > div:first-child{flex:1 1 280px;min-width:0}
+.naj-entry select{flex:1 1 168px;max-width:100%;min-width:0;padding:10px;border:1px solid var(--hairline);border-radius:12px;background:var(--canvas-parchment);color:var(--ink);font:inherit}
+.naj-entry select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}

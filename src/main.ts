@@ -1,4 +1,3 @@
-import { DailyAutomation } from './daily-automation.js';
 import { Drawer, Progress } from './dashboard.js';
 import { DailyPanel } from './daily-panel.js';
 import { MoveDetails } from './move-details.js';
@@ -7,6 +6,7 @@ import {reviewResult} from './review-result.js';
 import {ReviewArrowLegend,reviewMarks} from './review-controls.js';
 import {Owl} from './owl.js';
 import { launchCoursePractice, saveCourseGamePosition } from './course-practice-game.js';
+import { DailyAutomation } from './daily-automation.js';
 import { chooseOrenPlusMove } from './oren-plus.js';
 import { chooseBotMoveAsync as chooseBotMove, cancelBotMove, botMoveOnPage } from './bot-worker-client.js';
 import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
