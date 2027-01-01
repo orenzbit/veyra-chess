@@ -4,13 +4,21 @@ const h = React.createElement;
 type Report = ReturnType<typeof dailyHighlight>;
 
 function MiniBoard({report}: {report: Report}) {
-  const ref = React.useRef(null);
+  const ref = React.useRef(null), current=React.useRef(null);
   React.useEffect(()=>{
     const {Chessboard,COLOR,BORDER_TYPE}=(window as any).ChessBoardLib;
     const board=new Chessboard(ref.current,{position:report.fen,orientation:COLOR[report.game.playerColor],
       responsive:true,assetsUrl:'/vendor/cm-chessboard/',style:{borderType:BORDER_TYPE.none,cssClass:'default',pieces:{file:'pieces/standard.svg'}}});
-    return ()=>board.destroy();
-  },[report]);
+    current.current=board;
+    return ()=>{current.current=null;board.destroy()};
+  },[]);
+  React.useEffect(()=>{
+    const board=current.current;
+    if(!board)return;
+    const side=window.ChessBoardLib.COLOR[report.game.playerColor];
+    board.setPosition(report.fen,false);
+    if(board.getOrientation()!==side)board.setOrientation(side,false);
+  },[report.fen,report.game.playerColor]);
   return h('div',{ref,className:'yd-board','aria-hidden':true});
 }
 

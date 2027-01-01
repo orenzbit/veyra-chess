@@ -23,6 +23,7 @@ function squarePoint(square: string, white: boolean) {
   return white ? { x: f + 0.5, y: 8 - r + 0.5 } : { x: 7 - f + 0.5, y: r - 0.5 };
 }
 
+import {syncBoardPosition} from './board-controller.js';
 /** The app's board (cm-chessboard, as on the openings and endgames pages) with an arrow overlay and optional move input. */
 function LearnBoard({ fen, white, arrows, onReady }: { fen: string; white: boolean; arrows: Array<[string, string]>; onReady?: (board: any) => void }) {
   const ref = useRef(null); const board = useRef(null);
@@ -33,7 +34,7 @@ function LearnBoard({ fen, white, arrows, onReady }: { fen: string; white: boole
     onReady && onReady(board.current);
     return () => { try { board.current.destroy(); } catch {} board.current = null; };
   }, [white]);
-  useEffect(() => { board.current && board.current.setPosition(fen, true); }, [fen]);
+  useEffect(() => syncBoardPosition(board.current, fen, true), [fen, white]);
   return h('div', { className: 'learn-board' }, h('div', { ref }),
     arrows.length > 0 && h('svg', { className: 'learn-arrows', viewBox: '0 0 8 8', 'aria-hidden': 'true' },
       h('defs', null, h('marker', { id: 'learn-arrow-head', markerWidth: 3, markerHeight: 3, refX: 1.5, refY: 1.5, orient: 'auto' }, h('path', { d: 'M0,0 L3,1.5 L0,3 z', fill: 'var(--status-success, #2e9d5b)' }))),
@@ -98,7 +99,7 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
   const [fen, setFen] = useState(eg.fen); const [count, setCount] = useState({ hints: 0, mistakes: 0, correct: 0 });
   const [msg, setMsg] = useState(''); const [arrow, setArrow] = useState(null); const [busy, setBusy] = useState(false); const [won, setWon] = useState(false);
   // over: input closed (goal reached, or a failed try waiting to reset); gen: bumps on reset/unmount so late bot replies are dropped
-  const live = useRef({ fen: eg.fen, moves: 0, busy: false, over: false, gen: 0, dead: false }); const boardRef = useRef(null);
+  const live = useRef({ fen: eg.fen, moves: 0, busy: false, over: false, gen: 0, dead: false });
   useEffect(() => () => { live.current.dead = true; live.current.gen += 1; }, []);
   const later = (fn: () => void, ms: number) => setTimeout(() => { if (!live.current.dead) fn(); }, ms);
   const bot = (bots || []).find((b: any) => b.slug === endgameBotId(DEFAULT_ENDGAME_LEVEL) || b.id === endgameBotId(DEFAULT_ENDGAME_LEVEL)) || (bots || [])[0] || { elo: 2000 };
@@ -108,7 +109,7 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
     if (result === 'success') { live.current.over = true; setWon(true); return true; }
     if (result === 'fail') { setCount((c: any) => ({ ...c, mistakes: c.mistakes + 1 })); setMsg(t('זה לא מחזיק. נסה שוב מההתחלה.', 'That lets it slip. Try again from the start.'));
       live.current.over = true; live.current.gen += 1;
-      later(() => { live.current.moves = 0; live.current.over = false; show(eg.fen); boardRef.current && boardRef.current.setPosition(eg.fen, true); }, 900); return true; }
+      later(() => { live.current.moves = 0; live.current.over = false; show(eg.fen); }, 900); return true; }
     return false;
   };
   const ask = async (position: string) => (await chooseBotMoveAsync(position, bot, { ChessCtor: Chess(), deadlineAt: botNow() + BOT_THINK_MS })).move;
@@ -116,11 +117,11 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
     setWorking(true); const gen = live.current.gen;
     try {
       const mv = await ask(position); if (!mv || live.current.dead || gen !== live.current.gen || live.current.fen !== position) return;
-      const g = new (Chess())(position); g.move(mv); show(g.fen()); boardRef.current && boardRef.current.setPosition(g.fen(), true);
+      const g = new (Chess())(position); g.move(mv); show(g.fen());
       settle(endgameResult(Chess(), eg, g.fen(), live.current.moves));
     } catch { if (!live.current.dead) setMsg(t('הבוט לא ענה. נסה שוב.', 'The bot did not answer. Try again.')); } finally { if (!live.current.dead) setWorking(false); }
   }
-  const ready = (board: any) => { boardRef.current = board; board.enableMoveInput((ev: any) => {
+  const ready = (board: any) => { board.enableMoveInput((ev: any) => {
     if (ev.type === 'moveInputStarted') return !live.current.busy && !live.current.over;
     if (ev.type !== 'validateMoveInput') return true;
     const g = new (Chess())(live.current.fen); let mv = null;
@@ -129,7 +130,6 @@ function EndgamePracticeView({ node, bots, t, onDone }: any) {
     try { mv = g.move({ from: ev.squareFrom, to: ev.squareTo, promotion: legal.promotion ? 'q' : undefined }); } catch { return false; } // shortcut: always queens, add the promotion dialog if an underpromotion endgame is added
     if (!mv) return false;
     live.current.moves += 1; setArrow(null); setMsg(''); setCount((c: any) => ({ ...c, correct: c.correct + 1 })); show(g.fen());
-    later(() => board.setPosition(g.fen(), false), 0);
     if (!settle(endgameResult(Chess(), eg, g.fen(), live.current.moves))) void reply(g.fen());
     return true;
   }, white ? Lib().COLOR.white : Lib().COLOR.black); };

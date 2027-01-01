@@ -1,0 +1,2 @@
+## Veyra chessboards
+Follow [BOARD_STANDARD.md](docs/features/BOARD_STANDARD.md) for every board, including boards in new courses. Preserve the original standard pieces, board colours, and orientation. Never introduce the cat set. Reuse the shared board controller, legal dots and capture rings. Keep existing tests intact. Verify motion and actual input in Chromium before publishing a board change.

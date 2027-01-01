@@ -1,6 +1,6 @@
 // Blindfold training reuses the canonical Veyra chess rules and bot chooser.
 // Only the board's display FEN is masked; game state and PGN remain complete.
-import { blindfoldDisplayFen } from './blindfold-visibility.js';
+import { blindfoldDisplayFen, blindfoldLegalTargets } from './blindfold-visibility.js';
 import { blindfoldReviewPgn, botAcceptsDraw, copyGameWithHistory, manualGameEnd, moveRows, naturalGameEnd, type GameEnd, type ManualEndKind } from './blindfold-game-end.js';
 import { botMoveOnPage, cancelBotMove, isBotMoveCancelled, type BotMoveChooser } from './bot-worker-client.js';
 
@@ -112,7 +112,7 @@ export function BlindfoldTrainingPage({ bots, onBack, onReview, chooseBotMove, i
   const chosenTier = BOT_TIERS.find((tier) => tier.key === botTier) || BOT_TIERS[0];
   const bot = existingBotForTier(bots, chosenTier);
   const legalDestinations = selected
-    ? game.moves({ verbose: true }).filter((move: any) => move.from === selected).map((move: any) => move.to)
+    ? blindfoldLegalTargets(game, level, selected, game.moves({ verbose: true }))
     : [];
   const history = game.history({ verbose: true });
   const orientationColor = playerSide === 'white' ? COLOR.white : COLOR.black;
@@ -361,7 +361,7 @@ export function BlindfoldTrainingPage({ bots, onBack, onReview, chooseBotMove, i
         key: square,
         role: 'gridcell',
         tabIndex: focusSquare === square ? 0 : -1,
-        className: 'blindfold-cell' + (selected === square ? ' selected' : '') + (legalDestinations.includes(square) ? ' legal' : '') + (lastMove && (lastMove.from === square || lastMove.to === square) ? ' last-move' : ''),
+        className: 'blindfold-cell' + (selected === square ? ' selected' : '') + (legalDestinations.some((target: any) => target.square === square) ? ' legal' : '') + (legalDestinations.some((target: any) => target.square === square && target.capture) ? ' capture' : '') + (lastMove && (lastMove.from === square || lastMove.to === square) ? ' last-move' : ''),
         'data-square': square,
         'aria-label': square,
         onFocus: () => setFocusSquare(square),

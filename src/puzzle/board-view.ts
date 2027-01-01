@@ -11,7 +11,7 @@ const useState = React.useState as <T>(v: T | (() => T)) => [T, (v: T | ((p: T) 
 const useRef = React.useRef as <T>(v: T) => { current: T };
 const useEffect = React.useEffect as (fn: () => void | (() => void), deps?: unknown[]) => void;
 
-const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+import {syncBoardPosition} from '../board-controller.js';
 const PROMO_PIECES = [
   { letter: 'q', name: 'מלכה', white: '♕', black: '♛' },
   { letter: 'r', name: 'צריח', white: '♖', black: '♜' },
@@ -56,7 +56,7 @@ export function PuzzleBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
   useEffect(() => {
     if (!hostRef.current) return;
     const b = new Chessboard(hostRef.current, {
-      position: START_FEN, orientation: COLOR.white, responsive: true, assetsUrl: '/vendor/cm-chessboard/',
+      position: fen, orientation: (orientation || fen.split(' ')[1]) === 'b' ? COLOR.black : COLOR.white, responsive: true, assetsUrl: '/vendor/cm-chessboard/',
       style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 200 },
     });
     boardRef.current = b;
@@ -80,23 +80,16 @@ export function PuzzleBoard({ correctSquare, wrongSquare, hintSquare, fen, orien
     if (!b) return;
     setPromo(null);
     const want = (orientation || fen.split(' ')[1]) === 'w' ? COLOR.white : COLOR.black;
-    try {
-      b.setPosition(fen, animate);
-      if (b.getOrientation() !== want) b.setOrientation(want, animate);
-    } catch { /* board is being torn down */ }
-  }, [fen,orientation]);
+    return syncBoardPosition(b,fen,animate,want);
+  }, [fen,orientation,animate]);
 
+  // The input handler already returned false for a promotion. The owner's
+  // verdict supplies the new FEN, including the chosen promotion piece.
   function choose(letter: string) {
     const p = promo; setPromo(null);
-    if (!p) return;
-    const verdict = onMoveRef.current(p.from + p.to + letter);
-    const b = boardRef.current;
-    if (!b) return;
-    if (verdict === 'correct') {
-      try { const c = new Chess(fenRef.current); c.move({ from: p.from, to: p.to, promotion: letter }); b.setPosition(c.fen(), true); } catch { b.setPosition(fenRef.current, true); }
-    } else b.setPosition(fenRef.current, true);
+    if (p) onMoveRef.current(p.from + p.to + letter);
   }
-  function cancel() { setPromo(null); const b = boardRef.current; if (b) b.setPosition(fenRef.current, true); }
+  function cancel() { setPromo(null); }
 
   const white = fen.split(' ')[1] === 'w';
   return h('div', null,

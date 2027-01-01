@@ -70,8 +70,11 @@ function Card({table,chapter,storage,next}){
     }
     return {id:initial,...fresh()};
   }
-  const [state,set]=useState(restore);
-  const [result,show]=useState(null);
+  // Native board events are not batched by the legacy React root. Commit the
+  // history and pending reply together so the defender never moves backwards.
+  const [{state,result},commit]=useState(()=>({state:restore(),result:null}));
+  const set=state=>commit(current=>({...current,state}));
+  const show=result=>commit(current=>({...current,result}));
   const [saved,save]=useState(true);
   const audio=useLessonAudio();
   const {moves,id,hint,helped,retries}=state;
@@ -102,9 +105,9 @@ function Card({table,chapter,storage,next}){
     let r;
     try{r=solveStep(Chess,fen,table,piece,uci);}catch{return false;}
     if(r.kind==='mate'||r.kind==='progress'){
-      set({...state,moves:[...moves,uci],hint:0});
+      commit({state:{...state,moves:[...moves,uci],hint:0},result:r.reply?r:null});
       audio.cue('correct');
-      if(r.reply)show(r);
+
     }else{
       show({...r,demo});
       if(!demo){
@@ -122,7 +125,7 @@ function Card({table,chapter,storage,next}){
       if(dest===id)dest=table.indexOf(distance,id+1);
       if(dest===-1)dest=table.indexOf(distance);
     }
-    show(null);set({id:dest,...fresh()});
+    commit({state:{id:dest,...fresh()},result:null});
   }
   const best=useMemo(()=>hint&&ready?shortestMove(Chess,fen,table,piece).move:null,[fen,hint,ready]);
   const staged=best?decisionHints(Chess,fen,best.uci):[];
