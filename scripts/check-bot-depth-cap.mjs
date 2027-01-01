@@ -61,6 +61,24 @@ async function main() {
   const rs = chooseBotMoveTimed(new Chess(shifted.join(' ')), positional, Chess, { deadlineAt: botNow() + 5000 });
   assert.equal(rs.depth, 0, `${positional.id}: impossible counters still find the book move through the scan`);
   console.log(`PASS: searchDepthCap parity — capped bot "${capped.id}" (cap ${capped.searchDepthCap}) stops at depth ${expectedDepth} in both the direct search and the worker path; uncapped bot "${uncapped.id}" still reaches depth ${uncappedExpected}.`);
+
+  // Stalemate regression (PR #192 review): a deep node with no legal moves is a draw, not a forced
+  // win/loss. Without scoring it 0 the search returns +-Infinity for such nodes, and a winning bot
+  // chases stalemate as if it were mate. Two probes:
+  // 1. White to move near a stalemate trap; the search must return a normal legal move.
+  const stalemateBot = manifest.find((b) => (b.elo || 0) >= 2400 && !(Number.isFinite(Number(b.searchDepthCap)) && Number(b.searchDepthCap) < 4));
+  assert.ok(stalemateBot, 'a depth-4 bot exists for the stalemate regression');
+  const TRAP_FEN = '5k2/8/5K2/8/8/8/8/5Q2 w - - 0 1'; // Kf6+Qf1 vs Kf8
+  const trapGame = new Chess(TRAP_FEN);
+  const trapReply = chooseBotMoveTimed(trapGame, stalemateBot, Chess, { deadlineAt: far });
+  assert.ok(trapReply.move, 'stalemate regression: the search returns a legal move near the stalemate trap instead of an Infinity-scored collapse');
+  assert.ok(trapGame.moves({ verbose: true }).some((m) => m.from === trapReply.move.from && m.to === trapReply.move.to && m.promotion === trapReply.move.promotion), 'stalemate regression: the returned move is legal in the position');
+  // 2. A true stalemate (side to move has no legal moves and is not in check) ends cleanly.
+  const TRUE_STALEMATE_FEN = '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1';
+  const probe = chooseBotMoveTimed(new Chess(TRUE_STALEMATE_FEN), stalemateBot, Chess, { deadlineAt: far });
+  assert.equal(probe.move, null, 'stalemate regression: a stalemate position returns no move');
+  assert.equal(probe.complete, true, 'stalemate regression: stalemate position completes cleanly');
+  console.log(`PASS: stalemate regression — depth-4 bot "${stalemateBot.id}" plays a legal move near the trap and a true stalemate returns move=null, not an Infinity score.`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });
