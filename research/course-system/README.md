@@ -22,3 +22,14 @@ node research/course-system/scripts/test-idea.mjs
 ## מגבלות
 - המנוע רדוד; הוא קובע אם מסע תקין ומה ה"למה", והוא יכול לטעות.
 - הרשת למדה ממשחקים של אמני שחמט. בעמדות של מתחילים הניבוי שלה פחות אמין.
+
+## Dec 31 2026 – the "method" build
+
+Three piles by game number: train 70%, practice 20% (`%10` = 0 or 5), sealed vault 10% (`%10` = 7, four envelopes).
+
+    (cd tal-net && cargo build --release)
+    sh scripts/make-bot.sh ../../Tal.pgn Tal work/tal/full       # one player, end to end
+    sh scripts/pretrain.sh work/pre                              # optional start from the OTHER players
+    KEEP=0.5 INIT=work/pre/others.bin LR=0.0004 FIXDECAY=0.05 sh scripts/make-bot.sh ../../Tal.pgn Tal work/tal/p50
+
+Numbers and limits: RESULTS-METHOD.md. Not wired into the browser pages yet.
