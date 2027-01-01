@@ -5,7 +5,7 @@ export function syncBoardPosition(board: any, fen: string, animate: boolean, ori
   queueMicrotask(() => {
     if (cancelled || !board?.view || !fen) return;
     void board.setPosition(fen, animate);
-    if (orientation && board.getOrientation() !== orientation) {
+    if (orientation && (board.boardTurning || board.getOrientation() !== orientation)) {
       void board.setOrientation(orientation, false);
     }
   });

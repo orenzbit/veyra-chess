@@ -27,11 +27,11 @@ with sync_playwright() as api:
         for n in range(int(os.getenv('ROUNDS','5'))):
             page.evaluate("""()=>{
               log.length=0;window.rootBoard=document.querySelector('.lesson-stage svg.cm-chessboard');
-              window.track=[];window.start=performance.now();
+              window.track=[];window.tracing=true;
               function sample(){
                 const k=rootBoard.querySelector('use[href$="#wk"],use[*|href$="#wk"]');
                 if(k)track.push(k.getBoundingClientRect().y);
-                if(performance.now()-start<1270)requestAnimationFrame(sample)
+                if(tracing)requestAnimationFrame(sample)
               }sample()
             }""")
             def square(s):return page.locator('.lesson-stage svg.cm-chessboard rect[data-square="'+s+'"]').first
@@ -47,10 +47,11 @@ with sync_playwright() as api:
                     else:square(sq).click(force=True)
             page.locator('[data-state=question][data-remaining="4"]').wait_for()
             page.wait_for_timeout(510)
+            page.evaluate("tracing=false")
             data=page.evaluate("""()=>({log,track,count:seen.size,same:rootBoard===document.querySelector('.lesson-stage svg.cm-chessboard')})""")
             trace=[e[2].split()[0] for e in data['log'] if e[0]=='setPosition']
             path=data['track']
-            print(width,n,data['count'],data['same'],trace,len(path),sum(y>x+1 for x,y in zip(path,path[1:])),flush=True)
+            print(width,n,data['count'],data['same'],trace,len(path),round(path[0]-path[-1],1),sum(y>x+1 for x,y in zip(path,path[1:])),flush=True)
             assert data['same'] and data['count']==1 and not errors,errors
             assert len(path)>3 and path[0]-path[-1]>18 and all(y<=x+1 for x,y in zip(path,path[1:])), 'Reversed white king motion'
             assert len(trace)==len(set(trace)) and len(trace)<=2

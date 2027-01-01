@@ -28,3 +28,28 @@ test('diagrams with no turn metadata support each side without inventing special
   assert.equal(from(diagram,'e7').get('e5'),false);
   assert.equal(from(diagram,'b1').get('c3'),false);
 });
+test('a rapid switch back while the board is turning preserves the latest side',async()=>{
+  const {managedBoard,syncBoardPosition}=await import('../dist/src/board-controller.js');
+  let finish;
+  class Board{
+    state={extensionPoints:{}};
+    view={};
+    context={addEventListener(){}};
+    position=new Chess().fen();
+    getPosition(){return this.position}
+    getOrientation(){return this.side||'w'}
+    positionAnimationsQueue={};
+    setOrientation(side){
+      this.boardTurning=true;
+      return new Promise(resolve=>{finish=()=>{this.side=side;this.boardTurning=false;resolve()}});
+    }
+  }
+  const b=new (managedBoard(Board))({addEventListener(){}});
+  syncBoardPosition(b,b.position,false,'b');
+  await Promise.resolve();
+  syncBoardPosition(b,b.position,false,'w');
+  await Promise.resolve();
+  finish();await Promise.resolve();
+  finish();await Promise.resolve();
+  assert.equal(b.getOrientation(),'w');
+});
