@@ -6,6 +6,7 @@ import {reviewResult} from './review-result.js';
 import {ReviewArrowLegend,reviewMarks} from './review-controls.js';
 import {Owl} from './owl.js';
 import { launchCoursePractice, saveCourseGamePosition } from './course-practice-game.js';
+import { DailyAutomation } from './daily-automation.js';
 import { chooseOrenPlusMove } from './oren-plus.js';
 import { chooseBotMoveAsync as chooseBotMove, cancelBotMove, botMoveOnPage } from './bot-worker-client.js';
 import { botBudgetMs, botThinkingDelayMs, botNow } from './bot-time.js';
@@ -1674,6 +1675,7 @@ function App(){
        h('section',{className:'yd'},h('div',{className:'yd-coach'},h(Owl,{kind:'best'}),
          h('h2',null,activeArchiveUsername?(enUI?'No review ready for yesterday':'עדיין אין סקירה למשחקי אתמול'):(enUI?'Let’s review your games':'בוא ננתח יחד את המשחקים שלך'))),
          h('button',{onClick:()=>activeArchiveUsername?runDailyReview({force:true}):navigate('archive')},activeArchiveUsername?(enUI?'Check again':'בדוק שוב'):(enUI?'Connect games':'חיבור חשבון משחקים'))),
+     h(DailyAutomation,{key:authUser.id,en:enUI,Chess}),
      h(Progress,{key:JSON.stringify([authUser.id,archiveProvider,activeArchiveUsername]),games:archiveGames,provider:archiveProvider,name:activeArchiveUsername,owner:authUser.id,en:enUI,archive:()=>navigate('archive')}),
      h('div',{className:'vc-shortcuts'},...['archive','bots','review','puzzles'].map((key,i)=>h('button',{key,'data-home-destination':key,onClick:()=>navigate(key)},(enUI?['My games','Play','Review','Train']:['המשחקים שלי','שחק עכשיו','לוח וניתוח','אימון'])[i])))
    )):h(HomePage,{signedIn:!!authUser,onSignIn:()=>{setAuthStage('auth');setAuthMode('login');},onNavigate:(destination:HomeDestination)=>destination==='dna'?openDnaPage():setPage(destination),createBoard:createHomeBoard,Brand:ProductBrand,LangButton:GlobalLanguageButton,dailyReview:activeDailyReview,dailyReviewConfigured:Boolean(activeArchiveUsername),onRunDailyReview:()=>runDailyReview({force:true}),onOpenDailyReview:openDailyReviewGame});

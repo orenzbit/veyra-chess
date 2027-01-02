@@ -111,6 +111,21 @@ export default async (request:Request, context:any)=>{
     }
     return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
   }
+  // Only the exact scheduler endpoint may use a fresh signed job request.
+  // The background function independently verifies this signature again.
+  if (url.pathname === '/.netlify/functions/daily-analysis-background') {
+    const secret=Deno.env.get('DAILY_ANALYSIS_JOB_SECRET');
+    const stamp=request.headers.get('x-daily-stamp') || '';
+    const signature=request.headers.get('x-daily-signature') || '';
+    if (request.method==='POST' && Deno.env.get('DAILY_ANALYSIS_ENABLED')==='true' &&
+        secret && secret.trim().length>=32 && /^\d{13}$/.test(stamp) &&
+        Math.abs(Date.now()-Number(stamp))<=120000 && /^[a-f0-9]{64}$/.test(signature)) {
+      const key=await crypto.subtle.importKey('raw',text.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+      const bytes=Uint8Array.from(signature.match(/../g)!,pair=>parseInt(pair,16));
+      if(await crypto.subtle.verify('HMAC',key,bytes,text.encode('daily-analysis:v1:'+stamp)))return context.next();
+    }
+    return new Response(null,{status:404,headers:{'cache-control':'no-store'}});
+  }
   const humanSecret=Deno.env.get('BOT_CHALLENGE_SECRET');
   if(!humanSecret) return new Response('Bot protection is not configured (BOT_CHALLENGE_SECRET missing).',{status:503,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex'}});
   const humanCookie=parseCookies(request.headers.get('cookie')||'')['__Host-human'];
