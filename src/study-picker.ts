@@ -56,10 +56,11 @@ function results(data:any[],browse:any,q:string){
 }
 
 /** Native dialog picker for opening families and exact study variations. */
-export function StudyPicker({data,pick,exit}:any){
+export function StudyPicker({data:catalog,chapters=[],inDepth=false,pick,exit}:any){
   const ref=useRef(null),[q,search]=useState(''),[offset,page]=useState(0),[browse,setBrowse]=useState(null as any);
   useEffect(()=>{ref.current.showModal();return ()=>ref.current?.close()},[]);
-  const [mine,toggle]=useState(false);
+  const [mine,toggle]=useState(false),[deep,setDeep]=useState(inDepth);
+  const data=deep?chapters:catalog;
   const personal=useMemo(()=>data.filter(o=>o.personal),[data]);
   const query=normalize(q.trim());
   const items=useMemo(()=>results(mine?personal:data,browse,query),[data,personal,mine,browse,query]);
@@ -69,15 +70,17 @@ export function StudyPicker({data,pick,exit}:any){
     h('div',{className:'st-row'},h('h2',null,browse?studyName(browse):'בחירת פתיחה'),
       browse&&h('button',{type:'button',onClick:()=>{setBrowse(null);search('');page(0)},'aria-label':'חזרה לכל הפתיחות'},'← לכל הפתיחות'),
       h('button',{type:'button',onClick:close},'סגירה')),
-    !!personal.length&&!browse&&h('div',{className:'st-row st-origin'},
-      h('button',{type:'button','aria-pressed':mine,onClick:()=>{toggle(!mine);page(0);search('')}},
-        mine?'כל הפתיחות':'מהמשחקים שלי · '+personal.length)),
+    !browse&&(!!personal.length||!!chapters.length)&&h('div',{className:'st-row st-filters'},
+      !!chapters.length&&h('button',{type:'button','data-pick-depth':true,'aria-pressed':deep,
+        onClick:()=>{setDeep(!deep);toggle(false);page(0)}},deep?'חזרה לקווי הפתיחה':'תרגילי המשך'),
+      !!personal.length&&h('span',{className:'st-origin'},h('button',{type:'button','aria-pressed':mine,onClick:()=>{toggle(!mine);page(0);search('')}},
+        mine?'כל הפתיחות':'מהמשחקים שלי · '+personal.length))),
     h('input',{placeholder:browse?'חיפוש ביחידות הפתיחה':'שם, קוד פתיחה או רצף מסעים',type:'search','aria-label':'חיפוש פתיחה',value:q,onChange:(e:any)=>{search(e.target.value);page(0)}}),
     !items.length&&h('p',null,'לא נמצאה פתיחה מתאימה.'),
     ...pageItems.map((item:any,index:number)=>{
       const op=item.op,line=item.line,key=(item.kind||'line')+':'+op.id+':'+(line?.id||index);
       const extra=line?.studySource;
-      const label=extra==='practice'?'תרגול':extra==='authored'?'קו נוסף':extra==='trap'?'מלכודת':null;
+      const label=extra==='depth'?'Chessy':extra==='practice'?'תרגול':extra==='authored'?'קו נוסף':extra==='trap'?'מלכודת':null;
       return item.kind==='family'?h('div',{className:'st-option',key,onClick:()=>pick(op)},
         h('button',{type:'button',className:'st-option-main',onClick:(e:any)=>{e.stopPropagation();pick(op)},'data-study-family':op.id},
           studyName(op),h('small',null,op.personal&&(op.personal.provider==='lichess'?'Lichess · ':'Chess.com · '),op.color==='w'?'לבן':'שחור')),
