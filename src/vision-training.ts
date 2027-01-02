@@ -74,16 +74,18 @@ export const ideas = [
 export function replay(Chess:any, fen:string, line:string[]) {
   const game = new Chess(fen);
   const frames = [pieces(game)];
+  const positions=[game.fen()];
   const names:string[] = [];
   for(const uci of line) {
     try {
       const move = game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});
       if(!move) break;
       frames.push(pieces(game));
+      positions.push(game.fen());
       names.push(move.san);
     } catch { break; }
   }
-  return {frames,names,illegal:names.length===line.length ? -1 : names.length};
+  return {frames,positions,names,illegal:names.length===line.length ? -1 : names.length};
 }
 export function firstMiss(frames:Board[], placed:Board) {
   const remaining = differences(frames[frames.length-1],placed);

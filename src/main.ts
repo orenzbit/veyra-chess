@@ -28,7 +28,7 @@ import { ChessClockPage } from './chess-clock.js';
 import {PracticeLine} from './practice-line.js';
 import {MateCourse} from './mate-course.js';
 import { PuzzlesPage, readBest as readPuzzleBest, writeBest as writePuzzleBest } from './puzzle-page.js';
-import { VisionPage } from './vision-page.js';
+import { VisionPage, VisionSummary } from './vision-page.js';
 import { BlindfoldTrainingPage } from './blindfold-page.js';
 import { copyGameWithHistory } from './game-copy.js';
 import { LegendsPage } from './legends-page.js';
@@ -1810,6 +1810,7 @@ function App(){
      h('header',{className:'topbar'},h(ProductBrand,{section:'Veyra Chess'}),drawer),
      h('main',{className:'dna-content'},
        h('section',{className:'dna-hero'},h('span',{className:'archive-eyebrow'},'CHESS DNA'),h('h1',null,'דוח סגנון המשחק שלך'),h('p',null,'ניתוח מבוסס מנוע של המשחקים האחרונים. כל סוג זמן מחושב בנפרד, והדוח לא יסומן כשמור אם השרת לא אישר את השמירה.')),
+       h(VisionSummary,{userKey:authUser?.id,en:enUI,onOpen:()=>{setBlindfoldBotId(null);setPage('blindfold')}}),
        h('section',{className:'dna-actions'},
          h('div',{className:'dna-user-row'},
            h('div',{className:'archive-provider-tabs'},
@@ -1858,7 +1859,7 @@ function App(){
  }
 
   if(page==='legends') return h(LegendsPage,{bots,onBack:()=>setPage('archive'),chooseBotMove,onBlindfold:()=>{setBlindfoldBotId('tal');setPage('blindfold');},onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(reviewClocks(gamePgn,parsed.hist,dnaClockSeconds));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק האגדות נטען לסקירה הרגילה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את משחק האגדות לסקירה.');}}});
-   if(page==='blindfold'&&!blindfoldBotId) return h(VisionPage,{key:authUser?.id||'guest',userKey:authUser?.id,en:enUI,onBack:()=>setPage('home')});
+   if(page==='blindfold'&&!blindfoldBotId) return h(VisionPage,{dailyReview:activeDailyReview,key:authUser?.id||'guest',userKey:authUser?.id,en:enUI,onBack:()=>setPage('home')});
    if(page==='blindfold') return h(BlindfoldTrainingPage,{bots,initialBotId:blindfoldBotId,onBack:()=>setPage('archive'),chooseBotMove,onReview:(gamePgn)=>{try{const parsed=makeBoardState(gamePgn);setPgn(gamePgn);setMoveClocks(reviewClocks(gamePgn,parsed.hist,dnaClockSeconds));setActiveArchiveGame(null);setGame(parsed.c);setHistory(parsed.hist);setSelected(parsed.hist.length?0:-1);setAnalysis(null);setStatus('משחק השחמט העיוור נטען לסקירה רגילה.');setPage('review');}catch{setStatus('לא הצלחתי להעביר את המשחק לסקירה.');}}});
  if(page==='archive'){
    const dayKeys=Array.from(new Set(archiveGames.map(g=>g.date||'unknown')));
