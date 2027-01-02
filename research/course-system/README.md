@@ -33,3 +33,21 @@ Three piles by game number: train 70%, practice 20% (`%10` = 0 or 5), sealed vau
     KEEP=0.5 INIT=work/pre/others.bin LR=0.0004 FIXDECAY=0.05 sh scripts/make-bot.sh ../../Tal.pgn Tal work/tal/p50
 
 Numbers and limits: RESULTS-METHOD.md. Not wired into the browser pages yet.
+
+## קורסים שאפשר לשחק (2.1.2027)
+
+דף אחד שנפתח בלי שרת: שלושה קורסים קצרים (משחק ומבחן) ושלושה ארוכים (8 משחקים ו־5 מבחנים).
+בכל תור של טל מנחשים את המסע, ואז את הסיבה (מתוך עובדות שהלוח מוכיח). בלי אדם ובלי מודל שפה.
+
+```
+node scripts/build-course.mjs analyze 0 2    # ועוד תהליך עם 1 2; איטי, נשמר לכל משחק
+node scripts/build-course.mjs assemble
+node scripts/bundle-course.mjs               # dist/course-tal.html
+node scripts/test-course.mjs data            # כל הקורסים
+node scripts/test-course.mjs play            # משחק בדפדפן
+```
+
+- `analyze` צריך את `work/tal/full/test.cands` (מ־`make-bot.sh`) כדי להציג את מה שהבוט היה משחק.
+- נבנו: 27 משחקים, 814 ניחושים, 641 שאלות "למה", 180 עמדות מבחן, 49,115 בדיקות בלי כשל.
+- הבוט מול טל בעמדות שלא ראה: 47.6% (301 מ־632); ברגעים המכריעים 78.2% (86 מ־110).
+- מגבלה: הציונים ממנוע רדוד. בממוצע 7.6 מסעים בעמדה נחשבים "טוב כמו של טל".
