@@ -6,6 +6,7 @@ const CS = new URL('../', import.meta.url).pathname, ROOT = new URL('../../../',
 const esbuild = await import(process.env.ESBUILD ?? '/opt/npm-tools/node_modules/esbuild/lib/main.js');
 copyFileSync(CS + 'web/course-ui.js', D + 'course-ui.js');
 copyFileSync(ROOT + 'src/move-class-style.ts', D + 'move-class-style.ts');
+copyFileSync(CS + 'web/board-controller.ts', D + 'board-controller.ts');
 const read = (f) => readFileSync(f, 'utf8');
 const { outputFiles } = await esbuild.build({ entryPoints: [D + 'course-ui.js'], bundle: true, format: 'esm', write: false, legalComments: 'inline', charset: 'utf8', treeShaking: true });
 const licenses = ['cm-chessboard/LICENSE', 'LICENSE-js-chess-engine.txt'].map((f) => `${f}\n${read(D + f)}`).join('\n').replaceAll('--', '- -');

@@ -1,6 +1,11 @@
 import { Chessboard, COLOR, INPUT_EVENT_TYPE, BORDER_TYPE } from './cm-chessboard/src/Chessboard.js';
 import { Chess } from './chess-compat.js';
 import { moveClassBadgeHtml, moveClassLabel } from './move-class-style.ts';
+import { managedBoard } from './board-controller.ts';
+
+// the site's board adapter: one movement per move, and dots on the legal squares
+const Board = managedBoard(Chessboard);
+window.ChessLib = { Chess };
 
 const { courses, reasons } = JSON.parse(document.getElementById('data').textContent);
 const STORE = 'veyra-course-tal-v1';
@@ -47,7 +52,7 @@ function home() {
     card.dataset.course = c.id;
     cards.append(card);
   }
-  main.replaceChildren(el('h1', '', 'הקורסים של טל'), el('p', 'muted', 'בכל תור של טל אתה מנחש את המהלך, ואז למה הוא שיחק אותו.'), cards);
+  show('home', el('h1', '', 'הקורסים של טל'), el('p', 'muted', 'בכל תור של טל אתה מנחש את המהלך, ואז למה הוא שיחק אותו.'), cards);
 }
 
 function coursePage(c) {
@@ -62,15 +67,18 @@ function coursePage(c) {
     b.dataset.item = it.id;
     list.append(b);
   }
-  main.replaceChildren(el('h1', '', c.title), el('p', 'muted', c.long ? 'קורס ארוך. אפשר לעצור ולחזור מאותו מקום.' : 'קורס קצר: משחק אחד ומבחן.'), list);
+  show(c.id, el('h1', '', c.title), el('p', 'muted', c.long ? 'קורס ארוך. אפשר לעצור ולחזור מאותו מקום.' : 'קורס קצר: משחק אחד ומבחן.'), list);
 }
 
 /* ---------- the board screen ---------- */
 let V = null; // the open board screen
 let where = null; // what is on screen, so that an updated page can reopen it
-function leave() { if (V) { V.dead = true; V.board.destroy(); V = null; } }
+const places = new Map();
+let listed = null; // which list is on screen
+function show(list, ...nodes) { main.replaceChildren(...nodes); listed = list; scrollTo(0, places.get(list) ?? 0); }
+function leave() { if (listed) { places.set(listed, scrollY); listed = null; } if (V) { V.dead = true; V.board.destroy(); V = null; } }
 
-function screen(title, orientation) {
+function screen(title, orientation, position) {
   leave();
   const boardEl = el('div'); boardEl.id = 'board';
   const marks = el('div'); marks.id = 'marks';
@@ -80,12 +88,13 @@ function screen(title, orientation) {
   main.replaceChildren(el('h1', '', title), head, el('div', 'lesson',
     el('div', 'board-row', el('div', 'square-board', boardEl, marks), bar),
     el('div', 'side', el('section', 'panel', say, options, actions, back), moves)));
-  const board = new Chessboard(boardEl, { position: '8/8/8/8/8/8/8/8', orientation: orientation === 'b' ? COLOR.black : COLOR.white, assetsUrl: './cm-chessboard/', style: { borderType: BORDER_TYPE.none, pieces: { file: 'pieces/standard.svg' }, animationDuration: 250 } });
+  const board = new Board(boardEl, { position, orientation: orientation === 'b' ? COLOR.black : COLOR.white, assetsUrl: './cm-chessboard/', style: { borderType: BORDER_TYPE.none, pieces: { file: 'pieces/standard.svg' }, animationDuration: 250 } });
   const v = { board, marks, bar, head, say, options, actions, back, moves, orientation, dead: false, chain: Promise.resolve() };
   // one board change at a time, or a request can be dropped
   v.set = (fen, animate = true) => (v.chain = v.chain.then(() => !v.dead && board.setPosition(fen, animate)).catch((e) => console.error(e)));
   v.turn = async (color) => { await v.chain; if (v.dead) return; v.orientation = color; bar.classList.toggle('flip', color === 'b'); await (v.chain = board.setOrientation(color === 'b' ? COLOR.black : COLOR.white)); };
   V = v;
+  scrollTo(0, 0);
   return v;
 }
 function square(v, name, cls) {
@@ -138,7 +147,7 @@ async function answerTo(v, fen, u, reply) {
 
 /* ---------- a lesson game ---------- */
 function playGame(c, it) {
-  const ch = it.ch, v = screen(ch.title, ch.color), plies = ch.plies;
+  const ch = it.ch, v = screen(ch.title, ch.color, ch.plies[Math.min(saved[it.id]?.done ? 0 : saved[it.id]?.i ?? 0, ch.plies.length - 1)].fen), plies = ch.plies;
   where = { c: c.id, it: it.id };
   const fresh = () => ({ i: 0, score: 0, max: 0, asked: 0, first: 0, whyN: 0, whyOk: 0, botN: 0, botHit: 0, youOnBot: 0, skipBook: false });
   let s = saved[it.id] && !saved[it.id].done ? { ...fresh(), ...saved[it.id] } : fresh();
@@ -160,7 +169,7 @@ function playGame(c, it) {
   }
   // look back at an earlier move; the question on screen waits
   function look(k) {
-    if (phase === 'auto') return;
+    if (phase === 'auto' || !resume) return;
     const p = plies[k];
     v.board.disableMoveInput();
     v.set(apply(p.fen, p.uci).fen, false);
@@ -235,10 +244,11 @@ function playGame(c, it) {
     const got = { exact: w, later: w / 2, also: w / 2, alsoLater: w / 4, gave: 0 }[how];
     phase = 'shown';
     v.board.disableMoveInput();
+    resume = null;
     clear(v);
-    await v.set(p.fen);
-    await wait(250); if (v.dead) return;
+    if (how === 'also' || how === 'alsoLater') { line(v, 'ok', 'גם המהלך שלך טוב. עכשיו המסע של טל.'); await wait(900); if (v.dead) return; v.say.replaceChildren(); }
     await v.set(apply(p.fen, p.uci).fen);
+    if (v.dead) return;
     showMove(v, p.uci, p.cls); setEval(v, p.white);
     s.score += got; s.max += w; s.asked++;
     if (how === 'exact') s.first++;
@@ -249,7 +259,7 @@ function playGame(c, it) {
     line(v, 'muted', `${p.decisive ? 'רגע מכריע · ' : ''}+${pts(got)} מתוך ${w}`);
     if (p.doubt) line(v, 'muted', 'המנוע שלנו מעדיף אחרת, אבל במשחק זה עבד.');
     if (p.bot) line(v, 'muted', 'הבוט שלנו: ', p.bot === p.uci ? 'אותו מהלך ✓' : bdi(apply(p.fen, p.bot).san));
-    const next = () => { v.actions.replaceChildren(btn('המשך', () => { s.i++; store(); step(); }, 'btn primary')); v.actions.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    const next = () => { v.actions.replaceChildren(btn('המשך', () => { s.i++; store(); step(); }, 'btn primary')); };
     const replay = () => { v.set(apply(p.fen, p.uci).fen, false); showMove(v, p.uci, p.cls); };
     resume = replay;
     if (!p.why) return next();
@@ -293,7 +303,7 @@ function playGame(c, it) {
 /* ---------- an exam: new positions, one try each ---------- */
 function playExam(c, it) {
   where = { c: c.id };
-  const list = it.exam, v = screen(`${c.title} · ${it.title}`, list[0].fen.split(' ')[1]);
+  const list = it.exam, v = screen(`${c.title} · ${it.title}`, list[0].fen.split(' ')[1], list[0].fen);
   let i = 0, ok = 0;
   async function step() {
     if (v.dead) return;
@@ -319,8 +329,8 @@ function playExam(c, it) {
         if (v.dead) return;
         if (san) line(v, 'no', 'היריב היה עונה ', bdi(san));
         await wait(1200); if (v.dead) return;
-        await v.set(p.fen);
       }
+      if (right && u !== p.uci) { await wait(900); if (v.dead) return; }
       await v.set(apply(p.fen, p.uci).fen);
       showMove(v, p.uci);
       line(v, right ? 'ok' : 'no', u === p.uci ? 'נכון: ' : right ? 'גם טוב. טל שיחק ' : 'טל שיחק ', bdi(p.san));
