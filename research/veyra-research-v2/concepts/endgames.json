@@ -1,0 +1,900 @@
+{
+ "concepts": [
+  {
+   "concept_id": "king_activity",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "מלך פעיל בסיום",
+   "name_en": "Active king",
+   "definition_he": "בסיום המלך הוא כלי תוקף.",
+   "definition_en": "In the endgame the king is a fighting piece.",
+   "recognition_he": "מעט כלים על הלוח",
+   "board_features": {
+    "detector": "kingActive"
+   },
+   "dependencies": [],
+   "invalid_when_he": "עדיין יש מלכות וצריחים שמאיימים מט",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-95a69fd374f6b8ea",
+     "ply": 74,
+     "fen": "5B2/1p4p1/2b1p2p/4Pp2/7k/5P2/6P1/6K1 b - - 1 37",
+     "move_uci": "h4g3",
+     "move_san": "Kg3",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 26,
+      "eval_mover_cp": 179
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-8a3023738a67bc98",
+     "ply": 103,
+     "fen": "8/8/1k6/8/p2N2P1/2n3K1/5PP1/8 w - - 0 52",
+     "move_uci": "g3f4",
+     "move_san": "Kf4",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 235,
+      "eval_mover_cp": 5
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 93
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.kingActive",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "לאן המלך צריך לצעוד?",
+    "en": "Where should the king go?"
+   },
+   "owl": {
+    "he": "בסיום, המלך יוצא.",
+    "en": "In the ending, the king comes out."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-95a69fd-074",
+    "tal-ddbfeea-065"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "opposition",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "אופוזיציה",
+   "name_en": "Opposition",
+   "definition_he": "המלכים זה מול זה, ומי שבתורו חייב לפנות.",
+   "definition_en": "Kings facing each other; the side to move gives way.",
+   "recognition_he": "מרחק משבצת אחת באותו קו",
+   "board_features": {
+    "detector": "opposition"
+   },
+   "dependencies": [
+    "king_activity"
+   ],
+   "invalid_when_he": "יש מסעי רגלים פנויים שמעבירים את התור",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e4352c765e81bf6e",
+     "ply": 115,
+     "fen": "8/8/5k2/8/6K1/8/5P2/8 w - - 6 58",
+     "move_uci": "g4f4",
+     "move_san": "Kf4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 273
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 1
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.opposition",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי חייב לזוז?",
+    "en": "Who has to move?"
+   },
+   "owl": {
+    "he": "מי שלא בתורו שולט.",
+    "en": "The side not to move has it."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "distant_opposition",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "אופוזיציה מרוחקת",
+   "name_en": "Distant opposition",
+   "definition_he": "אופוזיציה ממרחק של שלוש או חמש משבצות.",
+   "definition_en": "Opposition at three or five squares.",
+   "recognition_he": "מלכים על אותו קו ומספר אי־זוגי ביניהם",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "opposition"
+   ],
+   "invalid_when_he": "יש חוסמים בדרך",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך שומרים על מספר אי־זוגי?",
+    "en": "How do you keep the odd count?"
+   },
+   "owl": {
+    "he": "ספור את המשבצות בין המלכים.",
+    "en": "Count the squares between kings."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "key_squares",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "משבצות מפתח",
+   "name_en": "Key squares",
+   "definition_he": "משבצות שאם המלך מגיע אליהן הרגלי מוכתר.",
+   "definition_en": "Squares that, once reached by the king, win the pawn ending.",
+   "recognition_he": "רגלי בודד ומלכים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "opposition"
+   ],
+   "invalid_when_he": "רגלי בטור a או h",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "לאיזו משבצת המלך צריך להגיע?",
+    "en": "Which square must the king reach?"
+   },
+   "owl": {
+    "he": "קודם המלך, אחר כך הרגלי.",
+    "en": "King first, pawn second."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "square_rule",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "כלל הריבוע",
+   "name_en": "Rule of the square",
+   "definition_he": "בודקים אם מלך מדביק רגלי חופשי.",
+   "definition_en": "Whether a king can catch a passed pawn.",
+   "recognition_he": "רגלי חופשי בלי כלים שעוזרים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "יש חוסמים בדרך המלך או כלים נוספים",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "המלך בתוך הריבוע?",
+    "en": "Is the king inside the square?"
+   },
+   "owl": {
+    "he": "צייר ריבוע עד ההכתרה.",
+    "en": "Draw the square to the promotion rank."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "zugzwang",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "צוגצוואנג",
+   "name_en": "Zugzwang",
+   "definition_he": "כל מסע של הצד שבתור מרע את מצבו.",
+   "definition_en": "Any move makes things worse.",
+   "recognition_he": "מעט מסעים פנויים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "opposition"
+   ],
+   "invalid_when_he": "יש מסע המתנה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "היו שמחים לדלג על התור?",
+    "en": "Would he rather pass?"
+   },
+   "owl": {
+    "he": "לפעמים לזוז זה העונש.",
+    "en": "Sometimes moving is the punishment."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "triangulation",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "טריאנגולציה",
+   "name_en": "Triangulation",
+   "definition_he": "המלך מבזבז מסע כדי להעביר את התור.",
+   "definition_en": "The king loses a tempo to pass the move.",
+   "recognition_he": "למלך שלך שלוש משבצות ולשלו שתיים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "zugzwang"
+   ],
+   "invalid_when_he": "גם לו יש אותו מרחב",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך חוזרים לאותה עמדה כשתורו?",
+    "en": "How do you repeat it with him to move?"
+   },
+   "owl": {
+    "he": "משולש קטן, רווח גדול.",
+    "en": "A small triangle, a big gain."
+   },
+   "difficulty": {
+    "level": 5,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "rook_behind_passer",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "צריח מאחורי הרגלי",
+   "name_en": "Rook behind the passer",
+   "definition_he": "צריח פועל הכי טוב מאחורי רגלי חופשי.",
+   "definition_en": "A rook works best behind a passed pawn.",
+   "recognition_he": "סיום צריחים עם רגלי חופשי",
+   "board_features": {
+    "detector": "rookBehind"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "יש טקטיקה מיידית חזקה יותר",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e4352c765e81bf6e",
+     "ply": 81,
+     "fen": "8/7R/8/8/1k4P1/p1n5/5P2/6K1 w - - 0 41",
+     "move_uci": "h7a7",
+     "move_san": "Ra7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": -33,
+      "eval_mover_cp": 50
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 12
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.rookBehind",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מאיפה הצריח יעזור לרגלי?",
+    "en": "From where does the rook help?"
+   },
+   "owl": {
+    "he": "מאחור, לא מלפנים.",
+    "en": "From behind, not in front."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "rook_cut_off",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "ניתוק המלך",
+   "name_en": "Cutting off the king",
+   "definition_he": "צריח מונע מהמלך לעבור טור או שורה.",
+   "definition_en": "A rook bars the king from a file or rank.",
+   "recognition_he": "מלך היריב רחוק מהרגלי",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "rook_behind_passer"
+   ],
+   "invalid_when_he": "המלך כבר לפני הרגלי",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה קו מפריד בינו לרגלי?",
+    "en": "Which line keeps him from the pawn?"
+   },
+   "owl": {
+    "he": "בנה קיר עם הצריח.",
+    "en": "Build a wall with the rook."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "lucena",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "עמדת לוצנה",
+   "name_en": "Lucena position",
+   "definition_he": "שיטת ניצחון עם צריח ורגלי בשביעית: בונים גשר.",
+   "definition_en": "Winning method with rook and seventh-rank pawn: build a bridge.",
+   "recognition_he": "המלך לפני הרגלי בשורה האחרונה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "rook_cut_off"
+   ],
+   "invalid_when_he": "רגלי בטור a או h",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה בונים את הגשר?",
+    "en": "Where do you build the bridge?"
+   },
+   "owl": {
+    "he": "צריח לשורה הרביעית.",
+    "en": "Rook to the fourth rank."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "philidor",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "הגנת פילידור",
+   "name_en": "Philidor defence",
+   "definition_he": "הצריח המגן מחזיק את השורה השלישית עד שהרגלי מגיע אליה.",
+   "definition_en": "The defending rook holds the third rank until the pawn arrives.",
+   "recognition_he": "המלך המגן מול הרגלי",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "rook_cut_off"
+   ],
+   "invalid_when_he": "הרגלי כבר בשורה השלישית",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מתי הצריח עובר אחורה?",
+    "en": "When does the rook drop back?"
+   },
+   "owl": {
+    "he": "שלישית, ואז שחים מאחור.",
+    "en": "Third rank, then checks from behind."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "rook_activity",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "צריח פעיל",
+   "name_en": "Active rook",
+   "definition_he": "בסיום צריחים פעילות חשובה מרגלי.",
+   "definition_en": "Activity matters more than a pawn.",
+   "recognition_he": "אפשר לתת רגלי ולהפעיל את הצריח",
+   "board_features": {
+    "detector": "rookEnding"
+   },
+   "dependencies": [
+    "rook_behind_passer"
+   ],
+   "invalid_when_he": "הצריח הפעיל לא משיג כלום",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-c23c1fc6a3956bd0",
+     "ply": 93,
+     "fen": "8/8/p7/2p3R1/5k1P/2P5/P1Pr2PK/8 w - - 3 47",
+     "move_uci": "g5c5",
+     "move_san": "Rxc5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 353
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 51
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.rookEnding",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "הצריח שלך תוקף או שומר?",
+    "en": "Is your rook attacking or babysitting?"
+   },
+   "owl": {
+    "he": "צריח פסיבי מפסיד.",
+    "en": "A passive rook loses."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-c23c1fc-089",
+    "tal-c23c1fc-093",
+    "tal-eae7562-098"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "pawn_ending_trade",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "מעבר לסיום רגלים",
+   "name_en": "Going into a pawn ending",
+   "definition_he": "החלפת הכלי האחרון משנה את התוצאה.",
+   "definition_en": "Trading the last piece decides the result.",
+   "recognition_he": "אפשר להחליף את הכלי האחרון",
+   "board_features": {
+    "detector": "toPawnEnding"
+   },
+   "dependencies": [
+    "square_rule",
+    "opposition"
+   ],
+   "invalid_when_he": "לא חושב עד הסוף",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-8a3023738a67bc98",
+     "ply": 123,
+     "fen": "8/4n1P1/5P2/6K1/8/8/p5P1/1k6 w - - 1 62",
+     "move_uci": "f6e7",
+     "move_san": "fxe7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 166
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 3
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.toPawnEnding",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "בדקת את סיום הרגלים עד הסוף?",
+    "en": "Did you calculate the pawn ending fully?"
+   },
+   "owl": {
+    "he": "אין דרך חזרה.",
+    "en": "There is no way back."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "bishop_vs_knight",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "רץ מול פרש בסיום",
+   "name_en": "Bishop versus knight",
+   "definition_he": "רץ חזק בשני אגפים, פרש בעמדה סגורה.",
+   "definition_en": "The bishop likes two wings, the knight closed play.",
+   "recognition_he": "נשארו רץ לצד אחד ופרש לשני",
+   "board_features": {
+    "detector": "bishopVsKnight"
+   },
+   "dependencies": [
+    "bishop_pair"
+   ],
+   "invalid_when_he": "מבנה הרגלים קובע אחרת",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-13fd729a62d74728",
+     "ply": 49,
+     "fen": "6k1/p4p1p/1n2p1p1/8/3P4/P3PB2/3K1PPP/2r5 w - - 0 25",
+     "move_uci": "d2c1",
+     "move_san": "Kxc1",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 102
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 2
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.bishopVsKnight",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "רגלים בשני אגפים או באחד?",
+    "en": "Pawns on one wing or both?"
+   },
+   "owl": {
+    "he": "המבנה בוחר את הכלי.",
+    "en": "The structure picks the piece."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "wrong_bishop",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "הרץ הלא נכון",
+   "name_en": "Wrong-coloured bishop",
+   "definition_he": "רץ שלא שולט במשבצת ההכתרה של רגל a או h.",
+   "definition_en": "A bishop that does not cover the a/h promotion square.",
+   "recognition_he": "רגל קיצוני בלבד ומלך מגן ליד הפינה",
+   "board_features": {
+    "detector": "wrongBishop"
+   },
+   "dependencies": [
+    "stalemate"
+   ],
+   "invalid_when_he": "יש עוד רגלים או המלך המגן רחוק",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 0
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.wrongBishop",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה צבע פינת ההכתרה?",
+    "en": "What colour is the corner?"
+   },
+   "owl": {
+    "he": "בדוק את צבע הפינה.",
+    "en": "Check the corner colour."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "queen_ending",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "סיום מלכות",
+   "name_en": "Queen ending",
+   "definition_he": "סיום שבו רגלי מתקדם ומלך בטוח קובעים.",
+   "definition_en": "Advanced pawns and king safety decide.",
+   "recognition_he": "רק מלכות ורגלים",
+   "board_features": {
+    "detector": "queenEnding"
+   },
+   "dependencies": [
+    "perpetual"
+   ],
+   "invalid_when_he": "יש שח נצחי",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 0
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.queenEnding",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "המלך שלך מוגן משחים?",
+    "en": "Is your king safe from checks?"
+   },
+   "owl": {
+    "he": "מלכה מרכזית ורגלי רץ.",
+    "en": "Centralise the queen, push the pawn."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "shouldering",
+   "category": "endgames",
+   "file": "endgames",
+   "name_he": "הדיפת המלך",
+   "name_en": "Shouldering",
+   "definition_he": "המלך שלך חוסם את דרכו של מלך היריב.",
+   "definition_en": "Your king bars the enemy king's path.",
+   "recognition_he": "שני מלכים רצים אל אותו אזור",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "king_activity"
+   ],
+   "invalid_when_he": "הדרך של היריב אינה חשובה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך המלך שלך עומד בדרכו?",
+    "en": "How can your king stand in his way?"
+   },
+   "owl": {
+    "he": "לא רק להגיע, גם לחסום.",
+    "en": "Arrive and obstruct."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  }
+ ]
+}

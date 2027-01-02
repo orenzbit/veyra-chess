@@ -1,0 +1,8 @@
+{
+ "fixtures": 89,
+ "passed": 89,
+ "detectors": 69,
+ "detectors_with_fixture": 69,
+ "untested": [],
+ "failures": []
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "name": "lessons_exist",
+  "ok": true
+ },
+ {
+  "name": "no_position_twice",
+  "ok": true
+ },
+ {
+  "name": "every_why_fits_line_and_a_half",
+  "ok": true
+ },
+ {
+  "name": "every_lesson_has_a_reason",
+  "ok": true
+ },
+ {
+  "name": "every_line_is_legal",
+  "ok": true
+ },
+ {
+  "name": "lesson_move_differs_from_what_was_played",
+  "ok": true
+ },
+ {
+  "name": "opens_with_the_question",
+  "ok": true
+ },
+ {
+  "name": "answer_is_not_shown",
+  "ok": true
+ },
+ {
+  "name": "wrong_move_gets_an_answer",
+  "ok": true
+ },
+ {
+  "name": "wrong_move_allows_retry_from_same_position",
+  "ok": true
+ },
+ {
+  "name": "correct_line_is_praised_and_explained",
+  "ok": true
+ },
+ {
+  "name": "next_lesson_is_new",
+  "ok": true
+ },
+ {
+  "name": "solved_position_is_not_served_again",
+  "ok": true
+ },
+ {
+  "name": "no_requests_outside_the_file",
+  "ok": true
+ },
+ {
+  "name": "no_page_errors",
+  "ok": true
+ }
+]

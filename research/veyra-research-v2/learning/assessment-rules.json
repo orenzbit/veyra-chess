@@ -1,0 +1,30 @@
+{
+ "diagnostic": {
+  "position_ids": [
+   "tal-0f4edd1-077",
+   "tal-13fd729-071",
+   "tal-0f4edd1-065",
+   "tal-16b3a2a-044",
+   "tal-1bc16bc-037",
+   "tal-228723a-043",
+   "tal-8a30237-015",
+   "tal-b863973-044",
+   "tal-10d9219-072",
+   "tal-1b98987-069",
+   "tal-06d70e1-049",
+   "tal-10d9219-054"
+  ],
+  "size": 12,
+  "use": "choose a starting difficulty only; two items per topic are far below the 10 needed to call anything a weakness or mastery"
+ },
+ "exams": {
+  "file": "players/tal/exams.json",
+  "hints": "none",
+  "one_attempt_per_item": true,
+  "retake_after_days": 2
+ },
+ "never": [
+  "declare weakness or mastery from the diagnostic",
+  "reuse exam_reserve positions in practice"
+ ]
+}

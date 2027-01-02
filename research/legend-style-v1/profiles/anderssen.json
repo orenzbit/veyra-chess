@@ -1,0 +1,1699 @@
+{
+ "player": "anderssen",
+ "scope": "תיאור מחקרי בלבד; זכויות אימון לא הוכחו",
+ "data": {
+  "records": {
+   "holdout": 69,
+   "train": 598,
+   "holdout_leak_removed": 2,
+   "separate_simul": 11,
+   "too_short": 1
+  },
+  "train_games_main": 598,
+  "years_p10_p90": [
+   1851,
+   1873
+  ],
+  "median_year": 1862,
+  "decisions": {
+   "plies": 21719,
+   "forced": 138,
+   "check": 1027,
+   "recapture": 2342,
+   "theory": 4521,
+   "free": 13691
+  }
+ },
+ "engine_evaluation": "BLOCKED",
+ "thinking_time": "לא ידוע",
+ "claims": [
+  {
+   "feature": "capture",
+   "label": "יש הכאה חוקית → הוכה כלי",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 598,
+   "opportunities": 12197,
+   "selections": 2232,
+   "rate": 0.183,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 12108,
+    "rate": 0.1881
+   },
+   "diff": -0.0051,
+   "ci95": [
+    -0.0146,
+    0.0045
+   ],
+   "z": -1.03,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.2209,
+    "z": -3.61
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0115,
+     "z": 1.55,
+     "opportunities": 5801
+    },
+    "black": {
+     "diff": -0.0194,
+     "z": -3.02,
+     "opportunities": 6396
+    },
+    "draws": {
+     "diff": -0.0043,
+     "z": -0.34,
+     "opportunities": 1512
+    },
+    "early": {
+     "diff": -0.0139,
+     "z": -2.06,
+     "opportunities": 6155
+    },
+    "late": {
+     "diff": 0.0039,
+     "z": 0.56,
+     "opportunities": 6042
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 850,
+     "rate": 0.1412,
+     "opp": 0.1853
+    },
+    "middlegame": {
+     "n": 9400,
+     "rate": 0.1794,
+     "opp": 0.1874
+    },
+    "endgame": {
+     "n": 1947,
+     "rate": 0.2188,
+     "opp": 0.193
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1245,
+     "rate": 0.1703,
+     "opp": 0.1757
+    },
+    "level": {
+     "n": 9232,
+     "rate": 0.1637,
+     "opp": 0.1716
+    },
+    "behind": {
+     "n": 1720,
+     "rate": 0.2959,
+     "opp": 0.3066
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "check",
+   "label": "יש שח חוקי → ניתן שח",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "era_pool"
+   ],
+   "games": 592,
+   "opportunities": 8291,
+   "selections": 1239,
+   "rate": 0.1494,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 8028,
+    "rate": 0.1261
+   },
+   "diff": 0.0234,
+   "ci95": [
+    0.0075,
+    0.0393
+   ],
+   "z": 2.88,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.1609,
+    "z": -0.88
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0203,
+     "z": 1.83,
+     "opportunities": 4012
+    },
+    "black": {
+     "diff": 0.026,
+     "z": 2.21,
+     "opportunities": 4279
+    },
+    "draws": {
+     "diff": 0.0166,
+     "z": 0.72,
+     "opportunities": 1028
+    },
+    "early": {
+     "diff": 0.0089,
+     "z": 0.79,
+     "opportunities": 4348
+    },
+    "late": {
+     "diff": 0.0405,
+     "z": 3.54,
+     "opportunities": 3943
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 498,
+     "rate": 0.0622,
+     "opp": 0.0527
+    },
+    "middlegame": {
+     "n": 5931,
+     "rate": 0.1428,
+     "opp": 0.116
+    },
+    "endgame": {
+     "n": 1862,
+     "rate": 0.1939,
+     "opp": 0.1805
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1057,
+     "rate": 0.1911,
+     "opp": 0.1745
+    },
+    "level": {
+     "n": 5821,
+     "rate": 0.1254,
+     "opp": 0.0983
+    },
+    "behind": {
+     "n": 1413,
+     "rate": 0.2173,
+     "opp": 0.2107
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר יותר",
+    "supporting": [
+     {
+      "game_id": "e1be59c13ba11f81",
+      "file": "Anderssen.pgn",
+      "index": 558,
+      "white": "Steinitz, William",
+      "black": "Anderssen, Adolf",
+      "date": "1870.??.??",
+      "event": "Baden-Baden",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 42,
+      "ply": 84,
+      "fen_before": "5k2/5p2/2p2n1N/4q3/2Qp3r/1r4P1/6KP/1B1R4 b - - 4 42",
+      "move": "Rxh2+",
+      "continuation": [
+       "Kxh2",
+       "Qxg3+",
+       "Kh1",
+       "Qh3+",
+       "Kg1",
+       "Rg3+"
+      ]
+     },
+     {
+      "game_id": "e7a2e7e8e539abfd",
+      "file": "Anderssen.pgn",
+      "index": 183,
+      "white": "Anderssen, Adolf",
+      "black": "Eichborn, Louis",
+      "date": "1857.??.??",
+      "event": "Breslau m",
+      "result": "0-1",
+      "player_outcome": "הפסד",
+      "color": "w",
+      "move_number": 34,
+      "ply": 67,
+      "fen_before": "8/1k3p2/2p2n1p/1p3Pp1/4P3/2qN3P/r1B2QP1/6K1 w - - 2 34",
+      "move": "Nc5+",
+      "continuation": [
+       "Kc8",
+       "e5",
+       "Rxc2"
+      ]
+     },
+     {
+      "game_id": "8f601087023cf6ec",
+      "file": "Anderssen.pgn",
+      "index": 98,
+      "white": "Anderssen, Adolf",
+      "black": "Wyvill, Marmaduke",
+      "date": "1851.??.??",
+      "event": "London",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 18,
+      "ply": 35,
+      "fen_before": "r1b1rnk1/2Bpqppp/p4b2/1pp2P2/2P1N1Q1/5N2/PPP3PP/1K1R3R w - - 2 18",
+      "move": "Nxf6+",
+      "continuation": [
+       "Qxf6",
+       "Rd6",
+       "Ne6",
+       "fxe6",
+       "dxe6",
+       "Rhd1"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "b7afd75c503d1e4d",
+      "file": "Anderssen.pgn",
+      "index": 414,
+      "white": "Anderssen, Adolf",
+      "black": "Mayet, Carl",
+      "date": "1865.??.??",
+      "event": "Berlin m1",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 32,
+      "ply": 63,
+      "fen_before": "r4Nk1/5pp1/p2p1n2/q2b1B2/1p6/7Q/P4PPP/4R1K1 w - - 4 32",
+      "move": "Nd7",
+      "continuation": [
+       "Be6",
+       "Rxe6"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "queen_trade",
+   "label": "אפשר להכות מלכה במלכה → הוכתה",
+   "type": "דפוס סטטיסטי",
+   "status": "INSUFFICIENT",
+   "failed": [],
+   "games": 188,
+   "opportunities": 286,
+   "selections": 65,
+   "rate": 0.2273,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 223,
+    "rate": 0.3049
+   },
+   "diff": -0.0777,
+   "ci95": [
+    -0.1602,
+    0.0049
+   ],
+   "z": -1.84,
+   "era_control": {
+    "players": [],
+    "rate": null,
+    "z": null
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.1404,
+     "z": -2.6,
+     "opportunities": 168
+    },
+    "black": {
+     "diff": 0.0088,
+     "z": 0.13,
+     "opportunities": 118
+    },
+    "draws": {
+     "diff": -0.2083,
+     "z": -1.42,
+     "opportunities": 32
+    },
+    "early": {
+     "diff": -0.1284,
+     "z": -2.05,
+     "opportunities": 151
+    },
+    "late": {
+     "diff": -0.0252,
+     "z": -0.45,
+     "opportunities": 135
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 6,
+     "rate": 0.3333,
+     "opp": 0.75
+    },
+    "middlegame": {
+     "n": 270,
+     "rate": 0.2259,
+     "opp": 0.3029
+    },
+    "endgame": {
+     "n": 10,
+     "rate": 0.2,
+     "opp": 0.1818
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 17,
+     "rate": 0.3529,
+     "opp": 0.6667
+    },
+    "level": {
+     "n": 195,
+     "rate": 0.2462,
+     "opp": 0.3168
+    },
+    "behind": {
+     "n": 74,
+     "rate": 0.1486,
+     "opp": 0.1489
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "piece_trade",
+   "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 537,
+   "opportunities": 2594,
+   "selections": 605,
+   "rate": 0.2332,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 2461,
+    "rate": 0.232
+   },
+   "diff": 0.0012,
+   "ci95": [
+    -0.0242,
+    0.0267
+   ],
+   "z": 0.09,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.2607,
+    "z": -1.3
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0176,
+     "z": -0.97,
+     "opportunities": 1369
+    },
+    "black": {
+     "diff": 0.0221,
+     "z": 1.18,
+     "opportunities": 1225
+    },
+    "draws": {
+     "diff": -0.0009,
+     "z": -0.02,
+     "opportunities": 312
+    },
+    "early": {
+     "diff": -0.0227,
+     "z": -1.31,
+     "opportunities": 1339
+    },
+    "late": {
+     "diff": 0.0261,
+     "z": 1.36,
+     "opportunities": 1255
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 198,
+     "rate": 0.2172,
+     "opp": 0.1991
+    },
+    "middlegame": {
+     "n": 2172,
+     "rate": 0.2307,
+     "opp": 0.2308
+    },
+    "endgame": {
+     "n": 224,
+     "rate": 0.2723,
+     "opp": 0.2849
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 156,
+     "rate": 0.2436,
+     "opp": 0.2513
+    },
+    "level": {
+     "n": 2046,
+     "rate": 0.2351,
+     "opp": 0.2316
+    },
+    "behind": {
+     "n": 392,
+     "rate": 0.2194,
+     "opp": 0.2232
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "offer",
+   "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "era_pool"
+   ],
+   "games": 598,
+   "opportunities": 13691,
+   "selections": 909,
+   "rate": 0.0664,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 13495,
+    "rate": 0.0542
+   },
+   "diff": 0.0122,
+   "ci95": [
+    0.0055,
+    0.0188
+   ],
+   "z": 3.58,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.0554,
+    "z": 1.72
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0169,
+     "z": 3.42,
+     "opportunities": 6441
+    },
+    "black": {
+     "diff": 0.008,
+     "z": 1.72,
+     "opportunities": 7250
+    },
+    "draws": {
+     "diff": 0.0001,
+     "z": 0.01,
+     "opportunities": 1846
+    },
+    "early": {
+     "diff": 0.0137,
+     "z": 2.62,
+     "opportunities": 6738
+    },
+    "late": {
+     "diff": 0.011,
+     "z": 2.52,
+     "opportunities": 6953
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 954,
+     "rate": 0.0231,
+     "opp": 0.0105
+    },
+    "middlegame": {
+     "n": 9960,
+     "rate": 0.0807,
+     "opp": 0.0665
+    },
+    "endgame": {
+     "n": 2777,
+     "rate": 0.0299,
+     "opp": 0.0251
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1414,
+     "rate": 0.1301,
+     "opp": 0.1184
+    },
+    "level": {
+     "n": 10397,
+     "rate": 0.055,
+     "opp": 0.0418
+    },
+    "behind": {
+     "n": 1880,
+     "rate": 0.0814,
+     "opp": 0.0708
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר יותר",
+    "supporting": [
+     {
+      "game_id": "7f39ed22b8e2b920",
+      "file": "Anderssen.pgn",
+      "index": 575,
+      "white": "Anderssen, Adolf",
+      "black": "Pitschel, Karl",
+      "date": "1871.??.??",
+      "event": "Krefeld MT",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 40,
+      "ply": 79,
+      "fen_before": "8/4r2p/p5k1/4n1pR/4R3/P6P/1P3PP1/6K1 w - - 4 40",
+      "move": "Rxg5+",
+      "continuation": [
+       "Kxg5",
+       "f4+",
+       "Kf5",
+       "Rxe5+",
+       "Rxe5",
+       "fxe5"
+      ]
+     },
+     {
+      "game_id": "3868dd7fdb6ccd84",
+      "file": "Anderssen.pgn",
+      "index": 679,
+      "white": "Anderssen, Adolf",
+      "black": "Rosenthal, Samuel",
+      "date": "1878.??.??",
+      "event": "Paris",
+      "result": "0-1",
+      "player_outcome": "הפסד",
+      "color": "w",
+      "move_number": 32,
+      "ply": 63,
+      "fen_before": "5rk1/p2b2pp/8/1p1p2N1/3P1bPn/1P2R2P/P2N4/2R3K1 w - - 0 32",
+      "move": "Re7",
+      "continuation": [
+       "Bxg5",
+       "Rxd7",
+       "Bxd2"
+      ]
+     },
+     {
+      "game_id": "144c85ab686ea8f3",
+      "file": "Anderssen.pgn",
+      "index": 237,
+      "white": "Lange, Max",
+      "black": "Anderssen, Adolf",
+      "date": "1859.??.??",
+      "event": "Breslau m2",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 20,
+      "ply": 40,
+      "fen_before": "r3r1k1/p1p2ppp/8/b1p5/4nq2/B1P2P2/P1Q3PP/RN2R1K1 b - - 0 20",
+      "move": "Nxc3",
+      "continuation": [
+       "Nxc3",
+       "Qd4+",
+       "Kh1",
+       "Bxc3",
+       "Rxe8+",
+       "Rxe8"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "a238512beea62afa",
+      "file": "Anderssen.pgn",
+      "index": 365,
+      "white": "Paulsen, Louis",
+      "black": "Anderssen, Adolf",
+      "date": "1862.??.??",
+      "event": "London m1",
+      "result": "1-0",
+      "player_outcome": "הפסד",
+      "color": "b",
+      "move_number": 20,
+      "ply": 40,
+      "fen_before": "5r2/1p3pkp/1qnp2p1/1b2pP2/1P1pP3/3P2P1/r1PQN1BP/1R3R1K b - - 0 20",
+      "move": "f6",
+      "continuation": [
+       "fxg6",
+       "hxg6",
+       "Bh3",
+       "Nd8",
+       "Ra1",
+       "Qa6"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "sacrifice_kept",
+   "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 598,
+   "opportunities": 13691,
+   "selections": 241,
+   "rate": 0.0176,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 13495,
+    "rate": 0.0147
+   },
+   "diff": 0.0029,
+   "ci95": [
+    -0.0002,
+    0.0061
+   ],
+   "z": 1.84,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.0145,
+    "z": 1.1
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0034,
+     "z": 1.5,
+     "opportunities": 6441
+    },
+    "black": {
+     "diff": 0.0025,
+     "z": 1.11,
+     "opportunities": 7250
+    },
+    "draws": {
+     "diff": 0.0011,
+     "z": 0.34,
+     "opportunities": 1846
+    },
+    "early": {
+     "diff": 0.004,
+     "z": 1.49,
+     "opportunities": 6738
+    },
+    "late": {
+     "diff": 0.002,
+     "z": 1.16,
+     "opportunities": 6953
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 954,
+     "rate": 0.0042,
+     "opp": 0.0042
+    },
+    "middlegame": {
+     "n": 9960,
+     "rate": 0.022,
+     "opp": 0.0175
+    },
+    "endgame": {
+     "n": 2777,
+     "rate": 0.0065,
+     "opp": 0.0081
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1414,
+     "rate": 0.0509,
+     "opp": 0.0462
+    },
+    "level": {
+     "n": 10397,
+     "rate": 0.0127,
+     "opp": 0.0097
+    },
+    "behind": {
+     "n": 1880,
+     "rate": 0.0197,
+     "opp": 0.0154
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "pawn_break",
+   "label": "יש מסע רגלי שתוקף רגלי → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 585,
+   "opportunities": 9962,
+   "selections": 780,
+   "rate": 0.0783,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 9781,
+    "rate": 0.0791
+   },
+   "diff": -0.0008,
+   "ci95": [
+    -0.0085,
+    0.0068
+   ],
+   "z": -0.21,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.0855,
+    "z": -1.04
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0049,
+     "z": 0.89,
+     "opportunities": 4665
+    },
+    "black": {
+     "diff": -0.0059,
+     "z": -1.07,
+     "opportunities": 5297
+    },
+    "draws": {
+     "diff": -0.0122,
+     "z": -1.26,
+     "opportunities": 1367
+    },
+    "early": {
+     "diff": 0.0033,
+     "z": 0.57,
+     "opportunities": 4809
+    },
+    "late": {
+     "diff": -0.0047,
+     "z": -0.87,
+     "opportunities": 5153
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 796,
+     "rate": 0.0967,
+     "opp": 0.0971
+    },
+    "middlegame": {
+     "n": 7439,
+     "rate": 0.0761,
+     "opp": 0.0782
+    },
+    "endgame": {
+     "n": 1727,
+     "rate": 0.0793,
+     "opp": 0.0746
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 929,
+     "rate": 0.0474,
+     "opp": 0.0581
+    },
+    "level": {
+     "n": 7918,
+     "rate": 0.0837,
+     "opp": 0.0814
+    },
+    "behind": {
+     "n": 1115,
+     "rate": 0.0655,
+     "opp": 0.0826
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "castle",
+   "label": "הצרחה חוקית → בוצעה עכשיו",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 312,
+   "opportunities": 1068,
+   "selections": 232,
+   "rate": 0.2172,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 875,
+    "rate": 0.232
+   },
+   "diff": -0.0148,
+   "ci95": [
+    -0.0527,
+    0.0231
+   ],
+   "z": -0.76,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.2375,
+    "z": -0.55
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0021,
+     "z": 0.08,
+     "opportunities": 359
+    },
+    "black": {
+     "diff": -0.0628,
+     "z": -2.05,
+     "opportunities": 709
+    },
+    "draws": {
+     "diff": 0.0304,
+     "z": 0.45,
+     "opportunities": 131
+    },
+    "early": {
+     "diff": 0.0065,
+     "z": 0.26,
+     "opportunities": 518
+    },
+    "late": {
+     "diff": -0.0357,
+     "z": -1.21,
+     "opportunities": 550
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 341,
+     "rate": 0.2287,
+     "opp": 0.2418
+    },
+    "middlegame": {
+     "n": 721,
+     "rate": 0.2122,
+     "opp": 0.2282
+    },
+    "endgame": null
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 83,
+     "rate": 0.2169,
+     "opp": 0.1944
+    },
+    "level": {
+     "n": 965,
+     "rate": 0.2155,
+     "opp": 0.2399
+    },
+    "behind": {
+     "n": 20,
+     "rate": 0.3,
+     "opp": 0.1429
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "storm",
+   "label": "הצרחות בצדדים הפוכים ויש קידום רגלי אל מלך היריב → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 128,
+   "opportunities": 996,
+   "selections": 130,
+   "rate": 0.1305,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 1076,
+    "rate": 0.1152
+   },
+   "diff": 0.0153,
+   "ci95": [
+    -0.0253,
+    0.0559
+   ],
+   "z": 0.74,
+   "era_control": {
+    "players": [],
+    "rate": null,
+    "z": null
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0599,
+     "z": 2.18,
+     "opportunities": 388
+    },
+    "black": {
+     "diff": -0.015,
+     "z": -0.51,
+     "opportunities": 608
+    },
+    "draws": {
+     "diff": 0.0435,
+     "z": 0.73,
+     "opportunities": 130
+    },
+    "early": {
+     "diff": -0.0126,
+     "z": -0.45,
+     "opportunities": 526
+    },
+    "late": {
+     "diff": 0.0473,
+     "z": 1.59,
+     "opportunities": 470
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 3,
+     "rate": 0,
+     "opp": 0.3333
+    },
+    "middlegame": {
+     "n": 752,
+     "rate": 0.141,
+     "opp": 0.1108
+    },
+    "endgame": {
+     "n": 241,
+     "rate": 0.0996,
+     "opp": 0.127
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 152,
+     "rate": 0.1382,
+     "opp": 0.1087
+    },
+    "level": {
+     "n": 631,
+     "rate": 0.1395,
+     "opp": 0.1043
+    },
+    "behind": {
+     "n": 213,
+     "rate": 0.0986,
+     "opp": 0.1781
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "develop",
+   "label": "עד מסע 15, יש קל בשורת הבית שאפשר לפתח → פותח",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 598,
+   "opportunities": 7053,
+   "selections": 2098,
+   "rate": 0.2975,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 7155,
+    "rate": 0.2906
+   },
+   "diff": 0.0069,
+   "ci95": [
+    -0.0043,
+    0.0181
+   ],
+   "z": 1.21,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.3111,
+    "z": -1.24
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0141,
+     "z": 1.82,
+     "opportunities": 3410
+    },
+    "black": {
+     "diff": 0.0003,
+     "z": 0.04,
+     "opportunities": 3643
+    },
+    "draws": {
+     "diff": 0.001,
+     "z": 0.06,
+     "opportunities": 710
+    },
+    "early": {
+     "diff": 0.005,
+     "z": 0.63,
+     "opportunities": 3896
+    },
+    "late": {
+     "diff": 0.0097,
+     "z": 1.18,
+     "opportunities": 3157
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 5618,
+     "rate": 0.3099,
+     "opp": 0.3012
+    },
+    "middlegame": {
+     "n": 1435,
+     "rate": 0.2488,
+     "opp": 0.2464
+    },
+    "endgame": null
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 147,
+     "rate": 0.2381,
+     "opp": 0.2065
+    },
+    "level": {
+     "n": 1828,
+     "rate": 0.2604,
+     "opp": 0.277
+    },
+    "behind": {
+     "n": 192,
+     "rate": 0.2656,
+     "opp": 0.2326
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "into_half",
+   "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 598,
+   "opportunities": 12050,
+   "selections": 1953,
+   "rate": 0.1621,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 11760,
+    "rate": 0.1496
+   },
+   "diff": 0.0125,
+   "ci95": [
+    0.003,
+    0.022
+   ],
+   "z": 2.57,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.1863,
+    "z": -2.83
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0244,
+     "z": 3.36,
+     "opportunities": 5682
+    },
+    "black": {
+     "diff": 0.0021,
+     "z": 0.32,
+     "opportunities": 6368
+    },
+    "draws": {
+     "diff": 0.0198,
+     "z": 1.61,
+     "opportunities": 1533
+    },
+    "early": {
+     "diff": 0.0118,
+     "z": 1.69,
+     "opportunities": 6006
+    },
+    "late": {
+     "diff": 0.0133,
+     "z": 1.96,
+     "opportunities": 6044
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 932,
+     "rate": 0.0966,
+     "opp": 0.1144
+    },
+    "middlegame": {
+     "n": 9428,
+     "rate": 0.1642,
+     "opp": 0.15
+    },
+    "endgame": {
+     "n": 1690,
+     "rate": 0.1864,
+     "opp": 0.1671
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1194,
+     "rate": 0.1474,
+     "opp": 0.1492
+    },
+    "level": {
+     "n": 9197,
+     "rate": 0.1546,
+     "opp": 0.1413
+    },
+    "behind": {
+     "n": 1659,
+     "rate": 0.214,
+     "opp": 0.208
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "retreat",
+   "label": "כלי יכול לסגת → נסוג",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 598,
+   "opportunities": 13243,
+   "selections": 2130,
+   "rate": 0.1608,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 13063,
+    "rate": 0.1693
+   },
+   "diff": -0.0085,
+   "ci95": [
+    -0.0178,
+    0.0008
+   ],
+   "z": -1.79,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.155,
+    "z": 0.78
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0133,
+     "z": 2.01,
+     "opportunities": 6288
+    },
+    "black": {
+     "diff": -0.0276,
+     "z": -4.21,
+     "opportunities": 6955
+    },
+    "draws": {
+     "diff": -0.0028,
+     "z": -0.2,
+     "opportunities": 1749
+    },
+    "early": {
+     "diff": -0.0068,
+     "z": -1.02,
+     "opportunities": 6526
+    },
+    "late": {
+     "diff": -0.0103,
+     "z": -1.53,
+     "opportunities": 6717
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 917,
+     "rate": 0.1298,
+     "opp": 0.1058
+    },
+    "middlegame": {
+     "n": 9819,
+     "rate": 0.1549,
+     "opp": 0.1688
+    },
+    "endgame": {
+     "n": 2507,
+     "rate": 0.1955,
+     "opp": 0.1959
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1371,
+     "rate": 0.1656,
+     "opp": 0.1879
+    },
+    "level": {
+     "n": 10029,
+     "rate": 0.1577,
+     "opp": 0.1665
+    },
+    "behind": {
+     "n": 1843,
+     "rate": 0.1742,
+     "opp": 0.1692
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "king_center",
+   "label": "סיום: מלך יכול להתקרב למרכז → התקרב",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "era_pool"
+   ],
+   "games": 199,
+   "opportunities": 1664,
+   "selections": 198,
+   "rate": 0.119,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 1440,
+    "rate": 0.1549
+   },
+   "diff": -0.0359,
+   "ci95": [
+    -0.0599,
+    -0.0118
+   ],
+   "z": -2.92,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.158,
+    "z": -1.69
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0426,
+     "z": -2.38,
+     "opportunities": 735
+    },
+    "black": {
+     "diff": -0.0307,
+     "z": -1.84,
+     "opportunities": 929
+    },
+    "draws": {
+     "diff": -0.0913,
+     "z": -3.85,
+     "opportunities": 386
+    },
+    "early": {
+     "diff": -0.0331,
+     "z": -1.84,
+     "opportunities": 718
+    },
+    "late": {
+     "diff": -0.038,
+     "z": -2.26,
+     "opportunities": 946
+    }
+   },
+   "phase": {
+    "opening": null,
+    "middlegame": null,
+    "endgame": {
+     "n": 1664,
+     "rate": 0.119,
+     "opp": 0.1549
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 260,
+     "rate": 0.0731,
+     "opp": 0.1041
+    },
+    "level": {
+     "n": 1185,
+     "rate": 0.13,
+     "opp": 0.1817
+    },
+    "behind": {
+     "n": 219,
+     "rate": 0.1142,
+     "opp": 0.1011
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר פחות",
+    "supporting": [
+     {
+      "game_id": "5ffca2476b7d5ca5",
+      "file": "Anderssen.pgn",
+      "index": 668,
+      "white": "Anderssen, Adolf",
+      "black": "Mason, James",
+      "date": "1878.??.??",
+      "event": "Paris",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 45,
+      "ply": 89,
+      "fen_before": "6k1/8/4n1p1/3pP2p/pbrP3P/4P1K1/1B3N2/3R4 w - - 0 45",
+      "move": "Ra1",
+      "continuation": [
+       "Bc3",
+       "Bxc3",
+       "Rxc3",
+       "Nd1",
+       "Rd3",
+       "Kf2"
+      ]
+     },
+     {
+      "game_id": "9061617ba22b8133",
+      "file": "Anderssen.pgn",
+      "index": 596,
+      "white": "Meitner, Philipp",
+      "black": "Anderssen, Adolf",
+      "date": "1873.??.??",
+      "event": "Vienna",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 60,
+      "ply": 120,
+      "fen_before": "r4bR1/2k5/4BPn1/3p4/1p2b3/1P6/1KPB4/8 b - - 5 60",
+      "move": "d4",
+      "continuation": [
+       "Bf7",
+       "Ne5",
+       "Bh5",
+       "Bd6",
+       "f7",
+       "Nd7"
+      ]
+     },
+     {
+      "game_id": "9061617ba22b8133",
+      "file": "Anderssen.pgn",
+      "index": 596,
+      "white": "Meitner, Philipp",
+      "black": "Anderssen, Adolf",
+      "date": "1873.??.??",
+      "event": "Vienna",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 53,
+      "ply": 106,
+      "fen_before": "1r3b1R/2k5/3p1P2/2n3B1/1p2b3/1P5B/1KP5/8 b - - 6 53",
+      "move": "Ra8",
+      "continuation": [
+       "Bg4",
+       "Nd7",
+       "Bh3",
+       "Ne5",
+       "Bd2",
+       "Nf7"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "57d482776d5970ff",
+      "file": "Anderssen.pgn",
+      "index": 479,
+      "white": "Anderssen, Adolf",
+      "black": "Neumann, Gustav Richard",
+      "date": "1866.??.??",
+      "event": "Berlin m1",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 27,
+      "ply": 53,
+      "fen_before": "r4b2/pppknB1p/3p1B2/5bPP/5p2/3P4/PPP3K1/4R3 w - - 1 27",
+      "move": "Kf3",
+      "continuation": [
+       "Nc6",
+       "Kxf4",
+       "Bh3",
+       "Re3",
+       "Ne5",
+       "Bg8"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "rook_open",
+   "label": "צריח יכול לעבור לטור פתוח → עבר",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 527,
+   "opportunities": 6151,
+   "selections": 559,
+   "rate": 0.0909,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 5744,
+    "rate": 0.0978
+   },
+   "diff": -0.007,
+   "ci95": [
+    -0.018,
+    0.0041
+   ],
+   "z": -1.24,
+   "era_control": {
+    "players": [
+     "morphy"
+    ],
+    "rate": 0.1014,
+    "z": -1.15
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0073,
+     "z": -0.86,
+     "opportunities": 2959
+    },
+    "black": {
+     "diff": -0.0066,
+     "z": -0.89,
+     "opportunities": 3192
+    },
+    "draws": {
+     "diff": -0.0034,
+     "z": -0.22,
+     "opportunities": 829
+    },
+    "early": {
+     "diff": -0.0073,
+     "z": -0.97,
+     "opportunities": 3098
+    },
+    "late": {
+     "diff": -0.0066,
+     "z": -0.79,
+     "opportunities": 3053
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 63,
+     "rate": 0.0476,
+     "opp": 0.0769
+    },
+    "middlegame": {
+     "n": 4477,
+     "rate": 0.0925,
+     "opp": 0.1006
+    },
+    "endgame": {
+     "n": 1611,
+     "rate": 0.0881,
+     "opp": 0.0913
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 816,
+     "rate": 0.0956,
+     "opp": 0.1074
+    },
+    "level": {
+     "n": 4344,
+     "rate": 0.0891,
+     "opp": 0.0973
+    },
+    "behind": {
+     "n": 991,
+     "rate": 0.0949,
+     "opp": 0.0906
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  }
+ ],
+ "structures_at_move_20": {
+  "iqp": {
+   "player": {
+    "games": 558,
+    "rate": 0.1111
+   },
+   "opponent": {
+    "games": 558,
+    "rate": 0.1004
+   }
+  },
+  "queens_off": {
+   "player": {
+    "games": 558,
+    "rate": 0.1111
+   },
+   "opponent": {
+    "games": 558,
+    "rate": 0.1111
+   }
+  },
+  "opposite_castling": {
+   "player": {
+    "games": 598,
+    "rate": 0.1237
+   },
+   "opponent": {
+    "games": 598,
+    "rate": 0.1237
+   }
+  }
+ },
+ "conversion": {
+  "definition": "יתרון חומר 2+ שנשמר 6 חצאי־מסעים; זכייה של הצד המוביל",
+  "player": {
+   "games": 175,
+   "wins": 122
+  },
+  "opponents": {
+   "games": 185,
+   "wins": 105
+  }
+ },
+ "repertoire": {
+  "white": {
+   "games": 279,
+   "top": [
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 134
+    },
+    {
+     "moves": "e4 e5 f4 exf4",
+     "games": 74
+    },
+    {
+     "moves": "e4 e6 d4 d5",
+     "games": 19
+    },
+    {
+     "moves": "e4 e5 Nf3 Nf6",
+     "games": 8
+    },
+    {
+     "moves": "e4 e5 f4 Bc5",
+     "games": 6
+    }
+   ]
+  },
+  "black": {
+   "games": 319,
+   "top": [
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 156
+    },
+    {
+     "moves": "e4 e5 f4 exf4",
+     "games": 75
+    },
+    {
+     "moves": "e4 c5 Nf3 e6",
+     "games": 12
+    },
+    {
+     "moves": "e4 e5 Nc3 Bc5",
+     "games": 8
+    },
+    {
+     "moves": "e4 c5 Nc3 e6",
+     "games": 8
+    }
+   ]
+  }
+ }
+}

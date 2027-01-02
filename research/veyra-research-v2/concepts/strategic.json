@@ -1,0 +1,1755 @@
+{
+ "concepts": [
+  {
+   "concept_id": "perpetual",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "שח נצחי",
+   "name_en": "Perpetual check",
+   "definition_he": "רצף שחים שהיריב לא יכול להיחלץ ממנו.",
+   "definition_en": "Checks the opponent cannot escape.",
+   "recognition_he": "מלך חשוף ומלכה פעילה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "check"
+   ],
+   "invalid_when_he": "יש למלך מקלט או חסימה עם שח",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אפשר לתת שח בלי סוף?",
+    "en": "Can you check forever?"
+   },
+   "owl": {
+    "he": "בעמדה גרועה חפש שח נצחי.",
+    "en": "When worse, look for a perpetual."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "stalemate",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "פט",
+   "name_en": "Stalemate",
+   "definition_he": "אין מסע חוקי ואין שח, והתוצאה תיקו.",
+   "definition_en": "No legal move and no check: a draw.",
+   "recognition_he": "למלך ולרגלים אין מסעים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "נשאר לך מסע חוקי כלשהו",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אילו כלים שלך עוד יכולים לזוז?",
+    "en": "Which of your pieces can still move?"
+   },
+   "owl": {
+    "he": "תקוע? אולי זה תיקו.",
+    "en": "Stuck? It may be a draw."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "prophylaxis",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "מניעה",
+   "name_en": "Prophylaxis",
+   "definition_he": "מסע שעוצר את תוכנית היריב לפני שהיא קורית.",
+   "definition_en": "A move that stops the opponent's plan in advance.",
+   "recognition_he": "ליריב יש מסע טוב ברור",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "אין לו תוכנית ממשית",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אם זה היה תורו, מה הוא היה עושה?",
+    "en": "If it were his turn, what would he do?"
+   },
+   "owl": {
+    "he": "תחשוב גם בשבילו.",
+    "en": "Think for him too."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "improve_worst_piece",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "שיפור הכלי הגרוע",
+   "name_en": "Improve the worst piece",
+   "definition_he": "כשאין טקטיקה, משפרים את הכלי הפסיבי ביותר.",
+   "definition_en": "With no tactics, improve your least active piece.",
+   "recognition_he": "עמדה שקטה וכלי אחד לא משתתף",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "יש איום מיידי שצריך לענות עליו",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה הכלי הכי גרוע שלך?",
+    "en": "What is your worst piece?"
+   },
+   "owl": {
+    "he": "כלי אחד ישן. להעיר אותו.",
+    "en": "One piece is asleep. Wake it."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "two_weaknesses",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "שתי חולשות",
+   "name_en": "Two weaknesses",
+   "definition_he": "יצירת מטרה שנייה כדי לפצל את ההגנה.",
+   "definition_en": "Creating a second target to stretch the defence.",
+   "recognition_he": "יש לך לחץ על חולשה אחת",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "weak_square"
+   ],
+   "invalid_when_he": "אתה מפזר כוחות ומאבד את הראשונה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה אפשר לפתוח חזית שנייה?",
+    "en": "Where can a second front open?"
+   },
+   "owl": {
+    "he": "חולשה אחת אפשר להגן, שתיים קשה.",
+    "en": "One weakness holds, two rarely do."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "simplification",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "פישוט כשמובילים",
+   "name_en": "Simplifying when ahead",
+   "definition_he": "החלפת כלים כדי להמיר יתרון חומר.",
+   "definition_en": "Trading pieces to convert a material lead.",
+   "recognition_he": "אתה בחומר עודף",
+   "board_features": {
+    "detector": "simplify"
+   },
+   "dependencies": [],
+   "invalid_when_he": "ההחלפה נותנת לו פעילות או סיום תיקו",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-98d4f9c33f4abe7c",
+     "ply": 59,
+     "fen": "7r/2Qn2kp/1r2b3/1Nb1N3/8/6P1/2P3P1/4RK2 w - - 3 30",
+     "move_uci": "e5d7",
+     "move_san": "Nxd7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 497
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 5
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.simplify",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזה סיום יוצא מההחלפה הזו?",
+    "en": "What ending does this trade reach?"
+   },
+   "owl": {
+    "he": "מוביל? החלף כלים, לא רגלים.",
+    "en": "Ahead? Trade pieces, not pawns."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "queen_trade",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "החלפת מלכות",
+   "name_en": "Queen trade",
+   "definition_he": "הורדת המלכות מהלוח.",
+   "definition_en": "Exchanging the queens.",
+   "recognition_he": "אפשר להכות מלכה במלכה",
+   "board_features": {
+    "detector": "queenTrade"
+   },
+   "dependencies": [
+    "simplification"
+   ],
+   "invalid_when_he": "הסיום שנוצר גרוע לך",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-1bc16bc76cab4334",
+     "ply": 53,
+     "fen": "3r2k1/4Rp1p/p2q1p2/8/2pQ4/7P/P1B2PPK/4r3 w - - 0 27",
+     "move_uci": "d4d6",
+     "move_san": "Qxd6",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 212
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 36
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.queenTrade",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי מרוויח בלי מלכות?",
+    "en": "Who gains without queens?"
+   },
+   "owl": {
+    "he": "שאל למי הסיום טוב.",
+    "en": "Ask whose ending it is."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1bc16bc-053",
+    "tal-63159a9-029"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "good_trade",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "החלפה נכונה",
+   "name_en": "Choosing which piece to trade",
+   "definition_he": "מחליפים את הכלי הפחות טוב שלך בטוב שלו.",
+   "definition_en": "Trade your worse piece for his better one.",
+   "recognition_he": "יש לו כלי חזק ולך כלי חלש מאותו ערך",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "ההחלפה מתקנת לו את מבנה הרגלים",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה כלי שלו הכי מפריע?",
+    "en": "Which of his pieces bothers you most?"
+   },
+   "owl": {
+    "he": "לא כל החלפה שווה.",
+    "en": "Not every equal trade is equal."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "avoid_trades_attacking",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "לא להחליף בהתקפה",
+   "name_en": "Keep pieces when attacking",
+   "definition_he": "התוקף שומר על כלים.",
+   "definition_en": "The attacker keeps pieces on.",
+   "recognition_he": "יש לך התקפה על המלך",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "attack_more_pieces"
+   ],
+   "invalid_when_he": "ההחלפה מסלקת את המגן העיקרי",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "ההחלפה עוזרת להתקפה או להגנה?",
+    "en": "Does the trade help attack or defence?"
+   },
+   "owl": {
+    "he": "אל תחליף את התוקפים.",
+    "en": "Do not trade your attackers."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "exchange_sacrifice",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "הקרבת איכות",
+   "name_en": "Exchange sacrifice",
+   "definition_he": "צריח תמורת כלי קל, בשביל פיצוי.",
+   "definition_en": "A rook for a minor piece, for compensation.",
+   "recognition_he": "כלי קל שלו חזק או שנוצרים חולשות",
+   "board_features": {
+    "detector": "exchangeSac"
+   },
+   "dependencies": [
+    "compensation"
+   ],
+   "invalid_when_he": "יש לו טורים פתוחים לצריח",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-330dc2764bab5a3d",
+     "ply": 79,
+     "fen": "Q2R1b2/3b1qkp/p4p2/3r2p1/1p2R3/1P1B3P/P4PP1/6K1 w - - 5 40",
+     "move_uci": "d8f8",
+     "move_san": "Rxf8",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 668
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 27
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.exchangeSac",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה אתה מקבל במקום האיכות?",
+    "en": "What do you get for the exchange?"
+   },
+   "owl": {
+    "he": "תן שם לפיצוי.",
+    "en": "Name the compensation."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-330dc27-079",
+    "tal-35de80e-050",
+    "tal-73684c5-050",
+    "tal-8021384-047",
+    "tal-90b2e86-071",
+    "tal-92c4ffa-036",
+    "tal-e4352c7-047"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "piece_sacrifice",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "הקרבת כלי",
+   "name_en": "Piece sacrifice",
+   "definition_he": "נתינת כלי קל תמורת התקפה או רגלים.",
+   "definition_en": "Giving a minor piece for attack or pawns.",
+   "recognition_he": "מלך חשוף או יתרון פיתוח",
+   "board_features": {
+    "detector": "pieceSac"
+   },
+   "dependencies": [
+    "compensation",
+    "initiative"
+   ],
+   "invalid_when_he": "ליריב הגנה מדויקת",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-0f4edd113e4dfd2f",
+     "ply": 77,
+     "fen": "7k/3nq1rp/R6Q/2pP2p1/2p1B1b1/8/PP6/2K2R2 w - - 1 39",
+     "move_uci": "e4h7",
+     "move_san": "Bxh7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 691
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-6b377ec4d53d7b6d",
+     "ply": 56,
+     "fen": "1rb1r1k1/7p/pp1p2p1/2pP3n/P2bPpP1/3B1q2/RPQN2RP/2B4K b - - 5 28",
+     "move_uci": "c8g4",
+     "move_san": "Bxg4",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 267,
+      "eval_mover_cp": -233
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 106
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.pieceSac",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה ההמשך אחרי התשובה הטובה ביותר?",
+    "en": "What follows the best reply?"
+   },
+   "owl": {
+    "he": "הקרבה בלי המשך היא טעות.",
+    "en": "A sacrifice without follow-up is a blunder."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-008ce1d-059",
+    "tal-06d70e1-037",
+    "tal-0f4edd1-077",
+    "tal-1206e3f-041",
+    "tal-1aad486-060",
+    "tal-1b0bc10-033",
+    "tal-1ed5028-017",
+    "tal-34a6757-045",
+    "tal-4fd29a7-045",
+    "tal-706a44f-038"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "pawn_sacrifice",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "הקרבת רגלי",
+   "name_en": "Pawn sacrifice",
+   "definition_he": "נתינת רגלי תמורת פעילות, טורים או זמן.",
+   "definition_en": "Giving a pawn for activity, files or time.",
+   "recognition_he": "קו נפתח או כלי מקבל משבצת",
+   "board_features": {
+    "detector": "pawnSac"
+   },
+   "dependencies": [
+    "compensation"
+   ],
+   "invalid_when_he": "אין שום איום אחרי ההקרבה",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e458bae53e221710",
+     "ply": 37,
+     "fen": "r1br2k1/2q1bpp1/p1n1pn2/1p1p4/4P3/1NN1BP2/PPPQ4/2KR1B1R w - - 0 19",
+     "move_uci": "e4e5",
+     "move_san": "e5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": -42,
+      "eval_mover_cp": -106
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 54
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.pawnSac",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה הרגלי הזה קונה?",
+    "en": "What does this pawn buy?"
+   },
+   "owl": {
+    "he": "רגלי תמורת קו פתוח.",
+    "en": "A pawn for an open line."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-228723a-043",
+    "tal-e458bae-037"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "compensation",
+   "category": "strategic",
+   "file": "strategic",
+   "name_he": "פיצוי",
+   "name_en": "Compensation",
+   "definition_he": "יתרון שאינו חומר שמאזן חומר שניתן.",
+   "definition_en": "Non-material advantage balancing material.",
+   "recognition_he": "יוזמה, מלך חשוף, פעילות או מבנה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "initiative"
+   ],
+   "invalid_when_he": "הפיצוי זמני ונעלם בלי הישג",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "הפיצוי נשאר גם בעוד חמישה מסעים?",
+    "en": "Will it still be there in five moves?"
+   },
+   "owl": {
+    "he": "פיצוי זמני צריך לנצל מהר.",
+    "en": "Temporary compensation must be used fast."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "quiet_move",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "מסע שקט",
+   "name_en": "Quiet move",
+   "definition_he": "מסע חזק שאינו שח ואינו הכאה.",
+   "definition_en": "A strong move that is neither check nor capture.",
+   "recognition_he": "אין טקטיקה מיידית או צריך להכין אחת",
+   "board_features": {
+    "detector": "quiet"
+   },
+   "dependencies": [],
+   "invalid_when_he": "יש איום שצריך לענות עליו קודם",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-92c4ffa62841a0a5",
+     "ply": 42,
+     "fen": "4k2r/Rb3p2/2p1p2p/6q1/2p5/2P2P2/2Q2P1P/5R1K b k - 2 21",
+     "move_uci": "h8g8",
+     "move_san": "Rg8",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 2000
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-9b1d09699653bb9a",
+     "ply": 31,
+     "fen": "r6r/ppN1k1pp/2n1bn2/6B1/2B5/q4p2/PPP2PPP/2KR3R w - - 2 16",
+     "move_uci": "h1e1",
+     "move_san": "Rhe1",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 340,
+      "eval_mover_cp": -313
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 4830
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.quiet",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "יש מסע חזק שאינו שח או הכאה?",
+    "en": "Is there a strong quiet move?"
+   },
+   "owl": {
+    "he": "לא הכל חייב להיות רועש.",
+    "en": "Not everything must be loud."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-008ce1d-015",
+    "tal-008ce1d-021",
+    "tal-008ce1d-033",
+    "tal-06d70e1-049",
+    "tal-0a9e1c7-014",
+    "tal-0a9e1c7-026",
+    "tal-0a9e1c7-062",
+    "tal-0acdc16-043",
+    "tal-0f4edd1-039",
+    "tal-0f4edd1-065"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "candidate_moves",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "מסעים מועמדים",
+   "name_en": "Candidate moves",
+   "definition_he": "בוחרים כמה מסעים לפני שמחשבים.",
+   "definition_en": "List a few moves before calculating.",
+   "recognition_he": "עמדה עם כמה אפשרויות סבירות",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "מסע כפוי אחד בלבד",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אילו שלושה מסעים שווים בדיקה?",
+    "en": "Which three moves deserve a look?"
+   },
+   "owl": {
+    "he": "קודם רשימה, אחר כך חישוב.",
+    "en": "List first, calculate second."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "forcing_order",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "סדר בדיקה: שח, הכאה, איום",
+   "name_en": "Checks, captures, threats",
+   "definition_he": "סדר קבוע לבדיקת מסעים כופים.",
+   "definition_en": "A fixed order for forcing moves.",
+   "recognition_he": "לפני כל החלטה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "candidate_moves"
+   ],
+   "invalid_when_he": "לא מחליף הערכה של עמדה שקטה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "בדקת שחים, הכאות ואיומים?",
+    "en": "Did you check checks, captures, threats?"
+   },
+   "owl": {
+    "he": "שלוש שאלות לפני כל מסע.",
+    "en": "Three questions before every move."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "blunder_check",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "בדיקת טעות לפני מסע",
+   "name_en": "Blunder check",
+   "definition_he": "רגע לבדוק את התשובה של היריב לפני שמזיזים.",
+   "definition_en": "A last look at the reply before moving.",
+   "recognition_he": "אחרי שבחרת מסע",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "forcing_order"
+   ],
+   "invalid_when_he": "לא רלוונטי כשהמסע כפוי",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה התשובה הכי רעה בשבילך?",
+    "en": "What is the nastiest reply?"
+   },
+   "owl": {
+    "he": "עצור. מה הוא יעשה?",
+    "en": "Stop. What will he do?"
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "time_management",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "חלוקת זמן",
+   "name_en": "Time management",
+   "definition_he": "להשקיע זמן במקומות הקריטיים.",
+   "definition_en": "Spending time where it matters.",
+   "recognition_he": "עמדה קריטית מול מסע טבעי",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "critical_moment"
+   ],
+   "invalid_when_he": "בזמן קצר מאוד בוחרים בטוח",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "האם זה רגע שמצדיק מחשבה ארוכה?",
+    "en": "Is this a moment worth long thought?"
+   },
+   "owl": {
+    "he": "לא כל מסע שווה עשר דקות.",
+    "en": "Not every move needs ten minutes."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "critical_moment",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "רגע קריטי",
+   "name_en": "Critical moment",
+   "definition_he": "עמדה שבה ההחלטה משנה את אופי המשחק.",
+   "definition_en": "A position where the choice changes the game.",
+   "recognition_he": "אפשרות להקרבה, החלפה גדולה או שינוי מבנה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "מסע טבעי בלי חלופות",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה משתנה ואי אפשר להחזיר?",
+    "en": "What changes for good?"
+   },
+   "owl": {
+    "he": "כאן לעצור.",
+    "en": "Pause here."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "decide_under_uncertainty",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "החלטה בחוסר ודאות",
+   "name_en": "Deciding under uncertainty",
+   "definition_he": "בוחרים כשאי אפשר לחשב עד הסוף.",
+   "definition_en": "Choosing when calculation cannot finish.",
+   "recognition_he": "הקרבה או סיבוך בלי קו סופי",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "compensation",
+    "candidate_moves"
+   ],
+   "invalid_when_he": "יש קו ברור שאפשר לחשב",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אם החישוב לא נסגר, מה הסיכון הגרוע?",
+    "en": "If you cannot finish, what is the worst risk?"
+   },
+   "owl": {
+    "he": "שקול כמה קשה תהיה ההגנה.",
+    "en": "Weigh how hard the defence is."
+   },
+   "difficulty": {
+    "level": 5,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "practical_chances",
+   "category": "decision_making",
+   "file": "strategic",
+   "name_he": "סיכויים מעשיים",
+   "name_en": "Practical chances",
+   "definition_he": "בעמדה נחותה בוחרים מה שמקשה על היריב.",
+   "definition_en": "When worse, choose what makes his task hard.",
+   "recognition_he": "אתה בחיסרון ויש מסע שמסבך",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "counterplay"
+   ],
+   "invalid_when_he": "המסע פשוט מפסיד בכוח",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה מסע מחייב אותו לדייק?",
+    "en": "Which move forces him to be precise?"
+   },
+   "owl": {
+    "he": "אל תעזור לו לנצח בקלות.",
+    "en": "Do not make winning easy for him."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "counterplay",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "משחק נגדי",
+   "name_en": "Counterplay",
+   "definition_he": "איומים משלך בזמן שאתה מתגונן.",
+   "definition_en": "Your own threats while defending.",
+   "recognition_he": "יש לך קו או מטרה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "האיום שלו מהיר יותר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה אתה יכול לאיים בחזרה?",
+    "en": "Where can you threaten back?"
+   },
+   "owl": {
+    "he": "הגנה פסיבית קורסת.",
+    "en": "Passive defence collapses."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "find_threat",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "זיהוי האיום",
+   "name_en": "Spotting the threat",
+   "definition_he": "מבינים מה היריב רוצה לפני שעונים.",
+   "definition_en": "See what the opponent wants first.",
+   "recognition_he": "אחרי כל מסע של היריב",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "אין איום והוא רק משפר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה המסע האחרון שלו מאיים?",
+    "en": "What does his last move threaten?"
+   },
+   "owl": {
+    "he": "למה הוא שיחק את זה?",
+    "en": "Why did he play that?"
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "exchange_attackers",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "החלפת התוקפים",
+   "name_en": "Trading the attackers",
+   "definition_he": "מקטינים התקפה על ידי החלפה.",
+   "definition_en": "Trading off the attacking pieces.",
+   "recognition_he": "אתה מותקף ויש החלפה זמינה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "simplification"
+   ],
+   "invalid_when_he": "ההחלפה פותחת קו אל המלך",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה תוקף הכי מסוכן?",
+    "en": "Which attacker is most dangerous?"
+   },
+   "owl": {
+    "he": "פחות תוקפים, פחות איום.",
+    "en": "Fewer attackers, less danger."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "return_material",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "החזרת חומר",
+   "name_en": "Giving material back",
+   "definition_he": "מחזירים חומר כדי לעצור התקפה.",
+   "definition_en": "Return material to end the attack.",
+   "recognition_he": "אתה מוביל בחומר ומותקף",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "compensation"
+   ],
+   "invalid_when_he": "אפשר להגן בלי להחזיר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה אפשר להחזיר כדי לנשום?",
+    "en": "What can you give back to breathe?"
+   },
+   "owl": {
+    "he": "היתרון לא קדוש.",
+    "en": "Extra material is not sacred."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "king_escape",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "בריחת המלך",
+   "name_en": "King walk to safety",
+   "definition_he": "מעבירים את המלך למקום בטוח בזמן התקפה.",
+   "definition_en": "Moving the king out of the danger zone.",
+   "recognition_he": "יש מסלול בלי שחים מסוכנים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "pawn_shield"
+   ],
+   "invalid_when_he": "המלך נכנס לרשת מט",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה המלך יהיה בטוח יותר?",
+    "en": "Where is the king safer?"
+   },
+   "owl": {
+    "he": "לפעמים המלך מציל את עצמו.",
+    "en": "Sometimes the king saves himself."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "block_line",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "חסימת הקו",
+   "name_en": "Blocking the line",
+   "definition_he": "מציבים כלי או רגל על קו התקיפה.",
+   "definition_en": "Interpose on the attacking line.",
+   "recognition_he": "שח או ריתוק מכלי ארוך טווח",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "החוסם נשאר מרותק ונופל",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה אפשר להכניס לקו?",
+    "en": "What can you put in the way?"
+   },
+   "owl": {
+    "he": "חסום במה שזול.",
+    "en": "Block with something cheap."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "fortress",
+   "category": "defence",
+   "file": "strategic",
+   "name_he": "מבצר",
+   "name_en": "Fortress",
+   "definition_he": "עמדה שהצד החזק לא יכול לפרוץ.",
+   "definition_en": "A setup the stronger side cannot break.",
+   "recognition_he": "אין ליריב פריצה או משבצת כניסה למלך",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "zugzwang"
+   ],
+   "invalid_when_he": "יש לו פריצת רגלים או צוגצוואנג",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך הוא ייכנס?",
+    "en": "How can he get in?"
+   },
+   "owl": {
+    "he": "אם אין כניסה, אין ניצחון.",
+    "en": "No entry, no win."
+   },
+   "difficulty": {
+    "level": 5,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "opening_centre",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "כיבוש המרכז בפתיחה",
+   "name_en": "Claiming the centre",
+   "definition_he": "רגל או כלים שולטים במרכז מהמסעים הראשונים.",
+   "definition_en": "Pawns or pieces take the centre early.",
+   "recognition_he": "מסעי הפתיחה הראשונים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "centre_control"
+   ],
+   "invalid_when_he": "בפתיחות היפר־מודרניות תוקפים אותו אחר כך",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך אתה משפיע על המרכז?",
+    "en": "How do you influence the centre?"
+   },
+   "owl": {
+    "he": "מרכז, פיתוח, מלך.",
+    "en": "Centre, develop, king."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "dont_move_twice",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "לא להזיז כלי פעמיים",
+   "name_en": "Do not move a piece twice",
+   "definition_he": "בפתיחה כל מסע מוציא כלי חדש.",
+   "definition_en": "Each opening move should bring a new piece.",
+   "recognition_he": "כלי זז שוב כשאחרים בבית",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "יש רווח ממשי או איום",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "למה לא להוציא כלי חדש?",
+    "en": "Why not a new piece?"
+   },
+   "owl": {
+    "he": "כלי חדש לפני טיול.",
+    "en": "New piece before a second trip."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "early_queen",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "מלכה מוקדמת",
+   "name_en": "Early queen sortie",
+   "definition_he": "מלכה שיוצאת מוקדם מגורשת בטמפו.",
+   "definition_en": "An early queen gets chased with tempo.",
+   "recognition_he": "מלכה בחוץ לפני הכלים הקלים",
+   "board_features": {
+    "detector": "earlyQueen"
+   },
+   "dependencies": [
+    "development",
+    "tempo"
+   ],
+   "invalid_when_he": "אין ליריב דרך לתקוף אותה עם פיתוח",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-60a64809fed34b60",
+     "ply": 8,
+     "fen": "r1bqkbnr/pp2pppp/2n5/2pP4/8/2P2N2/PP1P1PPP/RNBQKB1R b KQkq - 0 4",
+     "move_uci": "d8d5",
+     "move_san": "Qxd5",
+     "status": "BOARD_PATTERN_ONLY",
+     "engine": null,
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 9
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.earlyQueen",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי יכול לתקוף את המלכה תוך פיתוח?",
+    "en": "Who can hit the queen while developing?"
+   },
+   "owl": {
+    "he": "אל תיתן לו טמפו בחינם.",
+    "en": "Do not give free tempi."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "connect_rooks",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "חיבור הצריחים",
+   "name_en": "Connecting the rooks",
+   "definition_he": "סיום הפיתוח כשאין כלים בין הצריחים.",
+   "definition_en": "Development ends when the rooks see each other.",
+   "recognition_he": "המלך הצריח והכלים יצאו",
+   "board_features": {
+    "detector": "connectRooks"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "המשחק כבר הוכרע בטקטיקה",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-d960a9faae6e1a5f",
+     "ply": 25,
+     "fen": "2kr1b1r/pp1b1p1p/4p2p/2qpP3/2P3Q1/5N2/PP1N1PPP/R3K2R w KQ - 1 13",
+     "move_uci": "e1g1",
+     "move_san": "O-O",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 117
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 104
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.connectRooks",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה עוד מפריד בין הצריחים?",
+    "en": "What still separates your rooks?"
+   },
+   "owl": {
+    "he": "זה סימן שסיימת לפתח.",
+    "en": "It shows development is done."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-40b6f96-029",
+    "tal-4c11c8b-024",
+    "tal-60a6480-026",
+    "tal-67d08a2-026",
+    "tal-73e3cde-029",
+    "tal-8a30237-033",
+    "tal-9272477-025",
+    "tal-d960a9f-025"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "transposition",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "טרנספוזיציה",
+   "name_en": "Transposition",
+   "definition_he": "אותה עמדה מגיעה בסדר מסעים אחר.",
+   "definition_en": "The same position by a different move order.",
+   "recognition_he": "מסעים מוכרים בסדר שונה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "הסדר החדש מאפשר ליריב אפשרות נוספת",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "לאיזו פתיחה הגעת בעצם?",
+    "en": "Which opening did you actually reach?"
+   },
+   "owl": {
+    "he": "תכיר את העמדה, לא רק את הסדר.",
+    "en": "Know the position, not only the order."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "plan_from_structure",
+   "category": "openings",
+   "file": "strategic",
+   "name_he": "תוכנית מתוך המבנה",
+   "name_en": "Plan from the structure",
+   "definition_he": "מבנה הרגלים מציע איפה לשחק.",
+   "definition_en": "Pawn structure suggests where to play.",
+   "recognition_he": "סוף הפתיחה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "pawn_chain",
+    "pawn_break"
+   ],
+   "invalid_when_he": "יש טקטיקה שקודמת לתוכנית",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "לאן הרגלים שלך מצביעים?",
+    "en": "Which way do your pawns point?"
+   },
+   "owl": {
+    "he": "שחק בצד שבו יש לך יותר.",
+    "en": "Play where you have more."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  }
+ ]
+}

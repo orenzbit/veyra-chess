@@ -1,0 +1,1922 @@
+{
+ "player": "capablanca",
+ "scope": "תיאור מחקרי בלבד; זכויות אימון לא הוכחו",
+ "data": {
+  "records": {
+   "holdout": 60,
+   "train": 518,
+   "holdout_leak_removed": 7,
+   "separate_simul": 12
+  },
+  "train_games_main": 518,
+  "years_p10_p90": [
+   1911,
+   1936
+  ],
+  "median_year": 1927,
+  "decisions": {
+   "plies": 20358,
+   "forced": 62,
+   "check": 782,
+   "recapture": 2031,
+   "theory": 3915,
+   "free": 13568
+  }
+ },
+ "engine_evaluation": "BLOCKED",
+ "thinking_time": "לא ידוע",
+ "claims": [
+  {
+   "feature": "capture",
+   "label": "יש הכאה חוקית → הוכה כלי",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "era_pool"
+   ],
+   "games": 517,
+   "opportunities": 11543,
+   "selections": 2269,
+   "rate": 0.1966,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 10890,
+    "rate": 0.1623
+   },
+   "diff": 0.0343,
+   "ci95": [
+    0.0252,
+    0.0435
+   ],
+   "z": 7.35,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.2031,
+    "z": -1.14
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0378,
+     "z": 5.79,
+     "opportunities": 6022
+    },
+    "black": {
+     "diff": 0.0306,
+     "z": 4.59,
+     "opportunities": 5521
+    },
+    "draws": {
+     "diff": 0.0249,
+     "z": 3.15,
+     "opportunities": 4035
+    },
+    "early": {
+     "diff": 0.0341,
+     "z": 5.34,
+     "opportunities": 6612
+    },
+    "late": {
+     "diff": 0.0346,
+     "z": 5.08,
+     "opportunities": 4931
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 738,
+     "rate": 0.1789,
+     "opp": 0.157
+    },
+    "middlegame": {
+     "n": 7544,
+     "rate": 0.2003,
+     "opp": 0.1607
+    },
+    "endgame": {
+     "n": 3261,
+     "rate": 0.192,
+     "opp": 0.1672
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 718,
+     "rate": 0.1992,
+     "opp": 0.1586
+    },
+    "level": {
+     "n": 10395,
+     "rate": 0.1905,
+     "opp": 0.1512
+    },
+    "behind": {
+     "n": 430,
+     "rate": 0.3395,
+     "opp": 0.2929
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר יותר",
+    "supporting": [
+     {
+      "game_id": "acc2c1323f5f4f75",
+      "file": "Capablanca.pgn",
+      "index": 431,
+      "white": "Capablanca, Jose Raul",
+      "black": "Yates, Frederick",
+      "date": "1930.??.??",
+      "event": "Hastings 3031",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 17,
+      "ply": 33,
+      "fen_before": "2rq1rk1/1b1nbppp/p3p3/1p1n2B1/1P6/2N1PN2/P3BPPP/1QRR2K1 w - - 3 17",
+      "move": "Nxd5",
+      "continuation": [
+       "Bxg5",
+       "Rxc8",
+       "Bxc8",
+       "Nxg5",
+       "Qxg5",
+       "Nc3"
+      ]
+     },
+     {
+      "game_id": "48ee8fa3127a4110",
+      "file": "Capablanca.pgn",
+      "index": 222,
+      "white": "Alekhine, Alexander",
+      "black": "Capablanca, Jose Raul",
+      "date": "1922.??.??",
+      "event": "London",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 14,
+      "ply": 28,
+      "fen_before": "r1b2rk1/p2nqppp/Bp2p3/2p5/3P4/3QPN2/PP3PPP/2R2RK1 b - - 1 14",
+      "move": "Bxa6",
+      "continuation": [
+       "Qxa6",
+       "cxd4",
+       "Nxd4",
+       "Nc5",
+       "Qb5"
+      ]
+     },
+     {
+      "game_id": "9e857226d6757842",
+      "file": "Capablanca.pgn",
+      "index": 165,
+      "white": "Tennenwurzel, Edward",
+      "black": "Capablanca, Jose Raul",
+      "date": "1916.??.??",
+      "event": "New York Rice prel",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 27,
+      "ply": 54,
+      "fen_before": "7k/pp3p1p/2p5/5N2/2p2N2/4P3/PPrr1P1P/1K4R1 b - - 0 27",
+      "move": "Rxb2+",
+      "continuation": [
+       "Kc1",
+       "Rdc2+",
+       "Kd1",
+       "Rxf2"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "00c501b32bc0b965",
+      "file": "Capablanca.pgn",
+      "index": 282,
+      "white": "Alekhine, Alexander",
+      "black": "Capablanca, Jose Raul",
+      "date": "1927.??.??",
+      "event": "World Championship 13th",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 17,
+      "ply": 34,
+      "fen_before": "r3r1k1/1b2bpp1/pq2pn1p/1pn1B3/8/P1N1PN2/BPQ2PPP/2RR2K1 b - - 3 17",
+      "move": "Rac8",
+      "continuation": [
+       "Qe2",
+       "Nce4",
+       "Bd4",
+       "Bc5",
+       "Nxe4",
+       "Bxd4"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "check",
+   "label": "יש שח חוקי → ניתן שח",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "era_pool"
+   ],
+   "games": 500,
+   "opportunities": 7250,
+   "selections": 1016,
+   "rate": 0.1401,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 6333,
+    "rate": 0.1146
+   },
+   "diff": 0.0255,
+   "ci95": [
+    0.0085,
+    0.0425
+   ],
+   "z": 2.93,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.1553,
+    "z": -1.39
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0172,
+     "z": 1.48,
+     "opportunities": 3872
+    },
+    "black": {
+     "diff": 0.0341,
+     "z": 2.65,
+     "opportunities": 3378
+    },
+    "draws": {
+     "diff": 0.0163,
+     "z": 1.18,
+     "opportunities": 2396
+    },
+    "early": {
+     "diff": 0.0341,
+     "z": 2.91,
+     "opportunities": 4305
+    },
+    "late": {
+     "diff": 0.0131,
+     "z": 1.02,
+     "opportunities": 2945
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 230,
+     "rate": 0.0783,
+     "opp": 0.0369
+    },
+    "middlegame": {
+     "n": 3791,
+     "rate": 0.1087,
+     "opp": 0.0712
+    },
+    "endgame": {
+     "n": 3229,
+     "rate": 0.1815,
+     "opp": 0.1743
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 767,
+     "rate": 0.2099,
+     "opp": 0.1842
+    },
+    "level": {
+     "n": 6067,
+     "rate": 0.1223,
+     "opp": 0.1
+    },
+    "behind": {
+     "n": 416,
+     "rate": 0.2716,
+     "opp": 0.2044
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר יותר",
+    "supporting": [
+     {
+      "game_id": "c337970ac857a8a8",
+      "file": "Capablanca.pgn",
+      "index": 117,
+      "white": "Alekhine, Alexander",
+      "black": "Capablanca, Jose Raul",
+      "date": "1914.??.??",
+      "event": "St Petersburg prel",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 25,
+      "ply": 50,
+      "fen_before": "4r1k1/Q4ppp/3p4/2p1r3/6q1/2P1B3/PP1R1P1P/4RK2 b - - 2 25",
+      "move": "Qh3+",
+      "continuation": [
+       "Ke2",
+       "Rxe3+",
+       "fxe3",
+       "Qxe3+",
+       "Kd1",
+       "Qxe1+"
+      ]
+     },
+     {
+      "game_id": "b6196fdd1f0eb085",
+      "file": "Capablanca.pgn",
+      "index": 556,
+      "white": "Reshevsky, Samuel Herman",
+      "black": "Capablanca, Jose Raul",
+      "date": "1938.??.??",
+      "event": "AVRO",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 51,
+      "ply": 102,
+      "fen_before": "1R6/8/8/8/5k2/P3p3/1P2K3/3r4 b - - 5 51",
+      "move": "Rd2+",
+      "continuation": [
+       "Ke1",
+       "Kf3",
+       "Rf8+",
+       "Ke4",
+       "b4",
+       "Ra2"
+      ]
+     },
+     {
+      "game_id": "3b7e0d6183729236",
+      "file": "Capablanca.pgn",
+      "index": 173,
+      "white": "Janowsky, Dawid Markelowicz",
+      "black": "Capablanca, Jose Raul",
+      "date": "1918.??.??",
+      "event": "New York",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 40,
+      "ply": 80,
+      "fen_before": "8/8/p1p2pkp/5R1R/P4PP1/6K1/3q4/8 b - - 3 40",
+      "move": "Qd3+",
+      "continuation": [
+       "Kf2",
+       "Qd2+",
+       "Kg3",
+       "Qe1+",
+       "Kg2",
+       "Qd1"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "695004bc7a189cfd",
+      "file": "Capablanca.pgn",
+      "index": 382,
+      "white": "Canal, Esteban",
+      "black": "Capablanca, Jose Raul",
+      "date": "1929.??.??",
+      "event": "Budapest",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 49,
+      "ply": 98,
+      "fen_before": "8/4kp2/5p2/r6p/2B5/4KPP1/8/8 b - - 7 49",
+      "move": "Rc5",
+      "continuation": [
+       "Ba6",
+       "Ke6",
+       "Kf4",
+       "Rc3",
+       "Bf1",
+       "f5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "queen_trade",
+   "label": "אפשר להכות מלכה במלכה → הוכתה",
+   "type": "דפוס סטטיסטי",
+   "status": "INSUFFICIENT",
+   "failed": [],
+   "games": 187,
+   "opportunities": 269,
+   "selections": 107,
+   "rate": 0.3978,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 259,
+    "rate": 0.3436
+   },
+   "diff": 0.0541,
+   "ci95": [
+    -0.036,
+    0.1443
+   ],
+   "z": 1.18,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.3074,
+    "z": 1.95
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0584,
+     "z": -0.92,
+     "opportunities": 149
+    },
+    "black": {
+     "diff": 0.1837,
+     "z": 2.75,
+     "opportunities": 120
+    },
+    "draws": {
+     "diff": 0.1033,
+     "z": 1.5,
+     "opportunities": 126
+    },
+    "early": {
+     "diff": 0.0543,
+     "z": 0.89,
+     "opportunities": 163
+    },
+    "late": {
+     "diff": 0.0609,
+     "z": 0.87,
+     "opportunities": 106
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 11,
+     "rate": 0.2727,
+     "opp": 0.375
+    },
+    "middlegame": {
+     "n": 243,
+     "rate": 0.4074,
+     "opp": 0.3699
+    },
+    "endgame": {
+     "n": 15,
+     "rate": 0.3333,
+     "opp": 0.1563
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 12,
+     "rate": 0.3333,
+     "opp": 0.1667
+    },
+    "level": {
+     "n": 237,
+     "rate": 0.4304,
+     "opp": 0.3493
+    },
+    "behind": {
+     "n": 20,
+     "rate": 0.05,
+     "opp": 0.3333
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "piece_trade",
+   "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 489,
+   "opportunities": 2779,
+   "selections": 766,
+   "rate": 0.2756,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 2269,
+    "rate": 0.2821
+   },
+   "diff": -0.0064,
+   "ci95": [
+    -0.0334,
+    0.0205
+   ],
+   "z": -0.47,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.2786,
+    "z": -0.21
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0182,
+     "z": -0.96,
+     "opportunities": 1592
+    },
+    "black": {
+     "diff": 0.0122,
+     "z": 0.61,
+     "opportunities": 1187
+    },
+    "draws": {
+     "diff": 0.0221,
+     "z": 0.91,
+     "opportunities": 1010
+    },
+    "early": {
+     "diff": -0.0037,
+     "z": -0.21,
+     "opportunities": 1526
+    },
+    "late": {
+     "diff": -0.0099,
+     "z": -0.47,
+     "opportunities": 1253
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 302,
+     "rate": 0.1921,
+     "opp": 0.2185
+    },
+    "middlegame": {
+     "n": 2108,
+     "rate": 0.2865,
+     "opp": 0.285
+    },
+    "endgame": {
+     "n": 369,
+     "rate": 0.2818,
+     "opp": 0.3206
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 74,
+     "rate": 0.2838,
+     "opp": 0.2258
+    },
+    "level": {
+     "n": 2623,
+     "rate": 0.2749,
+     "opp": 0.2785
+    },
+    "behind": {
+     "n": 82,
+     "rate": 0.2927,
+     "opp": 0.3661
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "offer",
+   "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 517,
+   "opportunities": 13568,
+   "selections": 375,
+   "rate": 0.0276,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 13040,
+    "rate": 0.0248
+   },
+   "diff": 0.0028,
+   "ci95": [
+    -0.0017,
+    0.0072
+   ],
+   "z": 1.23,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.0368,
+    "z": -3.05
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0077,
+     "z": 2.33,
+     "opportunities": 6971
+    },
+    "black": {
+     "diff": -0.0023,
+     "z": -0.75,
+     "opportunities": 6597
+    },
+    "draws": {
+     "diff": 0.0014,
+     "z": 0.48,
+     "opportunities": 4838
+    },
+    "early": {
+     "diff": 0.0043,
+     "z": 1.42,
+     "opportunities": 7790
+    },
+    "late": {
+     "diff": 0.0007,
+     "z": 0.21,
+     "opportunities": 5778
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 826,
+     "rate": 0.0121,
+     "opp": 0.0049
+    },
+    "middlegame": {
+     "n": 7976,
+     "rate": 0.0387,
+     "opp": 0.0359
+    },
+    "endgame": {
+     "n": 4766,
+     "rate": 0.0117,
+     "opp": 0.01
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1014,
+     "rate": 0.0651,
+     "opp": 0.0795
+    },
+    "level": {
+     "n": 12018,
+     "rate": 0.0236,
+     "opp": 0.0223
+    },
+    "behind": {
+     "n": 536,
+     "rate": 0.0466,
+     "opp": 0.0321
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "sacrifice_kept",
+   "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "z<3.6",
+    "draws"
+   ],
+   "games": 517,
+   "opportunities": 13568,
+   "selections": 48,
+   "rate": 0.0035,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 13040,
+    "rate": 0.0057
+   },
+   "diff": -0.0021,
+   "ci95": [
+    -0.0037,
+    -0.0006
+   ],
+   "z": -2.73,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.0079,
+    "z": -3.91
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0028,
+     "z": -2.46,
+     "opportunities": 6971
+    },
+    "black": {
+     "diff": -0.0015,
+     "z": -1.36,
+     "opportunities": 6597
+    },
+    "draws": {
+     "diff": 0.0006,
+     "z": 0.65,
+     "opportunities": 4838
+    },
+    "early": {
+     "diff": -0.0027,
+     "z": -2.52,
+     "opportunities": 7790
+    },
+    "late": {
+     "diff": -0.0014,
+     "z": -1.21,
+     "opportunities": 5778
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 826,
+     "rate": 0.0012,
+     "opp": 0.0025
+    },
+    "middlegame": {
+     "n": 7976,
+     "rate": 0.0051,
+     "opp": 0.0077
+    },
+    "endgame": {
+     "n": 4766,
+     "rate": 0.0013,
+     "opp": 0.0028
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 1014,
+     "rate": 0.0217,
+     "opp": 0.041
+    },
+    "level": {
+     "n": 12018,
+     "rate": 0.0021,
+     "opp": 0.0042
+    },
+    "behind": {
+     "n": 536,
+     "rate": 0.0019,
+     "opp": 0.0092
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר פחות",
+    "supporting": [
+     {
+      "game_id": "ee44f772ee14c95c",
+      "file": "Capablanca.pgn",
+      "index": 485,
+      "white": "Lisitsin, Georgy",
+      "black": "Capablanca, Jose Raul",
+      "date": "1935.??.??",
+      "event": "Moscow",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 21,
+      "ply": 42,
+      "fen_before": "r3r1k1/pp1n1ppp/2p1p3/1q6/3P4/1PQNP2P/P4PP1/2RR2K1 b - - 0 21",
+      "move": "Rad8",
+      "continuation": [
+       "a4",
+       "Qb6",
+       "b4",
+       "Nf6",
+       "Qc4",
+       "Ne4"
+      ]
+     },
+     {
+      "game_id": "17ccb261ab844f97",
+      "file": "Capablanca.pgn",
+      "index": 169,
+      "white": "Capablanca, Jose Raul",
+      "black": "Kostic, Boris",
+      "date": "1918.??.??",
+      "event": "New York",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "w",
+      "move_number": 26,
+      "ply": 51,
+      "fen_before": "5rqk/1pR5/r6p/p4B2/1n4Q1/8/PP3PPP/6K1 w - - 1 26",
+      "move": "Rh7+",
+      "continuation": [
+       "Qxh7",
+       "Bxh7",
+       "Kxh7",
+       "Qd7+",
+       "Kg8",
+       "a3"
+      ]
+     },
+     {
+      "game_id": "ee44f772ee14c95c",
+      "file": "Capablanca.pgn",
+      "index": 485,
+      "white": "Lisitsin, Georgy",
+      "black": "Capablanca, Jose Raul",
+      "date": "1935.??.??",
+      "event": "Moscow",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 40,
+      "ply": 80,
+      "fen_before": "1q4k1/p2N1ppp/1nQ1p3/1P6/3P4/5P1P/6P1/6K1 b - - 2 40",
+      "move": "Qd8",
+      "continuation": [
+       "Nxb6",
+       "axb6",
+       "Qc4",
+       "h5",
+       "Kh1",
+       "g6"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "9d9871e0c040266e",
+      "file": "Capablanca.pgn",
+      "index": 362,
+      "white": "Kmoch, Hans",
+      "black": "Capablanca, Jose Raul",
+      "date": "1928.??.??",
+      "event": "Budapest",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 26,
+      "ply": 52,
+      "fen_before": "1r5r/3k1pq1/1pb4p/p1p3p1/P1P1P3/1QP3B1/4B1PP/5RK1 b - - 5 26",
+      "move": "Ke7",
+      "continuation": [
+       "Bh5",
+       "f6",
+       "Bxb8",
+       "Rxb8",
+       "e5",
+       "fxe5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "pawn_break",
+   "label": "יש מסע רגלי שתוקף רגלי → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 515,
+   "opportunities": 10353,
+   "selections": 833,
+   "rate": 0.0805,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 9697,
+    "rate": 0.0742
+   },
+   "diff": 0.0062,
+   "ci95": [
+    -0.0012,
+    0.0137
+   ],
+   "z": 1.63,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.0774,
+    "z": 0.7
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0009,
+     "z": 0.17,
+     "opportunities": 5292
+    },
+    "black": {
+     "diff": 0.0116,
+     "z": 2.22,
+     "opportunities": 5061
+    },
+    "draws": {
+     "diff": 0.0056,
+     "z": 0.91,
+     "opportunities": 3731
+    },
+    "early": {
+     "diff": -0.0001,
+     "z": -0.02,
+     "opportunities": 5824
+    },
+    "late": {
+     "diff": 0.0142,
+     "z": 2.48,
+     "opportunities": 4529
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 738,
+     "rate": 0.0881,
+     "opp": 0.0905
+    },
+    "middlegame": {
+     "n": 6327,
+     "rate": 0.0825,
+     "opp": 0.0735
+    },
+    "endgame": {
+     "n": 3288,
+     "rate": 0.0748,
+     "opp": 0.072
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 674,
+     "rate": 0.0579,
+     "opp": 0.0309
+    },
+    "level": {
+     "n": 9353,
+     "rate": 0.083,
+     "opp": 0.0756
+    },
+    "behind": {
+     "n": 326,
+     "rate": 0.0552,
+     "opp": 0.0738
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "castle",
+   "label": "הצרחה חוקית → בוצעה עכשיו",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 304,
+   "opportunities": 974,
+   "selections": 237,
+   "rate": 0.2433,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 826,
+    "rate": 0.2736
+   },
+   "diff": -0.0303,
+   "ci95": [
+    -0.0708,
+    0.0102
+   ],
+   "z": -1.46,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.3293,
+    "z": -3.25
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0329,
+     "z": -0.96,
+     "opportunities": 508
+    },
+    "black": {
+     "diff": -0.0291,
+     "z": -1.2,
+     "opportunities": 466
+    },
+    "draws": {
+     "diff": -0.0013,
+     "z": -0.04,
+     "opportunities": 354
+    },
+    "early": {
+     "diff": -0.0378,
+     "z": -1.18,
+     "opportunities": 493
+    },
+    "late": {
+     "diff": -0.0243,
+     "z": -0.91,
+     "opportunities": 481
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 291,
+     "rate": 0.2818,
+     "opp": 0.3
+    },
+    "middlegame": {
+     "n": 665,
+     "rate": 0.2316,
+     "opp": 0.2639
+    },
+    "endgame": {
+     "n": 18,
+     "rate": 0.0556,
+     "opp": 0
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 16,
+     "rate": 0.1875,
+     "opp": 0.1111
+    },
+    "level": {
+     "n": 955,
+     "rate": 0.2429,
+     "opp": 0.276
+    },
+    "behind": {
+     "n": 3,
+     "rate": 0.6667,
+     "opp": 0.2222
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "storm",
+   "label": "הצרחות בצדדים הפוכים ויש קידום רגלי אל מלך היריב → בוצע",
+   "type": "דפוס סטטיסטי",
+   "status": "INSUFFICIENT",
+   "failed": [],
+   "games": 71,
+   "opportunities": 698,
+   "selections": 80,
+   "rate": 0.1146,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 623,
+    "rate": 0.077
+   },
+   "diff": 0.0376,
+   "ci95": [
+    -0.0033,
+    0.0784
+   ],
+   "z": 1.8,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.09,
+    "z": 1.29
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0546,
+     "z": 1.62,
+     "opportunities": 275
+    },
+    "black": {
+     "diff": 0.0257,
+     "z": 0.98,
+     "opportunities": 423
+    },
+    "draws": {
+     "diff": 0.0225,
+     "z": 0.59,
+     "opportunities": 190
+    },
+    "early": {
+     "diff": 0.0114,
+     "z": 0.39,
+     "opportunities": 433
+    },
+    "late": {
+     "diff": 0.0808,
+     "z": 3.21,
+     "opportunities": 265
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 4,
+     "rate": 0,
+     "opp": 0.2
+    },
+    "middlegame": {
+     "n": 398,
+     "rate": 0.1307,
+     "opp": 0.0799
+    },
+    "endgame": {
+     "n": 296,
+     "rate": 0.0946,
+     "opp": 0.0696
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 50,
+     "rate": 0.08,
+     "opp": 0.0455
+    },
+    "level": {
+     "n": 607,
+     "rate": 0.1186,
+     "opp": 0.0859
+    },
+    "behind": {
+     "n": 41,
+     "rate": 0.0976,
+     "opp": 0.0182
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "develop",
+   "label": "עד מסע 15, יש קל בשורת הבית שאפשר לפתח → פותח",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 518,
+   "opportunities": 5455,
+   "selections": 1938,
+   "rate": 0.3553,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 5377,
+    "rate": 0.358
+   },
+   "diff": -0.0027,
+   "ci95": [
+    -0.0156,
+    0.0101
+   ],
+   "z": -0.42,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.3734,
+    "z": -2.24
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.003,
+     "z": -0.33,
+     "opportunities": 2786
+    },
+    "black": {
+     "diff": -0.0024,
+     "z": -0.26,
+     "opportunities": 2669
+    },
+    "draws": {
+     "diff": 0.0093,
+     "z": 0.93,
+     "opportunities": 2261
+    },
+    "early": {
+     "diff": 0.0001,
+     "z": 0.01,
+     "opportunities": 2896
+    },
+    "late": {
+     "diff": -0.0053,
+     "z": -0.58,
+     "opportunities": 2559
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 4581,
+     "rate": 0.3685,
+     "opp": 0.3748
+    },
+    "middlegame": {
+     "n": 872,
+     "rate": 0.2844,
+     "opp": 0.2701
+    },
+    "endgame": {
+     "n": 2,
+     "rate": 1,
+     "opp": 1
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 18,
+     "rate": 0.2222,
+     "opp": 0.7143
+    },
+    "level": {
+     "n": 1393,
+     "rate": 0.2879,
+     "opp": 0.2823
+    },
+    "behind": {
+     "n": 11,
+     "rate": 0.2727,
+     "opp": 0.0952
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "into_half",
+   "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+   "type": "דפוס סטטיסטי",
+   "status": "WEAK",
+   "failed": [
+    "era_pool"
+   ],
+   "games": 517,
+   "opportunities": 11254,
+   "selections": 1838,
+   "rate": 0.1633,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 10878,
+    "rate": 0.1342
+   },
+   "diff": 0.0291,
+   "ci95": [
+    0.0195,
+    0.0387
+   ],
+   "z": 5.95,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.1767,
+    "z": -2.58
+   },
+   "subsets": {
+    "white": {
+     "diff": 0.0466,
+     "z": 7.12,
+     "opportunities": 5819
+    },
+    "black": {
+     "diff": 0.0107,
+     "z": 1.5,
+     "opportunities": 5435
+    },
+    "draws": {
+     "diff": 0.0046,
+     "z": 0.59,
+     "opportunities": 4100
+    },
+    "early": {
+     "diff": 0.0349,
+     "z": 5.52,
+     "opportunities": 6426
+    },
+    "late": {
+     "diff": 0.0214,
+     "z": 2.79,
+     "opportunities": 4828
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 820,
+     "rate": 0.1049,
+     "opp": 0.086
+    },
+    "middlegame": {
+     "n": 7644,
+     "rate": 0.1656,
+     "opp": 0.1312
+    },
+    "endgame": {
+     "n": 2790,
+     "rate": 0.1742,
+     "opp": 0.1558
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 647,
+     "rate": 0.1824,
+     "opp": 0.166
+    },
+    "level": {
+     "n": 10240,
+     "rate": 0.1591,
+     "opp": 0.127
+    },
+    "behind": {
+     "n": 367,
+     "rate": 0.248,
+     "opp": 0.2181
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר יותר",
+    "supporting": [
+     {
+      "game_id": "a1ca406fdbf19617",
+      "file": "Capablanca.pgn",
+      "index": 392,
+      "white": "Capablanca, Jose Raul",
+      "black": "Brinckmann, Alfred",
+      "date": "1929.??.??",
+      "event": "Budapest",
+      "result": "1-0",
+      "player_outcome": "ניצחון",
+      "color": "w",
+      "move_number": 13,
+      "ply": 25,
+      "fen_before": "r3kb1r/ppqn2pp/2p1bp2/4n3/P1N2B2/2N3P1/1P2PPBP/R2Q1RK1 w kq - 2 13",
+      "move": "Nxe5",
+      "continuation": [
+       "fxe5",
+       "Be3",
+       "Be7",
+       "a5",
+       "a6",
+       "Qc2"
+      ]
+     },
+     {
+      "game_id": "7c5e5f8d715505c7",
+      "file": "Capablanca.pgn",
+      "index": 541,
+      "white": "Capablanca, Jose Raul",
+      "black": "Fine, Reuben",
+      "date": "1937.??.??",
+      "event": "Semmering/Baden",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "w",
+      "move_number": 65,
+      "ply": 129,
+      "fen_before": "8/7p/5k2/8/4bPP1/5NK1/8/8 w - - 4 65",
+      "move": "Ne5",
+      "continuation": [
+       "Bc2",
+       "Kh4",
+       "h6",
+       "Nd7+",
+       "Kg7",
+       "f5"
+      ]
+     },
+     {
+      "game_id": "73ff9cc3ae6a8453",
+      "file": "Capablanca.pgn",
+      "index": 529,
+      "white": "Thomas, George Alan",
+      "black": "Capablanca, Jose Raul",
+      "date": "1936.??.??",
+      "event": "Nottingham",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 13,
+      "ply": 26,
+      "fen_before": "r2qkb1r/2p3pp/p1p2pn1/3bp3/3P4/1P2BNN1/P1PQ1PPP/R4RK1 b kq - 2 13",
+      "move": "Bxf3",
+      "continuation": [
+       "gxf3",
+       "Nh4",
+       "Qd3",
+       "Nxf3+",
+       "Kh1",
+       "Nxd4"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "90829c945bbe5b07",
+      "file": "Capablanca.pgn",
+      "index": 295,
+      "white": "Capablanca, Jose Raul",
+      "black": "Alekhine, Alexander",
+      "date": "1927.??.??",
+      "event": "World Championship 13th",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "w",
+      "move_number": 54,
+      "ply": 107,
+      "fen_before": "8/5p2/4b2k/3p1p1P/1bp2P2/4PNN1/1P3K2/8 w - - 1 54",
+      "move": "Ke2",
+      "continuation": [
+       "Be7",
+       "Kd2",
+       "Bd8",
+       "Nd4",
+       "Bc8",
+       "Kc2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "retreat",
+   "label": "כלי יכול לסגת → נסוג",
+   "type": "דפוס סטטיסטי",
+   "status": "SUPPORTED",
+   "failed": [],
+   "games": 517,
+   "opportunities": 13179,
+   "selections": 1985,
+   "rate": 0.1506,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 12501,
+    "rate": 0.1801
+   },
+   "diff": -0.0295,
+   "ci95": [
+    -0.0384,
+    -0.0207
+   ],
+   "z": -6.55,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.1724,
+    "z": -4.58
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0285,
+     "z": -4.7,
+     "opportunities": 6799
+    },
+    "black": {
+     "diff": -0.0307,
+     "z": -4.58,
+     "opportunities": 6380
+    },
+    "draws": {
+     "diff": -0.0208,
+     "z": -2.96,
+     "opportunities": 4682
+    },
+    "early": {
+     "diff": -0.026,
+     "z": -4.41,
+     "opportunities": 7533
+    },
+    "late": {
+     "diff": -0.0342,
+     "z": -4.88,
+     "opportunities": 5646
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 810,
+     "rate": 0.1086,
+     "opp": 0.1096
+    },
+    "middlegame": {
+     "n": 7896,
+     "rate": 0.1482,
+     "opp": 0.1754
+    },
+    "endgame": {
+     "n": 4473,
+     "rate": 0.1625,
+     "opp": 0.2021
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 979,
+     "rate": 0.191,
+     "opp": 0.2342
+    },
+    "level": {
+     "n": 11689,
+     "rate": 0.1465,
+     "opp": 0.1759
+    },
+    "behind": {
+     "n": 511,
+     "rate": 0.1663,
+     "opp": 0.2074
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": {
+    "direction": "בוחר פחות",
+    "supporting": [
+     {
+      "game_id": "0ea420c2f995048b",
+      "file": "Capablanca.pgn",
+      "index": 355,
+      "white": "Tarrasch, Siegbert",
+      "black": "Capablanca, Jose Raul",
+      "date": "1928.??.??",
+      "event": "Berlin Tageblatt+",
+      "result": "0-1",
+      "player_outcome": "ניצחון",
+      "color": "b",
+      "move_number": 13,
+      "ply": 26,
+      "fen_before": "r4rk1/1ppnqp1p/p2p1npB/8/4P3/2N5/PPP2PPP/R2Q1RK1 b - - 1 13",
+      "move": "Rfe8",
+      "continuation": [
+       "Re1",
+       "Qe5",
+       "Qd2",
+       "Nc5",
+       "f3",
+       "Ne6"
+      ]
+     },
+     {
+      "game_id": "cbed9e1ef35e27c5",
+      "file": "Capablanca.pgn",
+      "index": 291,
+      "white": "Capablanca, Jose Raul",
+      "black": "Alekhine, Alexander",
+      "date": "1927.??.??",
+      "event": "World Championship 13th",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "w",
+      "move_number": 18,
+      "ply": 35,
+      "fen_before": "r2q1rk1/4npp1/pp2p2p/8/1P1Nb3/P3P3/4BPPP/2RQ1RK1 w - - 0 18",
+      "move": "Bf3",
+      "continuation": [
+       "Bxf3",
+       "Qxf3",
+       "Qd7",
+       "Nc6",
+       "Rac8",
+       "Nxe7+"
+      ]
+     },
+     {
+      "game_id": "35cd4efc6e5a3860",
+      "file": "Capablanca.pgn",
+      "index": 417,
+      "white": "Rubinstein, Akiba",
+      "black": "Capablanca, Jose Raul",
+      "date": "1929.??.??",
+      "event": "Karlsbad",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 29,
+      "ply": 58,
+      "fen_before": "3r1r1k/p5qp/Bp3p1b/4nQ2/8/P6R/5PPP/4RNK1 b - - 12 29",
+      "move": "Rd4",
+      "continuation": [
+       "Qh5",
+       "Rg4",
+       "Ng3",
+       "Bf4",
+       "Rd1",
+       "Bxg3"
+      ]
+     }
+    ],
+    "counter": [
+     {
+      "game_id": "d94016ff08c8c8e2",
+      "file": "Capablanca.pgn",
+      "index": 306,
+      "white": "Alekhine, Alexander",
+      "black": "Capablanca, Jose Raul",
+      "date": "1927.??.??",
+      "event": "World Championship 13th",
+      "result": "1/2-1/2",
+      "player_outcome": "תיקו",
+      "color": "b",
+      "move_number": 36,
+      "ply": 72,
+      "fen_before": "3rk3/p5p1/n3p1Np/1p2P2P/1P3K2/P7/3nN1P1/2R5 b - - 9 36",
+      "move": "Nc4",
+      "continuation": [
+       "Kg4",
+       "Nc7",
+       "a4",
+       "a6",
+       "axb5",
+       "axb5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "feature": "king_center",
+   "label": "סיום: מלך יכול להתקרב למרכז → התקרב",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 278,
+   "opportunities": 2719,
+   "selections": 414,
+   "rate": 0.1523,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 2366,
+    "rate": 0.161
+   },
+   "diff": -0.0088,
+   "ci95": [
+    -0.0289,
+    0.0113
+   ],
+   "z": -0.85,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.1334,
+    "z": 1.72
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0088,
+     "z": -0.63,
+     "opportunities": 1415
+    },
+    "black": {
+     "diff": -0.0087,
+     "z": -0.57,
+     "opportunities": 1304
+    },
+    "draws": {
+     "diff": -0.0037,
+     "z": -0.24,
+     "opportunities": 994
+    },
+    "early": {
+     "diff": -0.0204,
+     "z": -1.48,
+     "opportunities": 1663
+    },
+    "late": {
+     "diff": 0.0086,
+     "z": 0.55,
+     "opportunities": 1056
+    }
+   },
+   "phase": {
+    "opening": null,
+    "middlegame": null,
+    "endgame": {
+     "n": 2719,
+     "rate": 0.1523,
+     "opp": 0.161
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 430,
+     "rate": 0.1372,
+     "opp": 0.1228
+    },
+    "level": {
+     "n": 2142,
+     "rate": 0.1569,
+     "opp": 0.1665
+    },
+    "behind": {
+     "n": 147,
+     "rate": 0.1293,
+     "opp": 0.1481
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  },
+  {
+   "feature": "rook_open",
+   "label": "צריח יכול לעבור לטור פתוח → עבר",
+   "type": "דפוס סטטיסטי",
+   "status": "NOT_DISTINCT",
+   "failed": [],
+   "games": 467,
+   "opportunities": 5798,
+   "selections": 679,
+   "rate": 0.1171,
+   "comparison": {
+    "group": "יריבים באותם משחקים",
+    "opportunities": 5725,
+    "rate": 0.1181
+   },
+   "diff": -0.001,
+   "ci95": [
+    -0.0161,
+    0.0142
+   ],
+   "z": -0.13,
+   "era_control": {
+    "players": [
+     "marshall"
+    ],
+    "rate": 0.1154,
+    "z": 0.26
+   },
+   "subsets": {
+    "white": {
+     "diff": -0.0035,
+     "z": -0.3,
+     "opportunities": 3106
+    },
+    "black": {
+     "diff": 0.002,
+     "z": 0.21,
+     "opportunities": 2692
+    },
+    "draws": {
+     "diff": 0.0084,
+     "z": 0.6,
+     "opportunities": 1949
+    },
+    "early": {
+     "diff": -0.0083,
+     "z": -0.76,
+     "opportunities": 3507
+    },
+    "late": {
+     "diff": 0.0103,
+     "z": 1.04,
+     "opportunities": 2291
+    }
+   },
+   "phase": {
+    "opening": {
+     "n": 50,
+     "rate": 0.14,
+     "opp": 0.1061
+    },
+    "middlegame": {
+     "n": 2920,
+     "rate": 0.1281,
+     "opp": 0.1158
+    },
+    "endgame": {
+     "n": 2828,
+     "rate": 0.1054,
+     "opp": 0.1208
+    }
+   },
+   "material_balance": {
+    "ahead": {
+     "n": 689,
+     "rate": 0.0914,
+     "opp": 0.096
+    },
+    "level": {
+     "n": 4790,
+     "rate": 0.1203,
+     "opp": 0.1221
+    },
+    "behind": {
+     "n": 319,
+     "rate": 0.1254,
+     "opp": 0.0947
+    }
+   },
+   "fast_games": "לא ידוע",
+   "evidence": null
+  }
+ ],
+ "structures_at_move_20": {
+  "iqp": {
+   "player": {
+    "games": 487,
+    "rate": 0.0862
+   },
+   "opponent": {
+    "games": 487,
+    "rate": 0.0842
+   }
+  },
+  "queens_off": {
+   "player": {
+    "games": 487,
+    "rate": 0.2464
+   },
+   "opponent": {
+    "games": 487,
+    "rate": 0.2464
+   }
+  },
+  "opposite_castling": {
+   "player": {
+    "games": 518,
+    "rate": 0.0676
+   },
+   "opponent": {
+    "games": 518,
+    "rate": 0.0676
+   }
+  }
+ },
+ "conversion": {
+  "definition": "יתרון חומר 2+ שנשמר 6 חצאי־מסעים; זכייה של הצד המוביל",
+  "player": {
+   "games": 112,
+   "wins": 99
+  },
+  "opponents": {
+   "games": 38,
+   "wins": 14
+  }
+ },
+ "repertoire": {
+  "white": {
+   "games": 265,
+   "top": [
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 48
+    },
+    {
+     "moves": "d4 d5 c4 e6",
+     "games": 35
+    },
+    {
+     "moves": "d4 Nf6 c4 e6",
+     "games": 32
+    },
+    {
+     "moves": "d4 d5 Nf3 Nf6",
+     "games": 16
+    },
+    {
+     "moves": "e4 e5 Nf3 Nf6",
+     "games": 12
+    }
+   ]
+  },
+  "black": {
+   "games": 253,
+   "top": [
+    {
+     "moves": "d4 Nf6 c4 e6",
+     "games": 53
+    },
+    {
+     "moves": "e4 e5 Nf3 Nc6",
+     "games": 52
+    },
+    {
+     "moves": "d4 d5 c4 e6",
+     "games": 16
+    },
+    {
+     "moves": "d4 d5 Nf3 Nf6",
+     "games": 15
+    },
+    {
+     "moves": "d4 Nf6 Nf3 e6",
+     "games": 13
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "speaker": "owl",
+ "note": "טקסט מקורי של הינשוף. אין בו ציטוטים של שחקנים.",
+ "messages": [
+  {
+   "id": "correct",
+   "he": {
+    "short": "זה המסע.",
+    "medium": "זה המסע. אמור עכשיו במשפט מה הוא מאיים."
+   },
+   "en": {
+    "short": "That is the move.",
+    "medium": "That is the move. Now say in one sentence what it threatens."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "almost_correct",
+   "he": {
+    "short": "קרוב מאוד.",
+    "medium": "הרעיון נכון. בדוק את סדר המסעים ואת התשובה החזקה ביותר."
+   },
+   "en": {
+    "short": "Very close.",
+    "medium": "The idea is right. Check the move order and the strongest reply."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "tactical_error",
+   "he": {
+    "short": "יש לו תשובה.",
+    "medium": "לפני המסע הזה בדוק את כל השחים וההכאות שלו. אחד מהם משנה הכול."
+   },
+   "en": {
+    "short": "There is a reply.",
+    "medium": "Before this move, check all his checks and captures. One of them changes everything."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "strategic_error",
+   "he": {
+    "short": "איזה כלי השתפר?",
+    "medium": "המסע לא מפסיד מיד, אבל לא משפר כלי ולא עוצר תוכנית שלו."
+   },
+   "en": {
+    "short": "Which piece improved?",
+    "medium": "This does not lose at once, but it improves no piece and stops no plan."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "missed_chance",
+   "he": {
+    "short": "היה כאן יותר.",
+    "medium": "הייתה כאן הזדמנות. חזור לעמדה וחפש קודם מסעים כופים."
+   },
+   "en": {
+    "short": "There was more.",
+    "medium": "There was a chance here. Go back and look for forcing moves first."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "good_sacrifice",
+   "he": {
+    "short": "הקרבה שמחזיקה.",
+    "medium": "נתת חומר, והמנוע לא מוצא בזה ירידה. זכור מה קיבלת בתמורה."
+   },
+   "en": {
+    "short": "The sacrifice holds.",
+    "medium": "You gave material and the engine finds no loss in it. Remember what you got for it."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "bad_sacrifice",
+   "he": {
+    "short": "מה קיבלת בתמורה?",
+    "medium": "נתת חומר ויש לו הגנה. לפני הקרבה מצא את התשובה הטובה ביותר שלו."
+   },
+   "en": {
+    "short": "What did you get for it?",
+    "medium": "You gave material and there is a defence. Find his best reply before sacrificing."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "apparent_offer",
+   "he": {
+    "short": "זה נראה תלוי. זה לא.",
+    "medium": "אם הוא יכה, תקבל את החומר בחזרה. כדאי לדעת לחשב את זה עד הסוף."
+   },
+   "en": {
+    "short": "It looks loose. It is not.",
+    "medium": "If he takes, you get the material back. Calculate it to the end."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "defensive_move",
+   "he": {
+    "short": "הגנה טובה.",
+    "medium": "עצרת את האיום לפני שהמשכת בתוכנית שלך."
+   },
+   "en": {
+    "short": "Good defence.",
+    "medium": "You stopped the threat before going on with your plan."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "quiet_move",
+   "he": {
+    "short": "שקט וחזק.",
+    "medium": "לא כל מסע טוב הוא שח או הכאה. המסע הזה משפר ומכין."
+   },
+   "en": {
+    "short": "Quiet and strong.",
+    "medium": "Not every good move is a check or a capture. This one improves and prepares."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "personal_improvement",
+   "he": {
+    "short": "קודם זה לא הלך לך.",
+    "medium": "בעמדות מהסוג הזה טעית בעבר, והפעם מצאת. נחזור לזה בעוד כמה ימים."
+   },
+   "en": {
+    "short": "This used to beat you.",
+    "medium": "You missed this kind before and found it now. We will come back to it in a few days."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "repeated_mistake",
+   "he": {
+    "short": "אותו דפוס שוב.",
+    "medium": "זו הפעם החוזרת של אותה טעות. נתרגל עכשיו שלוש עמדות קצרות עליה."
+   },
+   "en": {
+    "short": "Same pattern again.",
+    "medium": "This mistake has come back. Let us drill three short positions on it."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "too_fast",
+   "he": {
+    "short": "עצור לשנייה.",
+    "medium": "ענית מהר. ספור שחים, הכאות ואיומים ואז בחר."
+   },
+   "en": {
+    "short": "Pause a second.",
+    "medium": "That was quick. Count checks, captures and threats, then choose."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "too_slow",
+   "he": {
+    "short": "בחר שני מועמדים.",
+    "medium": "אל תחשב הכול. בחר שני מסעים, בדוק כל אחד עד הסוף, והחלט."
+   },
+   "en": {
+    "short": "Pick two candidates.",
+    "medium": "Do not calculate everything. Pick two moves, finish each one, decide."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "hint_used",
+   "he": {
+    "short": "עם רמז זה נחשב חלקית.",
+    "medium": "העמדה תחזור בלי רמז. שם נדע אם זה יושב."
+   },
+   "en": {
+    "short": "A hint counts as partial.",
+    "medium": "This position will return without a hint. That will show if it stuck."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "test_pass",
+   "he": {
+    "short": "עברת.",
+    "medium": "עברת את המבחן. נשמור את הנושא בחזרה מרווחת."
+   },
+   "en": {
+    "short": "Passed.",
+    "medium": "You passed. The topic goes into spaced review."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  },
+  {
+   "id": "test_fail",
+   "he": {
+    "short": "עוד לא.",
+    "medium": "עוד לא עברת. נחזור לשתי העמדות שהיו קשות וננסה שוב."
+   },
+   "en": {
+    "short": "Not yet.",
+    "medium": "Not passed yet. We will redo the two hardest positions and try again."
+   },
+   "deep": "from the position record: explanation_he/en and alternative_lines"
+  }
+ ]
+}

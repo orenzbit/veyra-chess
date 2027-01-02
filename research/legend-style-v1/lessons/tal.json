@@ -1,0 +1,681 @@
+{
+ "schema": "veyra-owl-lesson/0.1",
+ "id": "tal-open-line-sacrifice",
+ "status": "DRAFT_FOR_REVIEW",
+ "coach": "owl",
+ "opponent": "tal-bot (practice partner only)",
+ "title_he": "להקריב כדי לפתוח קו: בוטביניק – טל, 1960, משחק 6",
+ "source": {
+  "file": "Tal.pgn",
+  "record_index": 362,
+  "game_id": "03e10fc508fd0f6f",
+  "split": "train",
+  "event": "World Championship 23th",
+  "date": "1960",
+  "color": "black",
+  "result": "0-1",
+  "start_after": "21.Ra1"
+ },
+ "link_to_finding": "טל הציע חומר ב־4.3% מהמסעים החופשיים מול 3.5% אצל יריביו (SUPPORTED; אחרי ניסיון הפרכה בעיקר בשנות ה־50–60). משחק אחד מדגים, לא מוכיח.",
+ "goal_he": "לפני הצעת חומר: לומר מה היא פותחת, מה היא תוקפת, ומה התשובה הטובה של היריב.",
+ "limit_he": "הבדיקה כאן היא ספירת חומר ומט בלבד, ללא מנוע. לא נטען שאף מסע הוא \"הטוב ביותר\".",
+ "observe": {
+  "question_he": "איזה כלי שלך כמעט לא משתתף כרגע, ומה עומד בדרכו?",
+  "answer_he": "הפיל g7: הרגלי e5 שלך חוסם את האלכסון אל c3.",
+  "hints_he": [
+   "עבור כלי־כלי ושאל לאן הוא רואה.",
+   "בדוק את האלכסון הארוך.",
+   "הרגלי e5 עומד בין g7 ל־c3."
+  ]
+ },
+ "decisions": [
+  {
+   "id": "d1",
+   "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+   "side": "black",
+   "question_he": "איך אפשר לגרום לאלכסון להיפתח, ובאיזה מחיר?",
+   "main": {
+    "uci": "h5f4",
+    "san": "Nf4",
+    "played": true
+   },
+   "hints_he": [
+    "חפש מסע שמכריח את לבן להחליט מיד.",
+    "אם לבן יכה על משבצת שהרגלי e5 שלך מגן עליה, הרגלי יעזוב את e5.",
+    "בדוק מסע פרש ל־f4."
+   ],
+   "why_he": "הפרש תוקף את המלכה e2 ואת הפיל g2. אם 22.gxf4 exf4, הרגלי תוקף את e3 והפיל g7 רואה את c3. המחיר: פרש תמורת רגלי.",
+   "opponent_replies": [
+    {
+     "line": [
+      "gxf4"
+     ],
+     "note_he": "שוחק. לבן מקבל את הפרש; בספירת חומר זו התשובה שמשאירה לו הכי הרבה."
+    },
+    {
+     "line": [
+      "Qd2"
+     ],
+     "note_he": "לבן מסרב ומזיז את המלכה; החומר שווה. צריך תכנית חדשה: בדוק מה הפרש f4 עדיין תוקף."
+    },
+    {
+     "line": [
+      "Bxf4"
+     ],
+     "note_he": "לבן מחליף את הפרש בפיל. החומר שווה, והרגלי שיגיע ל־f4 עדיין פותח את g7."
+    }
+   ],
+   "good_alternative": {
+    "uci": "h5f6",
+    "san": "Nf6",
+    "idea_he": "לחץ שקט על d5, בלי להקריב.",
+    "feedback_he": "זה רעיון אחר ולגיטימי: מוסיף תוקף על d5. שים לב שהרגלי a7 נשאר פתוח ל־22.Bxa7."
+   },
+   "mistake_feedback_he": "בדוק שני דברים: האם המסע שינה משהו באלכסון g7–c3, והאם לבן יכול להכות משהו בחינם אחריו?",
+   "material_losing_moves": [
+    {
+     "uci": "b4c5",
+     "san": "Qc5"
+    },
+    {
+     "uci": "b4b5",
+     "san": "Qb5"
+    },
+    {
+     "uci": "b4b6",
+     "san": "Qb6"
+    },
+    {
+     "uci": "b4a4",
+     "san": "Qa4"
+    },
+    {
+     "uci": "b4a3",
+     "san": "Qa3"
+    },
+    {
+     "uci": "b4b3",
+     "san": "Qb3"
+    },
+    {
+     "uci": "b4b2",
+     "san": "Qxb2"
+    },
+    {
+     "uci": "b4c3",
+     "san": "Qxc3"
+    },
+    {
+     "uci": "c4e4",
+     "san": "Re4"
+    },
+    {
+     "uci": "c4f4",
+     "san": "Rf4"
+    },
+    {
+     "uci": "c4g4",
+     "san": "Rg4"
+    },
+    {
+     "uci": "c4h4",
+     "san": "Rh4"
+    },
+    {
+     "uci": "c4c6",
+     "san": "R4c6"
+    },
+    {
+     "uci": "f5e6",
+     "san": "Be6"
+    },
+    {
+     "uci": "f5e4",
+     "san": "Be4"
+    },
+    {
+     "uci": "f5c2",
+     "san": "Bc2"
+    },
+    {
+     "uci": "f5b1",
+     "san": "Bb1"
+    },
+    {
+     "uci": "f5g4",
+     "san": "Bg4"
+    },
+    {
+     "uci": "g7h6",
+     "san": "Bh6"
+    },
+    {
+     "uci": "c8c6",
+     "san": "R8c6"
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N4P/PP1BQPBK/R1R5 b - - 1 23",
+   "side": "black",
+   "after_he": "22.gxf4 exf4 23.Bd2",
+   "question_he": "הקו פתוח. על איזה כלי או רגלי לבן לוחצים עכשיו?",
+   "main": {
+    "uci": "b4b2",
+    "san": "Qxb2",
+    "played": true
+   },
+   "hints_he": [
+    "ספור תוקפים ומגינים בצד המלכה.",
+    "האלכסון של g7 עובר דרך c3 וממשיך ל־b2.",
+    "המלכה יכולה להכות ב־b2."
+   ],
+   "why_he": "המלכה מחזירה רגלי ותוקפת מתוך עומק המחנה. בספירת חומר ל־5 חצאי־מסעים שחור מחזיר את כל החומר.",
+   "opponent_replies": [
+    {
+     "line": [
+      "Rab1"
+     ],
+     "note_he": "שוחק: מתקיף את המלכה, ומוביל להחלטה הבאה."
+    },
+    {
+     "line": [
+      "23.a3 (במקום 23.Bd2)"
+     ],
+     "note_he": "חשוב: במסע 23 היו ללבן a3 או Bxa7 ששומרים יתרון חומר של 2 באופק שנבדק. ההקרבה אינה מוכחת."
+    }
+   ],
+   "good_alternative": {
+    "uci": "g7e5",
+    "san": "Be5",
+    "idea_he": "להכין ...f3 עם שח מגולה על המלך h2.",
+    "feedback_he": "רעיון טוב אחר: בספירת חומר הוא שקול ל־Qxb2, ומכין שח מגולה."
+   },
+   "mistake_feedback_he": "שאל: איזה איום חדש נוצר, ומה לבן יכול להכות בתשובה?"
+  },
+  {
+   "id": "d3",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/2r2p2/2N4P/Pq1BQPBK/1RR5 b - - 1 24",
+   "side": "black",
+   "after_he": "23...Qxb2 24.Rab1",
+   "question_he": "המלכה מותקפת. האם חייבים להזיז אותה?",
+   "main": {
+    "uci": "f4f3",
+    "san": "f3",
+    "played": true
+   },
+   "hints_he": [
+    "לפני שזזים, חפש איום גדול משל היריב.",
+    "איזה מסע רגלי תוקף שני כלים?",
+    "הרגלי f4 יכול להתקדם."
+   ],
+   "why_he": "הרגלי ב־f3 תוקף את המלכה e2 ואת הפיל g2. במשחק לבן הכה את המלכה, 25.Rxb2 fxe2.",
+   "opponent_replies": [
+    {
+     "line": [
+      "Rxb2",
+      "fxe2"
+     ],
+     "note_he": "שוחק. באופק שנבדק לבן נשאר עם יתרון חומר 1, ורגלי שחור רחוק ב־e2."
+    },
+    {
+     "line": [
+      "Bxf3"
+     ],
+     "note_he": "תשובה אחרת: באופק שנבדק החומר שווה. כאן צריך מנוע כדי להעריך."
+    }
+   ],
+   "good_alternative": {
+    "uci": "f5b1",
+    "san": "Bxb1",
+    "idea_he": "להכות את הצריח התוקף.",
+    "feedback_he": "בחירה טובה: בספירת חומר היא משאירה לשחור יותר (+1) מאשר f3 שבמשחק (−1). מה שחסר לך הוא בדיקה אם המזלג של f3 שווה יותר מחומר, וזה לא נבדק."
+   },
+   "mistake_feedback_he": "אם הזזת את המלכה, בדוק מה קורה לחומר ולמלכה הלבנה. לעיתים איום נגדי עדיף על נסיגה."
+  }
+ ],
+ "counter_position": {
+  "fen": "2r2bk1/pp5p/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP3PBK/R1RQ4 b - - 1 21",
+  "constructed": true,
+  "note_he": "עמדה בנויה, לא ממשחק. שני הבדלים: הפיל השחור ב־f8 (לא g7) והמלכה הלבנה ב־d1 (לא e2).",
+  "question_he": "אותו מסע, 21...Nf4: למה הוא לא מתאים כאן?",
+  "answer_he": "ההקרבה לא קונה כלום: אין אלכסון אל c3, ואין מלכה ב־e2 למזלג. באופק 5 חצאי־מסעים 21...Nf4 מפסיד 2 נקודות, ו־21...Nf6 לא מפסיד כלום.",
+  "hints_he": [
+   "השווה את הכלים אחד־אחד.",
+   "בדוק מה הפיל השחור רואה אחרי exf4.",
+   "בדוק אם עדיין יש מזלג ...f3."
+  ]
+ },
+ "practice_game": {
+  "start_fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N1B2P/PP2QPBK/R1R5 w - - 0 23",
+  "user_side": "black",
+  "bot_side": "white",
+  "own_moves": 6,
+  "success": {
+   "material_balance_black_at_least": 0,
+   "not_mated": true
+  },
+  "owl_rule_he": "לפני כל הכאה או הקרבה הינשוף שואל: מה זה פותח, מה זה תוקף, מה התשובה.",
+  "note_he": "עמדת התחלה שבה שחור בחסר 2. ניצחון על הבוט אינו תנאי."
+ },
+ "review": {
+  "after_days": [
+   1,
+   7
+  ],
+  "item_he": "העמדה של d1 בלי רמזים, ואז עמדת מבחן חדשה."
+ },
+ "transfer_test": {
+  "file": "tal.test.json",
+  "answers_file": "tal.answers.json (לא להציג ללומד ולא לטעון לשיעור)"
+ },
+ "verification": {
+  "assertions": [
+   {
+    "id": "d1-bishop-blocked",
+    "type": "not_attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "from": "g7",
+    "target": "c3",
+    "ok": true
+   },
+   {
+    "id": "d1-c3-two",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "from": "c4",
+    "target": "c3",
+    "ok": true
+   },
+   {
+    "id": "nf4-queen",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4"
+    ],
+    "from": "f4",
+    "target": "e2",
+    "ok": true
+   },
+   {
+    "id": "nf4-bishop",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4"
+    ],
+    "from": "f4",
+    "target": "g2",
+    "ok": true
+   },
+   {
+    "id": "exf4-e3",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "from": "f4",
+    "target": "e3",
+    "ok": true
+   },
+   {
+    "id": "exf4-opens",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "from": "g7",
+    "target": "c3",
+    "ok": true
+   },
+   {
+    "id": "exf4-material",
+    "type": "material",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "side": "b",
+    "value": -2,
+    "ok": true
+   },
+   {
+    "id": "r22-gxf4",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4"
+    ],
+    "move": "g3f4",
+    "plies": 3,
+    "value": 2,
+    "ok": true
+   },
+   {
+    "id": "r22-qd2",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4"
+    ],
+    "move": "e2d2",
+    "plies": 3,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "r22-bxf4",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4"
+    ],
+    "move": "e3f4",
+    "plies": 3,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "r23-a3",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "move": "a2a3",
+    "plies": 5,
+    "value": 2,
+    "ok": true
+   },
+   {
+    "id": "r23-bxa7",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "move": "e3a7",
+    "plies": 5,
+    "value": 2,
+    "ok": true
+   },
+   {
+    "id": "r23-bd2",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "move": "e3d2",
+    "plies": 5,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "alt1-nf6-d5",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f6"
+    ],
+    "from": "f6",
+    "target": "d5",
+    "ok": true
+   },
+   {
+    "id": "alt1-nf6-a7",
+    "type": "legal",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f6"
+    ],
+    "move": "e3a7",
+    "ok": true
+   },
+   {
+    "id": "d2-qxb2",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2"
+    ],
+    "move": "b4b2",
+    "plies": 5,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "d2-f3",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2"
+    ],
+    "move": "f4f3",
+    "plies": 5,
+    "value": -1,
+    "ok": true
+   },
+   {
+    "id": "d2-be5",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2"
+    ],
+    "move": "g7e5",
+    "plies": 5,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "d2-be5-discovered",
+    "type": "in_check",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "g7e5",
+     "a2a3",
+     "f4f3"
+    ],
+    "ok": true
+   },
+   {
+    "id": "d3-f3-queen",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1",
+     "f4f3"
+    ],
+    "from": "f3",
+    "target": "e2",
+    "ok": true
+   },
+   {
+    "id": "d3-f3-bishop",
+    "type": "attacks",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1",
+     "f4f3"
+    ],
+    "from": "f3",
+    "target": "g2",
+    "ok": true
+   },
+   {
+    "id": "d3-f3-search",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1"
+    ],
+    "move": "f4f3",
+    "plies": 5,
+    "value": -1,
+    "ok": true
+   },
+   {
+    "id": "d3-bxb1-search",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1"
+    ],
+    "move": "f5b1",
+    "plies": 5,
+    "value": 1,
+    "ok": true
+   },
+   {
+    "id": "r25-rxb2",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1",
+     "f4f3"
+    ],
+    "move": "b1b2",
+    "plies": 4,
+    "value": 1,
+    "ok": true
+   },
+   {
+    "id": "r25-bxf3",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "e3d2",
+     "b4b2",
+     "a1b1",
+     "f4f3"
+    ],
+    "move": "g2f3",
+    "plies": 4,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "c-no-diagonal",
+    "type": "not_attacks",
+    "fen": "2r2bk1/pp5p/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP3PBK/R1RQ4 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4"
+    ],
+    "from": "f8",
+    "target": "c3",
+    "ok": true
+   },
+   {
+    "id": "c-no-fork",
+    "type": "empty",
+    "fen": "2r2bk1/pp5p/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP3PBK/R1RQ4 b - - 1 21",
+    "line": [
+     "h5f4",
+     "g3f4",
+     "e5f4",
+     "a2a3",
+     "f4f3"
+    ],
+    "target": "e2",
+    "ok": true
+   },
+   {
+    "id": "c-nf4",
+    "type": "search",
+    "fen": "2r2bk1/pp5p/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP3PBK/R1RQ4 b - - 1 21",
+    "move": "h5f4",
+    "plies": 5,
+    "value": -2,
+    "ok": true
+   },
+   {
+    "id": "c-nf6",
+    "type": "search",
+    "fen": "2r2bk1/pp5p/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP3PBK/R1RQ4 b - - 1 21",
+    "move": "h5f6",
+    "plies": 5,
+    "value": 0,
+    "ok": true
+   },
+   {
+    "id": "o-nf4",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "move": "h5f4",
+    "plies": 5,
+    "value": -2,
+    "ok": true
+   },
+   {
+    "id": "o-nf6",
+    "type": "search",
+    "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+    "move": "h5f6",
+    "plies": 5,
+    "value": -1,
+    "ok": true
+   }
+  ],
+  "method": "board.mjs + חוקי הריפו (chess-compat.js); search = חיפוש חומר/מט ממצה"
+ }
+}

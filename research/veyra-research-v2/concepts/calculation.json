@@ -1,0 +1,516 @@
+{
+ "concepts": [
+  {
+   "concept_id": "mate_in_two",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "מט בשניים",
+   "name_en": "Mate in two",
+   "definition_he": "מסע שאחריו כל תשובה מאפשרת מט.",
+   "definition_en": "A move after which every reply allows mate.",
+   "recognition_he": "רשת סביב המלך ומסע שקט או שח",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "mate"
+   ],
+   "invalid_when_he": "אם יש תשובה אחת שמונעת את המט",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה עונים על כל אחת מהתשובות שלו?",
+    "en": "What is your answer to each reply?"
+   },
+   "owl": {
+    "he": "בדוק את כל התשובות, לא רק את הנוחה.",
+    "en": "Check every reply, not the convenient one."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "visual_square_colour",
+   "category": "visualization",
+   "file": "calculation",
+   "name_he": "צבע משבצת",
+   "name_en": "Square colour",
+   "definition_he": "לדעת צבע כל משבצת בלי לוח.",
+   "definition_en": "Knowing each square's colour blind.",
+   "recognition_he": "תרגיל קואורדינטות",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "לא רלוונטי כשהלוח מולך",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה צבע המשבצת?",
+    "en": "What colour is the square?"
+   },
+   "owl": {
+    "he": "אות ומספר, סכום קובע.",
+    "en": "Add file and rank."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "visual_coordinates",
+   "category": "visualization",
+   "file": "calculation",
+   "name_he": "זיהוי משבצות",
+   "name_en": "Square recognition",
+   "definition_he": "למצוא משבצת לפי שם משני הכיוונים.",
+   "definition_en": "Find a square by name from both sides.",
+   "recognition_he": "לוח הפוך מבלבל",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "visual_square_colour"
+   ],
+   "invalid_when_he": "אין",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה המשבצת הזו כשאתה שחור?",
+    "en": "Where is it as Black?"
+   },
+   "owl": {
+    "he": "תרגל גם מהצד השני.",
+    "en": "Practise from both sides."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "visual_piece_paths",
+   "category": "visualization",
+   "file": "calculation",
+   "name_he": "מסלולי כלים",
+   "name_en": "Piece paths",
+   "definition_he": "לדמיין איך כלי מגיע ליעד.",
+   "definition_en": "Picturing a piece's route.",
+   "recognition_he": "פרש, רץ או צריח ליעד נתון",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "visual_coordinates"
+   ],
+   "invalid_when_he": "אין",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "בכמה מסעים הפרש מגיע?",
+    "en": "In how many moves does the knight get there?"
+   },
+   "owl": {
+    "he": "ראה את הדרך לפני שאתה זז.",
+    "en": "See the route before moving."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "position_memory",
+   "category": "visualization",
+   "file": "calculation",
+   "name_he": "זיכרון עמדה",
+   "name_en": "Position memory",
+   "definition_he": "לשחזר עמדה אחרי צפייה קצרה.",
+   "definition_en": "Rebuild a position after a short look.",
+   "recognition_he": "עמדה עם מבנים מוכרים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "visual_coordinates"
+   ],
+   "invalid_when_he": "עמדה אקראית קשה הרבה יותר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "אילו קבוצות כלים ראית?",
+    "en": "Which groups of pieces did you see?"
+   },
+   "owl": {
+    "he": "זכור מבנים, לא כלים בודדים.",
+    "en": "Remember groups, not single pieces."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "visualize_line",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "ראיית וריאציה",
+   "name_en": "Visualising a line",
+   "definition_he": "להחזיק בראש את העמדה אחרי כמה מסעים.",
+   "definition_en": "Hold the position in mind after several moves.",
+   "recognition_he": "קו כופה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "visual_piece_paths"
+   ],
+   "invalid_when_he": "קו לא כופה עם הרבה ענפים",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איפה כל כלי בסוף הקו?",
+    "en": "Where is every piece at the end?"
+   },
+   "owl": {
+    "he": "עצור בסוף ובדוק את הלוח בראש.",
+    "en": "Stop at the end and scan the board."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "calculation_tree",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "עץ חישוב",
+   "name_en": "Calculation tree",
+   "definition_he": "מסדרים מועמדים ותשובות בלי לקפוץ ביניהם.",
+   "definition_en": "Organise candidates and replies without jumping.",
+   "recognition_he": "כמה מועמדים עם תשובות",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "candidate_moves",
+    "visualize_line"
+   ],
+   "invalid_when_he": "עמדה שקטה שדורשת הערכה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "סיימת את הענף לפני שעברת?",
+    "en": "Did you finish the branch?"
+   },
+   "owl": {
+    "he": "ענף אחד עד הסוף.",
+    "en": "One branch to the end."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "quiescence",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "לחשב עד שהעמדה נרגעת",
+   "name_en": "Calculate to a quiet position",
+   "definition_he": "לא מעריכים באמצע החלפות.",
+   "definition_en": "Do not judge mid-exchange.",
+   "recognition_he": "נשארו שחים או הכאות",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "forcing_order"
+   ],
+   "invalid_when_he": "העמדה כבר שקטה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "יש עוד הכאה או שח?",
+    "en": "Is there another capture or check?"
+   },
+   "owl": {
+    "he": "אל תעצור באמצע.",
+    "en": "Do not stop halfway."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "count_exchanges",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "ספירת החלפות",
+   "name_en": "Counting exchanges",
+   "definition_he": "סופרים תוקפים, מגינים וערכים על משבצת.",
+   "definition_en": "Count attackers, defenders and values on a square.",
+   "recognition_he": "כמה כלים על אותה משבצת",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "יש ריתוק או מסע ביניים ששובר את הספירה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מי מכה אחרון, ומה נשאר?",
+    "en": "Who captures last and what remains?"
+   },
+   "owl": {
+    "he": "הזול מכה ראשון.",
+    "en": "Cheapest captures first."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "evaluate_after",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "הערכה בסוף הקו",
+   "name_en": "Evaluating the final position",
+   "definition_he": "בסוף החישוב שואלים מי עומד טוב ולמה.",
+   "definition_en": "At the end ask who stands better and why.",
+   "recognition_he": "סוף של וריאציה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "quiescence"
+   ],
+   "invalid_when_he": "לא הגעת לעמדה שקטה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "חומר, מלך, פעילות, מבנה: למי?",
+    "en": "Material, king, activity, structure: whose?"
+   },
+   "owl": {
+    "he": "ארבע שאלות בסוף.",
+    "en": "Four questions at the end."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "material_values",
+   "category": "calculation",
+   "file": "calculation",
+   "name_he": "ערך הכלים",
+   "name_en": "Piece values",
+   "definition_he": "רגלי 1, כלי קל 3, צריח 5, מלכה 9, כהנחיה.",
+   "definition_en": "Pawn 1, minor 3, rook 5, queen 9 as a guide.",
+   "recognition_he": "כל החלפה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "פעילות ומלך משנים את הערך",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "כמה נתת וכמה קיבלת?",
+    "en": "What did you give and get?"
+   },
+   "owl": {
+    "he": "הנוסחה היא רק התחלה.",
+    "en": "Numbers are only a start."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "source_sha256": "0391208807f9765289cb94fec43da5e3883c2963c123bc32e69e22fd04f7c52b",
+ "records": 100,
+ "accepted": 99,
+ "rejected": 1,
+ "train": 90,
+ "test": 9,
+ "matched_in_v1_file": 85,
+ "tal_wins": 84,
+ "tal_draws": 9,
+ "tal_losses": 6,
+ "years": [
+  "1949",
+  "1951",
+  "1952",
+  "1953",
+  "1954",
+  "1955",
+  "1956",
+  "1957",
+  "1958",
+  "1959",
+  "1960",
+  "1961",
+  "1962",
+  "1963",
+  "1964",
+  "1965"
+ ],
+ "rejected_detail": [
+  {
+   "index": 74,
+   "reason": "illegal-or-unreadable-move@58",
+   "white": "Mikhail Tal",
+   "black": "Bruno Parma"
+  }
+ ]
+}

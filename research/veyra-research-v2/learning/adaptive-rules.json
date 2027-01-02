@@ -1,0 +1,409 @@
+{
+ "version": "0.1",
+ "principles": [
+  "לא מכריזים על חולשה מטעות אחת",
+  "כל כלל דורש מספר הזדמנויות ולא רק מספר טעויות",
+  "נתון חסר הוא לא אפס",
+  "הנתונים נשארים בחשבון של המשתמש; לא נשלחים לספק חיצוני"
+ ],
+ "one_rule_at_a_time": "if several fire, take the one with the highest wilson lower bound; at most one new intervention per session",
+ "inputs": {
+  "rating": "PARTIAL: userRating per scanned game (evolution-store.ts); no rule uses it yet",
+  "time_control": "AVAILABLE: CourseGameEvidence.speed",
+  "openings": "AVAILABLE: CourseGameEvidence.origin.opening",
+  "game_mistakes": "AVAILABLE",
+  "thinking_time": "PARTIAL: clockSeconds in analyses when the PGN has clocks; ms per exercise attempt",
+  "exercise_success": "AVAILABLE",
+  "calculation_success": "NOT_FOUND",
+  "memory_success": "NOT_FOUND",
+  "hint_use": "AVAILABLE: attempts[].hint",
+  "new_game_performance": "AVAILABLE: LessonFollowUpTracker",
+  "studied_topics": "AVAILABLE: courseProgress",
+  "goals": "NOT_FOUND"
+ },
+ "rules": [
+  {
+   "rule_id": "R01",
+   "name_he": "כלים תלויים: חולשה חוזרת",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "game_error_rate_wilson_low_pct",
+    "category": "hanging-pieces-tactics",
+    "op": ">=",
+    "value": 30
+   },
+   "required_evidence": "UserEvolutionState.courseGames[].opportunities / errors (src/evolution-store.ts); only games with split = \"train\" (validation and final are excluded)",
+   "minimum_samples": {
+    "opportunity_games": 8
+   },
+   "intervention": "לפני כל מסע: \"מה תלוי אצלי ואצלו?\" ואז 6 עמדות טקטיקה",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "tactic",
+     "apparent_offer_tactically_covered"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 134
+   },
+   "success_measure": "error rate over the next 5 opportunity games is below the baseline rate (LessonFollowUpTracker.targetGames = 5)",
+   "follow_up": "measure after 5 new opportunity games",
+   "fallback": "after 2 cycles without improvement apply R14",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R02",
+   "name_he": "המרת סיום",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "game_error_rate_wilson_low_pct",
+    "category": "endgame-conversion",
+    "op": ">=",
+    "value": 30
+   },
+   "required_evidence": "UserEvolutionState.courseGames[].opportunities / errors (src/evolution-store.ts); only games with split = \"train\" (validation and final are excluded)",
+   "minimum_samples": {
+    "opportunity_games": 8
+   },
+   "intervention": "6 עמדות סיום ומשחק תרגול מעמדת סיום",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "endgame"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 116
+   },
+   "success_measure": "error rate over the next 5 opportunity games is below the baseline rate (LessonFollowUpTracker.targetGames = 5)",
+   "follow_up": "measure after 5 new opportunity games",
+   "fallback": "after 2 cycles without improvement apply R14",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R03",
+   "name_he": "מלכודות פתיחה",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "game_error_rate_wilson_low_pct",
+    "category": "opening-traps-personal",
+    "op": ">=",
+    "value": 30
+   },
+   "required_evidence": "UserEvolutionState.courseGames[].opportunities / errors (src/evolution-store.ts); only games with split = \"train\" (validation and final are excluded)",
+   "minimum_samples": {
+    "opportunity_games": 8
+   },
+   "intervention": "הפניה לקורס הפתיחות הקיים בפתיחה שבה נפלת",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "existing opening courses",
+    "categories": [],
+    "available": null
+   },
+   "success_measure": "error rate over the next 5 opportunity games is below the baseline rate (LessonFollowUpTracker.targetGames = 5)",
+   "follow_up": "measure after 5 new opportunity games",
+   "fallback": "after 2 cycles without improvement apply R14",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R04",
+   "name_he": "לחץ שעון",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "game_error_rate_wilson_low_pct",
+    "category": "clock-tilt-discipline",
+    "op": ">=",
+    "value": 30
+   },
+   "required_evidence": "UserEvolutionState.courseGames[].opportunities / errors (src/evolution-store.ts); only games with split = \"train\" (validation and final are excluded)",
+   "minimum_samples": {
+    "opportunity_games": 8
+   },
+   "intervention": "תרגול בקצב: שני מועמדים והחלטה",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "quiet_decision",
+     "defence"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 130
+   },
+   "success_measure": "error rate over the next 5 opportunity games is below the baseline rate (LessonFollowUpTracker.targetGames = 5)",
+   "follow_up": "measure after 5 new opportunity games",
+   "fallback": "after 2 cycles without improvement apply R14",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R05",
+   "name_he": "הקרבה בלי בסיס",
+   "data_status": "PARTIAL",
+   "trigger": {
+    "metric": "unsound_offer_choice_wilson_low_pct",
+    "category": "sacrifice_decision",
+    "op": ">=",
+    "value": 25
+   },
+   "required_evidence": "learning-history attempts (src/learning-history.ts) stored with kind \"puzzle\" and topic \"tal:<category>\"; needs the Tal items to be wired into the UI",
+   "minimum_samples": {
+    "distinct_first_attempts": 12
+   },
+   "intervention": "לפני הקרבה למצוא את התשובה הטובה ביותר של היריב",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "sacrifice_engine_disputed",
+     "apparent_offer_tactically_covered"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 86
+   },
+   "success_measure": "wilson lower bound of clean first attempts >= 60 on new positions of this category",
+   "follow_up": "repeat 7 days later with unseen positions",
+   "fallback": "worked example with hint level 1, then retry",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R06",
+   "name_he": "החמצת הקרבה מבוססת",
+   "data_status": "PARTIAL",
+   "trigger": {
+    "metric": "error_rate_wilson_low_pct",
+    "category": "sacrifice_engine_ok",
+    "op": ">=",
+    "value": 40
+   },
+   "required_evidence": "learning-history attempts (src/learning-history.ts) stored with kind \"puzzle\" and topic \"tal:<category>\"; needs the Tal items to be wired into the UI",
+   "minimum_samples": {
+    "distinct_first_attempts": 12
+   },
+   "intervention": "רשימת מסעים כופים כולל נתינת חומר",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "sacrifice_engine_ok",
+     "pawn_or_small_investment"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 70
+   },
+   "success_measure": "wilson lower bound of clean first attempts >= 60 on new positions of this category",
+   "follow_up": "repeat 7 days later with unseen positions",
+   "fallback": "worked example with hint level 1, then retry",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R07",
+   "name_he": "הגנה תחת לחץ",
+   "data_status": "PARTIAL",
+   "trigger": {
+    "metric": "error_rate_wilson_low_pct",
+    "category": "defence",
+    "op": ">=",
+    "value": 40
+   },
+   "required_evidence": "learning-history attempts (src/learning-history.ts) stored with kind \"puzzle\" and topic \"tal:<category>\"; needs the Tal items to be wired into the UI",
+   "minimum_samples": {
+    "distinct_first_attempts": 10
+   },
+   "intervention": "קודם לנקוב באיום, אחר כך מסע",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "defence"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 67
+   },
+   "success_measure": "wilson lower bound of clean first attempts >= 60 on new positions of this category",
+   "follow_up": "repeat 7 days later with unseen positions",
+   "fallback": "worked example with hint level 1, then retry",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R08",
+   "name_he": "מסע שקט",
+   "data_status": "PARTIAL",
+   "trigger": {
+    "metric": "forcing_choice_instead_of_quiet_wilson_low_pct",
+    "category": "quiet_decision",
+    "op": ">=",
+    "value": 40
+   },
+   "required_evidence": "learning-history attempts (src/learning-history.ts) stored with kind \"puzzle\" and topic \"tal:<category>\"; needs the Tal items to be wired into the UI",
+   "minimum_samples": {
+    "distinct_first_attempts": 10
+   },
+   "intervention": "לשקול מסע אחד שאינו שח או הכאה",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "quiet_decision"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 69
+   },
+   "success_measure": "wilson lower bound of clean first attempts >= 60 on new positions of this category",
+   "follow_up": "repeat 7 days later with unseen positions",
+   "fallback": "worked example with hint level 1, then retry",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R09",
+   "name_he": "עונה מהר וטועה",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "fast_share_of_wrong_first_attempts_pct",
+    "op": ">=",
+    "value": 60,
+    "fast_ms": 8000
+   },
+   "required_evidence": "attempts[].ms, kind, first",
+   "minimum_samples": {
+    "wrong_first_attempts": 10
+   },
+   "intervention": "הינשוף: too_fast; לבקש שני מועמדים לפני תשובה",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "players/tal/positions.json",
+    "categories": [
+     "tactic",
+     "quiet_decision"
+    ],
+    "exclude_split": "exam_reserve",
+    "available": 134
+   },
+   "success_measure": "share of fast wrong answers below 40% on the next 10 wrong answers",
+   "follow_up": "re-check after 10 wrong answers",
+   "fallback": "no penalty; keep reminding once per session",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R10",
+   "name_he": "קצב: להקשות",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "pacing_direction",
+    "op": "==",
+    "value": 1
+   },
+   "required_evidence": "pacing(book, topic) in src/learning-history.ts (existing)",
+   "minimum_samples": {
+    "distinct_first_attempts": 20
+   },
+   "intervention": "להגיש את הרמה הבאה",
+   "difficulty_change": 1,
+   "recommended_positions": {
+    "source": "same topic, difficulty.level + 1",
+    "available": null
+   },
+   "success_measure": "pacing stays >= 0 after 20 more",
+   "follow_up": "20 attempts",
+   "fallback": "return to previous level",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R11",
+   "name_he": "קצב: להקל",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "pacing_direction",
+    "op": "==",
+    "value": -1
+   },
+   "required_evidence": "pacing(book, topic) in src/learning-history.ts (existing)",
+   "minimum_samples": {
+    "distinct_first_attempts": 20
+   },
+   "intervention": "להגיש רמה קלה יותר ודוגמה פתורה",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "same topic, difficulty.level - 1",
+    "available": null
+   },
+   "success_measure": "pacing returns to 0",
+   "follow_up": "20 attempts",
+   "fallback": "apply R14",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R12",
+   "name_he": "טעות בודדת",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "single_game_mistake",
+    "op": "==",
+    "value": 1
+   },
+   "required_evidence": "mistakesFromGame (src/mistake-review.ts, existing)",
+   "minimum_samples": {
+    "mistakes": 1
+   },
+   "intervention": "להוסיף לתור החזרה של הטעויות בלבד. לא להכריז על חולשה.",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "the mistake position itself",
+    "available": null
+   },
+   "success_measure": "solved at the 7-day step",
+   "follow_up": "1, 3, 7 days (existing ladder)",
+   "fallback": "back to day 1 (existing)",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R13",
+   "name_he": "שיפור מוכח",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "follow_up_wilson_high_below_baseline",
+    "op": "==",
+    "value": 1
+   },
+   "required_evidence": "LessonFollowUpTracker baseline and follow-up",
+   "minimum_samples": {
+    "follow_up_opportunity_games": 8
+   },
+   "intervention": "הינשוף: personal_improvement; להוריד את תדירות התרגול",
+   "difficulty_change": 0,
+   "recommended_positions": {
+    "source": "maintenance: 2 positions per week of the same category",
+    "available": null
+   },
+   "success_measure": "no return of R01-R04 for 30 days",
+   "follow_up": "30 days",
+   "fallback": "resume normal frequency",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  },
+  {
+   "rule_id": "R14",
+   "name_he": "ההתערבות לא עוזרת",
+   "data_status": "AVAILABLE",
+   "trigger": {
+    "metric": "cycles_without_improvement",
+    "op": ">=",
+    "value": 2
+   },
+   "required_evidence": "two follow-up windows of the same category",
+   "minimum_samples": {
+    "follow_up_windows": 2
+   },
+   "intervention": "להחליף שיטה: דוגמה פתורה, הסבר קולי, משחק מהעמדה",
+   "difficulty_change": -1,
+   "recommended_positions": {
+    "source": "difficulty.level 1-2 of the same category",
+    "available": null
+   },
+   "success_measure": "improvement in the third window",
+   "follow_up": "5 opportunity games",
+   "fallback": "show the data to the learner and ask which goal to focus on",
+   "confidence": "UNTESTED_ON_LEARNERS"
+  }
+ ]
+}

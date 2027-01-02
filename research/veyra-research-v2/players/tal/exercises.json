@@ -1,0 +1,1250 @@
+{
+ "exercises": [
+  {
+   "exercise_id": "ex-tal-06d70e1-049",
+   "position_id": "tal-06d70e1-049",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e1e6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-0f4edd1-065",
+   "position_id": "tal-0f4edd1-065",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "g1f1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-0f4edd1-077",
+   "position_id": "tal-0f4edd1-077",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "e4h7"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-10d9219-054",
+   "position_id": "tal-10d9219-054",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "d2d5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-10d9219-072",
+   "position_id": "tal-10d9219-072",
+   "level": 3,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e8e1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-13fd729-071",
+   "position_id": "tal-13fd729-071",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "f4g5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-16b3a2a-044",
+   "position_id": "tal-16b3a2a-044",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "e5f4"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-1b0bc10-033",
+   "position_id": "tal-1b0bc10-033",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "c3d5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-1b98987-067",
+   "position_id": "tal-1b98987-067",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "g6e4"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-1b98987-069",
+   "position_id": "tal-1b98987-069",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "d3d8"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-1bc16bc-037",
+   "position_id": "tal-1bc16bc-037",
+   "level": 2,
+   "prompt_he": "אתה בלחץ. איזה מסע מחזיק את העמדה?",
+   "answer_uci": [
+    "b1b7"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-1bc16bc-043",
+   "position_id": "tal-1bc16bc-043",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "b7c7"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-228723a-043",
+   "position_id": "tal-228723a-043",
+   "level": 2,
+   "prompt_he": "אתה בלחץ. איזה מסע מחזיק את העמדה?",
+   "answer_uci": [
+    "e4e5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-330dc27-079",
+   "position_id": "tal-330dc27-079",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "d8f8"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-35de80e-050",
+   "position_id": "tal-35de80e-050",
+   "level": 2,
+   "prompt_he": "אתה בלחץ. איזה מסע מחזיק את העמדה?",
+   "answer_uci": [
+    "e1e3"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-35de80e-060",
+   "position_id": "tal-35de80e-060",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "f8f2"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-4c11c8b-050",
+   "position_id": "tal-4c11c8b-050",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "f3e2"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-4c11c8b-060",
+   "position_id": "tal-4c11c8b-060",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "c1e1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-63159a9-029",
+   "position_id": "tal-63159a9-029",
+   "level": 2,
+   "prompt_he": "אתה בלחץ. איזה מסע מחזיק את העמדה?",
+   "answer_uci": [
+    "e3e6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-63159a9-051",
+   "position_id": "tal-63159a9-051",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "g4f5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-7177ded-056",
+   "position_id": "tal-7177ded-056",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "b2b1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-7310e57-050",
+   "position_id": "tal-7310e57-050",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e4f5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-73684c5-042",
+   "position_id": "tal-73684c5-042",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "d6e5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-73684c5-048",
+   "position_id": "tal-73684c5-048",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e5f6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-8a30237-015",
+   "position_id": "tal-8a30237-015",
+   "level": 3,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "h4g3"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-90b2e86-075",
+   "position_id": "tal-90b2e86-075",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "c4d4"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-92c4ffa-014",
+   "position_id": "tal-92c4ffa-014",
+   "level": 2,
+   "prompt_he": "אתה בלחץ. איזה מסע מחזיק את העמדה?",
+   "answer_uci": [
+    "h7h6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-92c4ffa-036",
+   "position_id": "tal-92c4ffa-036",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "d3f3"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-9b1d096-017",
+   "position_id": "tal-9b1d096-017",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "b5b4"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-9b1d096-049",
+   "position_id": "tal-9b1d096-049",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "c4d5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-a40a029-053",
+   "position_id": "tal-a40a029-053",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "g2g7"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-abde55a-060",
+   "position_id": "tal-abde55a-060",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "f8c5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-b76f7da-051",
+   "position_id": "tal-b76f7da-051",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "h5f6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-b863973-044",
+   "position_id": "tal-b863973-044",
+   "level": 3,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e6e5"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-bb3042c-079",
+   "position_id": "tal-bb3042c-079",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "b6a6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-c23c1fc-081",
+   "position_id": "tal-c23c1fc-081",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "g7h8"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-c3af58b-053",
+   "position_id": "tal-c3af58b-053",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "e1f1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-cb51851-075",
+   "position_id": "tal-cb51851-075",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "b6a6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-cd19d6c-066",
+   "position_id": "tal-cd19d6c-066",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "f5d3"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-d86ebcc-039",
+   "position_id": "tal-d86ebcc-039",
+   "level": 3,
+   "prompt_he": "אפשר להציע כאן חומר. מה תשחק, ומה היריב יכול לענות?",
+   "answer_uci": [
+    "f3d4"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-e458bae-071",
+   "position_id": "tal-e458bae-071",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "h6f6"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-e458bae-073",
+   "position_id": "tal-e458bae-073",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "h8g7"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-e5f836b-048",
+   "position_id": "tal-e5f836b-048",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "g4d1"
+   ]
+  },
+  {
+   "exercise_id": "ex-tal-e603305-064",
+   "position_id": "tal-e603305-064",
+   "level": 2,
+   "prompt_he": "מה המסע שלך? בדוק קודם שח, הכאה ואיום.",
+   "answer_uci": [
+    "h6f5"
+   ]
+  }
+ ],
+ "guess_the_move": [
+  {
+   "item_id": "gtm-tal-008ce1d-015",
+   "position_id": "tal-008ce1d-015",
+   "full_credit": [
+    "g4g3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-008ce1d-059",
+   "position_id": "tal-008ce1d-059",
+   "full_credit": [
+    "f1c4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-0a9e1c7-014",
+   "position_id": "tal-0a9e1c7-014",
+   "full_credit": [
+    "f8g7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-0acdc16-045",
+   "position_id": "tal-0acdc16-045",
+   "full_credit": [
+    "e7g6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-0f4edd1-067",
+   "position_id": "tal-0f4edd1-067",
+   "full_credit": [
+    "g6e4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-10d9219-044",
+   "position_id": "tal-10d9219-044",
+   "full_credit": [
+    "d7f8"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1206e3f-023",
+   "position_id": "tal-1206e3f-023",
+   "full_credit": [
+    "f4f5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-13fd729-041",
+   "position_id": "tal-13fd729-041",
+   "full_credit": [
+    "c6c8"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-16b3a2a-044",
+   "position_id": "tal-16b3a2a-044",
+   "full_credit": [
+    "e5f4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1b0bc10-025",
+   "position_id": "tal-1b0bc10-025",
+   "full_credit": [
+    "a2a4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1b98987-013",
+   "position_id": "tal-1b98987-013",
+   "full_credit": [
+    "d4f3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1b98987-071",
+   "position_id": "tal-1b98987-071",
+   "full_credit": [
+    "g7g8q"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1bc16bc-053",
+   "position_id": "tal-1bc16bc-053",
+   "full_credit": [
+    "d4d6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-1ed5028-017",
+   "position_id": "tal-1ed5028-017",
+   "full_credit": [
+    "c3d5"
+   ],
+   "also_accept": [
+    "a3b4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-228723a-035",
+   "position_id": "tal-228723a-035",
+   "full_credit": [
+    "e2c2"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-25ace24-023",
+   "position_id": "tal-25ace24-023",
+   "full_credit": [
+    "g5e3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-27594fd-042",
+   "position_id": "tal-27594fd-042",
+   "full_credit": [
+    "e8c8"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-27594fd-096",
+   "position_id": "tal-27594fd-096",
+   "full_credit": [
+    "b5b1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-330dc27-057",
+   "position_id": "tal-330dc27-057",
+   "full_credit": [
+    "h6f7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-34a6757-037",
+   "position_id": "tal-34a6757-037",
+   "full_credit": [
+    "e1d1"
+   ],
+   "also_accept": [
+    "f4h6"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-35de80e-016",
+   "position_id": "tal-35de80e-016",
+   "full_credit": [
+    "e8g6"
+   ],
+   "also_accept": [
+    "b8c6"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-35de80e-070",
+   "position_id": "tal-35de80e-070",
+   "full_credit": [
+    "f2d2"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-40b6f96-043",
+   "position_id": "tal-40b6f96-043",
+   "full_credit": [
+    "a1e1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-4af69e4-061",
+   "position_id": "tal-4af69e4-061",
+   "full_credit": [
+    "c1d2"
+   ],
+   "also_accept": [
+    "h2h4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-4c11c8b-036",
+   "position_id": "tal-4c11c8b-036",
+   "full_credit": [
+    "a8c8"
+   ],
+   "also_accept": [
+    "h5f6"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-4c11c8b-066",
+   "position_id": "tal-4c11c8b-066",
+   "full_credit": [
+    "e5f6"
+   ],
+   "also_accept": [
+    "e4d5"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-50392a8-023",
+   "position_id": "tal-50392a8-023",
+   "full_credit": [
+    "f1d3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-50392a8-039",
+   "position_id": "tal-50392a8-039",
+   "full_credit": [
+    "f6g7"
+   ],
+   "also_accept": [
+    "a1e1"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-50392a8-055",
+   "position_id": "tal-50392a8-055",
+   "full_credit": [
+    "f1d1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-508060a-016",
+   "position_id": "tal-508060a-016",
+   "full_credit": [
+    "e8g8"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-508060a-086",
+   "position_id": "tal-508060a-086",
+   "full_credit": [
+    "c6b4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-5b65e08-041",
+   "position_id": "tal-5b65e08-041",
+   "full_credit": [
+    "c1h6"
+   ],
+   "also_accept": [
+    "f7d5"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-60a6480-044",
+   "position_id": "tal-60a6480-044",
+   "full_credit": [
+    "f8f7"
+   ],
+   "also_accept": [
+    "f8d8"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-62528d0-041",
+   "position_id": "tal-62528d0-041",
+   "full_credit": [
+    "d3f3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-62528d0-091",
+   "position_id": "tal-62528d0-091",
+   "full_credit": [
+    "a6d6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-63159a9-069",
+   "position_id": "tal-63159a9-069",
+   "full_credit": [
+    "g1g7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-6352319-118",
+   "position_id": "tal-6352319-118",
+   "full_credit": [
+    "d7a4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-67d08a2-026",
+   "position_id": "tal-67d08a2-026",
+   "full_credit": [
+    "e8c8"
+   ],
+   "also_accept": [
+    "a7a6"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-6b377ec-052",
+   "position_id": "tal-6b377ec-052",
+   "full_credit": [
+    "f3e3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-6b377ec-076",
+   "position_id": "tal-6b377ec-076",
+   "full_credit": [
+    "e5f4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-7177ded-024",
+   "position_id": "tal-7177ded-024",
+   "full_credit": [
+    "f6g4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-7177ded-056",
+   "position_id": "tal-7177ded-056",
+   "full_credit": [
+    "b2b1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-727fd74-088",
+   "position_id": "tal-727fd74-088",
+   "full_credit": [
+    "c6e5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-7310e57-050",
+   "position_id": "tal-7310e57-050",
+   "full_credit": [
+    "e4f5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-73684c5-048",
+   "position_id": "tal-73684c5-048",
+   "full_credit": [
+    "e5f6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-73e3cde-029",
+   "position_id": "tal-73e3cde-029",
+   "full_credit": [
+    "e1g1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-77ca8e4-023",
+   "position_id": "tal-77ca8e4-023",
+   "full_credit": [
+    "g4g5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-77ca8e4-067",
+   "position_id": "tal-77ca8e4-067",
+   "full_credit": [
+    "e4e8"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-77e5fc7-058",
+   "position_id": "tal-77e5fc7-058",
+   "full_credit": [
+    "f4g4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-8021384-047",
+   "position_id": "tal-8021384-047",
+   "full_credit": [
+    "e1e7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-8a30237-021",
+   "position_id": "tal-8a30237-021",
+   "full_credit": [
+    "f1d3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-8a30237-061",
+   "position_id": "tal-8a30237-061",
+   "full_credit": [
+    "e3d4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-8ec89b7-035",
+   "position_id": "tal-8ec89b7-035",
+   "full_credit": [
+    "d3e2"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-8ec89b7-053",
+   "position_id": "tal-8ec89b7-053",
+   "full_credit": [
+    "c6c7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-90b2e86-075",
+   "position_id": "tal-90b2e86-075",
+   "full_credit": [
+    "c4d4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-92c4ffa-024",
+   "position_id": "tal-92c4ffa-024",
+   "full_credit": [
+    "b8d7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-955e34a-042",
+   "position_id": "tal-955e34a-042",
+   "full_credit": [
+    "f6e4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-95a69fd-016",
+   "position_id": "tal-95a69fd-016",
+   "full_credit": [
+    "b8c6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-95a69fd-074",
+   "position_id": "tal-95a69fd-074",
+   "full_credit": [
+    "h4g3"
+   ],
+   "also_accept": [
+    "b7b5"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-9b1d096-017",
+   "position_id": "tal-9b1d096-017",
+   "full_credit": [
+    "b5b4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-9f51305-077",
+   "position_id": "tal-9f51305-077",
+   "full_credit": [
+    "e1e5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-a40a029-053",
+   "position_id": "tal-a40a029-053",
+   "full_credit": [
+    "g2g7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-abde55a-070",
+   "position_id": "tal-abde55a-070",
+   "full_credit": [
+    "b5c6"
+   ],
+   "also_accept": [
+    "e5e1"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-ae2881d-013",
+   "position_id": "tal-ae2881d-013",
+   "full_credit": [
+    "a1b1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-b76f7da-029",
+   "position_id": "tal-b76f7da-029",
+   "full_credit": [
+    "h2h4"
+   ],
+   "also_accept": [
+    "f1g2"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-b863973-034",
+   "position_id": "tal-b863973-034",
+   "full_credit": [
+    "b4c3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-bb3042c-021",
+   "position_id": "tal-bb3042c-021",
+   "full_credit": [
+    "e1g1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-bb3042c-079",
+   "position_id": "tal-bb3042c-079",
+   "full_credit": [
+    "b6a6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-c23c1fc-029",
+   "position_id": "tal-c23c1fc-029",
+   "full_credit": [
+    "a4c6"
+   ],
+   "also_accept": [
+    "e2d4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-c23c1fc-093",
+   "position_id": "tal-c23c1fc-093",
+   "full_credit": [
+    "g5c5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-c294470-082",
+   "position_id": "tal-c294470-082",
+   "full_credit": [
+    "d7c7"
+   ],
+   "also_accept": [
+    "d7d8"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-c3af58b-025",
+   "position_id": "tal-c3af58b-025",
+   "full_credit": [
+    "f4f5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-c3af58b-075",
+   "position_id": "tal-c3af58b-075",
+   "full_credit": [
+    "a7a8"
+   ],
+   "also_accept": [
+    "a7d7"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-cb51851-075",
+   "position_id": "tal-cb51851-075",
+   "full_credit": [
+    "b6a6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-cd19d6c-040",
+   "position_id": "tal-cd19d6c-040",
+   "full_credit": [
+    "c7e7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-d6f6804-013",
+   "position_id": "tal-d6f6804-013",
+   "full_credit": [
+    "g1f3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-d8274b3-056",
+   "position_id": "tal-d8274b3-056",
+   "full_credit": [
+    "a8b8"
+   ],
+   "also_accept": [
+    "g7b2"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-d86ebcc-039",
+   "position_id": "tal-d86ebcc-039",
+   "full_credit": [
+    "f3d4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-d86ebcc-081",
+   "position_id": "tal-d86ebcc-081",
+   "full_credit": [
+    "a8a7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-d960a9f-035",
+   "position_id": "tal-d960a9f-035",
+   "full_credit": [
+    "c4c5"
+   ],
+   "also_accept": [
+    "b3d4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-dc9ffe4-069",
+   "position_id": "tal-dc9ffe4-069",
+   "full_credit": [
+    "e5c7"
+   ],
+   "also_accept": [
+    "f3d3"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-ddbfeea-051",
+   "position_id": "tal-ddbfeea-051",
+   "full_credit": [
+    "c4d5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e03932a-056",
+   "position_id": "tal-e03932a-056",
+   "full_credit": [
+    "g5e7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e4352c7-047",
+   "position_id": "tal-e4352c7-047",
+   "full_credit": [
+    "e4e7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e458bae-031",
+   "position_id": "tal-e458bae-031",
+   "full_credit": [
+    "h4h5"
+   ],
+   "also_accept": [
+    "a2a3"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-e458bae-059",
+   "position_id": "tal-e458bae-059",
+   "full_credit": [
+    "h6e3"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e5f836b-024",
+   "position_id": "tal-e5f836b-024",
+   "full_credit": [
+    "c8e6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e5f836b-048",
+   "position_id": "tal-e5f836b-048",
+   "full_credit": [
+    "g4d1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-e603305-064",
+   "position_id": "tal-e603305-064",
+   "full_credit": [
+    "h6f5"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-eae7562-022",
+   "position_id": "tal-eae7562-022",
+   "full_credit": [
+    "b8c6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-eae7562-098",
+   "position_id": "tal-eae7562-098",
+   "full_credit": [
+    "f3f4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-edba4fb-023",
+   "position_id": "tal-edba4fb-023",
+   "full_credit": [
+    "g5d2"
+   ],
+   "also_accept": [
+    "c4b3"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-f3f646c-017",
+   "position_id": "tal-f3f646c-017",
+   "full_credit": [
+    "e1c1"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-f3f646c-045",
+   "position_id": "tal-f3f646c-045",
+   "full_credit": [
+    "d5a8"
+   ],
+   "also_accept": [
+    "e2c4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-f3f646c-059",
+   "position_id": "tal-f3f646c-059",
+   "full_credit": [
+    "e2c4"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-f5cc8b0-038",
+   "position_id": "tal-f5cc8b0-038",
+   "full_credit": [
+    "a4c6"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-f5cc8b0-104",
+   "position_id": "tal-f5cc8b0-104",
+   "full_credit": [
+    "b3b2"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-fc0c1d9-032",
+   "position_id": "tal-fc0c1d9-032",
+   "full_credit": [
+    "b6d7"
+   ],
+   "also_accept": []
+  },
+  {
+   "item_id": "gtm-tal-fc0c1d9-064",
+   "position_id": "tal-fc0c1d9-064",
+   "full_credit": [
+    "d7b5"
+   ],
+   "also_accept": [
+    "c5a4"
+   ]
+  },
+  {
+   "item_id": "gtm-tal-fd80515-066",
+   "position_id": "tal-fd80515-066",
+   "full_credit": [
+    "b3b2"
+   ],
+   "also_accept": [
+    "a6a2"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1529 @@
+{
+ "nodes": [
+  {
+   "id": "check",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "שח",
+   "name_en": "Check"
+  },
+  {
+   "id": "mate",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "מט",
+   "name_en": "Checkmate"
+  },
+  {
+   "id": "mate_in_two",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "מט בשניים",
+   "name_en": "Mate in two"
+  },
+  {
+   "id": "double_check",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "שח כפול",
+   "name_en": "Double check"
+  },
+  {
+   "id": "discovered_attack",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "התקפה מגולה",
+   "name_en": "Discovered attack"
+  },
+  {
+   "id": "discovered_check",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "שח מגולה",
+   "name_en": "Discovered check"
+  },
+  {
+   "id": "fork",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "מזלג",
+   "name_en": "Fork"
+  },
+  {
+   "id": "knight_fork",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "מזלג פרש",
+   "name_en": "Knight fork"
+  },
+  {
+   "id": "pawn_fork",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "מזלג רגלי",
+   "name_en": "Pawn fork"
+  },
+  {
+   "id": "pin_absolute",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "ריתוק מוחלט",
+   "name_en": "Absolute pin"
+  },
+  {
+   "id": "pin_relative",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "ריתוק יחסי",
+   "name_en": "Relative pin"
+  },
+  {
+   "id": "skewer",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "שיפוד",
+   "name_en": "Skewer"
+  },
+  {
+   "id": "x_ray",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "קרן רנטגן",
+   "name_en": "X-ray"
+  },
+  {
+   "id": "battery",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "סוללה",
+   "name_en": "Battery"
+  },
+  {
+   "id": "hanging_piece",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "כלי תלוי",
+   "name_en": "Hanging piece"
+  },
+  {
+   "id": "remove_defender",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "סילוק המגן",
+   "name_en": "Removing the defender"
+  },
+  {
+   "id": "deflection",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "הסטה",
+   "name_en": "Deflection"
+  },
+  {
+   "id": "decoy",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "פיתוי",
+   "name_en": "Decoy"
+  },
+  {
+   "id": "overloading",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "עומס יתר",
+   "name_en": "Overloading"
+  },
+  {
+   "id": "interference",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "הפרעה",
+   "name_en": "Interference"
+  },
+  {
+   "id": "clearance",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "פינוי",
+   "name_en": "Clearance"
+  },
+  {
+   "id": "intermezzo",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "מסע ביניים",
+   "name_en": "Intermezzo"
+  },
+  {
+   "id": "trapped_piece",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "כלי לכוד",
+   "name_en": "Trapped piece"
+  },
+  {
+   "id": "desperado",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "כלי נואש",
+   "name_en": "Desperado"
+  },
+  {
+   "id": "perpetual",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "שח נצחי",
+   "name_en": "Perpetual check"
+  },
+  {
+   "id": "stalemate",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "פט",
+   "name_en": "Stalemate"
+  },
+  {
+   "id": "back_rank",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "חולשת השורה האחורית",
+   "name_en": "Back-rank weakness"
+  },
+  {
+   "id": "smothered_mate",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "מט חנוק",
+   "name_en": "Smothered mate"
+  },
+  {
+   "id": "greek_gift",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "הקרבת הרץ היוונית",
+   "name_en": "Greek gift"
+  },
+  {
+   "id": "king_attack_open_files",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "טורים פתוחים אל המלך",
+   "name_en": "Open files at the king"
+  },
+  {
+   "id": "pawn_shield",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "חומת הרגלים",
+   "name_en": "Pawn shield"
+  },
+  {
+   "id": "luft",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "חלון למלך",
+   "name_en": "Luft"
+  },
+  {
+   "id": "castle_short",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "הצרחה קצרה",
+   "name_en": "Kingside castling"
+  },
+  {
+   "id": "castle_long",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "הצרחה ארוכה",
+   "name_en": "Queenside castling"
+  },
+  {
+   "id": "opposite_castling",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "הצרחות בצדדים הפוכים",
+   "name_en": "Opposite-side castling"
+  },
+  {
+   "id": "king_in_center",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "מלך תקוע במרכז",
+   "name_en": "King stuck in the centre"
+  },
+  {
+   "id": "pawn_storm",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "סערת רגלים",
+   "name_en": "Pawn storm"
+  },
+  {
+   "id": "attack_more_pieces",
+   "file": "tactical",
+   "category": "king_safety_and_attack",
+   "name_he": "רוב כוחות בהתקפה",
+   "name_en": "Attacking with more pieces"
+  },
+  {
+   "id": "development",
+   "file": "positional",
+   "category": "piece_activity",
+   "name_he": "פיתוח",
+   "name_en": "Development"
+  },
+  {
+   "id": "development_lead",
+   "file": "positional",
+   "category": "piece_activity",
+   "name_he": "יתרון פיתוח",
+   "name_en": "Lead in development"
+  },
+  {
+   "id": "initiative",
+   "file": "positional",
+   "category": "piece_activity",
+   "name_he": "יוזמה",
+   "name_en": "Initiative"
+  },
+  {
+   "id": "tempo",
+   "file": "positional",
+   "category": "piece_activity",
+   "name_he": "טמפו",
+   "name_en": "Tempo"
+  },
+  {
+   "id": "centre_control",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "שליטה במרכז",
+   "name_en": "Centre control"
+  },
+  {
+   "id": "space",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "יתרון שטח",
+   "name_en": "Space advantage"
+  },
+  {
+   "id": "open_file",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "טור פתוח",
+   "name_en": "Open file"
+  },
+  {
+   "id": "half_open_file",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "טור חצי פתוח",
+   "name_en": "Half-open file"
+  },
+  {
+   "id": "doubled_rooks",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "צריחים כפולים",
+   "name_en": "Doubled rooks"
+  },
+  {
+   "id": "seventh_rank",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "צריח בשורה השביעית",
+   "name_en": "Rook on the seventh"
+  },
+  {
+   "id": "long_diagonal",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "אלכסון ארוך",
+   "name_en": "Long diagonal"
+  },
+  {
+   "id": "fianchetto",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "פיאנקטו",
+   "name_en": "Fianchetto"
+  },
+  {
+   "id": "bishop_pair",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "זוג הרצים",
+   "name_en": "Bishop pair"
+  },
+  {
+   "id": "opposite_bishops",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "רצים שונים צבע",
+   "name_en": "Opposite-coloured bishops"
+  },
+  {
+   "id": "bad_bishop",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "רץ רע",
+   "name_en": "Bad bishop"
+  },
+  {
+   "id": "knight_outpost",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "מוצב לפרש",
+   "name_en": "Knight outpost"
+  },
+  {
+   "id": "knight_rim",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "פרש בקצה",
+   "name_en": "Knight on the rim"
+  },
+  {
+   "id": "weak_square",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "משבצת חלשה",
+   "name_en": "Weak square"
+  },
+  {
+   "id": "colour_complex",
+   "file": "positional",
+   "category": "positional",
+   "name_he": "חולשת צבע",
+   "name_en": "Colour complex"
+  },
+  {
+   "id": "prophylaxis",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "מניעה",
+   "name_en": "Prophylaxis"
+  },
+  {
+   "id": "improve_worst_piece",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "שיפור הכלי הגרוע",
+   "name_en": "Improve the worst piece"
+  },
+  {
+   "id": "two_weaknesses",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "שתי חולשות",
+   "name_en": "Two weaknesses"
+  },
+  {
+   "id": "simplification",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "פישוט כשמובילים",
+   "name_en": "Simplifying when ahead"
+  },
+  {
+   "id": "queen_trade",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "החלפת מלכות",
+   "name_en": "Queen trade"
+  },
+  {
+   "id": "good_trade",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "החלפה נכונה",
+   "name_en": "Choosing which piece to trade"
+  },
+  {
+   "id": "avoid_trades_attacking",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "לא להחליף בהתקפה",
+   "name_en": "Keep pieces when attacking"
+  },
+  {
+   "id": "exchange_sacrifice",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "הקרבת איכות",
+   "name_en": "Exchange sacrifice"
+  },
+  {
+   "id": "piece_sacrifice",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "הקרבת כלי",
+   "name_en": "Piece sacrifice"
+  },
+  {
+   "id": "pawn_sacrifice",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "הקרבת רגלי",
+   "name_en": "Pawn sacrifice"
+  },
+  {
+   "id": "compensation",
+   "file": "strategic",
+   "category": "strategic",
+   "name_he": "פיצוי",
+   "name_en": "Compensation"
+  },
+  {
+   "id": "apparent_hang",
+   "file": "tactical",
+   "category": "tactical",
+   "name_he": "כלי שרק נראה תלוי",
+   "name_en": "Apparently hanging piece"
+  },
+  {
+   "id": "quiet_move",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "מסע שקט",
+   "name_en": "Quiet move"
+  },
+  {
+   "id": "candidate_moves",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "מסעים מועמדים",
+   "name_en": "Candidate moves"
+  },
+  {
+   "id": "forcing_order",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "סדר בדיקה: שח, הכאה, איום",
+   "name_en": "Checks, captures, threats"
+  },
+  {
+   "id": "blunder_check",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "בדיקת טעות לפני מסע",
+   "name_en": "Blunder check"
+  },
+  {
+   "id": "time_management",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "חלוקת זמן",
+   "name_en": "Time management"
+  },
+  {
+   "id": "critical_moment",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "רגע קריטי",
+   "name_en": "Critical moment"
+  },
+  {
+   "id": "decide_under_uncertainty",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "החלטה בחוסר ודאות",
+   "name_en": "Deciding under uncertainty"
+  },
+  {
+   "id": "practical_chances",
+   "file": "strategic",
+   "category": "decision_making",
+   "name_he": "סיכויים מעשיים",
+   "name_en": "Practical chances"
+  },
+  {
+   "id": "counterplay",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "משחק נגדי",
+   "name_en": "Counterplay"
+  },
+  {
+   "id": "find_threat",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "זיהוי האיום",
+   "name_en": "Spotting the threat"
+  },
+  {
+   "id": "exchange_attackers",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "החלפת התוקפים",
+   "name_en": "Trading the attackers"
+  },
+  {
+   "id": "return_material",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "החזרת חומר",
+   "name_en": "Giving material back"
+  },
+  {
+   "id": "king_escape",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "בריחת המלך",
+   "name_en": "King walk to safety"
+  },
+  {
+   "id": "block_line",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "חסימת הקו",
+   "name_en": "Blocking the line"
+  },
+  {
+   "id": "fortress",
+   "file": "strategic",
+   "category": "defence",
+   "name_he": "מבצר",
+   "name_en": "Fortress"
+  },
+  {
+   "id": "passed_pawn",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי חופשי",
+   "name_en": "Passed pawn"
+  },
+  {
+   "id": "protected_passer",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי חופשי מוגן",
+   "name_en": "Protected passed pawn"
+  },
+  {
+   "id": "connected_passers",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלים חופשיים מחוברים",
+   "name_en": "Connected passed pawns"
+  },
+  {
+   "id": "outside_passer",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי חופשי מרוחק",
+   "name_en": "Outside passed pawn"
+  },
+  {
+   "id": "isolated_pawn",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי מבודד",
+   "name_en": "Isolated pawn"
+  },
+  {
+   "id": "iqp",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי מלכה מבודד",
+   "name_en": "Isolated queen's pawn"
+  },
+  {
+   "id": "hanging_pawns",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלים תלויים",
+   "name_en": "Hanging pawns"
+  },
+  {
+   "id": "doubled_pawns",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלים כפולים",
+   "name_en": "Doubled pawns"
+  },
+  {
+   "id": "backward_pawn",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רגלי מפגר",
+   "name_en": "Backward pawn"
+  },
+  {
+   "id": "pawn_majority",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "רוב רגלים באגף",
+   "name_en": "Pawn majority"
+  },
+  {
+   "id": "pawn_chain",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "שרשרת רגלים",
+   "name_en": "Pawn chain"
+  },
+  {
+   "id": "pawn_break",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "פריצת רגלים",
+   "name_en": "Pawn break"
+  },
+  {
+   "id": "minority_attack",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "התקפת מיעוט",
+   "name_en": "Minority attack"
+  },
+  {
+   "id": "blockade",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "חסימה",
+   "name_en": "Blockade"
+  },
+  {
+   "id": "promotion",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "הכתרה",
+   "name_en": "Promotion"
+  },
+  {
+   "id": "underpromotion",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "הכתרה לכלי אחר",
+   "name_en": "Underpromotion"
+  },
+  {
+   "id": "en_passant",
+   "file": "positional",
+   "category": "pawn_structures",
+   "name_he": "הכאה דרך הילוכו",
+   "name_en": "En passant"
+  },
+  {
+   "id": "king_activity",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "מלך פעיל בסיום",
+   "name_en": "Active king"
+  },
+  {
+   "id": "opposition",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "אופוזיציה",
+   "name_en": "Opposition"
+  },
+  {
+   "id": "distant_opposition",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "אופוזיציה מרוחקת",
+   "name_en": "Distant opposition"
+  },
+  {
+   "id": "key_squares",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "משבצות מפתח",
+   "name_en": "Key squares"
+  },
+  {
+   "id": "square_rule",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "כלל הריבוע",
+   "name_en": "Rule of the square"
+  },
+  {
+   "id": "zugzwang",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "צוגצוואנג",
+   "name_en": "Zugzwang"
+  },
+  {
+   "id": "triangulation",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "טריאנגולציה",
+   "name_en": "Triangulation"
+  },
+  {
+   "id": "rook_behind_passer",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "צריח מאחורי הרגלי",
+   "name_en": "Rook behind the passer"
+  },
+  {
+   "id": "rook_cut_off",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "ניתוק המלך",
+   "name_en": "Cutting off the king"
+  },
+  {
+   "id": "lucena",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "עמדת לוצנה",
+   "name_en": "Lucena position"
+  },
+  {
+   "id": "philidor",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "הגנת פילידור",
+   "name_en": "Philidor defence"
+  },
+  {
+   "id": "rook_activity",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "צריח פעיל",
+   "name_en": "Active rook"
+  },
+  {
+   "id": "pawn_ending_trade",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "מעבר לסיום רגלים",
+   "name_en": "Going into a pawn ending"
+  },
+  {
+   "id": "bishop_vs_knight",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "רץ מול פרש בסיום",
+   "name_en": "Bishop versus knight"
+  },
+  {
+   "id": "wrong_bishop",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "הרץ הלא נכון",
+   "name_en": "Wrong-coloured bishop"
+  },
+  {
+   "id": "queen_ending",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "סיום מלכות",
+   "name_en": "Queen ending"
+  },
+  {
+   "id": "shouldering",
+   "file": "endgames",
+   "category": "endgames",
+   "name_he": "הדיפת המלך",
+   "name_en": "Shouldering"
+  },
+  {
+   "id": "opening_centre",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "כיבוש המרכז בפתיחה",
+   "name_en": "Claiming the centre"
+  },
+  {
+   "id": "dont_move_twice",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "לא להזיז כלי פעמיים",
+   "name_en": "Do not move a piece twice"
+  },
+  {
+   "id": "early_queen",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "מלכה מוקדמת",
+   "name_en": "Early queen sortie"
+  },
+  {
+   "id": "connect_rooks",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "חיבור הצריחים",
+   "name_en": "Connecting the rooks"
+  },
+  {
+   "id": "transposition",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "טרנספוזיציה",
+   "name_en": "Transposition"
+  },
+  {
+   "id": "plan_from_structure",
+   "file": "strategic",
+   "category": "openings",
+   "name_he": "תוכנית מתוך המבנה",
+   "name_en": "Plan from the structure"
+  },
+  {
+   "id": "visual_square_colour",
+   "file": "calculation",
+   "category": "visualization",
+   "name_he": "צבע משבצת",
+   "name_en": "Square colour"
+  },
+  {
+   "id": "visual_coordinates",
+   "file": "calculation",
+   "category": "visualization",
+   "name_he": "זיהוי משבצות",
+   "name_en": "Square recognition"
+  },
+  {
+   "id": "visual_piece_paths",
+   "file": "calculation",
+   "category": "visualization",
+   "name_he": "מסלולי כלים",
+   "name_en": "Piece paths"
+  },
+  {
+   "id": "position_memory",
+   "file": "calculation",
+   "category": "visualization",
+   "name_he": "זיכרון עמדה",
+   "name_en": "Position memory"
+  },
+  {
+   "id": "visualize_line",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "ראיית וריאציה",
+   "name_en": "Visualising a line"
+  },
+  {
+   "id": "calculation_tree",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "עץ חישוב",
+   "name_en": "Calculation tree"
+  },
+  {
+   "id": "quiescence",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "לחשב עד שהעמדה נרגעת",
+   "name_en": "Calculate to a quiet position"
+  },
+  {
+   "id": "count_exchanges",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "ספירת החלפות",
+   "name_en": "Counting exchanges"
+  },
+  {
+   "id": "evaluate_after",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "הערכה בסוף הקו",
+   "name_en": "Evaluating the final position"
+  },
+  {
+   "id": "material_values",
+   "file": "calculation",
+   "category": "calculation",
+   "name_he": "ערך הכלים",
+   "name_en": "Piece values"
+  }
+ ],
+ "edges": [
+  {
+   "from": "check",
+   "to": "mate",
+   "type": "prerequisite"
+  },
+  {
+   "from": "mate",
+   "to": "mate_in_two",
+   "type": "prerequisite"
+  },
+  {
+   "from": "check",
+   "to": "double_check",
+   "type": "prerequisite"
+  },
+  {
+   "from": "discovered_check",
+   "to": "double_check",
+   "type": "prerequisite"
+  },
+  {
+   "from": "discovered_attack",
+   "to": "discovered_check",
+   "type": "prerequisite"
+  },
+  {
+   "from": "check",
+   "to": "discovered_check",
+   "type": "prerequisite"
+  },
+  {
+   "from": "fork",
+   "to": "knight_fork",
+   "type": "prerequisite"
+  },
+  {
+   "from": "fork",
+   "to": "pawn_fork",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pin_absolute",
+   "to": "pin_relative",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pin_absolute",
+   "to": "skewer",
+   "type": "prerequisite"
+  },
+  {
+   "from": "discovered_attack",
+   "to": "x_ray",
+   "type": "prerequisite"
+  },
+  {
+   "from": "hanging_piece",
+   "to": "remove_defender",
+   "type": "prerequisite"
+  },
+  {
+   "from": "remove_defender",
+   "to": "deflection",
+   "type": "prerequisite"
+  },
+  {
+   "from": "fork",
+   "to": "decoy",
+   "type": "prerequisite"
+  },
+  {
+   "from": "piece_sacrifice",
+   "to": "decoy",
+   "type": "prerequisite"
+  },
+  {
+   "from": "remove_defender",
+   "to": "overloading",
+   "type": "prerequisite"
+  },
+  {
+   "from": "discovered_attack",
+   "to": "interference",
+   "type": "prerequisite"
+  },
+  {
+   "from": "discovered_attack",
+   "to": "clearance",
+   "type": "prerequisite"
+  },
+  {
+   "from": "check",
+   "to": "intermezzo",
+   "type": "prerequisite"
+  },
+  {
+   "from": "hanging_piece",
+   "to": "desperado",
+   "type": "prerequisite"
+  },
+  {
+   "from": "check",
+   "to": "perpetual",
+   "type": "prerequisite"
+  },
+  {
+   "from": "check",
+   "to": "back_rank",
+   "type": "prerequisite"
+  },
+  {
+   "from": "mate",
+   "to": "smothered_mate",
+   "type": "prerequisite"
+  },
+  {
+   "from": "knight_fork",
+   "to": "smothered_mate",
+   "type": "prerequisite"
+  },
+  {
+   "from": "piece_sacrifice",
+   "to": "greek_gift",
+   "type": "prerequisite"
+  },
+  {
+   "from": "open_file",
+   "to": "king_attack_open_files",
+   "type": "prerequisite"
+  },
+  {
+   "from": "back_rank",
+   "to": "luft",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_shield",
+   "to": "luft",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_shield",
+   "to": "castle_short",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_shield",
+   "to": "castle_long",
+   "type": "prerequisite"
+  },
+  {
+   "from": "castle_short",
+   "to": "opposite_castling",
+   "type": "prerequisite"
+  },
+  {
+   "from": "castle_long",
+   "to": "opposite_castling",
+   "type": "prerequisite"
+  },
+  {
+   "from": "castle_short",
+   "to": "king_in_center",
+   "type": "prerequisite"
+  },
+  {
+   "from": "opposite_castling",
+   "to": "pawn_storm",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "development_lead",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development_lead",
+   "to": "initiative",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "tempo",
+   "type": "prerequisite"
+  },
+  {
+   "from": "centre_control",
+   "to": "space",
+   "type": "prerequisite"
+  },
+  {
+   "from": "open_file",
+   "to": "half_open_file",
+   "type": "prerequisite"
+  },
+  {
+   "from": "open_file",
+   "to": "doubled_rooks",
+   "type": "prerequisite"
+  },
+  {
+   "from": "open_file",
+   "to": "seventh_rank",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "fianchetto",
+   "type": "prerequisite"
+  },
+  {
+   "from": "bishop_pair",
+   "to": "opposite_bishops",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_chain",
+   "to": "bad_bishop",
+   "type": "prerequisite"
+  },
+  {
+   "from": "weak_square",
+   "to": "knight_outpost",
+   "type": "prerequisite"
+  },
+  {
+   "from": "weak_square",
+   "to": "colour_complex",
+   "type": "prerequisite"
+  },
+  {
+   "from": "bishop_pair",
+   "to": "colour_complex",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "improve_worst_piece",
+   "type": "prerequisite"
+  },
+  {
+   "from": "weak_square",
+   "to": "two_weaknesses",
+   "type": "prerequisite"
+  },
+  {
+   "from": "simplification",
+   "to": "queen_trade",
+   "type": "prerequisite"
+  },
+  {
+   "from": "attack_more_pieces",
+   "to": "avoid_trades_attacking",
+   "type": "prerequisite"
+  },
+  {
+   "from": "compensation",
+   "to": "exchange_sacrifice",
+   "type": "prerequisite"
+  },
+  {
+   "from": "compensation",
+   "to": "piece_sacrifice",
+   "type": "prerequisite"
+  },
+  {
+   "from": "initiative",
+   "to": "piece_sacrifice",
+   "type": "prerequisite"
+  },
+  {
+   "from": "compensation",
+   "to": "pawn_sacrifice",
+   "type": "prerequisite"
+  },
+  {
+   "from": "initiative",
+   "to": "compensation",
+   "type": "prerequisite"
+  },
+  {
+   "from": "hanging_piece",
+   "to": "apparent_hang",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pin_absolute",
+   "to": "apparent_hang",
+   "type": "prerequisite"
+  },
+  {
+   "from": "candidate_moves",
+   "to": "forcing_order",
+   "type": "prerequisite"
+  },
+  {
+   "from": "forcing_order",
+   "to": "blunder_check",
+   "type": "prerequisite"
+  },
+  {
+   "from": "critical_moment",
+   "to": "time_management",
+   "type": "prerequisite"
+  },
+  {
+   "from": "compensation",
+   "to": "decide_under_uncertainty",
+   "type": "prerequisite"
+  },
+  {
+   "from": "candidate_moves",
+   "to": "decide_under_uncertainty",
+   "type": "prerequisite"
+  },
+  {
+   "from": "counterplay",
+   "to": "practical_chances",
+   "type": "prerequisite"
+  },
+  {
+   "from": "simplification",
+   "to": "exchange_attackers",
+   "type": "prerequisite"
+  },
+  {
+   "from": "compensation",
+   "to": "return_material",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_shield",
+   "to": "king_escape",
+   "type": "prerequisite"
+  },
+  {
+   "from": "zugzwang",
+   "to": "fortress",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "protected_passer",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "connected_passers",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "outside_passer",
+   "type": "prerequisite"
+  },
+  {
+   "from": "king_activity",
+   "to": "outside_passer",
+   "type": "prerequisite"
+  },
+  {
+   "from": "isolated_pawn",
+   "to": "iqp",
+   "type": "prerequisite"
+  },
+  {
+   "from": "isolated_pawn",
+   "to": "hanging_pawns",
+   "type": "prerequisite"
+  },
+  {
+   "from": "half_open_file",
+   "to": "backward_pawn",
+   "type": "prerequisite"
+  },
+  {
+   "from": "weak_square",
+   "to": "backward_pawn",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "pawn_majority",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_chain",
+   "to": "pawn_break",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_majority",
+   "to": "minority_attack",
+   "type": "prerequisite"
+  },
+  {
+   "from": "backward_pawn",
+   "to": "minority_attack",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "blockade",
+   "type": "prerequisite"
+  },
+  {
+   "from": "isolated_pawn",
+   "to": "blockade",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "promotion",
+   "type": "prerequisite"
+  },
+  {
+   "from": "promotion",
+   "to": "underpromotion",
+   "type": "prerequisite"
+  },
+  {
+   "from": "stalemate",
+   "to": "underpromotion",
+   "type": "prerequisite"
+  },
+  {
+   "from": "king_activity",
+   "to": "opposition",
+   "type": "prerequisite"
+  },
+  {
+   "from": "opposition",
+   "to": "distant_opposition",
+   "type": "prerequisite"
+  },
+  {
+   "from": "opposition",
+   "to": "key_squares",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "square_rule",
+   "type": "prerequisite"
+  },
+  {
+   "from": "opposition",
+   "to": "zugzwang",
+   "type": "prerequisite"
+  },
+  {
+   "from": "zugzwang",
+   "to": "triangulation",
+   "type": "prerequisite"
+  },
+  {
+   "from": "passed_pawn",
+   "to": "rook_behind_passer",
+   "type": "prerequisite"
+  },
+  {
+   "from": "rook_behind_passer",
+   "to": "rook_cut_off",
+   "type": "prerequisite"
+  },
+  {
+   "from": "rook_cut_off",
+   "to": "lucena",
+   "type": "prerequisite"
+  },
+  {
+   "from": "rook_cut_off",
+   "to": "philidor",
+   "type": "prerequisite"
+  },
+  {
+   "from": "rook_behind_passer",
+   "to": "rook_activity",
+   "type": "prerequisite"
+  },
+  {
+   "from": "square_rule",
+   "to": "pawn_ending_trade",
+   "type": "prerequisite"
+  },
+  {
+   "from": "opposition",
+   "to": "pawn_ending_trade",
+   "type": "prerequisite"
+  },
+  {
+   "from": "bishop_pair",
+   "to": "bishop_vs_knight",
+   "type": "prerequisite"
+  },
+  {
+   "from": "stalemate",
+   "to": "wrong_bishop",
+   "type": "prerequisite"
+  },
+  {
+   "from": "perpetual",
+   "to": "queen_ending",
+   "type": "prerequisite"
+  },
+  {
+   "from": "king_activity",
+   "to": "shouldering",
+   "type": "prerequisite"
+  },
+  {
+   "from": "centre_control",
+   "to": "opening_centre",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "dont_move_twice",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "early_queen",
+   "type": "prerequisite"
+  },
+  {
+   "from": "tempo",
+   "to": "early_queen",
+   "type": "prerequisite"
+  },
+  {
+   "from": "development",
+   "to": "connect_rooks",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_chain",
+   "to": "plan_from_structure",
+   "type": "prerequisite"
+  },
+  {
+   "from": "pawn_break",
+   "to": "plan_from_structure",
+   "type": "prerequisite"
+  },
+  {
+   "from": "visual_square_colour",
+   "to": "visual_coordinates",
+   "type": "prerequisite"
+  },
+  {
+   "from": "visual_coordinates",
+   "to": "visual_piece_paths",
+   "type": "prerequisite"
+  },
+  {
+   "from": "visual_coordinates",
+   "to": "position_memory",
+   "type": "prerequisite"
+  },
+  {
+   "from": "visual_piece_paths",
+   "to": "visualize_line",
+   "type": "prerequisite"
+  },
+  {
+   "from": "candidate_moves",
+   "to": "calculation_tree",
+   "type": "prerequisite"
+  },
+  {
+   "from": "visualize_line",
+   "to": "calculation_tree",
+   "type": "prerequisite"
+  },
+  {
+   "from": "forcing_order",
+   "to": "quiescence",
+   "type": "prerequisite"
+  },
+  {
+   "from": "quiescence",
+   "to": "evaluate_after",
+   "type": "prerequisite"
+  }
+ ]
+}

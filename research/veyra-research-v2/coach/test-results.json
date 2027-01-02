@@ -1,0 +1,68 @@
+[
+ {
+  "name": "lesson_lines_replay",
+  "checked": 322,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "bad_line_starts_with_played_move",
+  "checked": 23,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "material_values_exist_on_a_line",
+  "checked": 23,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "ui_steps_through_every_line",
+  "checked": 46,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "drawn_board_matches_data",
+  "checked": 46,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "side_to_move_at_bottom",
+  "checked": 23,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "fast_switching_ends_on_last_lesson",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "live_move_is_explained_in_browser",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "no_sideways_scroll_on_phone",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "no_page_errors",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ },
+ {
+  "name": "single_file_opens_from_disk",
+  "checked": 1,
+  "failed": 0,
+  "examples": []
+ }
+]

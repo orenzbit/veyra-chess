@@ -1,0 +1,6 @@
+{"sources":[
+{"id":"chesspgn-tal-cc0","owner":"Brian Erdelyi","url":"https://github.com/brianerdelyi/ChessPGN","version":"d5931a52bb673bcf2f0bd22f1933f6a1fa773dc9","license":"CC0-1.0","license_file":"sources/chesspgn/LICENSE","scope":"repository","cost":"free","records":100,"accepted":99,"record_ids":"game_id cc0tal-<sha256 prefix>","credit":"not required by CC0; recorded anyway","notes":"Selection of games from Tal, The Life and Games of Mikhail Tal (RHM, 1976). Moves only; the README states annotations are not included. Six brace comments exist in the file and are stripped by the parser. Not legal advice.","status":"APPROVED_BY_OWNER","approved_on":"2026-12-26","approval_scope":"this collection only, for Veyra teaching content"},
+{"id":"veyra-tal-pgn","path":"Tal.pgn (repo root)","license":null,"status":"UNVERIFIED","used_for":"v1 aggregate statistics and holdout exclusion only"},
+{"id":"chessy","path":"public/vendor/chessy-ai-fast.wasm","license":"MIT","license_file":"public/vendor/CHESSY_LICENSE","used_for":"all engine analysis"},
+{"id":"veyra-rules","path":"public/vendor/veyra-rules/chess-compat.js","license":"MIT","used_for":"legality"}
+]}

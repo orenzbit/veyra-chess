@@ -1,0 +1,98 @@
+{
+ "anand": {
+  "plies": 145276,
+  "forced": 507,
+  "check": 5372,
+  "recapture": 14623,
+  "theory": 28489,
+  "free": 96285
+ },
+ "anderssen": {
+  "plies": 21719,
+  "forced": 138,
+  "check": 1027,
+  "recapture": 2342,
+  "theory": 4521,
+  "free": 13691
+ },
+ "capablanca": {
+  "plies": 20358,
+  "forced": 62,
+  "check": 782,
+  "recapture": 2031,
+  "theory": 3915,
+  "free": 13568
+ },
+ "carlsen": {
+  "plies": 319630,
+  "forced": 1136,
+  "check": 15571,
+  "recapture": 30521,
+  "theory": 52554,
+  "free": 219848
+ },
+ "fischer": {
+  "plies": 28949,
+  "forced": 104,
+  "check": 1103,
+  "recapture": 2960,
+  "theory": 5530,
+  "free": 19252
+ },
+ "karpov": {
+  "plies": 121118,
+  "forced": 324,
+  "check": 5279,
+  "recapture": 11851,
+  "theory": 22729,
+  "free": 80935
+ },
+ "kasparov": {
+  "plies": 60680,
+  "forced": 162,
+  "check": 2180,
+  "recapture": 6272,
+  "theory": 12163,
+  "free": 39903
+ },
+ "marshall": {
+  "plies": 38227,
+  "forced": 193,
+  "check": 1834,
+  "recapture": 3850,
+  "theory": 6695,
+  "free": 25655
+ },
+ "morphy": {
+  "plies": 5079,
+  "forced": 22,
+  "check": 251,
+  "recapture": 533,
+  "theory": 1091,
+  "free": 3182
+ },
+ "nakamura": {
+  "plies": 444458,
+  "forced": 1813,
+  "check": 22201,
+  "recapture": 40472,
+  "theory": 69580,
+  "free": 310392
+ },
+ "polgarj": {
+  "plies": 68539,
+  "forced": 294,
+  "check": 3312,
+  "recapture": 6766,
+  "theory": 12215,
+  "free": 45952
+ },
+ "tal": {
+  "plies": 77693,
+  "forced": 261,
+  "check": 3124,
+  "recapture": 8290,
+  "theory": 16931,
+  "free": 49087
+ }
+}

@@ -1,0 +1,557 @@
+{
+ "nodes": 4000000,
+ "agrees": {
+  "checked": 45,
+  "held": 44
+ },
+ "disputes": {
+  "checked": 15,
+  "held": 7
+ },
+ "solutions": {
+  "checked": 21,
+  "still_best": 20
+ },
+ "rows": [
+  {
+   "position_id": "tal-008ce1d-015",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "g4g3",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-1206e3f-041",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": -5,
+   "best_4M": "a1c1",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-1ed5028-013",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "e1g1",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-34a6757-037",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 28,
+   "best_4M": "f4h6",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-4fd29a7-043",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 78,
+   "best_4M": "e3c5",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-60a6480-046",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 12,
+   "best_4M": "h7h5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-6b377ec-076",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "e5f4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-73e3cde-057",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "b2b4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-8ec89b7-043",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": -5,
+   "best_4M": "f3e1",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-9b1d096-017",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "b5b4",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-b863973-048",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "f6d4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-cb51851-037",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "b3d2",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-d960a9f-055",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "f3e5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-e458bae-073",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "h8g7",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-f3f646c-043",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "d3d5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-0acdc16-049",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 33,
+   "best_4M": "e1e3",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-1b98987-061",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 86,
+   "best_4M": "f3f6",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-60a6480-114",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 432,
+   "best_4M": "d3e3",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-8a30237-103",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 154,
+   "best_4M": "d4c2",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-98d4f9c-041",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 127,
+   "best_4M": "f6e4",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-ae2881d-025",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 62,
+   "best_4M": "f4g5",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-d6f6804-037",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 337,
+   "best_4M": "c3c4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-edba4fb-025",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 148,
+   "best_4M": "d6c8",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-0f4edd1-077",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "e4h7",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-1b98987-067",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "g6e4",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-330dc27-079",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "d8f8",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-67d08a2-028",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "c6e5",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-90b2e86-075",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "c4d4",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-abde55a-108",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "h3h2",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-cb51851-075",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "b6a6",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-0acdc16-045",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": -159,
+   "best_4M": "e1a1",
+   "solution_still_best": false,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-1b0bc10-051",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "c1c7",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-264a6a7-046",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 10,
+   "best_4M": "b7d7",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-40b6f96-055",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "f5f6",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-50392a8-093",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "c5c2",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-6352319-058",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "d6c4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-727fd74-094",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "b7b3",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-8021384-049",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "d1e1",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-955e34a-042",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "f6e4",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-abde55a-108",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "h3h2",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-c294470-058",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "c7e7",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-d8274b3-056",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": -23,
+   "best_4M": "g7b2",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-e03932a-078",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 34,
+   "best_4M": "b6b5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-eae7562-024",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "d7d8",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-f647a60-016",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": false,
+   "drop_4M": 0,
+   "best_4M": "b8c6",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-16b3a2a-070",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 172,
+   "best_4M": "f8f6",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-228723a-045",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 124,
+   "best_4M": "e5f6",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-6352319-048",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 106,
+   "best_4M": "e7f6",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-955e34a-062",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 717,
+   "best_4M": "b6b5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-a40a029-023",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 338,
+   "best_4M": "e4c5",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-c3af58b-041",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 176,
+   "best_4M": "b1d1",
+   "solution_still_best": null,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-e4352c7-105",
+   "verdict": "ENGINE_DISPUTES",
+   "had_solution": false,
+   "drop_4M": 149,
+   "best_4M": "e3d3",
+   "solution_still_best": null,
+   "verdict_holds": false
+  },
+  {
+   "position_id": "tal-06d70e1-049",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "e1e6",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-13fd729-071",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "f4g5",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-1bc16bc-037",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "b1b7",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-4c11c8b-050",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "f3e2",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-73684c5-042",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "d6e5",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-9b1d096-017",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "b5b4",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-bb3042c-079",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "b6a6",
+   "solution_still_best": true,
+   "verdict_holds": true
+  },
+  {
+   "position_id": "tal-e458bae-071",
+   "verdict": "ENGINE_AGREES",
+   "had_solution": true,
+   "drop_4M": 0,
+   "best_4M": "h6f6",
+   "solution_still_best": true,
+   "verdict_holds": true
+  }
+ ]
+}

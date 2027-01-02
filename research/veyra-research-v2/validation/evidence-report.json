@@ -1,0 +1,95 @@
+{
+ "verified_traits": 0,
+ "partially_supported": 1,
+ "stress_4M": {
+  "nodes": 4000000,
+  "agrees": {
+   "checked": 45,
+   "held": 44
+  },
+  "disputes": {
+   "checked": 15,
+   "held": 7
+  },
+  "solutions": {
+   "checked": 21,
+   "still_best": 20
+  }
+ },
+ "targets": {
+  "targets": [
+   {
+    "name": "model games",
+    "target": 100,
+    "got": 90,
+    "shortfall": 10
+   },
+   {
+    "name": "unique learning positions",
+    "target": 500,
+    "got": 443,
+    "shortfall": 57
+   },
+   {
+    "name": "guess the move",
+    "target": 100,
+    "got": 100,
+    "shortfall": 0
+   },
+   {
+    "name": "sacrifice examples (engine ok)",
+    "target": 50,
+    "got": 31,
+    "shortfall": 19
+   },
+   {
+    "name": "quiet decisions",
+    "target": 50,
+    "got": 70,
+    "shortfall": 0
+   },
+   {
+    "name": "mistakes (engine disputes both budgets)",
+    "target": 30,
+    "got": 23,
+    "shortfall": 7
+   },
+   {
+    "name": "defence",
+    "target": 30,
+    "got": 68,
+    "shortfall": 0
+   },
+   {
+    "name": "endgames",
+    "target": 30,
+    "got": 117,
+    "shortfall": 0
+   },
+   {
+    "name": "Tal loss games",
+    "target": 20,
+    "got": 5,
+    "shortfall": 15
+   },
+   {
+    "name": "unjustified sacrifices (engine disputes)",
+    "target": 20,
+    "got": 7,
+    "shortfall": 13
+   }
+  ],
+  "extra": {
+   "unclear_sacrifices": 40,
+   "pawn_or_small_investments": 40,
+   "apparent_offers": 81,
+   "offers_checked": 305,
+   "offers_without_real_deficit": 150,
+   "exercises": 44,
+   "exam_reserve": 10,
+   "mate_in_2": 0,
+   "dropped_unconfirmed": 139,
+   "excluded_holdout_overlap": 16
+  }
+ }
+}

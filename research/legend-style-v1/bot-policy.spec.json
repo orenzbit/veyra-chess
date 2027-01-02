@@ -1,0 +1,1616 @@
+{
+ "schema": "veyra-legend-style-policy/0.1",
+ "status": "PROPOSAL_NOT_RUN",
+ "base_commit": "bdd46b0ee39fd2c19aac3a1c93227852661a7c80",
+ "target_engine": "src/bot-engine.ts searchWithLimitsEnhanced (main.ts passes enhancedStrength:true)",
+ "separation": {
+  "strength": "elo/depth/noise/randRate — לא משתנה",
+  "style": "רק styleBonus בתוך הטווח",
+  "adaptation": "התאמה לשחקן — שכבה נפרדת, כבויה במבחן הסגנון"
+ },
+ "players": {
+  "anand": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "anand",
+     "feature": "sacrifice_kept",
+     "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+     "role": "not_implementable",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.0062,
+      "comparison_rate": 0.0073,
+      "diff": -0.0011,
+      "ci95": [
+       -0.002,
+       -0.0002
+      ],
+      "z": -2.37,
+      "games": 2235,
+      "opportunities": 58475,
+      "era_pool_rate": 0.0066,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצעת חומר שנשאר בה גירעון אחרי 4 חצאי־מסעים",
+     "relevance": "דורש חיפוש; לא ניתן לזהות בשורש",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "anderssen": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "anderssen",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1494,
+      "comparison_rate": 0.1261,
+      "diff": 0.0234,
+      "ci95": [
+       0.0075,
+       0.0393
+      ],
+      "z": 2.88,
+      "games": 592,
+      "opportunities": 8291,
+      "era_pool_rate": 0.1609,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "anderssen",
+     "feature": "offer",
+     "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.0664,
+      "comparison_rate": 0.0542,
+      "diff": 0.0122,
+      "ci95": [
+       0.0055,
+       0.0188
+      ],
+      "z": 3.58,
+      "games": 598,
+      "opportunities": 13691,
+      "era_pool_rate": 0.0554,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "אחרי המסע SEE של היריב ≥2 נקודות נטו",
+     "relevance": "יש מסע כזה בתוך טווח האיכות",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "anderssen",
+     "feature": "king_center",
+     "label": "סיום: מלך יכול להתקרב למרכז → התקרב",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.119,
+      "comparison_rate": 0.1549,
+      "diff": -0.0359,
+      "ci95": [
+       -0.0599,
+       -0.0118
+      ],
+      "z": -2.92,
+      "games": 199,
+      "opportunities": 1664,
+      "era_pool_rate": 0.158,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מלך מתקרב למרכז",
+     "relevance": "סיום",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "capablanca": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "capablanca",
+     "feature": "capture",
+     "label": "יש הכאה חוקית → הוכה כלי",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1966,
+      "comparison_rate": 0.1623,
+      "diff": 0.0343,
+      "ci95": [
+       0.0252,
+       0.0435
+      ],
+      "z": 7.35,
+      "games": 517,
+      "opportunities": 11543,
+      "era_pool_rate": 0.2031,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע הכאה",
+     "relevance": "יש הכאה חוקית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "capablanca",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1401,
+      "comparison_rate": 0.1146,
+      "diff": 0.0255,
+      "ci95": [
+       0.0085,
+       0.0425
+      ],
+      "z": 2.93,
+      "games": 500,
+      "opportunities": 7250,
+      "era_pool_rate": 0.1553,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "capablanca",
+     "feature": "sacrifice_kept",
+     "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+     "role": "not_implementable",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.0035,
+      "comparison_rate": 0.0057,
+      "diff": -0.0021,
+      "ci95": [
+       -0.0037,
+       -0.0006
+      ],
+      "z": -2.73,
+      "games": 517,
+      "opportunities": 13568,
+      "era_pool_rate": 0.0079,
+      "failed_checks": [
+       "z<3.6",
+       "draws"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצעת חומר שנשאר בה גירעון אחרי 4 חצאי־מסעים",
+     "relevance": "דורש חיפוש; לא ניתן לזהות בשורש",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "capablanca",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1633,
+      "comparison_rate": 0.1342,
+      "diff": 0.0291,
+      "ci95": [
+       0.0195,
+       0.0387
+      ],
+      "z": 5.95,
+      "games": 517,
+      "opportunities": 11254,
+      "era_pool_rate": 0.1767,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "capablanca",
+     "feature": "retreat",
+     "label": "כלי יכול לסגת → נסוג",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.1506,
+      "comparison_rate": 0.1801,
+      "diff": -0.0295,
+      "ci95": [
+       -0.0384,
+       -0.0207
+      ],
+      "z": -6.55,
+      "games": 517,
+      "opportunities": 13179,
+      "era_pool_rate": 0.1724,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נחלש",
+      "note": "נעלם מול שחקני עילית (16.1% מול 15.9%) ומתהפך בהפסדים."
+     },
+     "detector": "כלי נסוג לאחור",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "carlsen": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "carlsen",
+     "feature": "sacrifice_kept",
+     "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+     "role": "not_implementable",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.006,
+      "comparison_rate": 0.0073,
+      "diff": -0.0013,
+      "ci95": [
+       -0.0021,
+       -0.0006
+      ],
+      "z": -3.38,
+      "games": 2483,
+      "opportunities": 77740,
+      "era_pool_rate": 0.0055,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצעת חומר שנשאר בה גירעון אחרי 4 חצאי־מסעים",
+     "relevance": "דורש חיפוש; לא ניתן לזהות בשורש",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "carlsen",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.159,
+      "comparison_rate": 0.1439,
+      "diff": 0.0151,
+      "ci95": [
+       0.0112,
+       0.0191
+      ],
+      "z": 7.5,
+      "games": 2483,
+      "opportunities": 63649,
+      "era_pool_rate": 0.1469,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נחלש",
+      "note": "מתהפך בהפסדים ונעלם בתיקו: כנראה תוצאה של ניצחון."
+     },
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "fischer": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "fischer",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1351,
+      "comparison_rate": 0.1194,
+      "diff": 0.0157,
+      "ci95": [
+       0.0022,
+       0.0292
+      ],
+      "z": 2.28,
+      "games": 650,
+      "opportunities": 9926,
+      "era_pool_rate": 0.1249,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "fischer",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1576,
+      "comparison_rate": 0.1411,
+      "diff": 0.0165,
+      "ci95": [
+       0.0083,
+       0.0247
+      ],
+      "z": 3.93,
+      "games": 660,
+      "opportunities": 15330,
+      "era_pool_rate": 0.1516,
+      "failed_checks": [
+       "era_pool",
+       "draws"
+      ]
+     },
+     "falsification": null,
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "karpov": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "karpov",
+     "feature": "offer",
+     "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+     "role": "candidate",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.021,
+      "comparison_rate": 0.026,
+      "diff": -0.005,
+      "ci95": [
+       -0.0068,
+       -0.0031
+      ],
+      "z": -5.37,
+      "games": 2248,
+      "opportunities": 62807,
+      "era_pool_rate": 0.0355,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נשרד",
+      "note": "אותו כיוון בתיקו, מול עילית, בחומר שווה ובכל העשורים; בהפסדים z=-1.9."
+     },
+     "detector": "אחרי המסע SEE של היריב ≥2 נקודות נטו",
+     "relevance": "יש מסע כזה בתוך טווח האיכות",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 12,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "karpov",
+     "feature": "sacrifice_kept",
+     "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+     "role": "not_implementable",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.0039,
+      "comparison_rate": 0.0051,
+      "diff": -0.0012,
+      "ci95": [
+       -0.0019,
+       -0.0004
+      ],
+      "z": -3.03,
+      "games": 2248,
+      "opportunities": 62807,
+      "era_pool_rate": 0.0076,
+      "failed_checks": [
+       "z<3.6"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצעת חומר שנשאר בה גירעון אחרי 4 חצאי־מסעים",
+     "relevance": "דורש חיפוש; לא ניתן לזהות בשורש",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "karpov",
+     "feature": "castle",
+     "label": "הצרחה חוקית → בוצעה עכשיו",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.259,
+      "comparison_rate": 0.2919,
+      "diff": -0.033,
+      "ci95": [
+       -0.0564,
+       -0.0095
+      ],
+      "z": -2.76,
+      "games": 1087,
+      "opportunities": 3286,
+      "era_pool_rate": 0.2614,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool",
+       "white"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצרחה",
+     "relevance": "חוקית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "karpov",
+     "feature": "rook_open",
+     "label": "צריח יכול לעבור לטור פתוח → עבר",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.1007,
+      "comparison_rate": 0.1122,
+      "diff": -0.0115,
+      "ci95": [
+       -0.0172,
+       -0.0057
+      ],
+      "z": -3.92,
+      "games": 1971,
+      "opportunities": 28984,
+      "era_pool_rate": 0.1069,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "צריח עובר לטור פתוח",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "kasparov": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "kasparov",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1288,
+      "comparison_rate": 0.1158,
+      "diff": 0.013,
+      "ci95": [
+       0.002,
+       0.024
+      ],
+      "z": 2.31,
+      "games": 1191,
+      "opportunities": 17115,
+      "era_pool_rate": 0.1333,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "kasparov",
+     "feature": "piece_trade",
+     "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.2059,
+      "comparison_rate": 0.2438,
+      "diff": -0.0379,
+      "ci95": [
+       -0.0543,
+       -0.0214
+      ],
+      "z": -4.5,
+      "games": 1194,
+      "opportunities": 7070,
+      "era_pool_rate": 0.2198,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הכאה שווה של קל/צריח",
+     "relevance": "אפשרית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "kasparov",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1548,
+      "comparison_rate": 0.1292,
+      "diff": 0.0256,
+      "ci95": [
+       0.0199,
+       0.0314
+      ],
+      "z": 8.72,
+      "games": 1271,
+      "opportunities": 28374,
+      "era_pool_rate": 0.1486,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "marshall": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "marshall",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1628,
+      "comparison_rate": 0.1361,
+      "diff": 0.0267,
+      "ci95": [
+       0.0127,
+       0.0407
+      ],
+      "z": 3.74,
+      "games": 902,
+      "opportunities": 15601,
+      "era_pool_rate": 0.1471,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "marshall",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1737,
+      "comparison_rate": 0.1512,
+      "diff": 0.0225,
+      "ci95": [
+       0.0155,
+       0.0296
+      ],
+      "z": 6.26,
+      "games": 915,
+      "opportunities": 20432,
+      "era_pool_rate": 0.1703,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "marshall",
+     "feature": "rook_open",
+     "label": "צריח יכול לעבור לטור פתוח → עבר",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1156,
+      "comparison_rate": 0.1019,
+      "diff": 0.0136,
+      "ci95": [
+       0.0058,
+       0.0215
+      ],
+      "z": 3.4,
+      "games": 842,
+      "opportunities": 12219,
+      "era_pool_rate": 0.1155,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "צריח עובר לטור פתוח",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "morphy": {
+   "period_note": [
+    "1848–1859",
+    "ניסוי בלבד"
+   ],
+   "preferences": [
+    {
+     "player": "morphy",
+     "feature": "check",
+     "label": "יש שח חוקי → ניתן שח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1697,
+      "comparison_rate": 0.1295,
+      "diff": 0.0403,
+      "ci95": [
+       0.0113,
+       0.0693
+      ],
+      "z": 2.72,
+      "games": 149,
+      "opportunities": 2115,
+      "era_pool_rate": 0.1348,
+      "failed_checks": [
+       "z<3.6",
+       "draws"
+      ]
+     },
+     "falsification": null,
+     "detector": "מסע שנותן שח",
+     "relevance": "יש שח חוקי",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "morphy",
+     "feature": "develop",
+     "label": "עד מסע 15, יש קל בשורת הבית שאפשר לפתח → פותח",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.3141,
+      "comparison_rate": 0.2717,
+      "diff": 0.0424,
+      "ci95": [
+       0.022,
+       0.0628
+      ],
+      "z": 4.07,
+      "games": 149,
+      "opportunities": 1697,
+      "era_pool_rate": 0.286,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נחלש",
+      "note": "נעלם בהפסדים, בתיקו, מול עילית ובשנות ה־60; מרוכז בניצחונות 1840–1850."
+     },
+     "detector": "יציאת קל משורת הבית",
+     "relevance": "עד מסע 15",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "morphy",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1908,
+      "comparison_rate": 0.1506,
+      "diff": 0.0402,
+      "ci95": [
+       0.0185,
+       0.0618
+      ],
+      "z": 3.63,
+      "games": 149,
+      "opportunities": 2663,
+      "era_pool_rate": 0.1652,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נחלש",
+      "note": "מתהפך בהפסדים, נעלם בתיקו ומול עילית."
+     },
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "nakamura": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "nakamura",
+     "feature": "sacrifice_kept",
+     "label": "הצעת חומר שאחרי 4 חצאי־מסעים נשאר בה גירעון 2+",
+     "role": "not_implementable",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.0056,
+      "comparison_rate": 0.0069,
+      "diff": -0.0013,
+      "ci95": [
+       -0.0021,
+       -0.0004
+      ],
+      "z": -2.93,
+      "games": 2089,
+      "opportunities": 67120,
+      "era_pool_rate": 0.0054,
+      "failed_checks": [
+       "z<3.6",
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצעת חומר שנשאר בה גירעון אחרי 4 חצאי־מסעים",
+     "relevance": "דורש חיפוש; לא ניתן לזהות בשורש",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "nakamura",
+     "feature": "king_center",
+     "label": "סיום: מלך יכול להתקרב למרכז → התקרב",
+     "role": "candidate",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.1384,
+      "comparison_rate": 0.1553,
+      "diff": -0.0169,
+      "ci95": [
+       -0.0254,
+       -0.0084
+      ],
+      "z": -3.91,
+      "games": 1246,
+      "opportunities": 14161,
+      "era_pool_rate": 0.1546,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נשרד חלקית",
+      "note": "מחזיק בתיקו, מול עילית ובחומר שווה; נעלם בהפסדים. מדד סיום בלבד."
+     },
+     "detector": "מלך מתקרב למרכז",
+     "relevance": "סיום",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 12,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "polgarj": {
+   "period_note": null,
+   "preferences": [
+    {
+     "player": "polgarj",
+     "feature": "queen_trade",
+     "label": "אפשר להכות מלכה במלכה → הוכתה",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.2696,
+      "comparison_rate": 0.3527,
+      "diff": -0.0831,
+      "ci95": [
+       -0.1389,
+       -0.0274
+      ],
+      "z": -2.92,
+      "games": 441,
+      "opportunities": 701,
+      "era_pool_rate": 0.3223,
+      "failed_checks": [
+       "z<3.6"
+      ]
+     },
+     "falsification": null,
+     "detector": "הכאת מלכה במלכה",
+     "relevance": "אפשרית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "polgarj",
+     "feature": "piece_trade",
+     "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.2113,
+      "comparison_rate": 0.243,
+      "diff": -0.0318,
+      "ci95": [
+       -0.0484,
+       -0.0152
+      ],
+      "z": -3.75,
+      "games": 1171,
+      "opportunities": 6892,
+      "era_pool_rate": 0.2247,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הכאה שווה של קל/צריח",
+     "relevance": "אפשרית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "polgarj",
+     "feature": "castle",
+     "label": "הצרחה חוקית → בוצעה עכשיו",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.2092,
+      "comparison_rate": 0.2537,
+      "diff": -0.0445,
+      "ci95": [
+       -0.0734,
+       -0.0157
+      ],
+      "z": -3.02,
+      "games": 577,
+      "opportunities": 2118,
+      "era_pool_rate": 0.2444,
+      "failed_checks": [
+       "z<3.6",
+       "white"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצרחה",
+     "relevance": "חוקית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  },
+  "tal": {
+   "period_note": [
+    "1958–1969",
+    "הפרש ההצעה חזק רק בתקופה זו"
+   ],
+   "preferences": [
+    {
+     "player": "tal",
+     "feature": "queen_trade",
+     "label": "אפשר להכות מלכה במלכה → הוכתה",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.288,
+      "comparison_rate": 0.3799,
+      "diff": -0.092,
+      "ci95": [
+       -0.1416,
+       -0.0424
+      ],
+      "z": -3.64,
+      "games": 683,
+      "opportunities": 1021,
+      "era_pool_rate": 0.2941,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הכאת מלכה במלכה",
+     "relevance": "אפשרית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "tal",
+     "feature": "piece_trade",
+     "label": "יש הכאה שווה (קל/צריח) → בוצעה",
+     "role": "experiment_only",
+     "direction": "avoid",
+     "measured": {
+      "rate": 0.2186,
+      "comparison_rate": 0.2503,
+      "diff": -0.0318,
+      "ci95": [
+       -0.0453,
+       -0.0183
+      ],
+      "z": -4.61,
+      "games": 1933,
+      "opportunities": 10565,
+      "era_pool_rate": 0.2273,
+      "failed_checks": [
+       "era_pool"
+      ]
+     },
+     "falsification": null,
+     "detector": "הכאה שווה של קל/צריח",
+     "relevance": "אפשרית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "tal",
+     "feature": "offer",
+     "label": "המסע מאפשר ליריב לזכות ב־2+ נקודות חומר נטו (הצעת חומר)",
+     "role": "candidate",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.0432,
+      "comparison_rate": 0.0352,
+      "diff": 0.0079,
+      "ci95": [
+       0.0051,
+       0.0107
+      ],
+      "z": 5.52,
+      "games": 2101,
+      "opportunities": 47427,
+      "era_pool_rate": 0.0315,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נשרד, צומצם",
+      "note": "מחזיק בתיקו, מול עילית ובחומר שווה; חלש בהפסדים; חזק בעיקר בשנות ה־50–60."
+     },
+     "detector": "אחרי המסע SEE של היריב ≥2 נקודות נטו",
+     "relevance": "יש מסע כזה בתוך טווח האיכות",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 12,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "tal",
+     "feature": "castle",
+     "label": "הצרחה חוקית → בוצעה עכשיו",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.2941,
+      "comparison_rate": 0.2451,
+      "diff": 0.049,
+      "ci95": [
+       0.0244,
+       0.0737
+      ],
+      "z": 3.9,
+      "games": 962,
+      "opportunities": 2781,
+      "era_pool_rate": 0.2914,
+      "failed_checks": [
+       "era_pool",
+       "black"
+      ]
+     },
+     "falsification": null,
+     "detector": "הצרחה",
+     "relevance": "חוקית",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    },
+    {
+     "player": "tal",
+     "feature": "into_half",
+     "label": "כלי (לא רגלי/מלך) יכול להיכנס לחצי היריב → נכנס",
+     "role": "experiment_only",
+     "direction": "prefer",
+     "measured": {
+      "rate": 0.1623,
+      "comparison_rate": 0.144,
+      "diff": 0.0183,
+      "ci95": [
+       0.0134,
+       0.0232
+      ],
+      "z": 7.34,
+      "games": 2101,
+      "opportunities": 41124,
+      "era_pool_rate": 0.1542,
+      "failed_checks": []
+     },
+     "falsification": {
+      "result": "נחלש",
+      "note": "מתהפך בהפסדים ונעלם בתיקו: כנראה תוצאה של ניצחון."
+     },
+     "detector": "כלי שאינו רגלי/מלך נכנס לחצי היריב",
+     "relevance": "יש מסע כזה",
+     "alternatives": "כל שאר המסעים בטווח האיכות; ההעדפה משנה דירוג בלבד ולא פוסלת מסע",
+     "limiter": {
+      "quality_band_cp": 45,
+      "initial_weight_cp": 8,
+      "weight_status": "ניחוש התחלתי, לא כויל",
+      "target": "שיעור הבחירה בהזדמנויות צריך לנוע לעבר rate, לא ל־100%"
+     },
+     "cancel_when": [
+      "יש מט כפוי לבוט (חובה לבחור בו)",
+      "המסע מאפשר מט כפוי ליריב בטווח החיפוש",
+      "המסע מחוץ לטווח האיכות (45cp במנוע הנוכחי)",
+      "בשח: מסעי הגנה בלבד לפי האיכות",
+      "יש רק מסע חוקי אחד",
+      "עמדה תיאורטית/ספר (מטופל ברפרטואר)",
+      "סיום עם תוצאת tablebase ידועה, אם תתווסף"
+     ]
+    }
+   ]
+  }
+ }
+}

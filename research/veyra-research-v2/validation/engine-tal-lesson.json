@@ -1,0 +1,259 @@
+{
+ "engine": "chessy-ai-fast.wasm (MIT)",
+ "strength": "not measured",
+ "score_pov": "white",
+ "points": [
+  {
+   "id": "d1",
+   "fen": "2r3k1/pp4bp/3p2p1/3Ppb1n/1qr5/2N1B1PP/PP2QPBK/R1R5 b - - 1 21",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "h5f6",
+     "best_score_white_cp": 51,
+     "best_depth": 5,
+     "moves": {
+      "h5f4": {
+       "score_white_cp": 183,
+       "depth": 6
+      },
+      "h5f6": {
+       "score_white_cp": 51,
+       "depth": 5
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "h5f6",
+     "best_score_white_cp": 51,
+     "best_depth": 6,
+     "moves": {
+      "h5f4": {
+       "score_white_cp": 151,
+       "depth": 7
+      },
+      "h5f6": {
+       "score_white_cp": 40,
+       "depth": 6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "r22",
+   "fen": "2r3k1/pp4bp/3p2p1/3Ppb2/1qr2n2/2N1B1PP/PP2QPBK/R1R5 w - - 2 22",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "g3f4",
+     "best_score_white_cp": 183,
+     "best_depth": 6,
+     "moves": {
+      "g3f4": {
+       "score_white_cp": 183,
+       "depth": 5
+      },
+      "e2d2": {
+       "score_white_cp": -49,
+       "depth": 5
+      },
+      "e3f4": {
+       "score_white_cp": -89,
+       "depth": 5
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "g3f4",
+     "best_score_white_cp": 151,
+     "best_depth": 7,
+     "moves": {
+      "g3f4": {
+       "score_white_cp": 151,
+       "depth": 6
+      },
+      "e2d2": {
+       "score_white_cp": -41,
+       "depth": 6
+      },
+      "e3f4": {
+       "score_white_cp": -99,
+       "depth": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "r23",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N1B2P/PP2QPBK/R1R5 w - - 0 23",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "a2a3",
+     "best_score_white_cp": 151,
+     "best_depth": 5,
+     "moves": {
+      "e3d2": {
+       "score_white_cp": 31,
+       "depth": 5
+      },
+      "a2a3": {
+       "score_white_cp": 151,
+       "depth": 5
+      },
+      "e3a7": {
+       "score_white_cp": 78,
+       "depth": 5
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "a2a3",
+     "best_score_white_cp": 151,
+     "best_depth": 7,
+     "moves": {
+      "e3d2": {
+       "score_white_cp": 31,
+       "depth": 6
+      },
+      "a2a3": {
+       "score_white_cp": 167,
+       "depth": 7
+      },
+      "e3a7": {
+       "score_white_cp": 5,
+       "depth": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/1qr2p2/2N4P/PP1BQPBK/R1R5 b - - 1 23",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "b4b2",
+     "best_score_white_cp": 31,
+     "best_depth": 5,
+     "moves": {
+      "b4b2": {
+       "score_white_cp": 31,
+       "depth": 6
+      },
+      "g7e5": {
+       "score_white_cp": 37,
+       "depth": 5
+      },
+      "f4f3": {
+       "score_white_cp": 100,
+       "depth": 6
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "b4b2",
+     "best_score_white_cp": 31,
+     "best_depth": 6,
+     "moves": {
+      "b4b2": {
+       "score_white_cp": -3,
+       "depth": 7
+      },
+      "g7e5": {
+       "score_white_cp": 35,
+       "depth": 7
+      },
+      "f4f3": {
+       "score_white_cp": 88,
+       "depth": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/2r2p2/2N4P/Pq1BQPBK/1RR5 b - - 1 24",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "f5b1",
+     "best_score_white_cp": -12,
+     "best_depth": 6,
+     "moves": {
+      "f4f3": {
+       "score_white_cp": 70,
+       "depth": 6
+      },
+      "f5b1": {
+       "score_white_cp": -17,
+       "depth": 6
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "f5b1",
+     "best_score_white_cp": -17,
+     "best_depth": 7,
+     "moves": {
+      "f4f3": {
+       "score_white_cp": 71,
+       "depth": 7
+      },
+      "f5b1": {
+       "score_white_cp": 41,
+       "depth": 8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "r25",
+   "fen": "2r3k1/pp4bp/3p2p1/3P1b2/2r5/2N2p1P/Pq1BQPBK/1RR5 w - - 0 25",
+   "runs": [
+    {
+     "node_limit": 500000,
+     "best": "g2f3",
+     "best_score_white_cp": 70,
+     "best_depth": 6,
+     "moves": {
+      "b1b2": {
+       "score_white_cp": -174,
+       "depth": 6
+      },
+      "g2f3": {
+       "score_white_cp": 70,
+       "depth": 5
+      }
+     }
+    },
+    {
+     "node_limit": 4000000,
+     "best": "g2f3",
+     "best_score_white_cp": 71,
+     "best_depth": 7,
+     "moves": {
+      "b1b2": {
+       "score_white_cp": -174,
+       "depth": 7
+      },
+      "g2f3": {
+       "score_white_cp": 66,
+       "depth": 7
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

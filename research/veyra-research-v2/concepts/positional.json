@@ -1,0 +1,2266 @@
+{
+ "concepts": [
+  {
+   "concept_id": "development",
+   "category": "piece_activity",
+   "file": "positional",
+   "name_he": "פיתוח",
+   "name_en": "Development",
+   "definition_he": "הוצאת הכלים למשחק בפתיחה.",
+   "definition_en": "Bringing pieces into play in the opening.",
+   "recognition_he": "כלים קלים עדיין בשורת הבית",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "יש טקטיקה מיידית חשובה יותר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה כלי עוד לא משחק?",
+    "en": "Which piece is not playing yet?"
+   },
+   "owl": {
+    "he": "כל כלי, מסע אחד.",
+    "en": "Each piece, one move."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "development_lead",
+   "category": "piece_activity",
+   "file": "positional",
+   "name_he": "יתרון פיתוח",
+   "name_en": "Lead in development",
+   "definition_he": "יותר כלים פעילים מהיריב.",
+   "definition_en": "More active pieces than the opponent.",
+   "recognition_he": "היריב מפגר בכלים או בהצרחה",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "העמדה סגורה והיתרון לא ניתן לניצול",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איך מנצלים את זה לפני שהוא משלים?",
+    "en": "How do you use it before he catches up?"
+   },
+   "owl": {
+    "he": "יתרון פיתוח מתאדה.",
+    "en": "A lead in development evaporates."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "initiative",
+   "category": "piece_activity",
+   "file": "positional",
+   "name_he": "יוזמה",
+   "name_en": "Initiative",
+   "definition_he": "הצד שיוצר איומים ומכתיב את המשחק.",
+   "definition_en": "The side making threats and setting the pace.",
+   "recognition_he": "היריב עונה ולא מתכנן",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "development_lead"
+   ],
+   "invalid_when_he": "האיומים נגמרים בלי הישג",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מה האיום הבא שלך?",
+    "en": "What is your next threat?"
+   },
+   "owl": {
+    "he": "איום אחרי איום.",
+    "en": "Threat after threat."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "tempo",
+   "category": "piece_activity",
+   "file": "positional",
+   "name_he": "טמפו",
+   "name_en": "Tempo",
+   "definition_he": "מסע שמרוויח או מבזבז זמן.",
+   "definition_en": "A move gained or wasted.",
+   "recognition_he": "פיתוח תוך כדי איום",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "האיום מגרש את הכלי שלו למקום טוב יותר",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "המסע שלך מרוויח זמן?",
+    "en": "Does your move gain time?"
+   },
+   "owl": {
+    "he": "פתח תוך כדי איום.",
+    "en": "Develop with a threat."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "centre_control",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "שליטה במרכז",
+   "name_en": "Centre control",
+   "definition_he": "השפעה על d4, e4, d5, e5.",
+   "definition_en": "Influence over d4, e4, d5, e5.",
+   "recognition_he": "רגלים וכלים מכוונים למרכז",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "המרכז גדול אך לא מוגן ונתקף",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "מי שולט במרכז?",
+    "en": "Who controls the centre?"
+   },
+   "owl": {
+    "he": "מהמרכז מגיעים לכל מקום.",
+    "en": "From the centre you reach everywhere."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "space",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "יתרון שטח",
+   "name_en": "Space advantage",
+   "definition_he": "יותר משבצות לכלים בגלל רגלים מתקדמים.",
+   "definition_en": "More room thanks to advanced pawns.",
+   "recognition_he": "רגלים בשורה 4 ו־5",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "centre_control"
+   ],
+   "invalid_when_he": "הרגלים המתקדמים משאירים חורים מאחור",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "למי יש יותר מקום לתמרן?",
+    "en": "Who has more room?"
+   },
+   "owl": {
+    "he": "עם שטח, אל תמהר להחליף.",
+    "en": "With more space, avoid trades."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "open_file",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "טור פתוח",
+   "name_en": "Open file",
+   "definition_he": "טור בלי רגלים של אף צד.",
+   "definition_en": "A file with no pawns.",
+   "recognition_he": "צריח יכול לתפוס אותו",
+   "board_features": {
+    "detector": "openFile"
+   },
+   "dependencies": [],
+   "invalid_when_he": "אין משבצות כניסה",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-92c4ffa62841a0a5",
+     "ply": 42,
+     "fen": "4k2r/Rb3p2/2p1p2p/6q1/2p5/2P2P2/2Q2P1P/5R1K b k - 2 21",
+     "move_uci": "h8g8",
+     "move_san": "Rg8",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 2000
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-9b1d09699653bb9a",
+     "ply": 31,
+     "fen": "r6r/ppN1k1pp/2n1bn2/6B1/2B5/q4p2/PPP2PPP/2KR3R w - - 2 16",
+     "move_uci": "h1e1",
+     "move_san": "Rhe1",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 340,
+      "eval_mover_cp": -313
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 293
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.openFile",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזה צריח מגיע ראשון לטור?",
+    "en": "Which rook gets the file first?"
+   },
+   "owl": {
+    "he": "צריח שייך לטור פתוח.",
+    "en": "A rook belongs on an open file."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-0f4edd1-065",
+    "tal-1bc16bc-035",
+    "tal-264a6a7-062",
+    "tal-34a6757-037",
+    "tal-40b6f96-043",
+    "tal-4c11c8b-036",
+    "tal-4c11c8b-060",
+    "tal-4fd29a7-043",
+    "tal-50392a8-055",
+    "tal-50392a8-057"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "half_open_file",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "טור חצי פתוח",
+   "name_en": "Half-open file",
+   "definition_he": "טור בלי רגל שלך, עם רגל של היריב.",
+   "definition_en": "A file with no pawn of yours but one of his.",
+   "recognition_he": "רגל שלו על הטור כמטרה",
+   "board_features": {
+    "detector": "halfOpenFile"
+   },
+   "dependencies": [
+    "open_file"
+   ],
+   "invalid_when_he": "הרגל מוגן היטב ולא ניתן ללחוץ",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e4352c765e81bf6e",
+     "ply": 49,
+     "fen": "r7/1pp1RQ2/pk3N2/1bq5/2p5/8/Pn3PPP/R5K1 w - - 1 25",
+     "move_uci": "e7c7",
+     "move_san": "Rxc7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 463
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 150
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.halfOpenFile",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "על איזה רגל הצריח לוחץ?",
+    "en": "Which pawn does the rook pressure?"
+   },
+   "owl": {
+    "he": "לחץ ארוך טווח.",
+    "en": "Long-term pressure."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1bc16bc-043",
+    "tal-1bc16bc-057",
+    "tal-27594fd-042",
+    "tal-60a6480-046",
+    "tal-ae2881d-013",
+    "tal-c3af58b-029",
+    "tal-e4352c7-049",
+    "tal-e458bae-071"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "doubled_rooks",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "צריחים כפולים",
+   "name_en": "Doubled rooks",
+   "definition_he": "שני צריחים על אותו טור.",
+   "definition_en": "Two rooks on one file.",
+   "recognition_he": "טור פתוח או חצי פתוח חשוב",
+   "board_features": {
+    "detector": "doubledRooks"
+   },
+   "dependencies": [
+    "open_file"
+   ],
+   "invalid_when_he": "הטור לא מוביל לשום מקום",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-8a3023738a67bc98",
+     "ply": 73,
+     "fen": "1r3k2/1n3p2/7p/pR4r1/P5pN/6P1/2R2PP1/6K1 w - - 0 37",
+     "move_uci": "c2b2",
+     "move_san": "Rcb2",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": -37,
+      "eval_mover_cp": 192
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 26
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.doubledRooks",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה נותן לך לשלוט בטור?",
+    "en": "What gives you the file?"
+   },
+   "owl": {
+    "he": "שניים חזקים מאחד.",
+    "en": "Two beat one."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-4c11c8b-036",
+    "tal-8a30237-073",
+    "tal-e458bae-061"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "seventh_rank",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "צריח בשורה השביעית",
+   "name_en": "Rook on the seventh",
+   "definition_he": "צריח שחודר לשורה השביעית.",
+   "definition_en": "A rook on the seventh rank.",
+   "recognition_he": "מלך היריב בשורה האחורית ורגלים בשביעית",
+   "board_features": {
+    "detector": "seventhRank"
+   },
+   "dependencies": [
+    "open_file"
+   ],
+   "invalid_when_he": "הצריח נלכד או אין שם מטרות",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e4352c765e81bf6e",
+     "ply": 47,
+     "fen": "r7/1pp1bQ2/p1k2N2/1bq5/2p1R3/8/Pn3PPP/R5K1 w - - 0 24",
+     "move_uci": "e4e7",
+     "move_san": "Rxe7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 512
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 98
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.seventhRank",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה הצריח תוקף בשביעית?",
+    "en": "What does the rook attack there?"
+   },
+   "owl": {
+    "he": "צריח בשביעית אוכל רגלים.",
+    "en": "A rook on the seventh eats pawns."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-0a9e1c7-062",
+    "tal-1b0bc10-051",
+    "tal-1bc16bc-037",
+    "tal-27594fd-098",
+    "tal-35de80e-060",
+    "tal-63159a9-069",
+    "tal-7177ded-042",
+    "tal-73684c5-080",
+    "tal-8021384-047",
+    "tal-9b1d096-041"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "long_diagonal",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "אלכסון ארוך",
+   "name_en": "Long diagonal",
+   "definition_he": "שליטה באלכסון a1-h8 או a8-h1.",
+   "definition_en": "Control of a long diagonal.",
+   "recognition_he": "רץ או מלכה על האלכסון",
+   "board_features": {
+    "detector": "longDiagonal"
+   },
+   "dependencies": [],
+   "invalid_when_he": "רגלים קבועים חוסמים אותו",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-90b2e863f686ac2c",
+     "ply": 75,
+     "fen": "5r1k/2p5/2PpN1pp/8/P1Q1Pr1q/8/7P/5R1K w - - 2 38",
+     "move_uci": "c4d4",
+     "move_san": "Qd4+",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 577
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-a40a0299fee87c96",
+     "ply": 23,
+     "fen": "r1b2rk1/p3nppp/1pn1p3/2b3B1/2B1N1q1/3Q1N2/PPP2PPP/2KR3R w - - 2 12",
+     "move_uci": "g5f6",
+     "move_san": "Bf6",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 310,
+      "eval_mover_cp": -201
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 396
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.longDiagonal",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה יש בקצה האלכסון?",
+    "en": "What sits at the end of the diagonal?"
+   },
+   "owl": {
+    "he": "אלכסון פתוח הוא נשק.",
+    "en": "An open diagonal is a weapon."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-06d70e1-037",
+    "tal-0a9e1c7-014",
+    "tal-0acdc16-043",
+    "tal-0f4edd1-067",
+    "tal-16b3a2a-024",
+    "tal-1aad486-040",
+    "tal-1b98987-067",
+    "tal-1bc16bc-059",
+    "tal-1ed5028-041",
+    "tal-50392a8-067"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "fianchetto",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "פיאנקטו",
+   "name_en": "Fianchetto",
+   "definition_he": "פיתוח רץ ל־g2, b2, g7 או b7.",
+   "definition_en": "Developing a bishop to g2, b2, g7 or b7.",
+   "recognition_he": "רגל ב־g או b זז צעד והרץ מאחוריו",
+   "board_features": {
+    "detector": "fianchetto"
+   },
+   "dependencies": [
+    "development"
+   ],
+   "invalid_when_he": "המרכז חסום מול הרץ",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-77e5fc7dcfb2f771",
+     "ply": 14,
+     "fen": "rnbqkb1r/pp3p1p/3p1np1/2pP4/4PP2/2N5/PP4PP/R1BQKBNR b KQkq - 0 7",
+     "move_uci": "f8g7",
+     "move_san": "Bg7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": -11
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 57
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.fianchetto",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה יקרה אם הרץ הזה יוחלף?",
+    "en": "What if this bishop is traded?"
+   },
+   "owl": {
+    "he": "הרץ הזה שומר על המלך.",
+    "en": "This bishop guards the king."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-0a9e1c7-014",
+    "tal-7310e57-016",
+    "tal-77e5fc7-014",
+    "tal-abde55a-014"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "bishop_pair",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "זוג הרצים",
+   "name_en": "Bishop pair",
+   "definition_he": "שני רצים מול רץ ופרש או שני פרשים.",
+   "definition_en": "Two bishops against bishop and knight or two knights.",
+   "recognition_he": "עמדה פתוחה ורגלים בשני האגפים",
+   "board_features": {
+    "detector": "bishopPair"
+   },
+   "dependencies": [],
+   "invalid_when_he": "העמדה סגורה ויש לפרשים משבצות",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-9b1d09699653bb9a",
+     "ply": 17,
+     "fen": "rnbqk2r/pp4pp/2p2n2/1Q1P4/1b2p3/2N2N2/PPP2PPP/R1B1KB1R w KQkq - 0 9",
+     "move_uci": "b5b4",
+     "move_san": "Qxb4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 168
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 88
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.bishopPair",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה פותח את העמדה לרצים?",
+    "en": "What opens the position for your bishops?"
+   },
+   "owl": {
+    "he": "פתח את המשחק.",
+    "en": "Open the game."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1bc16bc-037",
+    "tal-4c11c8b-060",
+    "tal-9b1d096-017"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "opposite_bishops",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "רצים שונים צבע",
+   "name_en": "Opposite-coloured bishops",
+   "definition_he": "רץ לכל צד, על צבעים שונים.",
+   "definition_en": "One bishop each on different colours.",
+   "recognition_he": "אין רצים באותו צבע",
+   "board_features": {
+    "detector": "oppositeBishops"
+   },
+   "dependencies": [
+    "bishop_pair"
+   ],
+   "invalid_when_he": "במשחק אמצע זה מחזק את התוקף ולא את התיקו",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-d86ebccc72ad32b8",
+     "ply": 61,
+     "fen": "4r1k1/p7/bp3Bp1/8/2P5/8/PP3PPb/3R3K w - - 0 31",
+     "move_uci": "h1h2",
+     "move_san": "Kxh2",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 143
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 22
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.oppositeBishops",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "אנחנו באמצע המשחק או בסיום?",
+    "en": "Middlegame or ending?"
+   },
+   "owl": {
+    "he": "באמצע: תקוף. בסיום: לרוב תיקו.",
+    "en": "Middlegame: attack. Ending: often drawn."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "bad_bishop",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "רץ רע",
+   "name_en": "Bad bishop",
+   "definition_he": "רץ שרגליו עומדים על הצבע שלו.",
+   "definition_en": "A bishop hemmed in by its own pawns.",
+   "recognition_he": "רוב הרגלים המרכזיים על צבע הרץ",
+   "board_features": {
+    "detector": "badBishop"
+   },
+   "dependencies": [
+    "pawn_chain"
+   ],
+   "invalid_when_he": "הרץ מחוץ לשרשרת הרגלים ופעיל",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-b1f5d56f2591e0fc",
+     "ply": 47,
+     "fen": "4r1k1/1r2q1bp/p2p1pn1/2pPpb2/1pP1P1P1/4BP2/PP1QB3/1K4RR w - - 0 24",
+     "move_uci": "g4f5",
+     "move_san": "gxf5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 130
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 12
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.badBishop",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "כמה רגלים שלך על צבע הרץ?",
+    "en": "How many of your pawns share its colour?"
+   },
+   "owl": {
+    "he": "החלף אותו או הוצא אותו.",
+    "en": "Trade it or free it."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "knight_outpost",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "מוצב לפרש",
+   "name_en": "Knight outpost",
+   "definition_he": "משבצת מתקדמת מוגנת ברגל שאי אפשר לגרש ממנה.",
+   "definition_en": "A protected advanced square no enemy pawn can attack.",
+   "recognition_he": "אין רגלי יריב בטורים הסמוכים שיכולים להגיע",
+   "board_features": {
+    "detector": "knightOutpost"
+   },
+   "dependencies": [
+    "weak_square"
+   ],
+   "invalid_when_he": "אפשר להחליף את הפרש בנוחות",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e603305fc18a505f",
+     "ply": 64,
+     "fen": "2b3k1/5p1p/p2p2pn/3P1P2/2Pp4/3B3P/PPQ3K1/2B1q3 b - - 0 32",
+     "move_uci": "h6f5",
+     "move_san": "Nxf5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 219
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 49
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.knightOutpost",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזו משבצת לא יוכל לתקוף אף רגל שלו?",
+    "en": "Which square can no enemy pawn attack?"
+   },
+   "owl": {
+    "he": "פרש במוצב שווה הרבה.",
+    "en": "A knight on an outpost is huge."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-b76f7da-049",
+    "tal-e603305-064"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "knight_rim",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "פרש בקצה",
+   "name_en": "Knight on the rim",
+   "definition_he": "פרש בטור a או h שולט בפחות משבצות.",
+   "definition_en": "A knight on the edge controls fewer squares.",
+   "recognition_he": "פרש בטור a או h",
+   "board_features": {
+    "detector": "knightRim"
+   },
+   "dependencies": [],
+   "invalid_when_he": "המשבצת בקצה היא מטרה חזקה או תחנת מעבר",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-40b6f9670ccd90e3",
+     "ply": 61,
+     "fen": "r1b1RR2/1pp1n1k1/p6p/3P4/1p6/1N6/P5PP/6K1 w - - 3 31",
+     "move_uci": "b3a5",
+     "move_san": "Na5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": -2,
+      "eval_mover_cp": 328
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 90
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.knightRim",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "יש לפרש מסלול חזרה?",
+    "en": "Does the knight have a way back?"
+   },
+   "owl": {
+    "he": "בקצה, פרש צריך סיבה.",
+    "en": "On the rim a knight needs a reason."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1aad486-060",
+    "tal-330dc27-055",
+    "tal-34a6757-045",
+    "tal-40b6f96-061",
+    "tal-b76f7da-049"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "weak_square",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "משבצת חלשה",
+   "name_en": "Weak square",
+   "definition_he": "משבצת שאף רגל לא יכול להגן עליה.",
+   "definition_en": "A square no pawn can defend.",
+   "recognition_he": "חור אחרי קידום רגלים",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [],
+   "invalid_when_he": "אין לכלים דרך להגיע אליה",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה כלי שלך יכול לשבת שם?",
+    "en": "Which of your pieces can sit there?"
+   },
+   "owl": {
+    "he": "מצא את החור.",
+    "en": "Find the hole."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "colour_complex",
+   "category": "positional",
+   "file": "positional",
+   "name_he": "חולשת צבע",
+   "name_en": "Colour complex",
+   "definition_he": "קבוצת משבצות חלשות באותו צבע.",
+   "definition_en": "Several weak squares of one colour.",
+   "recognition_he": "רגלים על צבע אחד והרץ המתאים נעלם",
+   "board_features": {
+    "detector": null,
+    "described_in": "recognition_he"
+   },
+   "dependencies": [
+    "weak_square",
+    "bishop_pair"
+   ],
+   "invalid_when_he": "הרץ של אותו צבע עדיין קיים",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": null
+   },
+   "algorithmic_detection": {
+    "status": "NOT_IMPLEMENTED",
+    "option": "needs engine lines or human tagging"
+   },
+   "questions": {
+    "he": "איזה רץ נעלם, ואילו משבצות נחלשו?",
+    "en": "Which bishop left and which squares weakened?"
+   },
+   "owl": {
+    "he": "שמור על הרץ ששומר על הצבע.",
+    "en": "Keep the bishop that guards the colour."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "passed_pawn",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי חופשי",
+   "name_en": "Passed pawn",
+   "definition_he": "רגלי בלי רגלי יריב שיכול לעצור או להכות אותו בדרך.",
+   "definition_en": "A pawn no enemy pawn can stop or capture.",
+   "recognition_he": "אין רגלי יריב בטור שלו או בסמוכים לפניו",
+   "board_features": {
+    "detector": "passedPawn"
+   },
+   "dependencies": [],
+   "invalid_when_he": "יש חוסם יציב והרגלי חלש",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-8a3023738a67bc98",
+     "ply": 61,
+     "fen": "1r3k2/5p2/1pR2n1p/p1P1q1r1/P2pb1pN/3BP1P1/2Q2PP1/1R4K1 w - - 0 31",
+     "move_uci": "e3d4",
+     "move_san": "exd4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 196
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-c3af58b127759524",
+     "ply": 41,
+     "fen": "r6r/pQ1nb1p1/2pk3p/4p3/3P4/2P5/P1P3PP/1R4K1 w - - 1 21",
+     "move_uci": "d4e5",
+     "move_san": "dxe5+",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 193,
+      "eval_mover_cp": -128
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 79
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.passedPawn",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה עוצר את הרגלי?",
+    "en": "What stops the pawn?"
+   },
+   "owl": {
+    "he": "רגלי חופשי צריך ללכת.",
+    "en": "A passed pawn must be pushed."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-4c11c8b-050",
+    "tal-50392a8-039",
+    "tal-60a6480-092",
+    "tal-8a30237-061",
+    "tal-b863973-034",
+    "tal-cd19d6c-084",
+    "tal-ddbfeea-051",
+    "tal-f3f646c-067"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "protected_passer",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי חופשי מוגן",
+   "name_en": "Protected passed pawn",
+   "definition_he": "רגלי חופשי שרגל אחר מגן עליו.",
+   "definition_en": "A passer defended by a pawn.",
+   "recognition_he": "רגל שלך מאחור באלכסון",
+   "board_features": {
+    "detector": "protectedPasser"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "הרגל המגן ניתן לסילוק",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e4352c765e81bf6e",
+     "ply": 57,
+     "fen": "8/1R6/p4N2/kb6/2pr4/8/Pn3PPP/R5K1 w - - 0 29",
+     "move_uci": "h2h3",
+     "move_san": "h3",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 37,
+      "eval_mover_cp": 282
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 19
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.protectedPasser",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי מגן עליו, ואפשר לתקוף את המגן?",
+    "en": "What protects it, and can that be hit?"
+   },
+   "owl": {
+    "he": "הוא מרתק את המלך שלו.",
+    "en": "It ties down his king."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-60a6480-092",
+    "tal-e4352c7-057"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "connected_passers",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלים חופשיים מחוברים",
+   "name_en": "Connected passed pawns",
+   "definition_he": "שני רגלים חופשיים בטורים סמוכים.",
+   "definition_en": "Two passers on adjacent files.",
+   "recognition_he": "שניהם יכולים להתקדם יחד",
+   "board_features": {
+    "detector": "connectedPassers"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "אחד מהם חסום היטב והשני נשאר מאחור",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-1206e3fb72a4cf69",
+     "ply": 41,
+     "fen": "r1q5/1ppb3r/p2b1kNp/4pP1Q/4P3/8/PP4PP/R4RK1 w - - 0 21",
+     "move_uci": "g6e5",
+     "move_san": "Nxe5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": -8
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-1b989873ddf5befd",
+     "ply": 51,
+     "fen": "r5k1/3n2Pp/p7/1pnqp3/6QP/P2B1r2/1PP3P1/5R1K w - - 1 26",
+     "move_uci": "d3h7",
+     "move_san": "Bxh7+",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 204,
+      "eval_mover_cp": -265
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 27
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.connectedPassers",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי מתקדם ראשון?",
+    "en": "Which one goes first?"
+   },
+   "owl": {
+    "he": "ביחד הם חזקים מצריח.",
+    "en": "Together they can beat a rook."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1206e3f-041"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "outside_passer",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי חופשי מרוחק",
+   "name_en": "Outside passed pawn",
+   "definition_he": "רגלי חופשי רחוק משאר הרגלים.",
+   "definition_en": "A passer far from the other pawns.",
+   "recognition_he": "רגל חופשי באגף אחד והשאר באחר",
+   "board_features": {
+    "detector": "outsidePasser"
+   },
+   "dependencies": [
+    "passed_pawn",
+    "king_activity"
+   ],
+   "invalid_when_he": "המלך של היריב עוצר אותו ועדיין חוזר בזמן",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-35de80e55fbecd14",
+     "ply": 74,
+     "fen": "6k1/8/3p4/p6p/6B1/8/PP1r4/6RK b - - 0 37",
+     "move_uci": "h5g4",
+     "move_san": "hxg4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 26
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 19
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.outsidePasser",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי יצטרך ללכת אליו?",
+    "en": "Who has to go after it?"
+   },
+   "owl": {
+    "he": "הוא פיתיון למלך.",
+    "en": "It is a decoy for the king."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-35de80e-074"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "isolated_pawn",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי מבודד",
+   "name_en": "Isolated pawn",
+   "definition_he": "רגל בלי רגלים שלו בטורים הסמוכים.",
+   "definition_en": "A pawn with no friendly pawns on adjacent files.",
+   "recognition_he": "אין שכנים",
+   "board_features": {
+    "detector": "isolated"
+   },
+   "dependencies": [],
+   "invalid_when_he": "הכלים סביבו פעילים והוא מתקדם",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-727fd74ae5585693",
+     "ply": 94,
+     "fen": "8/1r1pk3/4pp2/p3n1p1/2N1P2p/PP3P1P/6P1/3R1K2 b - - 2 47",
+     "move_uci": "b7b3",
+     "move_san": "Rxb3",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 185
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-6b377ec4d53d7b6d",
+     "ply": 56,
+     "fen": "1rb1r1k1/7p/pp1p2p1/2pP3n/P2bPpP1/3B1q2/RPQN2RP/2B4K b - - 5 28",
+     "move_uci": "c8g4",
+     "move_san": "Bxg4",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 267,
+      "eval_mover_cp": -233
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 123
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.isolated",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי יגן עליו, ומה המשבצת שלפניו?",
+    "en": "Who defends it, and who owns the square ahead?"
+   },
+   "owl": {
+    "he": "חסום אותו לפני שתוקפים.",
+    "en": "Blockade before attacking."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1aad486-060",
+    "tal-264a6a7-046",
+    "tal-34a6757-057",
+    "tal-62528d0-055",
+    "tal-706a44f-038",
+    "tal-727fd74-094",
+    "tal-77e5fc7-058",
+    "tal-bb3042c-079",
+    "tal-d86ebcc-057",
+    "tal-fd80515-076"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "iqp",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי מלכה מבודד",
+   "name_en": "Isolated queen's pawn",
+   "definition_he": "רגל מבודד בטור d עם פעילות כפיצוי.",
+   "definition_en": "An isolated d-pawn with activity in return.",
+   "recognition_he": "רגל d בלי c ו־e",
+   "board_features": {
+    "detector": "iqp"
+   },
+   "dependencies": [
+    "isolated_pawn"
+   ],
+   "invalid_when_he": "הוחלפו כלים והגענו לסיום",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-ad18d88b69d713b5",
+     "ply": 81,
+     "fen": "3r2n1/1p2rqk1/p1p1Ppn1/8/1P1P1N2/P3Q2R/7P/6RK w - - 1 41",
+     "move_uci": "e6f7",
+     "move_san": "exf7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 547
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-955e34a9c430da44",
+     "ply": 62,
+     "fen": "2r5/R7/1kpB1p1p/8/1p1Pr3/2P5/5KP1/R7 b - - 1 31",
+     "move_uci": "b4c3",
+     "move_san": "bxc3",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 219,
+      "eval_mover_cp": -634
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 54
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.iqp",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "האם יש לך התקפה לפני הסיום?",
+    "en": "Can you attack before the ending?"
+   },
+   "owl": {
+    "he": "עם המבודד: תקוף. מולו: החלף.",
+    "en": "With it attack, against it trade."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-ad18d88-081",
+    "tal-f5cc8b0-028"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "hanging_pawns",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלים תלויים",
+   "name_en": "Hanging pawns",
+   "definition_he": "רגלי c ו־d זה לצד זה בלי שכנים.",
+   "definition_en": "c and d pawns side by side with no neighbours.",
+   "recognition_he": "אין רגלים בטורי b ו־e",
+   "board_features": {
+    "detector": "hangingPawns"
+   },
+   "dependencies": [
+    "isolated_pawn"
+   ],
+   "invalid_when_he": "אפשר לקדם אותם בתמיכה מלאה",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-8ec89b7ecee7a9b7",
+     "ply": 53,
+     "fen": "6k1/2p2pp1/p1Qp1n1p/2p5/8/5NP1/Pr3PKP/8 w - - 6 27",
+     "move_uci": "c6c7",
+     "move_san": "Qxc7",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 275
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 21
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.hangingPawns",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מתי כדאי לקדם אחד מהם?",
+    "en": "When should one advance?"
+   },
+   "owl": {
+    "he": "כוח או מטרה, תלוי בכלים.",
+    "en": "Strength or target, depending on the pieces."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-8a30237-061",
+    "tal-8ec89b7-053"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "doubled_pawns",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלים כפולים",
+   "name_en": "Doubled pawns",
+   "definition_he": "שני רגלים שלך באותו טור.",
+   "definition_en": "Two of your pawns on one file.",
+   "recognition_he": "הכאה ברגל לטור תפוס",
+   "board_features": {
+    "detector": "doubled"
+   },
+   "dependencies": [],
+   "invalid_when_he": "הם שולטים במשבצות מרכזיות או פותחים טור מועיל",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e5f836b30f4cb4ad",
+     "ply": 44,
+     "fen": "r7/ppp3kp/3p2p1/4p1N1/2PQ2bP/3P1r2/PP6/1K1R3R b - - 0 22",
+     "move_uci": "e5d4",
+     "move_san": "exd4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 206
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-955e34a9c430da44",
+     "ply": 62,
+     "fen": "2r5/R7/1kpB1p1p/8/1p1Pr3/2P5/5KP1/R7 b - - 1 31",
+     "move_uci": "b4c3",
+     "move_san": "bxc3",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 219,
+      "eval_mover_cp": -634
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 224
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.doubled",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה קיבלת תמורת ההכפלה?",
+    "en": "What did doubling buy you?"
+   },
+   "owl": {
+    "he": "לא תמיד חולשה.",
+    "en": "Not always a weakness."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-13fd729-071",
+    "tal-264a6a7-046",
+    "tal-50392a8-039",
+    "tal-e5f836b-044",
+    "tal-f3f646c-067",
+    "tal-f5cc8b0-028"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "backward_pawn",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רגלי מפגר",
+   "name_en": "Backward pawn",
+   "definition_he": "רגל שנשאר מאחור ואי אפשר לקדם בבטחה.",
+   "definition_en": "A pawn left behind that cannot advance safely.",
+   "recognition_he": "שכניו התקדמו והמשבצת לפניו בשליטת היריב",
+   "board_features": {
+    "detector": "backward"
+   },
+   "dependencies": [
+    "half_open_file",
+    "weak_square"
+   ],
+   "invalid_when_he": "אפשר לשחרר אותו בפריצה",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-9f51305b28121c97",
+     "ply": 65,
+     "fen": "3rr2b/1q3p1k/p2P2pp/1bp1n2N/5P2/6QP/P1B3P1/3RR1K1 w - - 0 33",
+     "move_uci": "f4e5",
+     "move_san": "fxe5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 111
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 11
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.backward",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מי שולט במשבצת שלפניו?",
+    "en": "Who controls the square in front?"
+   },
+   "owl": {
+    "he": "הטור שלפניו שייך ליריב.",
+    "en": "The file before it is his."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "pawn_majority",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "רוב רגלים באגף",
+   "name_en": "Pawn majority",
+   "definition_he": "יותר רגלים מהיריב באגף אחד.",
+   "definition_en": "More pawns than him on one wing.",
+   "recognition_he": "3 מול 2 או 2 מול 1",
+   "board_features": {
+    "detector": "majority"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "הרוב משותק או כפול",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-f3f646ce32e20140",
+     "ply": 77,
+     "fen": "8/R6p/5k2/1P2p1n1/1bN1Pp2/8/1P5P/1K6 w - - 1 39",
+     "move_uci": "b5b6",
+     "move_san": "b6",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 491
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 133
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.majority",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איך הופכים את הרוב לרגלי חופשי?",
+    "en": "How does the majority make a passer?"
+   },
+   "owl": {
+    "he": "קדם קודם את המועמד.",
+    "en": "Push the candidate first."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-13fd729-071",
+    "tal-35de80e-074",
+    "tal-6352319-126",
+    "tal-8a30237-119",
+    "tal-cb51851-057",
+    "tal-f3f646c-077"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "pawn_chain",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "שרשרת רגלים",
+   "name_en": "Pawn chain",
+   "definition_he": "רגלים שמגינים זה על זה באלכסון.",
+   "definition_en": "Pawns defending each other diagonally.",
+   "recognition_he": "שלושה רגלים ומעלה באלכסון",
+   "board_features": {
+    "detector": "pawnChain"
+   },
+   "dependencies": [],
+   "invalid_when_he": "השרשרת ניתנת לפריצה מיידית",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e03932ae11a14914",
+     "ply": 78,
+     "fen": "8/p5k1/1pp2r2/8/1PPb4/P4B2/3BK3/8 b - - 1 39",
+     "move_uci": "c6c5",
+     "move_san": "c5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 30,
+      "eval_mover_cp": 179
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 80
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.pawnChain",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איפה הבסיס של השרשרת?",
+    "en": "Where is the base?"
+   },
+   "owl": {
+    "he": "תוקפים את הבסיס.",
+    "en": "Attack the base."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-e03932a-078",
+    "tal-eae7562-036"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "pawn_break",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "פריצת רגלים",
+   "name_en": "Pawn break",
+   "definition_he": "קידום רגל שתוקף רגל של היריב כדי לשנות את המבנה.",
+   "definition_en": "A pawn advance that challenges his structure.",
+   "recognition_he": "עמדה סגורה ויש רגל שיכול ליצור מגע",
+   "board_features": {
+    "detector": "pawnBreak"
+   },
+   "dependencies": [
+    "pawn_chain"
+   ],
+   "invalid_when_he": "הפריצה פותחת קווים לטובתו",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-e03932ae11a14914",
+     "ply": 78,
+     "fen": "8/p5k1/1pp2r2/8/1PPb4/P4B2/3BK3/8 b - - 1 39",
+     "move_uci": "c6c5",
+     "move_san": "c5",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 30,
+      "eval_mover_cp": 179
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": {
+     "game_id": "cc0tal-0acdc16449e10d94",
+     "ply": 49,
+     "fen": "2b2k2/r2n3p/p4p2/3Q4/4PP2/1R6/q1PK2PP/4R3 w - - 0 25",
+     "move_uci": "e4e5",
+     "move_san": "e5",
+     "status": "ENGINE_DISPUTES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 192,
+      "eval_mover_cp": 209
+     },
+     "source_license": "CC0-1.0"
+    },
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 264
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.pawnBreak",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזו פריצה משנה את המשחק?",
+    "en": "Which break changes the game?"
+   },
+   "owl": {
+    "he": "בלי פריצה אין תוכנית.",
+    "en": "No break, no plan."
+   },
+   "difficulty": {
+    "level": 3,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-508060a-034",
+    "tal-508060a-090",
+    "tal-89d578e-056",
+    "tal-b76f7da-029",
+    "tal-b863973-044",
+    "tal-c23c1fc-027",
+    "tal-c3af58b-025",
+    "tal-ddbfeea-049",
+    "tal-e03932a-078",
+    "tal-e4352c7-041"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": true
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "minority_attack",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "התקפת מיעוט",
+   "name_en": "Minority attack",
+   "definition_he": "פחות רגלים תוקפים יותר כדי ליצור חולשה.",
+   "definition_en": "Fewer pawns attack more to create a weakness.",
+   "recognition_he": "b4-b5 מול שלושה רגלים",
+   "board_features": {
+    "detector": "minority"
+   },
+   "dependencies": [
+    "pawn_majority",
+    "backward_pawn"
+   ],
+   "invalid_when_he": "המלך שלך נחלש או הוא מגיע קודם באגף השני",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-f5cc8b0776fd1127",
+     "ply": 62,
+     "fen": "3b4/6kp/3q2r1/p7/1PQ5/8/PP4PP/4R2K b - - 0 31",
+     "move_uci": "a5b4",
+     "move_san": "axb4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 168
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 15
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.minority",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזו חולשה תישאר לו?",
+    "en": "What weakness will he keep?"
+   },
+   "owl": {
+    "he": "לא מחפשים רגלי חופשי, מחפשים מטרה.",
+    "en": "You want a target, not a passer."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "blockade",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "חסימה",
+   "name_en": "Blockade",
+   "definition_he": "כלי עומד לפני רגלי ומונע ממנו להתקדם.",
+   "definition_en": "A piece parked in front of a pawn.",
+   "recognition_he": "רגל מבודד או חופשי של היריב",
+   "board_features": {
+    "detector": "blockade"
+   },
+   "dependencies": [
+    "passed_pawn",
+    "isolated_pawn"
+   ],
+   "invalid_when_he": "אפשר לגרש את החוסם ברגל",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-50392a853f506660",
+     "ply": 47,
+     "fen": "r5r1/p3kpP1/b1pNB2p/2p5/p6n/2P2P2/P5PP/R4RK1 w - - 3 24",
+     "move_uci": "e6c4",
+     "move_san": "Bc4",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": -4
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 78
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.blockade",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "איזה כלי הכי מתאים לחסום?",
+    "en": "Which piece blocks best?"
+   },
+   "owl": {
+    "he": "פרש הוא חוסם מצוין.",
+    "en": "A knight is a great blockader."
+   },
+   "difficulty": {
+    "level": 2,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-50392a8-047",
+    "tal-62528d0-057"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "promotion",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "הכתרה",
+   "name_en": "Promotion",
+   "definition_he": "רגל שמגיע לשורה האחרונה והופך לכלי.",
+   "definition_en": "A pawn reaching the last rank.",
+   "recognition_he": "רגל בשורה השביעית עם משבצת פנויה או מוגנת",
+   "board_features": {
+    "detector": "promotion"
+   },
+   "dependencies": [
+    "passed_pawn"
+   ],
+   "invalid_when_he": "ההכתרה מאפשרת שח נצחי, מט או פט",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-ad18d88b69d713b5",
+     "ply": 83,
+     "fen": "3r2n1/1p3Pk1/p1p2pn1/8/1P1P1N2/P3r2R/7P/6RK w - - 0 42",
+     "move_uci": "f7g8q",
+     "move_san": "fxg8=Q+",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": 0,
+      "eval_mover_cp": 525
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 12
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.promotion",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה הכתרה הזו מאפשרת לו?",
+    "en": "What does promoting allow him?"
+   },
+   "owl": {
+    "he": "בדוק שחים אחרי ההכתרה.",
+    "en": "Check his checks after promoting."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [
+    "tal-1b98987-071",
+    "tal-508060a-090",
+    "tal-ad18d88-083",
+    "tal-fd80515-068"
+   ],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "underpromotion",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "הכתרה לכלי אחר",
+   "name_en": "Underpromotion",
+   "definition_he": "הכתרה לפרש, רץ או צריח.",
+   "definition_en": "Promoting to a knight, bishop or rook.",
+   "recognition_he": "מלכה תגרום לפט או שפרש נותן שח",
+   "board_features": {
+    "detector": "underPromotion"
+   },
+   "dependencies": [
+    "promotion",
+    "stalemate"
+   ],
+   "invalid_when_he": "מלכה מנצחת בפשטות",
+   "examples": {
+    "correct": null,
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 0
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.underPromotion",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "למה לא מלכה?",
+    "en": "Why not a queen?"
+   },
+   "owl": {
+    "he": "לפעמים קטן יותר טוב.",
+    "en": "Sometimes less is more."
+   },
+   "difficulty": {
+    "level": 4,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  },
+  {
+   "concept_id": "en_passant",
+   "category": "pawn_structures",
+   "file": "positional",
+   "name_he": "הכאה דרך הילוכו",
+   "name_en": "En passant",
+   "definition_he": "רגל מכה רגל שעבר לידו בצעד כפול, מיד.",
+   "definition_en": "A pawn captures one that just passed it.",
+   "recognition_he": "רגל יריב זז שתי משבצות ליד רגל שלך",
+   "board_features": {
+    "detector": "enPassant"
+   },
+   "dependencies": [],
+   "invalid_when_he": "לא בוצע מיד",
+   "examples": {
+    "correct": {
+     "game_id": "cc0tal-f3f646ce32e20140",
+     "ply": 29,
+     "fen": "r2qnrk1/pp1b2bp/1n1p4/2pPp1p1/2P1Pp2/2NQ1P2/PP3BPP/1KNR1B1R w - c6 0 15",
+     "move_uci": "d5c6",
+     "move_san": "dxc6",
+     "status": "ENGINE_AGREES",
+     "engine": {
+      "nodes": 1000000,
+      "drop_cp": -12,
+      "eval_mover_cp": 71
+     },
+     "source_license": "CC0-1.0"
+    },
+    "misleading": null,
+    "counter": null,
+    "counter_status": "NOT_AUTHORED",
+    "pattern_hits_in_train_games": 3
+   },
+   "algorithmic_detection": {
+    "status": "IMPLEMENTED",
+    "function": "scripts/lib/detect.mjs DETECT.enPassant",
+    "note": "narrow approximation of the definition; precision and recall not measured"
+   },
+   "questions": {
+    "he": "מה נפתח אחרי ההכאה הזו?",
+    "en": "What opens after this capture?"
+   },
+   "owl": {
+    "he": "הזכות קיימת למסע אחד.",
+    "en": "The right lasts one move."
+   },
+   "difficulty": {
+    "level": 1,
+    "status": "AUTHOR_ESTIMATE"
+   },
+   "exercises": [],
+   "mastery": {
+    "rule": "learning/mastery-rules.json#mastered",
+    "enough_items": false
+   },
+   "review_status": "NOT_EXPERT_REVIEWED"
+  }
+ ]
+}

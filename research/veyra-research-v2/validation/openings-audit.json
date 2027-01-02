@@ -1,0 +1,135 @@
+{
+ "counts": {
+  "repertoire_lines": 1822,
+  "unique_sequences": 1815,
+  "book_records": 1815,
+  "families": 77,
+  "explanation_entries": 113,
+  "explanation_entries_unmatched": [
+   "french/mccutcheon-variation"
+  ],
+  "families_with_explanation": 5,
+  "families_without": 72,
+  "najdorf_records": 38,
+  "najdorf_continuations": 37,
+  "najdorf_sixth_moves": 9,
+  "najdorf_leaves": 21,
+  "najdorf_max_ply": 23
+ },
+ "license": {
+  "records_matching_batch_files": 580,
+  "of_them_tagged_by_source": {
+   "veyra": 337,
+   "daxaur/tabia (MIT)": 243
+  },
+  "batch_unique_sequences": 580,
+  "mit_source_sequences": 1235,
+  "daxaur_files_parsed": 14,
+  "records_found_only_in_batch": 580,
+  "only_batch_by_tag": {
+   "veyra": 337,
+   "daxaur/tabia (MIT)": 243
+  },
+  "najdorf_only_batch": [
+   "sicilian/najdorf-variation-opocensky-variation-modern-line",
+   "sicilian/najdorf-variation-scheveningen-variation",
+   "sicilian/najdorf-variation-anti-english",
+   "sicilian/najdorf-variation-polugaevsky-simagin-line",
+   "sicilian/najdorf-variation-goteborg-variation",
+   "sicilian/najdorf-variation-browne-variation",
+   "sicilian/najdorf-variation-traditional-line",
+   "sicilian/najdorf-variation-neo-classical-defense",
+   "sicilian/najdorf-variation-ivkov-variation",
+   "sicilian/scheveningen-variation-classical-variation-paulsen-variation",
+   "sicilian/najdorf-variation-dekker-gambit",
+   "sicilian/najdorf-variation-freak-attack"
+  ],
+  "najdorf_in_mit_source": 26,
+  "najdorf_from_batch": [
+   {
+    "id": "sicilian/najdorf-variation-opocensky-variation-modern-line",
+    "name": "Sicilian Defence: Najdorf Variation, Opocensky Variation (Modern Line)",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 f1e2 e7e5 d4b3 f8e7 e1g1 c8e6"
+   },
+   {
+    "id": "sicilian/najdorf-variation-scheveningen-variation",
+    "name": "Sicilian Defence: Najdorf Variation, Scheveningen Variation",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 f1e2 e7e6 e1g1 b8d7"
+   },
+   {
+    "id": "sicilian/najdorf-variation-anti-english",
+    "name": "Sicilian Defence: Najdorf Variation, Anti-English",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 f6g4"
+   },
+   {
+    "id": "sicilian/najdorf-variation-polugaevsky-simagin-line",
+    "name": "Sicilian Defence: Najdorf Variation, Polugaevsky Simagin Line",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 b7b5 e4e5 d6e5 f4e5 d8c7 d1e2"
+   },
+   {
+    "id": "sicilian/najdorf-variation-goteborg-variation",
+    "name": "Sicilian Defence: Najdorf Variation, Goteborg Variation",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 f8e7 d1f3 h7h6 g5h4 g7g5"
+   },
+   {
+    "id": "sicilian/najdorf-variation-browne-variation",
+    "name": "Sicilian Defence: Najdorf Variation, Browne Variation",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 f8e7 d1f3 h7h6 g5h4 d8c7"
+   },
+   {
+    "id": "sicilian/najdorf-variation-traditional-line",
+    "name": "Sicilian Defence: Najdorf Variation, Traditional Line",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 f8e7 d1f3 d8c7"
+   },
+   {
+    "id": "sicilian/najdorf-variation-neo-classical-defense",
+    "name": "Sicilian Defence: Najdorf Variation, Neo-Classical Defense",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 b8c6"
+   },
+   {
+    "id": "sicilian/najdorf-variation-ivkov-variation",
+    "name": "Sicilian Defence: Najdorf Variation, Ivkov Variation",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 b8d7 f1c4 d8a5 d1d2 e7e6 e1c1 b7b5 c4b3 c8b7 h1e1 d7c5 e4e5"
+   },
+   {
+    "id": "sicilian/scheveningen-variation-classical-variation-paulsen-variation",
+    "name": "Sicilian Defence: Scheveningen Variation, Classical Variation, Paulsen Variation",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B2-sicilian-others.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 f2f4 e7e6 f1e2 d8c7 e1g1 b8c6"
+   },
+   {
+    "id": "sicilian/najdorf-variation-dekker-gambit",
+    "name": "Sicilian Defence: Najdorf Variation, Dekker Gambit",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 g2g4"
+   },
+   {
+    "id": "sicilian/najdorf-variation-freak-attack",
+    "name": "Sicilian Defence: Najdorf Variation, Freak Attack",
+    "source_tag": "daxaur/tabia (MIT)",
+    "batch": "B1-sicilian-main.txt",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 h1g1"
+   }
+  ]
+ }
+}
