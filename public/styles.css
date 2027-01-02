@@ -728,15 +728,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .blindfold-control-note,.blindfold-bot-label{grid-column:1/-1;color:var(--body-muted);font-size:var(--fs-callout)}
 .blindfold-actions{display:flex;gap:8px;flex-wrap:wrap}
 .blindfold-game-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;align-items:start}
-.blindfold-board-wrap{position:relative;width:100%;max-width:760px;margin-inline:auto;touch-action:none}
+.blindfold-board-wrap{position:relative;width:100%;max-width:760px;margin-inline:auto;touch-action:none;container-type:inline-size}
 .blindfold-board{width:100%;aspect-ratio:1}
 .blindfold-board-input{position:absolute;inset:0;z-index:5;display:grid;direction:ltr;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));touch-action:none;user-select:none;-webkit-user-select:none}
 .blindfold-cell{position:relative;min-width:0;min-height:0;background:transparent;border:0;pointer-events:auto}
 .blindfold-cell.selected{background:rgba(0,102,204,.24)}
 .blindfold-cell.last-move{background:rgba(255,205,60,.25)}
 .blindfold-cell.selected.last-move{background:rgba(0,102,204,.30)}
-.blindfold-cell.legal::after{content:"";position:absolute;width:24%;height:24%;left:38%;top:38%;border-radius:50%;background:rgba(0,102,204,.65);pointer-events:none}
-.blindfold-cell.legal.last-move::after{background:rgba(0,102,204,.82)}
+.blindfold-cell.legal::after{content:"";position:absolute;width:34%;height:34%;left:33%;top:33%;border-radius:50%;background:#16392959;pointer-events:none}
+.blindfold-cell.legal.capture::after{inset:1%;width:auto;height:auto;box-sizing:border-box;border:.86cqw solid #15322665;background:none}
 .blindfold-moves-panel{min-width:0;display:flex;flex-direction:column;gap:12px}
 .blindfold-result,.blindfold-promotion{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid var(--hairline);border-radius:var(--radius-md)}
 .blindfold-promotion strong{width:100%}
