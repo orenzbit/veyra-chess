@@ -892,6 +892,102 @@
   "lineMove": "a6",
   "reviewed": false
  },
+ "sicilian/dragon-variation-yugoslav-rook-lift": {
+  "he": "5...g6 במקום 5...a6 — הלבן מחליף את הפרש הקדמי. השחור מחזיר בצריח בטור הפתוח למחצה.",
+  "en": "5...g6 instead of 5...a6 — White trades the advanced knight. Black recaptures with a rook on the half-open file.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-yugoslav-king-shelter": {
+  "he": "5...g6 במקום 5...a6 — הלבן מרחיק את המלך מהטור הפתוח למחצה. הפרש השחור תוקף מלכה ורץ יחד.",
+  "en": "5...g6 instead of 5...a6 — White shelters the king. Black forks queen and bishop with the knight.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-yugoslav-central-exchange": {
+  "he": "5...g6 במקום 5...a6 — השחור פותח את המרכז מול המלך שהצריח. הלבן מציב רץ מול הרץ השחור באלכסון הארוך.",
+  "en": "5...g6 instead of 5...a6 — Black opens the centre against the castled king. White challenges the long diagonal with a bishop.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-yugoslav-queen-tempo": {
+  "he": "5...g6 במקום 5...a6 — הלבן לוכד את הרגלי המבודד. השחור יכול להציע חילופי מלכות כדי לרסן את ההתקפה.",
+  "en": "5...g6 instead of 5...a6 — White takes the isolated pawn. Black can offer a queen trade to cool the attack.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-classical-open-file": {
+  "he": "5...g6 במקום 5...a6 — הלבן מסלק פרש מרכזי. השחור לוכד לכיוון המרכז ויוצר טור פתוח למחצה לצריח.",
+  "en": "5...g6 instead of 5...a6 — White removes a central knight. Black recaptures toward the centre and creates a half-open file for the rook.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-classical-bishop-chase": {
+  "he": "5...g6 במקום 5...a6 — השחור תוקף את הרץ בפרש. הלבן מחליף את הפרש במחיר ויתור על זוג הרצים.",
+  "en": "5...g6 instead of 5...a6 — Black attacks the bishop with a knight. White trades it off but gives up the bishop pair.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-classical-centre": {
+  "he": "5...g6 במקום 5...a6 — הלבן תומך ברגלי המרכזי בצריח. השחור מפתח רץ ומפנה מקום לצריח באגף המלכה.",
+  "en": "5...g6 instead of 5...a6 — White backs the central pawn with a rook. Black develops the bishop to connect the queenside pieces.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-levenfish-pawn-wedge": {
+  "he": "5...g6 במקום 5...a6 — הלבן מגרש פרש ברגלי. השחור צריך לשים לב לאלכסון של המלכה לעבר הפרש החשוף.",
+  "en": "5...g6 instead of 5...a6 — White drives the knight away with a pawn. Black must watch the queen’s diagonal to the exposed knight.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-levenfish-pin": {
+  "he": "5...g6 במקום 5...a6 — הלבן מרתק פרש למלך. השחור מתיר את הריתוק בעזרת רץ ולוכד לכיוון המרכז.",
+  "en": "5...g6 instead of 5...a6 — White pins the knight to the king. Black breaks the pin with a bishop and recaptures toward the centre.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-levenfish-development": {
+  "he": "5...g6 במקום 5...a6 — הלבן מחזק את הפרש במרכז. השחור מצריח לפני פיתוח הרץ באגף המלכה.",
+  "en": "5...g6 instead of 5...a6 — White reinforces the central knight. Black castles before developing the queenside bishop.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-fianchetto-file": {
+  "he": "5...g6 במקום 5...a6 — הלבן מסיג פרש ושומר על שני הרצים. השחור מציב צריח מול הפרש השני.",
+  "en": "5...g6 instead of 5...a6 — White retreats a knight to keep both bishops. Black puts a rook opposite the other knight.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
+ "sicilian/dragon-variation-fianchetto-knight-trade": {
+  "he": "5...g6 במקום 5...a6 — הלבן פותח את האלכסון הארוך בדחיפת רגלי. השחור לוכד אך צריך להיזהר מהמלכה החשופה.",
+  "en": "5...g6 instead of 5...a6 — White opens the long diagonal with a pawn push. Black captures but must watch the exposed queen.",
+  "departPly": 10,
+  "mainMove": "a6",
+  "lineMove": "g6",
+  "reviewed": false
+ },
  "sicilian/closed-variation-fianchetto-variation": {
   "he": "במקום 2.Nf3 (הקו הראשי) הלבן משחק 2.Nc3 ו-3.g3, נמנע מהחלפת רגלים מוקדמת במרכז ומתכונן להעמיד את הרץ בפיאנקטו למשחק איטי וסגור.",
   "en": "Instead of 2.Nf3 (main line), White plays 2.Nc3 and 3.g3, avoiding the early central pawn trade and preparing to fianchetto the bishop for a slower, closed game.",
