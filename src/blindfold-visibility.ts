@@ -16,7 +16,7 @@ export function blindfoldDisplayFen(fen: string, level: BlindfoldLevel): string 
   if (!/^[1-9]\d*$/.test(fields[5])) throw new TypeError("Invalid FEN fullmove number");
   const ranks = fields[0].split("/");
   if (ranks.length !== 8) throw new TypeError("FEN must contain eight ranks");
-  const hidden = level === 1 ? "r" : level === 2 ? "rn" : level === 3 ? "rnbqk" : "rnbqkp";
+  const hidden = hiddenTypes(level);
   const mapped = ranks.map((rank) => {
     let expanded = "";
     for (const token of rank) {
@@ -40,4 +40,16 @@ export function blindfoldDisplayFen(fen: string, level: BlindfoldLevel): string 
   });
   fields[0] = mapped.join("/");
   return fields.join(" ");
+}
+
+const hiddenTypes = (level: BlindfoldLevel) => level === 1 ? "r" : level === 2 ? "rn" : level === 3 ? "rnbqk" : "rnbqkp";
+
+export function blindfoldLegalTargets(game:any, level:BlindfoldLevel, from:string, moves:any[]) {
+  const destinations = new Map<string,boolean>();
+  for (const move of moves) {
+    if (move.from !== from) continue;
+    const target = game.get(move.to);
+    destinations.set(move.to, !!target && !hiddenTypes(level).includes(target.type));
+  }
+  return [...destinations].map(([square,capture])=>({square,capture}));
 }

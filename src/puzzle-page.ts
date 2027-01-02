@@ -2,6 +2,7 @@
 // (window.ChessLib) and the shipped puzzle modules in ./puzzle/.
 import {decisionHints} from './decision.js';
 import {drawBoardArrowsAligned} from './board-arrows.js';
+import {attachLegalTargets} from './legal-targets.js';
 import {MateCourse} from './mate-course.js';
 import {MoveMark} from './move-mark.js';
 import { judge } from './puzzle/board-view.js';
@@ -377,6 +378,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
       style: { borderType: BORDER_TYPE.none, cssClass: 'default', pieces: { file: 'pieces/standard.svg' }, animationDuration: 280 },
     });
     boardObj.current = b;
+    const detachTargets = attachLegalTargets(b, Chess, () => currentRef.current?.fen || START_FEN, () => Boolean(currentRef.current) && !lockedRef.current);
     // Colour is not restricted here; the rules check enforces the side to move.
     b.enableMoveInput((ev: any) => {
       const cur = currentRef.current;
@@ -396,7 +398,7 @@ function StreakView({ userId = '' }: { userId?: string }) {
       const res = attempt(ev.squareFrom, ev.squareTo, ev.promotion || undefined);
       return res.verdict === 'correct';
     });
-    return () => { clearTimeout(timerRef.current); try { b.destroy(); } catch { /* already gone */ } };
+    return () => { detachTargets(); clearTimeout(timerRef.current); try { b.destroy(); } catch { /* already gone */ } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

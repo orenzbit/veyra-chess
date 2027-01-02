@@ -31,6 +31,7 @@ const PRECACHE_PATHS = [
   '/data/bots/index.json',
   '/data/repertoire.json',
   '/data/study-eco.json',
+  '/data/opening-positions.json',
   '/data/move-replies.json',
   '/data/mate-q.bin', '/data/mate-r.bin', '/data/championship-replies.json',
   '/data/openings.json',

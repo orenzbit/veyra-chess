@@ -309,3 +309,16 @@ export function buildBotTrainingRepertoire(
     };
   }
 }
+
+// A personal study game follows the selected route until the player deviates.
+// Reject stale/illegal replies and hand the position back to the normal bot.
+export function practiceReply(game:any, route:string[]|undefined, Chess:any) {
+  if(!Array.isArray(route))return null;
+  const played=game.history();
+  if(played.length>=route.length || played.some((m,i)=>m!==route[i]))return null;
+  try {
+    const expected=route[played.length];
+    const move=new Chess(game.fen()).move(expected);
+    return move?.san===expected?{from:move.from,to:move.to,promotion:move.promotion}:null;
+  } catch {return null}
+}

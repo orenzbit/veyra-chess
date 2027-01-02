@@ -123,6 +123,12 @@ export class VisualMoveInput {
                     } else {
                         throw Error("4b74af")
                     }
+                    if (!this.blurListener) {
+                        this.blurListener = () => {
+                            if (this.moveInputState !== MOVE_INPUT_STATE.moveDone) this.cancelMoveInput()
+                        }
+                        addEventListener("blur", this.blurListener)
+                    }
                     if (!this.contextMenuListener) {
                         this.contextMenuListener = this.onContextMenu.bind(this)
                         this.chessboard.view.svg.addEventListener("contextmenu", this.contextMenuListener)
@@ -182,6 +188,8 @@ export class VisualMoveInput {
                     // validator opted out via `event.animate = false` (see ChessboardView).
                     const animate = prevState === MOVE_INPUT_STATE.clickTo && this.chessboard.state.moveInputAnimate !== false
                     this.chessboard.movePiece(this.fromSquare, this.toSquare, animate).then(() => {
+                        if (!this.chessboard.view || this.moveInputState !== MOVE_INPUT_STATE.moveDone) return
+                        this.settleDrag(this.toSquare)
                         if (prevState === MOVE_INPUT_STATE.clickTo) {
                             this.view.setPieceVisibility(this.toSquare, true)
                         }
@@ -189,6 +197,7 @@ export class VisualMoveInput {
                     })
                 } else {
                     this.view.setPieceVisibility(this.fromSquare, true)
+                    this.settleDrag(this.fromSquare)
                     this.setMoveInputState(MOVE_INPUT_STATE.reset)
                 }
                 break
@@ -216,6 +225,10 @@ export class VisualMoveInput {
                     removeEventListener(this.pointerCancelListener.type, this.pointerCancelListener)
                     this.pointerCancelListener = null
                 }
+                if (this.blurListener) {
+                    removeEventListener("blur", this.blurListener)
+                    this.blurListener = null
+                }
                 if (this.contextMenuListener) {
                     this.chessboard.view.svg.removeEventListener("contextmenu", this.contextMenuListener)
                     this.contextMenuListener = null
@@ -234,29 +247,51 @@ export class VisualMoveInput {
     }
 
     createDraggablePiece(pieceName) {
-        // maybe I should use the existing piece from the board and don't create a new one
         if (this.draggablePiece) {
             throw Error("draggablePiece already exists")
         }
+        // Veyra: remember where the pointer picked the piece up. Both the board
+        // and pointer are measured in viewport coordinates, even on a scrolled page.
+        const rect = this.view.boardGroup.querySelector('[data-square="' + this.fromSquare + '"]').getBoundingClientRect()
+        this.gripX = this.startPoint.x - rect.left
+        this.gripY = this.startPoint.y - rect.top
+        this.dragScale = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 1 : 1.055
         this.draggablePiece = Svg.createSvg(document.body)
         this.draggablePiece.classList.add("cm-chessboard-draggable-piece")
-        this.draggablePiece.setAttribute("width", this.view.squareWidth)
-        this.draggablePiece.setAttribute("height", this.view.squareHeight)
-        this.draggablePiece.setAttribute("style", "pointer-events: none")
+        this.draggablePiece.setAttribute("width", rect.width)
+        this.draggablePiece.setAttribute("height", rect.height)
+        Object.assign(this.draggablePiece.style, {
+            pointerEvents: "none", position: "fixed", left: "0", top: "0", zIndex: "9999",
+            overflow: "visible", willChange: "transform", filter: "drop-shadow(0 4px 3px #10221545)",
+            transformOrigin: this.gripX + "px " + this.gripY + "px"
+        })
         this.draggablePiece.name = pieceName
         const spriteUrl = this.chessboard.props.assetsCache ? "" : this.view.getSpriteUrl()
         const piece = Svg.addElement(this.draggablePiece, "use", {
             href: `${spriteUrl}#${pieceName}`
         })
-        const scaling = this.view.squareHeight / this.chessboard.props.style.pieces.tileSize
+        const scaling = rect.height / this.chessboard.props.style.pieces.tileSize
         const transformScale = (this.draggablePiece.createSVGTransform())
         transformScale.setScale(scaling, scaling)
         piece.transform.baseVal.appendItem(transformScale)
     }
 
     moveDraggablePiece(x, y) {
-        this.draggablePiece.setAttribute("style",
-            `pointer-events: none; position: absolute; left: ${x - (this.view.squareHeight / 2)}px; top: ${y - (this.view.squareHeight / 2)}px`)
+        this.dragLeft = x - this.gripX
+        this.dragTop = y - this.gripY
+        this.draggablePiece.style.transform = `translate3d(${this.dragLeft}px,${this.dragTop}px,0) scale(${this.dragScale})`
+    }
+
+    settleDrag(square) {
+        if (!this.draggablePiece || this.dragScale === 1) return
+        const cell = this.view.boardGroup.querySelector('[data-square="' + square + '"]')
+        const piece = this.view.getPieceElement(square)
+        if (!cell || !piece?.animate) return
+        const rect = cell.getBoundingClientRect()
+        const dx = this.dragLeft - rect.left, dy = this.dragTop - rect.top
+        // Animate only the remaining distance. Preserve the group's SVG translation.
+        piece.animate([{translate: dx + "px " + dy + "px"}, {translate: "0px 0px"}],
+            {duration: square === this.fromSquare ? 130 : 88, easing: "ease-out"})
     }
 
     onPointerDown(e) {
@@ -337,18 +372,14 @@ export class VisualMoveInput {
     }
 
     onPointerMove(e) {
-        let pageX, pageY, clientX, clientY, target
+        let clientX, clientY, target
         if (e.type === "mousemove") {
             clientX = e.clientX
             clientY = e.clientY
-            pageX = e.pageX
-            pageY = e.pageY
             target = e.target
         } else if (e.type === "touchmove") {
             clientX = e.touches[0].clientX
             clientY = e.touches[0].clientY
-            pageX = e.touches[0].pageX
-            pageY = e.touches[0].pageY
             target = document.elementFromPoint(clientX, clientY)
         }
         if (this.moveInputState === MOVE_INPUT_STATE.pieceClickedThreshold || this.moveInputState === MOVE_INPUT_STATE.secondClickThreshold) {
@@ -362,7 +393,7 @@ export class VisualMoveInput {
                     this.setMoveInputState(MOVE_INPUT_STATE.dragTo, {square: this.fromSquare, piece: this.movedPiece})
                 }
                 if (this.view.chessboard.state.inputEnabled()) {
-                    this.moveDraggablePiece(pageX, pageY)
+                    this.moveDraggablePiece(clientX, clientY)
                 }
             }
         } else if (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo || this.moveInputState === MOVE_INPUT_STATE.clickTo) {
@@ -381,7 +412,7 @@ export class VisualMoveInput {
             }
 
             if (this.view.chessboard.state.inputEnabled() && (this.moveInputState === MOVE_INPUT_STATE.dragTo || this.moveInputState === MOVE_INPUT_STATE.clickDragTo)) {
-                this.moveDraggablePiece(pageX, pageY)
+                this.moveDraggablePiece(clientX, clientY)
             }
         }
     }
@@ -392,6 +423,10 @@ export class VisualMoveInput {
             target = e.target
         } else if (e.type === "touchend") {
             target = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY)
+        }
+        if (this.draggablePiece && this.isDragging()) {
+            const point = e.changedTouches?.[0] || e
+            this.moveDraggablePiece(point.clientX, point.clientY)
         }
         if (target && target.getAttribute) {
             const square = target.getAttribute("data-square")

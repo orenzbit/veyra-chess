@@ -59,14 +59,19 @@ function results(data:any[],browse:any,q:string){
 export function StudyPicker({data,pick,exit}:any){
   const ref=useRef(null),[q,search]=useState(''),[offset,page]=useState(0),[browse,setBrowse]=useState(null as any);
   useEffect(()=>{ref.current.showModal();return ()=>ref.current?.close()},[]);
+  const [mine,toggle]=useState(false);
+  const personal=useMemo(()=>data.filter(o=>o.personal),[data]);
   const query=normalize(q.trim());
-  const items=useMemo(()=>results(data,browse,query),[data,browse,query]);
+  const items=useMemo(()=>results(mine?personal:data,browse,query),[data,personal,mine,browse,query]);
   const pageItems=items.slice(offset,offset+pageSize);
   const close=()=>{setBrowse(null);exit()};
   return h('dialog',{ref,className:'st-picker',onCancel:(e:any)=>{e.preventDefault();close()},'aria-label':'בחירת פתיחה'},
     h('div',{className:'st-row'},h('h2',null,browse?studyName(browse):'בחירת פתיחה'),
       browse&&h('button',{type:'button',onClick:()=>{setBrowse(null);search('');page(0)},'aria-label':'חזרה לכל הפתיחות'},'← לכל הפתיחות'),
       h('button',{type:'button',onClick:close},'סגירה')),
+    !!personal.length&&!browse&&h('div',{className:'st-row st-origin'},
+      h('button',{type:'button','aria-pressed':mine,onClick:()=>{toggle(!mine);page(0);search('')}},
+        mine?'כל הפתיחות':'מהמשחקים שלי · '+personal.length)),
     h('input',{placeholder:browse?'חיפוש ביחידות הפתיחה':'שם, קוד פתיחה או רצף מסעים',type:'search','aria-label':'חיפוש פתיחה',value:q,onChange:(e:any)=>{search(e.target.value);page(0)}}),
     !items.length&&h('p',null,'לא נמצאה פתיחה מתאימה.'),
     ...pageItems.map((item:any,index:number)=>{
@@ -75,7 +80,7 @@ export function StudyPicker({data,pick,exit}:any){
       const label=extra==='practice'?'תרגול':extra==='authored'?'קו נוסף':extra==='trap'?'מלכודת':null;
       return item.kind==='family'?h('div',{className:'st-option',key,onClick:()=>pick(op)},
         h('button',{type:'button',className:'st-option-main',onClick:(e:any)=>{e.stopPropagation();pick(op)},'data-study-family':op.id},
-          studyName(op),h('small',null,op.color==='w'?'לבן':'שחור')),
+          studyName(op),h('small',null,op.personal&&(op.personal.provider==='lichess'?'Lichess · ':'Chess.com · '),op.color==='w'?'לבן':'שחור')),
         h('button',{type:'button',className:'st-option-browse',onClick:(e:any)=>{e.stopPropagation();setBrowse(op);search('');page(0)},'aria-label':'עיון בכל היחידות של '+op.name,title:'עיון בכל היחידות'},op.lines.length===1?'יחידה אחת':op.lines.length+' יחידות')):
         h('button',{type:'button',className:'st-option st-option-line',key,onClick:()=>pick(op,line),'data-study-variation':line.id},
           h('span',null,studyName(line),h('small',null,!browse&&studyName(op),!browse&&(line.eco||label)&&' · ',[line.eco,label].filter(Boolean).join(' · '))),h('bdi',{className:'st-san',dir:'ltr'},ending(line)))
